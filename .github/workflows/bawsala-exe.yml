@@ -1,0 +1,36 @@
+name: البوصلة السلوكية — بناء setup.exe لويندوز
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'apps/bawsala/**'
+      - 'desktop/bawsala/**'
+      - '.github/workflows/bawsala-exe.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - name: Build
+        working-directory: desktop/bawsala
+        shell: bash
+        run: |
+          mkdir -p app && cp ../../apps/bawsala/index.html app/
+          npm install --no-audit --no-fund
+          npm run dist
+          ls -la dist
+      - uses: actions/upload-artifact@v4
+        with: { name: bawsala-windows, path: desktop/bawsala/dist/Bawsala-Setup.exe }
+      - name: Publish latest setup.exe
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete bawsala-windows --yes --cleanup-tag 2>/dev/null || true
+          gh release create bawsala-windows desktop/bawsala/dist/Bawsala-Setup.exe --title "البوصلة السلوكية لويندوز — أحدث نسخة" \
+            --notes "برنامج ويندوز «البوصلة السلوكية»: يفتح نسخة الموقع مع الإنترنت فيظهر آخر تحديث دائمًا، وبلا إنترنت يعمل بالنسخة المدمجة على البيانات نفسها." --latest=false

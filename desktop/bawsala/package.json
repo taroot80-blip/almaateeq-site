@@ -1,0 +1,30 @@
+{
+  "name": "bawsala",
+  "version": "1.0.0",
+  "description": "البوصلة السلوكية — تسجيل سلوك الطالب ودرجاته",
+  "author": "محمد علي المعاتيق",
+  "main": "main.js",
+  "private": true,
+  "scripts": { "dist": "electron-builder --win nsis --x64 --publish never" },
+  "devDependencies": { "electron": "33.2.1", "electron-builder": "25.1.8" },
+  "build": {
+    "appId": "com.almaateeq.bawsala",
+    "productName": "Bawsala",
+    "executableName": "Bawsala",
+    "copyright": "محمد علي المعاتيق",
+    "directories": { "output": "dist", "buildResources": "build" },
+    "files": ["main.js", "app/**"],
+    "win": { "icon": "build/icon.ico", "target": "nsis", "artifactName": "Bawsala-Setup.exe" },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "البوصلة السلوكية",
+      "uninstallDisplayName": "البوصلة السلوكية",
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico"
+    }
+  }
+}

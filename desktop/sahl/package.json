@@ -1,0 +1,26 @@
+{
+  "name": "sahl-mumtani",
+  "version": "1.0.0",
+  "description": "السهل الممتنع — قارئ PDF",
+  "author": "محمد علي المعاتيق",
+  "main": "main.js",
+  "private": true,
+  "scripts": { "dist": "electron-builder --win nsis --x64 --publish never" },
+  "devDependencies": { "electron": "33.2.1", "electron-builder": "25.1.8" },
+  "build": {
+    "appId": "com.almaateeq.sahl",
+    "productName": "SahlMumtani",
+    "executableName": "SahlMumtani",
+    "copyright": "محمد علي المعاتيق",
+    "directories": { "output": "dist", "buildResources": "build" },
+    "files": ["main.js", "app/**"],
+    "fileAssociations": [{ "ext": "pdf", "name": "PDF", "description": "مستند PDF", "role": "Viewer", "icon": "build/icon.ico" }],
+    "win": { "icon": "build/icon.ico", "target": "nsis", "artifactName": "Sahl-Setup.exe" },
+    "nsis": {
+      "oneClick": false, "perMachine": false, "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true, "createStartMenuShortcut": true,
+      "shortcutName": "السهل الممتنع", "uninstallDisplayName": "السهل الممتنع",
+      "installerIcon": "build/icon.ico", "uninstallerIcon": "build/icon.ico"
+    }
+  }
+}

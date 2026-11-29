@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-skin="tasweeq">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#173a2b">
+<title>الكاميرا المحررة</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<script>try{var s=localStorage.getItem('skin');if(s)document.documentElement.dataset.skin=s}catch(e){}</script>
+<style>
+/* واجهتان: «تسويق» الفاتحة (الافتراضية) و«بصمتي» الداكنة الذهبية؛ زر 🎨 يبدّل بينهما */
+:root{--ease-out:cubic-bezier(.23,1,.32,1);--ok:#22C55E;--bad:#EF4444;--sky:#38BDF8}
+[data-skin=tasweeq]{
+  --page:#f6f7f5;--page2:#eef5f0;--head:linear-gradient(135deg,#173a2b,#24553f);--headTxt:#fff;
+  --card:#fff;--line:#e3e8e5;--shadow:0 6px 20px rgba(23,58,43,.08);
+  --txt:#1d2622;--mut:#66736c;--pri:#c8963e;--priDark:#9b7128;--priTxt:#fff;
+  --sec:#e9f1ec;--secTxt:#173a2b;--on:#dcebe2;--onLine:#24553f;--acc:#24553f;
+  --fTitle:Tajawal;--fBody:Tajawal;--wTitle:800;--dock:#fff;--frame:#c8963e}
+[data-skin=basma]{
+  --page:#0b0805;--page2:#2a1d12;--head:linear-gradient(135deg,#1a120b,#2a1d12);--headTxt:#F2B632;
+  --card:rgba(20,14,9,.8);--line:rgba(242,182,50,.35);--shadow:0 8px 26px rgba(0,0,0,.45);
+  --txt:#f6ead3;--mut:#c9b48f;--pri:#F2B632;--priDark:#8a5d0c;--priTxt:#1a120b;
+  --sec:rgba(20,14,9,.75);--secTxt:#f6ead3;--on:rgba(20,184,166,.22);--onLine:#14B8A6;--acc:#F2B632;
+  --fTitle:"El Messiri";--fBody:Cairo;--wTitle:700;--dock:#0b0805;--frame:#F2B632}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;min-width:0}
+html,body{margin:0;height:100%;color:var(--txt);font-family:var(--fBody),Tajawal,system-ui,sans-serif;background:var(--page)}
+body{min-height:100dvh;overflow:hidden;transition:background-color .3s ease}
+[data-skin=basma] body{background:radial-gradient(120% 80% at 80% 0%,rgba(242,182,50,.14),transparent 55%),linear-gradient(160deg,#0b0805,#2a1d12 55%,#1a120b)}
+[data-skin=basma] body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.07;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cg fill='none' stroke='%23F2B632' stroke-width='1'%3E%3Cpath d='M40 4l10 26 26 10-26 10-10 26-10-26L4 40l26-10z'/%3E%3Ccircle cx='40' cy='40' r='9'/%3E%3C/g%3E%3C/svg%3E")}
+.laser{position:fixed;height:1px;width:60vw;pointer-events:none;opacity:0;display:none;
+  background:linear-gradient(90deg,transparent,#F2B632,transparent);filter:drop-shadow(0 0 6px #F2B632);animation:laser 7s linear infinite}
+.laser.l2{animation-delay:3.5s;background:linear-gradient(90deg,transparent,var(--sky),transparent)}
+[data-skin=basma] .laser{display:block}
+@keyframes laser{0%{transform:translate(110vw,12vh) rotate(-8deg);opacity:0}10%{opacity:.7}60%{opacity:.5}100%{transform:translate(-80vw,78vh) rotate(-8deg);opacity:0}}
+h1,h2{font-family:var(--fTitle),Tajawal,serif;font-weight:var(--wTitle);margin:0}
+button,input{font-family:inherit}
+button{cursor:pointer;border:0}
+:focus-visible{outline:3px solid var(--sky);outline-offset:3px}
+::selection{background:var(--pri);color:var(--priTxt)}
+
+.screen{position:fixed;inset:0;display:none;flex-direction:column}
+.screen.on{display:flex;animation:enter .45s var(--ease-out)}
+@keyframes enter{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:scale(.92) translateY(8px)}to{opacity:1;transform:none}}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* الأزرار */
+.btn{min-height:52px;padding:0 18px;border-radius:16px;font-weight:700;font-size:17px;position:relative;overflow:hidden;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:transform .14s var(--ease-out),box-shadow .2s ease,background-color .2s}
+.btn:active{transform:scale(.97)}
+.btn-pri{background:var(--pri);color:var(--priTxt);box-shadow:0 4px 0 var(--priDark),0 10px 24px rgba(200,150,62,.3);animation:glow 2.8s ease-in-out infinite}
+.btn-pri:active{transform:translateY(3px) scale(.98);box-shadow:0 1px 0 var(--priDark)}
+.btn-pri::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;
+  background:linear-gradient(100deg,transparent,rgba(255,255,255,.6),transparent);animation:shine 3.4s ease-in-out infinite}
+@keyframes shine{0%,60%{left:-60%}100%{left:130%}}
+@keyframes glow{50%{box-shadow:0 4px 0 var(--priDark),0 10px 34px rgba(242,182,50,.55)}}
+.btn-sec{background:var(--sec);color:var(--secTxt);border:1px solid var(--line)}
+.btn-sec[aria-pressed=true]{background:var(--on);border:2px solid var(--onLine)}
+.btn-bad{background:rgba(239,68,68,.1);border:1px solid var(--bad);color:var(--bad)}
+[data-skin=basma] .btn-bad{color:#ffd9d9}
+.skin{min-height:40px;padding:0 12px;border-radius:999px;background:rgba(255,255,255,.14);color:var(--headTxt);
+  border:1px solid rgba(255,255,255,.3);font:700 14px var(--fBody),Tajawal;display:inline-flex;align-items:center;gap:6px;transition:transform .14s var(--ease-out)}
+.skin:active{transform:scale(.94)}
+
+/* رأس الصفحة */
+.bar{background:var(--head);color:var(--headTxt);padding:max(12px,env(safe-area-inset-top)) 16px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;
+  position:relative;overflow:hidden;box-shadow:0 4px 18px rgba(0,0,0,.12)}
+.bar::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.12) 50%,transparent 70%);
+  transform:translateX(100%);animation:sweep 6s ease-in-out infinite}
+@keyframes sweep{0%,70%{transform:translateX(100%)}100%{transform:translateX(-100%)}}
+.bar h1{font-size:22px}
+[data-skin=basma] .bar{border-bottom:1px solid rgba(242,182,50,.35)}
+
+/* الرئيسية */
+.main{flex:1;overflow:auto;padding:18px 16px max(18px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:16px}
+.hero{width:min(460px,100%);background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px 18px;box-shadow:var(--shadow);
+  text-align:center;animation:pop .6s var(--ease-out) both;position:relative;overflow:hidden}
+.logo{width:110px;height:110px;margin:0 auto 6px;position:relative}
+.logo svg{width:100%;height:100%}
+.logo .ring{position:absolute;inset:-8px;border-radius:50%;border:2px solid transparent;border-top-color:var(--pri);border-left-color:var(--acc);animation:spin 3s linear infinite}
+.hero h2{font-size:30px;color:var(--acc)}
+[data-skin=basma] .hero h2{color:#F2B632}
+.hero p{color:var(--mut);line-height:1.85;margin:8px 0 0;font-size:16px}
+.hero p b{color:var(--pri)}
+.say{display:inline-block;margin-top:12px;background:var(--page2);border:1px dashed var(--acc);border-radius:14px;padding:8px 14px;font-weight:700;color:var(--acc)}
+[data-skin=basma] .say{background:rgba(242,182,50,.08)}
+.ways{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:min(460px,100%)}
+.way{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 6px;font-size:13px;color:var(--mut);text-align:center;box-shadow:var(--shadow);animation:pop .5s var(--ease-out) both}
+.way b{display:block;color:var(--txt);font-size:15px;margin:4px 0 2px}
+.way svg{width:28px;height:28px;stroke:var(--acc)}
+.way:nth-child(2){animation-delay:.07s}.way:nth-child(3){animation-delay:.14s}
+.field{width:min(460px,100%)}
+.field label{display:block;font-size:14px;color:var(--mut);margin-bottom:6px;font-weight:500}
+.field input{width:100%;min-height:52px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--txt);font-size:16px;font-weight:500;padding:0 14px}
+#startBtn{width:min(460px,100%);min-height:60px;font-size:20px}
+.err{color:var(--bad);background:rgba(239,68,68,.08);border:1px solid var(--bad);border-radius:14px;padding:10px 14px;width:min(460px,100%);display:none;line-height:1.7}
+
+/* الكاميرا */
+#cam{background:#000}
+.view{position:relative;flex:1;overflow:hidden}
+video{width:100%;height:100%;object-fit:contain;background:#000;display:block}
+.frame{position:absolute;inset:7% 5%;border-radius:14px;pointer-events:none;border:2px solid var(--frame);
+  box-shadow:0 0 0 999px rgba(0,0,0,.18);transition:border-color .25s ease}
+.frame .mid{position:absolute;top:8%;bottom:8%;left:50%;border-left:1px dashed var(--frame);display:none}
+.split .frame .mid{display:block}
+.frame.moving{border-color:var(--sky)}.frame.steady{border-color:var(--ok)}
+.scan{position:absolute;left:5%;right:5%;height:2px;top:7%;opacity:0;pointer-events:none;background:linear-gradient(90deg,transparent,var(--ok),transparent);filter:drop-shadow(0 0 8px var(--ok))}
+.frame.steady~.scan{opacity:1;animation:scan 1s linear infinite}
+@keyframes scan{to{transform:translateY(55dvh)}}
+.flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+.flash.go{animation:flash .32s ease-out}
+@keyframes flash{0%{opacity:.85}100%{opacity:0}}
+.top{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;
+  padding:max(10px,env(safe-area-inset-top)) 12px 18px;background:linear-gradient(180deg,rgba(0,0,0,.65),transparent)}
+.status{display:inline-flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 14px 6px 10px;font-weight:700;font-size:15px;color:var(--txt)}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--mut);flex-shrink:0}
+.status[data-s=moving] .dot{background:var(--sky);animation:ping 1s infinite}
+.status[data-s=steady] .dot{background:var(--ok);animation:ping .6s infinite}
+.status[data-s=ready] .dot{background:var(--pri)}
+.status[data-s=paused] .dot{background:var(--bad)}
+@keyframes ping{0%{box-shadow:0 0 0 0 rgba(255,255,255,.55)}100%{box-shadow:0 0 0 10px rgba(255,255,255,0)}}
+.book{margin-top:6px;display:inline-block;background:var(--head);color:var(--headTxt);border-radius:12px;padding:4px 12px;font-weight:800;font-size:16px;max-width:62vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.book:empty{display:none}
+.side{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.count{min-width:66px;text-align:center;background:var(--pri);color:var(--priTxt);border-radius:16px;padding:4px 12px;font:800 26px var(--fTitle),Tajawal;font-variant-numeric:tabular-nums}
+.count small{display:block;font:700 11px var(--fBody),Tajawal;margin-top:-4px}
+.count.bump{animation:bump .4s var(--ease-out)}
+@keyframes bump{40%{transform:scale(1.25)}}
+.heard{position:absolute;top:120px;right:12px;left:12px;text-align:center;pointer-events:none}
+.heard span{display:inline-block;background:var(--card);border:1px solid var(--acc);color:var(--txt);border-radius:12px;padding:6px 14px;font-size:15px;font-weight:700;
+  opacity:0;transform:translateY(-6px);transition:opacity .2s,transform .2s var(--ease-out)}
+.heard span.show{opacity:1;transform:none}
+.mic{position:absolute;bottom:76px;right:12px;width:14px;height:14px;border-radius:50%;background:var(--bad);opacity:0}
+.mic.on{opacity:1;background:var(--ok);animation:ping 1.4s infinite}
+.thumbs{position:absolute;bottom:8px;right:8px;left:8px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.thumbs img{height:58px;border-radius:8px;border:2px solid var(--pri);flex-shrink:0;animation:thumb .45s var(--ease-out)}
+@keyframes thumb{from{opacity:0;transform:scale(.6) translateY(20px)}to{opacity:1;transform:none}}
+.dock{background:var(--dock);padding:10px 12px max(12px,env(safe-area-inset-bottom));display:grid;gap:10px;border-top:1px solid var(--line);border-radius:20px 20px 0 0;margin-top:-14px;position:relative;z-index:2}
+.toggles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.toggles .btn{min-height:52px;font-size:13px;padding:2px 4px;flex-direction:column;gap:2px;line-height:1.2;border-radius:14px}
+.toggles svg{width:20px;height:20px;stroke:currentColor}
+.row{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center}
+.shutter{width:84px;height:84px;border-radius:50%;background:radial-gradient(circle at 50% 38%,#ffe39a,var(--pri) 62%,var(--priDark));
+  box-shadow:0 0 0 5px rgba(200,150,62,.25),0 0 28px rgba(200,150,62,.45);display:grid;place-items:center;transition:transform .12s var(--ease-out);animation:glow2 2.4s ease-in-out infinite}
+.shutter:active{transform:scale(.9)}
+.shutter svg{width:40px;height:40px}
+@keyframes glow2{50%{box-shadow:0 0 0 9px rgba(200,150,62,.12),0 0 44px rgba(242,182,50,.7)}}
+.sens{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut);font-weight:500}
+.sens input{flex:1;accent-color:var(--pri);height:32px}
+
+/* المراجعة */
+.grid{flex:1;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;align-content:start;padding:14px}
+.pg{position:relative;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:var(--shadow);animation:pop .4s var(--ease-out) both}
+.pg img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block}
+.pg .n{position:absolute;top:6px;right:6px;background:var(--pri);color:var(--priTxt);font:800 13px Tajawal;border-radius:8px;padding:1px 8px}
+.pg .x{position:absolute;top:4px;left:4px;width:36px;height:36px;border-radius:10px;background:rgba(239,68,68,.92);color:#fff;font-size:18px}
+.empty{grid-column:1/-1;text-align:center;color:var(--mut);padding:40px 10px;line-height:1.9}
+.saved{margin:0 14px;background:var(--on);border:1px solid var(--onLine);border-radius:14px;padding:10px 14px;line-height:1.7;display:none;font-weight:500}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px 14px max(14px,env(safe-area-inset-bottom));background:var(--dock);border-top:1px solid var(--line)}
+.actions .wide{grid-column:1/-1;min-height:58px;font-size:19px}
+.toast{position:fixed;top:calc(150px + env(safe-area-inset-top));left:50%;transform:translate(-50%,-14px) scale(.95);opacity:0;z-index:9;
+  background:var(--card);border:1px solid var(--pri);color:var(--txt);padding:12px 18px;border-radius:14px;font-weight:700;
+  transition:opacity .2s ease,transform .25s var(--ease-out);width:max-content;max-width:90vw;text-align:center;box-shadow:0 8px 26px rgba(0,0,0,.25);pointer-events:none}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.busy{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;place-items:center;z-index:8;text-align:center;color:#fff;font-weight:700}
+.busy.on{display:grid}
+.busy .spin{width:64px;height:64px;border-radius:50%;border:4px solid rgba(255,255,255,.2);border-top-color:var(--pri);animation:spin .9s linear infinite;margin:0 auto 14px}
+.bar .btn-sec{min-height:42px;font-size:15px;background:rgba(255,255,255,.14);color:var(--headTxt);border-color:rgba(255,255,255,.3)}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important}}
+</style>
+</head>
+<body>
+<div class="laser" aria-hidden="true"></div><div class="laser l2" aria-hidden="true"></div>
+
+<section id="home" class="screen on">
+  <header class="bar"><h1>الكاميرا المحررة</h1><button class="skin" data-skin-btn>🎨 <span>بصمتي</span></button></header>
+  <div class="main">
+    <div class="hero">
+      <div class="logo" aria-hidden="true"><div class="ring"></div>
+        <svg viewBox="0 0 100 100"><path d="M14 30 Q50 20 50 30 Q50 20 86 30 V78 Q50 68 50 78 Q50 68 14 78Z" fill="none" stroke="var(--acc)" stroke-width="4" stroke-linejoin="round"/>
+          <line x1="50" y1="30" x2="50" y2="78" stroke="var(--acc)" stroke-width="3"/>
+          <circle cx="50" cy="52" r="14" fill="var(--card)" stroke="var(--pri)" stroke-width="4"/><circle cx="50" cy="52" r="6" fill="var(--pri)"/></svg>
+      </div>
+      <h2>صوّر كتابك كاملًا بلا لمس</h2>
+      <p>ثبّت الهاتف فوق الكتاب، ثم قل أمر البدء باسم الكتاب. تصوّر الكاميرا كل صفحتين حين تثبت الورقة، وعند <b>«تم»</b> أو <b>«خلاص»</b> تُحفظ الصفحات مرتبة في مجلد باسم الكتاب.</p>
+      <div class="say">🎙️ «ابدأ بتصوير كتاب البلاغة»</div>
+    </div>
+    <div class="ways">
+      <div class="way"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H2zM22 5h-7a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h8z"/></svg><b>تلقائي</b>عند قلب الصفحة</div>
+      <div class="way"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><b>بالسهم</b>أو زر الصوت</div>
+      <div class="way"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5"/></svg><b>بالصوت</b>«ابدأ… تم»</div>
+    </div>
+    <div class="field"><label for="bookName">اسم الكتاب (اختياري، يؤخذ من أمرك الصوتي)</label>
+      <input id="bookName" placeholder="مثال: البلاغة" autocomplete="off"></div>
+    <button id="startBtn" class="btn btn-pri">افتح الكاميرا</button>
+    <div id="camErr" class="err" role="alert"></div>
+  </div>
+</section>
+
+<section id="cam" class="screen">
+  <div class="view">
+    <video id="video" playsinline muted autoplay></video>
+    <div class="frame" id="frame"><div class="mid"></div></div>
+    <div class="scan"></div>
+    <div class="flash" id="flash"></div>
+    <div class="top">
+      <div><div class="status" id="status" data-s="paused"><span class="dot"></span><span id="statusTxt">جاهز</span></div><br><span class="book" id="bookTag"></span></div>
+      <div class="side"><div class="count" id="count">0<small>صورة</small></div><button class="skin" data-skin-btn>🎨 <span>بصمتي</span></button></div>
+    </div>
+    <div class="heard"><span id="heard"></span></div>
+    <div class="mic" id="micDot" title="الميكروفون"></div>
+    <div class="thumbs" id="thumbs"></div>
+  </div>
+  <div class="dock">
+    <div class="toggles">
+      <button class="btn btn-sec" id="tAuto" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H2zM22 5h-7a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h8z"/></svg>تلقائي</button>
+      <button class="btn btn-sec" id="tVoice" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5"/></svg>الصوت</button>
+      <button class="btn btn-sec" id="tSplit" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16" stroke-dasharray="2 2"/></svg>قسّم الصفحتين</button>
+      <button class="btn btn-sec" id="tTorch" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 2h10l-2 6H9zM9 8h6v13H9zM12 12v3"/></svg>الإضاءة</button>
+    </div>
+    <div class="sens"><span>حساسية القلب</span><input type="range" id="sens" min="1" max="10" value="5" aria-label="حساسية القلب"><span>ثبات <b id="holdTxt">1.0</b> ث</span></div>
+    <div class="row">
+      <button class="btn btn-bad" id="undoBtn">↶ تراجع</button>
+      <button class="shutter" id="shot" aria-label="صوّر الآن"><svg viewBox="0 0 24 24" fill="none" stroke="#1a120b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+      <button class="btn btn-pri" id="doneBtn">ابدأ ▶</button>
+    </div>
+  </div>
+</section>
+
+<section id="review" class="screen">
+  <header class="bar"><h1 id="revTitle">صفحات الكتاب</h1><button class="btn btn-sec" id="backBtn">→ أكمل التصوير</button></header>
+  <div class="saved" id="savedNote"></div>
+  <div class="grid" id="grid"></div>
+  <div class="actions">
+    <button class="btn btn-pri wide" id="saveBtn">احفظ مجلد الكتاب مع ملف PDF</button>
+    <button class="btn btn-sec" id="shareBtn">شارك ملف PDF</button>
+    <button class="btn btn-sec" id="newBtn">كتاب جديد</button>
+  </div>
+</section>
+
+<div class="busy" id="busy"><div><div class="spin"></div><div id="busyTxt">جارٍ الحفظ…</div></div></div>
+<div class="toast" id="toast" role="status"></div>
+<canvas id="small" width="96" height="72" hidden></canvas>
+<canvas id="big" hidden></canvas>
+<script src="lib/jspdf.umd.min.js"></script>
+<script src="lib/jszip.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const NA=window.CamAndroid||null;              // جسر تطبيق أندرويد إن وُجد
+const video=$('video'),small=$('small'),sctx=small.getContext('2d',{willReadFrequently:true}),big=$('big');
+const pages=[];
+let stream=null,track=null,wakeLock=null,loopT=null;
+const opt={auto:true,voice:true,split:false,torch:false};
+let active=false,book='',saved=false;
+let prev=null,lastShot=null,state='',stillSince=0,moved=false,lastCapAt=0,SENS=5,HOLD=1000;
+
+/* ===== الواجهتان ===== */
+function paintSkinBtns(){const s=document.documentElement.dataset.skin;
+  document.querySelectorAll('[data-skin-btn] span').forEach(x=>x.textContent=s==='basma'?'تسويق':'بصمتي');
+  document.querySelector('meta[name=theme-color]').content=s==='basma'?'#0b0805':'#173a2b';
+  NA&&NA.setBars&&NA.setBars(s)}
+document.querySelectorAll('[data-skin-btn]').forEach(b=>b.onclick=()=>{
+  const r=document.documentElement,n=r.dataset.skin==='basma'?'tasweeq':'basma';r.dataset.skin=n;
+  try{localStorage.setItem('skin',n)}catch(e){}paintSkinBtns();toast(n==='basma'?'واجهة بصمتي':'واجهة تسويق')});
+paintSkinBtns();
+
+/* ===== أدوات ===== */
+function toast(m,ms=2400){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),ms)}
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id))}
+let actx=null;
+function beep(f=880,d=.09){try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();
+  o.frequency.value=f;o.connect(g);g.connect(actx.destination);g.gain.setValueAtTime(.2,actx.currentTime);g.gain.exponentialRampToValueAtTime(.0001,actx.currentTime+d);o.start();o.stop(actx.currentTime+d)}catch(e){}}
+function setStatus(s,txt){state=s;$('status').dataset.s=s;$('statusTxt').textContent=txt;const f=$('frame');f.classList.toggle('moving',s==='moving');f.classList.toggle('steady',s==='steady')}
+const clean=s=>s.replace(/[\\/:*?"<>|]/g,'-').trim();
+function fileName(){return clean(book||$('bookName').value.trim()||'كتاب بلا اسم')}
+const pad=i=>String(i).padStart(3,'0');
+
+/* ===== الكاميرا ===== */
+async function openCamera(){
+  const err=$('camErr');err.style.display='none';
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){err.textContent='الكاميرا غير متاحة هنا. افتح التطبيق من جديد، أو افتح الصفحة في Chrome.';err.style.display='block';return}
+  try{stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:3840},height:{ideal:2160}}})}
+  catch(e){err.innerHTML='لم تُفتح الكاميرا. اسمح للتطبيق باستخدامها حين يسألك، ثم اضغط الزر مرة أخرى.<br>إن لم يسألك: الإعدادات ← التطبيقات ← الكاميرا المحررة ← الأذونات.';err.style.display='block';return}
+  video.srcObject=stream;await video.play().catch(()=>{});
+  track=stream.getVideoTracks()[0];
+  try{track.applyConstraints({advanced:[{focusMode:'continuous'}]})}catch(e){}
+  try{wakeLock=await navigator.wakeLock.request('screen')}catch(e){}
+  show('cam');beep(660,.12);
+  if($('bookName').value.trim()&&!book) book=$('bookName').value.trim();
+  idle();
+  clearInterval(loopT);loopT=setInterval(analyse,110);
+  if(opt.voice)startVoice();
+}
+$('startBtn').onclick=openCamera;
+document.addEventListener('visibilitychange',async()=>{if(document.visibilityState==='visible'&&stream&&(!wakeLock||wakeLock.released)){try{wakeLock=await navigator.wakeLock.request('screen')}catch(e){}}});
+
+/* ===== تحسّس قلب الصفحة =====
+   حركة كبيرة بين إطارين = يد تقلب الورقة؛ ثم ثبات مدة محددة = الصفحتان الجديدتان مستقرتان.
+   قبل التصوير نقارن بآخر صورة، مع وزن خاص لشريطي أعلى الصفحة وأسفلها حيث الأرقام:
+   إن لم يتغير شيء فهي يد مرت والورقة نفسها، فلا يصوّر. */
+function grab(){if(!video.videoWidth)return null;sctx.drawImage(video,0,0,96,72);
+  const d=sctx.getImageData(0,0,96,72).data,g=new Uint8Array(96*72);
+  for(let i=0,j=0;i<d.length;i+=4,j++)g[j]=(d[i]*3+d[i+1]*6+d[i+2])/10;return g}
+function diff(a,b){let s=0,band=0,bn=0;for(let i=0;i<a.length;i++){const v=Math.abs(a[i]-b[i]);s+=v;const y=(i/96)|0;if(y<10||y>61){band+=v;bn++}}return{all:s/a.length,band:band/bn}}
+function analyse(){
+  const g=grab();if(!g)return;if(!prev){prev=g;return}
+  const d=diff(g,prev).all;prev=g;
+  if(!opt.auto||!active)return;
+  const motionT=14-SENS,stillT=2.2+(10-SENS)*.25,now=performance.now();
+  if(d>motionT){moved=true;stillSince=now;if(state!=='moving')setStatus('moving','يقلب الصفحة…');return}
+  if(d<stillT){
+    if(!moved){if(state!=='ready')setStatus('ready','اقلب الصفحتين');return}
+    if(state!=='steady')setStatus('steady','ثبات… سيصوّر');
+    if(now-stillSince>=HOLD&&now-lastCapAt>900){
+      moved=false;
+      if(lastShot){const c=diff(g,lastShot),t=6-SENS*.35;if(c.all<t&&c.band<t+1){setStatus('ready','الصفحة نفسها، اقلب الورقة');return}}
+      capture('auto');
+    }
+  }else stillSince=now;
+}
+
+/* ===== التصوير ===== */
+const toBlob=cv=>new Promise(r=>cv.toBlob(r,'image/jpeg',.84));
+async function capture(src){
+  if(!video.videoWidth)return;
+  lastCapAt=performance.now();
+  const W=video.videoWidth,H=video.videoHeight,k=Math.min(1,2400/Math.max(W,H)),w=Math.round(W*k),h=Math.round(H*k);
+  big.width=w;big.height=h;big.getContext('2d').drawImage(video,0,0,w,h);
+  lastShot=grab();
+  const blobs=[];
+  if(opt.split){const half=Math.round(w/2),cv=document.createElement('canvas'),x=cv.getContext('2d');cv.width=half;cv.height=h;
+    x.drawImage(big,half,0,w-half,h,0,0,w-half,h);blobs.push(await toBlob(cv));      // اليمنى أولًا
+    x.clearRect(0,0,half,h);x.drawImage(big,0,0,half,h,0,0,half,h);blobs.push(await toBlob(cv));
+  }else blobs.push(await toBlob(big));
+  for(const b of blobs){const url=URL.createObjectURL(b);pages.push({blob:b,url});addThumb(url)}
+  saved=false;
+  const f=$('flash');f.classList.remove('go');void f.offsetWidth;f.classList.add('go');
+  beep(1040,.08);navigator.vibrate&&navigator.vibrate(60);
+  const cn=$('count');cn.firstChild.nodeValue=pages.length;cn.classList.remove('bump');void cn.offsetWidth;cn.classList.add('bump');
+  setStatus('ready',src==='auto'?'صُوِّرت ✓ اقلب الصفحتين':'صُوِّرت ✓');
+}
+function addThumb(url){const i=new Image();i.src=url;i.alt='';$('thumbs').prepend(i)}
+function rebuildThumbs(){$('thumbs').innerHTML='';pages.forEach(p=>addThumb(p.url));$('count').firstChild.nodeValue=pages.length}
+function clearPages(){pages.splice(0).forEach(p=>URL.revokeObjectURL(p.url));rebuildThumbs();lastShot=null;saved=false}
+
+function idle(){active=false;setStatus('paused','قل: ابدأ بتصوير كتاب …');$('doneBtn').textContent='ابدأ ▶';$('bookTag').textContent=book?'📚 '+book:''}
+function begin(name){
+  if(name&&name!==book&&pages.length)clearPages();
+  if(name)book=name;else if(!book)book=$('bookName').value.trim();
+  active=true;lastShot=null;prev=null;moved=true;stillSince=performance.now();
+  $('bookTag').textContent='📚 '+(book||'كتاب بلا اسم');$('doneBtn').textContent='تم ✓';
+  setStatus('ready','بدأ التصوير… ثبّت أول صفحتين');
+  beep(660,.1);setTimeout(()=>beep(990,.12),130);
+  toast('بدأ تصوير «'+(book||'الكتاب')+'». اقلب الصفحات، وقل «تم» عند الانتهاء',3200);
+}
+function shutter(){if(!$('cam').classList.contains('on'))return;if(!active){begin();return}capture('btn');moved=false}
+window.nativeShutter=shutter;           // زر الصوت في الهاتف (من تطبيق أندرويد)
+$('shot').onclick=shutter;
+$('undoBtn').onclick=()=>{if(!pages.length){toast('لا توجد صور بعد');return}
+  const n=opt.split?2:1;for(let i=0;i<n&&pages.length;i++)URL.revokeObjectURL(pages.pop().url);
+  rebuildThumbs();lastShot=null;toast('حُذفت آخر صورة، صوّرها من جديد')};
+document.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight',' ','Enter','AudioVolumeUp','AudioVolumeDown'].includes(e.key)&&$('cam').classList.contains('on')){e.preventDefault();shutter()}});
+
+/* ===== المفاتيح ===== */
+function bind(id,key,fn){$(id).onclick=()=>{opt[key]=!opt[key];$(id).setAttribute('aria-pressed',opt[key]);fn&&fn(opt[key])}}
+bind('tAuto','auto',v=>toast(v?'التصوير التلقائي يعمل':'التلقائي متوقف؛ صوّر بالسهم أو بالصوت'));
+bind('tVoice','voice',v=>v?startVoice():stopVoice());
+bind('tSplit','split',v=>{document.body.classList.toggle('split',v);toast(v?'كل صورة تُقسم صفحتين: اليمنى ثم اليسرى':'كل صورة تحفظ الصفحتين معًا')});
+bind('tTorch','torch',async v=>{try{await track.applyConstraints({advanced:[{torch:v}]})}catch(e){opt.torch=false;$('tTorch').setAttribute('aria-pressed',false);toast('هذا الهاتف لا يتيح الإضاءة هنا')}});
+$('sens').oninput=()=>{SENS=+$('sens').value;HOLD=Math.round(1600-SENS*110);$('holdTxt').textContent=(HOLD/1000).toFixed(1)};$('sens').oninput();
+
+/* ===== الأوامر الصوتية ===== */
+const norm=s=>s.replace(/[ً-ْ]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه');
+function heard(t){const h=$('heard');h.textContent='🎙️ '+t;h.classList.add('show');clearTimeout(h._t);h._t=setTimeout(()=>h.classList.remove('show'),1800)}
+function bookFrom(raw){ // «ابدأ بتصوير كتاب اللغة العربية» ← اللغة العربية ؛ «صور كتاب البلاغة ابدأ» ← البلاغة
+  const drop=/^(و?ابدأ|و?ابدا|ابدئي|ابدئ|بدأ|بدا|يلا|بتصوير|تصوير|صور|صوّر|صوري|لي|الآن|الان|من|فضلك|لو|سمحت|كتاب|الكتاب|بكتاب|في|مادة|ماده)$/;
+  let s=raw.replace(/[.،,!؟?]/g,' ');const k=s.search(/(?:^|\s)ب?(?:ال)?كتاب\s/);
+  if(k>=0)s=s.slice(k).replace(/^\s*ب?(?:ال)?كتاب\s+/,'');
+  return s.split(/\s+/).filter(x=>x&&!drop.test(x)).join(' ').trim()}
+let lastCmd=0;
+function onSpeech(raw,isFinal){
+  raw=(raw||'').trim();if(!raw)return;const t=norm(raw),now=Date.now();if(now-lastCmd<1500)return;
+  const w=t.split(/\s+/);
+  if(!$('cam').classList.contains('on'))return;
+  if(!active){if(!w.some(x=>/^(و?ابدا|ابدئ|بدا|يلا)$/.test(x)))return;
+    if(!isFinal){heard(raw);return}
+    lastCmd=now;heard(raw);begin(bookFrom(raw));return}
+  if(w.some(x=>/^(تم|تمام|خلاص|انتهيت|انتهينا|خلصت|وقف)$/.test(x))){lastCmd=now;heard('تم');finish();return}
+  if(/بعده|التالي|التاليه|صور|كمل|التاني/.test(t)){lastCmd=now;heard('اللي بعده');capture('voice');moved=false}
+}
+window.onNativeSpeech=onSpeech;
+window.onNativeMic=on=>$('micDot').classList.toggle('on',!!on);
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null;
+function startVoice(){
+  if(NA&&NA.startSpeech){if(NA.startSpeech()!==true)toast('اسمح للتطبيق بالميكروفون لتعمل الأوامر الصوتية',3500);else toast('أنا أسمعك: قل «ابدأ بتصوير كتاب …»',3000);return}
+  if(!SR){toast('الأوامر الصوتية غير متاحة هنا؛ استعمل الأزرار');opt.voice=false;$('tVoice').setAttribute('aria-pressed',false);return}
+  if(rec)return;rec=new SR();rec.lang='ar-SA';rec.continuous=true;rec.interimResults=true;
+  rec.onresult=e=>{const r=e.results[e.results.length-1];onSpeech(r[0].transcript,r.isFinal)};
+  rec.onstart=()=>window.onNativeMic(true);
+  rec.onerror=e=>{if(e.error==='not-allowed'){toast('اسمح بالميكروفون لتعمل الأوامر الصوتية');opt.voice=false;$('tVoice').setAttribute('aria-pressed',false);rec=null;window.onNativeMic(false)}};
+  rec.onend=()=>{if(opt.voice&&rec&&$('cam').classList.contains('on')){try{rec.start()}catch(e){}}else{rec=null;window.onNativeMic(false)}};
+  try{rec.start();toast('قل «ابدأ بتصوير كتاب …»، و«تم» للإنهاء',3000)}catch(e){}
+}
+function stopVoice(){if(NA&&NA.stopSpeech){NA.stopSpeech();return}if(rec){const r=rec;rec=null;try{r.stop()}catch(e){}}window.onNativeMic(false)}
+
+/* ===== الإنهاء والحفظ ===== */
+function finish(){
+  if(!active&&!pages.length){toast('لم يبدأ التصوير بعد. قل «ابدأ بتصوير كتاب …» أو اضغط ابدأ');return}
+  active=false;clearInterval(loopT);stopVoice();
+  $('revTitle').textContent='📚 '+fileName();$('savedNote').style.display='none';
+  renderGrid();show('review');beep(520,.1);setTimeout(()=>beep(780,.14),120);
+  if(pages.length)setTimeout(saveFolder,400);
+}
+$('doneBtn').onclick=()=>active?finish():begin();
+$('backBtn').onclick=()=>{show('cam');prev=null;clearInterval(loopT);loopT=setInterval(analyse,110);if(opt.voice)startVoice();begin()};
+$('newBtn').onclick=()=>{if(pages.length&&!saved&&!confirmNew())return;clearPages();book='';$('bookName').value='';show('cam');idle();clearInterval(loopT);loopT=setInterval(analyse,110);if(opt.voice)startVoice()};
+let newArmed=0;function confirmNew(){if(Date.now()-newArmed<4000)return true;newArmed=Date.now();toast('الصفحات لم تُحفظ بعد. اضغط «كتاب جديد» مرة أخرى للتأكيد',4000);return false}
+function renderGrid(){const g=$('grid');g.innerHTML='';
+  if(!pages.length){g.innerHTML='<div class="empty">لم تُصوَّر أي صفحة بعد.<br>ارجع إلى الكاميرا واقلب أول صفحتين.</div>';return}
+  pages.forEach((p,i)=>{const d=document.createElement('div');d.className='pg';d.style.animationDelay=Math.min(i*40,600)+'ms';
+    d.innerHTML='<img alt=""><span class="n"></span><button class="x">✕</button>';
+    d.querySelector('img').src=p.url;d.querySelector('.n').textContent=i+1;d.querySelector('.x').setAttribute('aria-label','احذف الصفحة '+(i+1));
+    d.querySelector('.x').onclick=()=>{URL.revokeObjectURL(p.url);pages.splice(i,1);saved=false;rebuildThumbs();renderGrid()};g.appendChild(d)})}
+function busy(on,t){$('busy').classList.toggle('on',on);if(t)$('busyTxt').textContent=t}
+const imgSize=u=>new Promise(r=>{const i=new Image();i.onload=()=>r([i.naturalWidth,i.naturalHeight]);i.src=u});
+const bufOf=b=>b.arrayBuffer();
+async function makePdf(){
+  const{jsPDF}=window.jspdf;let pdf=null;
+  for(let i=0;i<pages.length;i++){busy(true,'جارٍ جمع الصفحة '+(i+1)+' من '+pages.length+'…');
+    const[w,h]=await imgSize(pages[i].url),data=new Uint8Array(await bufOf(pages[i].blob)),o=w>h?'l':'p';
+    if(!pdf)pdf=new jsPDF({orientation:o,unit:'px',format:[w,h],compress:true});else pdf.addPage([w,h],o);
+    pdf.addImage(data,'JPEG',0,0,w,h,undefined,'FAST')}
+  return new Blob([pdf.output('arraybuffer')],{type:'application/pdf'})}
+function b64(u8){let s='';for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(s)}
+async function nativeWrite(folder,name,blob,mime){ // يكتب الملف قطعًا إلى: التنزيلات/الكاميرا المحررة/اسم الكتاب
+  const id=NA.beginFile(folder,name,mime);if(!id)throw new Error('open');
+  const u8=new Uint8Array(await blob.arrayBuffer()),C=384*1024;
+  for(let i=0;i<u8.length;i+=C){if(!NA.appendFile(id,b64(u8.subarray(i,i+C))))throw new Error('write')}
+  return NA.endFile(id)}
+function dl(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+let lastPdf=null;
+async function saveFolder(){
+  if(!pages.length){toast('لا توجد صفحات');return}
+  const folder=fileName();
+  try{
+    lastPdf=await makePdf();
+    if(NA&&NA.beginFile){
+      for(let i=0;i<pages.length;i++){busy(true,'جارٍ حفظ الصفحة '+(i+1)+' من '+pages.length+'…');await nativeWrite(folder,folder+' - '+pad(i+1)+'.jpg',pages[i].blob,'image/jpeg')}
+      busy(true,'جارٍ حفظ ملف PDF…');await nativeWrite(folder,folder+'.pdf',lastPdf,'application/pdf');
+      note('حُفظ المجلد في: التنزيلات ← الكاميرا المحررة ← '+folder+'<br>'+pages.length+' صفحة مرتبة، ومعها ملف «'+folder+'.pdf»');
+    }else{
+      busy(true,'جارٍ حزم المجلد…');const z=new JSZip(),f=z.folder(folder);
+      pages.forEach((p,i)=>f.file(folder+' - '+pad(i+1)+'.jpg',p.blob));f.file(folder+'.pdf',lastPdf);
+      dl(await z.generateAsync({type:'blob'}),folder+'.zip');
+      note('نُزّل مجلد «'+folder+'» مضغوطًا: '+pages.length+' صفحة مرتبة مع ملف PDF');
+    }
+    saved=true;beep(990,.12);toast('حُفظ كتاب «'+folder+'» ✓',3000);
+  }catch(e){toast('تعذّر الحفظ. تأكد من مساحة الهاتف ثم اضغط «احفظ» مرة أخرى',4000)}
+  finally{busy(false)}
+}
+function note(h){const n=$('savedNote');n.innerHTML='';h.split('<br>').forEach((l,i)=>{if(i)n.appendChild(document.createElement('br'));n.appendChild(document.createTextNode(l))});n.style.display='block'}
+$('saveBtn').onclick=saveFolder;
+$('shareBtn').onclick=async()=>{
+  if(!pages.length){toast('لا توجد صفحات');return}
+  try{if(!lastPdf||!saved)lastPdf=await makePdf();busy(false);
+    const name=fileName()+'.pdf';
+    if(NA&&NA.shareLast){busy(true,'جارٍ تجهيز المشاركة…');await nativeWrite('__share',name,lastPdf,'application/pdf');busy(false);NA.shareLast();return}
+    const file=new File([lastPdf],name,{type:'application/pdf'});
+    if(navigator.canShare&&navigator.canShare({files:[file]}))await navigator.share({files:[file],title:fileName()});else dl(lastPdf,name)}
+  catch(e){if(e.name!=='AbortError')toast('تعذّرت المشاركة')}finally{busy(false)}};
+
+/* زر الرجوع في أندرويد */
+window.camBack=()=>{if($('review').classList.contains('on')){$('backBtn').onclick();return 1}
+  if($('cam').classList.contains('on')){if(active){finish();return 1}stopVoice();clearInterval(loopT);show('home');return 1}return 0};
+window.addEventListener('beforeunload',e=>{if(pages.length&&!saved){e.preventDefault();e.returnValue=''}});
+}
+</script>
+</body>
+</html>

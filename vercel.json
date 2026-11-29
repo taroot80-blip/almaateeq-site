@@ -275,6 +275,26 @@
       "source": "/apps/bawsala",
       "destination": "/apps/bawsala/",
       "permanent": false
+    },
+    {
+      "source": "/camera/android",
+      "destination": "https://github.com/taroot80-blip/almaateeq-site/releases/download/camera-latest/camera-muharrira.apk",
+      "permanent": false
+    },
+    {
+      "source": "/camera-apk",
+      "destination": "https://github.com/taroot80-blip/almaateeq-site/releases/download/camera-latest/camera-muharrira.apk",
+      "permanent": false
+    },
+    {
+      "source": "/camera",
+      "destination": "/apps/camera-muharrira/",
+      "permanent": false
+    },
+    {
+      "source": "/apps/camera-muharrira",
+      "destination": "/apps/camera-muharrira/",
+      "permanent": false
     }
   ],
   "headers": [
@@ -356,6 +376,19 @@
         {
           "key": "Cache-Control",
           "value": "no-cache, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/apps/camera-muharrira/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache, must-revalidate"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(self), microphone=(self)"
         }
       ]
     }

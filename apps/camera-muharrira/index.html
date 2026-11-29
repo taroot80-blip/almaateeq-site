@@ -99,7 +99,7 @@ button{cursor:pointer;border:0}
 /* الكاميرا */
 #cam{background:#000}
 .view{position:relative;flex:1;overflow:hidden}
-video{width:100%;height:100%;object-fit:contain;background:#000;display:block}
+video{width:100%;height:100%;object-fit:contain;background:#000;display:block;transition:transform .3s var(--ease-out)}
 .frame{position:absolute;inset:7% 5%;border-radius:14px;pointer-events:none;border:2px solid var(--frame);
   box-shadow:0 0 0 999px rgba(0,0,0,.18);transition:border-color .25s ease}
 .frame .mid{position:absolute;top:8%;bottom:8%;left:50%;border-left:1px dashed var(--frame);display:none}
@@ -137,8 +137,8 @@ video{width:100%;height:100%;object-fit:contain;background:#000;display:block}
 .thumbs img{height:58px;border-radius:8px;border:2px solid var(--pri);flex-shrink:0;animation:thumb .45s var(--ease-out)}
 @keyframes thumb{from{opacity:0;transform:scale(.6) translateY(20px)}to{opacity:1;transform:none}}
 .dock{background:var(--dock);padding:10px 12px max(12px,env(safe-area-inset-bottom));display:grid;gap:10px;border-top:1px solid var(--line);border-radius:20px 20px 0 0;margin-top:-14px;position:relative;z-index:2}
-.toggles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-.toggles .btn{min-height:52px;font-size:13px;padding:2px 4px;flex-direction:column;gap:2px;line-height:1.2;border-radius:14px}
+.toggles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.toggles .btn{min-height:52px;font-size:12px;padding:2px 4px;flex-direction:column;gap:2px;line-height:1.2;border-radius:14px}
 .toggles svg{width:20px;height:20px;stroke:currentColor}
 .row{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center}
 .shutter{width:84px;height:84px;border-radius:50%;background:radial-gradient(circle at 50% 38%,#ffe39a,var(--pri) 62%,var(--priDark));
@@ -152,13 +152,28 @@ video{width:100%;height:100%;object-fit:contain;background:#000;display:block}
 /* المراجعة */
 .grid{flex:1;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;align-content:start;padding:14px}
 .pg{position:relative;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:var(--shadow);animation:pop .4s var(--ease-out) both}
-.pg img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block}
-.pg .n{position:absolute;top:6px;right:6px;background:var(--pri);color:var(--priTxt);font:800 13px Tajawal;border-radius:8px;padding:1px 8px}
+.pg .ph{aspect-ratio:3/4;display:grid;place-items:center;overflow:hidden;background:#111}
+.pg img{width:100%;height:100%;object-fit:contain;display:block;transition:transform .3s var(--ease-out)}
+.pg .r{position:absolute;bottom:4px;left:4px;width:38px;height:38px;border-radius:10px;background:var(--pri);color:var(--priTxt);font-size:20px;font-weight:800}
+.pg .r:active,.pg .x:active,.pg .n:active{transform:scale(.92)}
+.pg .n{position:absolute;bottom:4px;right:4px;min-height:38px;background:var(--head);color:var(--headTxt);font:800 14px Tajawal;border-radius:10px;padding:0 10px;border:1px solid rgba(255,255,255,.35);font-variant-numeric:tabular-nums}
 .pg .x{position:absolute;top:4px;left:4px;width:36px;height:36px;border-radius:10px;background:rgba(239,68,68,.92);color:#fff;font-size:18px}
 .empty{grid-column:1/-1;text-align:center;color:var(--mut);padding:40px 10px;line-height:1.9}
 .saved{margin:0 14px;background:var(--on);border:1px solid var(--onLine);border-radius:14px;padding:10px 14px;line-height:1.7;display:none;font-weight:500}
 .actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px 14px max(14px,env(safe-area-inset-bottom));background:var(--dock);border-top:1px solid var(--line)}
 .actions .wide{grid-column:1/-1;min-height:58px;font-size:19px}
+.actions .btn-sec{min-height:48px;font-size:15px}
+.fields{display:grid;grid-template-columns:2fr 1fr;gap:10px;width:min(460px,100%)}
+.fields .field{width:auto}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:flex-end;justify-content:center;z-index:7}
+.sheet.on{display:flex}
+.sheet .box{width:min(480px,100%);background:var(--card);border:1px solid var(--line);border-radius:22px 22px 0 0;padding:18px 16px max(18px,env(safe-area-inset-bottom));display:grid;gap:12px;animation:up .3s var(--ease-out)}
+[data-skin=basma] .sheet .box{background:#1a120b}
+@keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.sheet h3{margin:0;font:800 19px var(--fTitle),Tajawal;color:var(--acc)}
+.sheet p{margin:0;color:var(--mut);line-height:1.7;font-size:15px}
+.sheet input{min-height:56px;border-radius:14px;border:2px solid var(--acc);background:var(--card);color:var(--txt);font:800 24px Tajawal;text-align:center}
+.sheet .two{display:grid;grid-template-columns:2fr 1fr;gap:10px}
 .toast{position:fixed;top:calc(150px + env(safe-area-inset-top));left:50%;transform:translate(-50%,-14px) scale(.95);opacity:0;z-index:9;
   background:var(--card);border:1px solid var(--pri);color:var(--txt);padding:12px 18px;border-radius:14px;font-weight:700;
   transition:opacity .2s ease,transform .25s var(--ease-out);width:max-content;max-width:90vw;text-align:center;box-shadow:0 8px 26px rgba(0,0,0,.25);pointer-events:none}
@@ -184,15 +199,19 @@ video{width:100%;height:100%;object-fit:contain;background:#000;display:block}
       </div>
       <h2>صوّر كتابك كاملًا بلا لمس</h2>
       <p>ثبّت الهاتف فوق الكتاب، ثم قل أمر البدء باسم الكتاب. تصوّر الكاميرا كل صفحتين حين تثبت الورقة، وعند <b>«تم»</b> أو <b>«خلاص»</b> تُحفظ الصفحات مرتبة في مجلد باسم الكتاب.</p>
-      <div class="say">🎙️ «ابدأ بتصوير كتاب البلاغة»</div>
+      <div class="say">🎙️ «ابدأ بتصوير كتاب البلاغة من صفحة ١٢»</div>
     </div>
     <div class="ways">
       <div class="way"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H2zM22 5h-7a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h8z"/></svg><b>تلقائي</b>عند قلب الصفحة</div>
       <div class="way"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><b>بالسهم</b>أو زر الصوت</div>
       <div class="way"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5"/></svg><b>بالصوت</b>«ابدأ… تم»</div>
     </div>
-    <div class="field"><label for="bookName">اسم الكتاب (اختياري، يؤخذ من أمرك الصوتي)</label>
-      <input id="bookName" placeholder="مثال: البلاغة" autocomplete="off"></div>
+    <div class="fields">
+      <div class="field"><label for="bookName">اسم الكتاب (اختياري)</label>
+        <input id="bookName" placeholder="مثال: البلاغة" autocomplete="off"></div>
+      <div class="field"><label for="startNum">أول صفحة</label>
+        <input id="startNum" type="number" inputmode="numeric" min="1" placeholder="1"></div>
+    </div>
     <button id="startBtn" class="btn btn-pri">افتح الكاميرا</button>
     <div id="camErr" class="err" role="alert"></div>
   </div>
@@ -217,6 +236,7 @@ video{width:100%;height:100%;object-fit:contain;background:#000;display:block}
       <button class="btn btn-sec" id="tAuto" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H2zM22 5h-7a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h8z"/></svg>تلقائي</button>
       <button class="btn btn-sec" id="tVoice" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5"/></svg>الصوت</button>
       <button class="btn btn-sec" id="tSplit" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16" stroke-dasharray="2 2"/></svg>قسّم الصفحتين</button>
+      <button class="btn btn-sec" id="tRot" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"/></svg><span id="rotTxt">تدوير 0°</span></button>
       <button class="btn btn-sec" id="tTorch" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 2h10l-2 6H9zM9 8h6v13H9zM12 12v3"/></svg>الإضاءة</button>
     </div>
     <div class="sens"><span>حساسية القلب</span><input type="range" id="sens" min="1" max="10" value="5" aria-label="حساسية القلب"><span>ثبات <b id="holdTxt">1.0</b> ث</span></div>
@@ -234,11 +254,19 @@ video{width:100%;height:100%;object-fit:contain;background:#000;display:block}
   <div class="grid" id="grid"></div>
   <div class="actions">
     <button class="btn btn-pri wide" id="saveBtn">احفظ مجلد الكتاب مع ملف PDF</button>
+    <button class="btn btn-sec" id="rotAllBtn">⟳ دوّر الكل</button>
+    <button class="btn btn-sec" id="splitAllBtn">✂️ قسّم كل صورة صفحتين</button>
     <button class="btn btn-sec" id="shareBtn">شارك ملف PDF</button>
     <button class="btn btn-sec" id="newBtn">كتاب جديد</button>
   </div>
 </section>
 
+<div class="sheet" id="numSheet" role="dialog" aria-labelledby="numTitle"><div class="box">
+  <h3 id="numTitle">رقم الصفحة في الكتاب</h3>
+  <p id="numHint">اكتب الرقم المطبوع على هذه الصفحة؛ وتُرقَّم الصفحات التي بعدها تباعًا منه.</p>
+  <input id="numInput" type="number" inputmode="numeric" min="1">
+  <div class="two"><button class="btn btn-pri" id="numOk">اعتمد ورقّم ما بعدها</button><button class="btn btn-sec" id="numCancel">إلغاء</button></div>
+</div></div>
 <div class="busy" id="busy"><div><div class="spin"></div><div id="busyTxt">جارٍ الحفظ…</div></div></div>
 <div class="toast" id="toast" role="status"></div>
 <canvas id="small" width="96" height="72" hidden></canvas>
@@ -252,7 +280,11 @@ const NA=window.CamAndroid||null;              // جسر تطبيق أندروي
 const video=$('video'),small=$('small'),sctx=small.getContext('2d',{willReadFrequently:true}),big=$('big');
 const pages=[];
 let stream=null,track=null,wakeLock=null,loopT=null;
-const opt={auto:true,voice:true,split:false,torch:false};
+const opt={auto:true,voice:true,split:false,torch:false,rot:0};
+try{opt.rot=(+localStorage.getItem('rot'))%360||0}catch(e){}
+let nextNum=1;                                    // رقم الصفحة المطبوع التالي في الكتاب
+const digits=s=>String(s).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
+const label=p=>p.nums.join('-');
 let active=false,book='',saved=false;
 let prev=null,lastShot=null,state='',stillSince=0,moved=false,lastCapAt=0,SENS=5,HOLD=1000;
 
@@ -329,37 +361,45 @@ async function capture(src){
   const W=video.videoWidth,H=video.videoHeight,k=Math.min(1,2400/Math.max(W,H)),w=Math.round(W*k),h=Math.round(H*k);
   big.width=w;big.height=h;big.getContext('2d').drawImage(video,0,0,w,h);
   lastShot=grab();
-  const blobs=[];
-  if(opt.split){const half=Math.round(w/2),cv=document.createElement('canvas'),x=cv.getContext('2d');cv.width=half;cv.height=h;
-    x.drawImage(big,half,0,w-half,h,0,0,w-half,h);blobs.push(await toBlob(cv));      // اليمنى أولًا
-    x.clearRect(0,0,half,h);x.drawImage(big,0,0,half,h,0,0,half,h);blobs.push(await toBlob(cv));
-  }else blobs.push(await toBlob(big));
-  for(const b of blobs){const url=URL.createObjectURL(b);pages.push({blob:b,url});addThumb(url)}
+  const src2=opt.rot?rotated(big,opt.rot):big;
+  const n=nextNum;
+  if(opt.split){for(const [cv,num] of halves(src2).map((c,i)=>[c,n+i])){const b=await toBlob(cv);pushPage(b,[num],true)}nextNum=n+2}
+  else{pushPage(await toBlob(src2),[n,n+1],false);nextNum=n+2}
   saved=false;
   const f=$('flash');f.classList.remove('go');void f.offsetWidth;f.classList.add('go');
   beep(1040,.08);navigator.vibrate&&navigator.vibrate(60);
   const cn=$('count');cn.firstChild.nodeValue=pages.length;cn.classList.remove('bump');void cn.offsetWidth;cn.classList.add('bump');
   setStatus('ready',src==='auto'?'صُوِّرت ✓ اقلب الصفحتين':'صُوِّرت ✓');
 }
+function pushPage(b,nums,half){const url=URL.createObjectURL(b);pages.push({blob:b,url,rot:0,nums,half});addThumb(url)}
+function rotated(src,deg){const c=document.createElement('canvas'),q=deg===90||deg===270;c.width=q?src.height:src.width;c.height=q?src.width:src.height;
+  const x=c.getContext('2d');x.translate(c.width/2,c.height/2);x.rotate(deg*Math.PI/180);x.drawImage(src,-src.width/2,-src.height/2);return c}
+function halves(src){ // الكتاب العربي: الصفحة اليمنى أولًا
+  const w=src.width,h=src.height,half=Math.round(w/2),r=document.createElement('canvas'),l=document.createElement('canvas');
+  r.width=w-half;r.height=h;r.getContext('2d').drawImage(src,half,0,w-half,h,0,0,w-half,h);
+  l.width=half;l.height=h;l.getContext('2d').drawImage(src,0,0,half,h,0,0,half,h);return[r,l]}
+const loadImg=b=>new Promise((res,rej)=>{const u=URL.createObjectURL(b),i=new Image();i.onload=()=>{URL.revokeObjectURL(u);res(i)};i.onerror=rej;i.src=u});
+async function finalBlob(p){if(!p.rot)return p.blob;const i=await loadImg(p.blob);return toBlob(rotated(i,p.rot))}
 function addThumb(url){const i=new Image();i.src=url;i.alt='';$('thumbs').prepend(i)}
 function rebuildThumbs(){$('thumbs').innerHTML='';pages.forEach(p=>addThumb(p.url));$('count').firstChild.nodeValue=pages.length}
 function clearPages(){pages.splice(0).forEach(p=>URL.revokeObjectURL(p.url));rebuildThumbs();lastShot=null;saved=false}
 
 function idle(){active=false;setStatus('paused','قل: ابدأ بتصوير كتاب …');$('doneBtn').textContent='ابدأ ▶';$('bookTag').textContent=book?'📚 '+book:''}
-function begin(name){
+function begin(name,start){
   if(name&&name!==book&&pages.length)clearPages();
   if(name)book=name;else if(!book)book=$('bookName').value.trim();
+  if(typeof start==='number')nextNum=start;else if(!pages.length)nextNum=+digits($('startNum').value)||1;
   active=true;lastShot=null;prev=null;moved=true;stillSince=performance.now();
   $('bookTag').textContent='📚 '+(book||'كتاب بلا اسم');$('doneBtn').textContent='تم ✓';
   setStatus('ready','بدأ التصوير… ثبّت أول صفحتين');
   beep(660,.1);setTimeout(()=>beep(990,.12),130);
-  toast('بدأ تصوير «'+(book||'الكتاب')+'». اقلب الصفحات، وقل «تم» عند الانتهاء',3200);
+  toast('بدأ تصوير «'+(book||'الكتاب')+'» من صفحة '+nextNum+'. اقلب الصفحات، وقل «تم» عند الانتهاء',3400);
 }
 function shutter(){if(!$('cam').classList.contains('on'))return;if(!active){begin();return}capture('btn');moved=false}
 window.nativeShutter=shutter;           // زر الصوت في الهاتف (من تطبيق أندرويد)
 $('shot').onclick=shutter;
 $('undoBtn').onclick=()=>{if(!pages.length){toast('لا توجد صور بعد');return}
-  const n=opt.split?2:1;for(let i=0;i<n&&pages.length;i++)URL.revokeObjectURL(pages.pop().url);
+  const n=opt.split?2:1;for(let i=0;i<n&&pages.length;i++){const p=pages.pop();nextNum=p.nums[0];URL.revokeObjectURL(p.url)}
   rebuildThumbs();lastShot=null;toast('حُذفت آخر صورة، صوّرها من جديد')};
 document.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight',' ','Enter','AudioVolumeUp','AudioVolumeDown'].includes(e.key)&&$('cam').classList.contains('on')){e.preventDefault();shutter()}});
 
@@ -369,6 +409,12 @@ bind('tAuto','auto',v=>toast(v?'التصوير التلقائي يعمل':'ال�
 bind('tVoice','voice',v=>v?startVoice():stopVoice());
 bind('tSplit','split',v=>{document.body.classList.toggle('split',v);toast(v?'كل صورة تُقسم صفحتين: اليمنى ثم اليسرى':'كل صورة تحفظ الصفحتين معًا')});
 bind('tTorch','torch',async v=>{try{await track.applyConstraints({advanced:[{torch:v}]})}catch(e){opt.torch=false;$('tTorch').setAttribute('aria-pressed',false);toast('هذا الهاتف لا يتيح الإضاءة هنا')}});
+function paintRot(){$('rotTxt').textContent='تدوير '+opt.rot+'°';$('tRot').setAttribute('aria-pressed',opt.rot!==0);
+  const v=$('video'),q=opt.rot%180!==0,r=v.parentNode.getBoundingClientRect(),k=q?Math.min(r.width,r.height)/Math.max(r.width,r.height):1;
+  v.style.transform=opt.rot?'rotate('+opt.rot+'deg) scale('+k.toFixed(3)+')':''}
+$('tRot').onclick=()=>{opt.rot=(opt.rot+90)%360;try{localStorage.setItem('rot',opt.rot)}catch(e){}paintRot();
+  toast(opt.rot?'تُدار كل صورة '+opt.rot+'° قبل حفظها':'بلا تدوير')};
+window.addEventListener('resize',paintRot);setTimeout(paintRot,0);
 $('sens').oninput=()=>{SENS=+$('sens').value;HOLD=Math.round(1600-SENS*110);$('holdTxt').textContent=(HOLD/1000).toFixed(1)};$('sens').oninput();
 
 /* ===== الأوامر الصوتية ===== */
@@ -376,7 +422,7 @@ const norm=s=>s.replace(/[ً-ْ]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'
 function heard(t){const h=$('heard');h.textContent='🎙️ '+t;h.classList.add('show');clearTimeout(h._t);h._t=setTimeout(()=>h.classList.remove('show'),1800)}
 function bookFrom(raw){ // «ابدأ بتصوير كتاب اللغة العربية» ← اللغة العربية ؛ «صور كتاب البلاغة ابدأ» ← البلاغة
   const drop=/^(و?ابدأ|و?ابدا|ابدئي|ابدئ|بدأ|بدا|يلا|بتصوير|تصوير|صور|صوّر|صوري|لي|الآن|الان|من|فضلك|لو|سمحت|كتاب|الكتاب|بكتاب|في|مادة|ماده)$/;
-  let s=raw.replace(/[.،,!؟?]/g,' ');const k=s.search(/(?:^|\s)ب?(?:ال)?كتاب\s/);
+  let s=digits(raw).replace(/(?:من\s+)?(?:ال)?(?:صفح[ةه]|رقم)\s*\d+/g,' ').replace(/[.،,!؟?]/g,' ');const k=s.search(/(?:^|\s)ب?(?:ال)?كتاب\s/);
   if(k>=0)s=s.slice(k).replace(/^\s*ب?(?:ال)?كتاب\s+/,'');
   return s.split(/\s+/).filter(x=>x&&!drop.test(x)).join(' ').trim()}
 let lastCmd=0;
@@ -386,7 +432,9 @@ function onSpeech(raw,isFinal){
   if(!$('cam').classList.contains('on'))return;
   if(!active){if(!w.some(x=>/^(و?ابدا|ابدئ|بدا|يلا)$/.test(x)))return;
     if(!isFinal){heard(raw);return}
-    lastCmd=now;heard(raw);begin(bookFrom(raw));return}
+    lastCmd=now;heard(raw);const m=digits(raw).match(/(?:صفح[ةه]|رقم)\s*(\d+)/);begin(bookFrom(raw),m?+m[1]:undefined);return}
+  const pm=digits(t).match(/(?:صفحه|رقم)\s*(\d+)/);
+  if(pm){lastCmd=now;nextNum=+pm[1];heard('الصفحة التالية '+nextNum);toast('الصورة التالية تبدأ من صفحة '+nextNum);return}
   if(w.some(x=>/^(تم|تمام|خلاص|انتهيت|انتهينا|خلصت|وقف)$/.test(x))){lastCmd=now;heard('تم');finish();return}
   if(/بعده|التالي|التاليه|صور|كمل|التاني/.test(t)){lastCmd=now;heard('اللي بعده');capture('voice');moved=false}
 }
@@ -417,20 +465,47 @@ $('doneBtn').onclick=()=>active?finish():begin();
 $('backBtn').onclick=()=>{show('cam');prev=null;clearInterval(loopT);loopT=setInterval(analyse,110);if(opt.voice)startVoice();begin()};
 $('newBtn').onclick=()=>{if(pages.length&&!saved&&!confirmNew())return;clearPages();book='';$('bookName').value='';show('cam');idle();clearInterval(loopT);loopT=setInterval(analyse,110);if(opt.voice)startVoice()};
 let newArmed=0;function confirmNew(){if(Date.now()-newArmed<4000)return true;newArmed=Date.now();toast('الصفحات لم تُحفظ بعد. اضغط «كتاب جديد» مرة أخرى للتأكيد',4000);return false}
-function renderGrid(){const g=$('grid');g.innerHTML='';
+function renderGrid(){const g=$('grid');g.innerHTML='';if(!saved)$('savedNote').style.display='none';
   if(!pages.length){g.innerHTML='<div class="empty">لم تُصوَّر أي صفحة بعد.<br>ارجع إلى الكاميرا واقلب أول صفحتين.</div>';return}
   pages.forEach((p,i)=>{const d=document.createElement('div');d.className='pg';d.style.animationDelay=Math.min(i*40,600)+'ms';
-    d.innerHTML='<img alt=""><span class="n"></span><button class="x">✕</button>';
-    d.querySelector('img').src=p.url;d.querySelector('.n').textContent=i+1;d.querySelector('.x').setAttribute('aria-label','احذف الصفحة '+(i+1));
-    d.querySelector('.x').onclick=()=>{URL.revokeObjectURL(p.url);pages.splice(i,1);saved=false;rebuildThumbs();renderGrid()};g.appendChild(d)})}
+    d.innerHTML='<div class="ph"><img alt=""></div><button class="n"></button><button class="x">✕</button><button class="r" aria-label="دوّر">⟳</button>';
+    const img=d.querySelector('img');img.src=p.url;tilt(img,p.rot);
+    const nb=d.querySelector('.n');nb.textContent='ص '+label(p);nb.setAttribute('aria-label','عدّل رقم الصفحة '+label(p));nb.onclick=()=>askNum(i);
+    d.querySelector('.x').setAttribute('aria-label','احذف الصفحة '+label(p));
+    d.querySelector('.x').onclick=()=>{URL.revokeObjectURL(p.url);pages.splice(i,1);saved=false;rebuildThumbs();renderGrid()};
+    d.querySelector('.r').onclick=()=>{p.rot=(p.rot+90)%360;saved=false;tilt(img,p.rot)};g.appendChild(d)})}
+function tilt(img,rot){img.style.transform=rot?'rotate('+rot+'deg)'+(rot%180?' scale(.75)':''):''}
+/* الترقيم على أرقام الكتاب المطبوعة: تعديل رقم صفحة يعيد ترقيم ما بعدها تباعًا، فتُثبت القفزات حيث وقعت */
+let numAt=-1;
+function askNum(i){numAt=i;$('numInput').value=pages[i].nums[0];$('numHint').textContent=pages[i].nums.length>1?'هذه صورة لصفحتين. اكتب رقم الصفحة اليمنى، وتُرقَّم ما بعدها تباعًا منه.':'اكتب الرقم المطبوع على هذه الصفحة، وتُرقَّم ما بعدها تباعًا منه.';
+  $('numSheet').classList.add('on');setTimeout(()=>$('numInput').select(),50)}
+function renumberFrom(i,n){for(let j=i;j<pages.length;j++){const c=pages[j].nums.length;pages[j].nums=c>1?[n,n+1]:[n];n+=c}nextNum=n;saved=false}
+$('numOk').onclick=()=>{const n=+digits($('numInput').value);if(!n||n<1){toast('اكتب رقمًا صحيحًا');return}
+  renumberFrom(numAt,n);$('numSheet').classList.remove('on');renderGrid();toast('رُقّمت الصفحات من '+n+' فما بعد')};
+$('numCancel').onclick=()=>$('numSheet').classList.remove('on');
+$('numSheet').onclick=e=>{if(e.target.id==='numSheet')$('numSheet').classList.remove('on')};
+$('rotAllBtn').onclick=()=>{if(!pages.length)return;pages.forEach(p=>p.rot=(p.rot+90)%360);saved=false;renderGrid();toast('دُوّرت كل الصفحات 90°')};
+$('splitAllBtn').onclick=async()=>{
+  const todo=pages.filter(p=>!p.half).length;if(!todo){toast('كل الصور مقسّمة صفحاتٍ مفردة');return}
+  busy(true,'جارٍ تقسيم الصور…');
+  try{const out=[];
+    for(const p of pages){if(p.half){out.push(p);continue}
+      const i=await loadImg(await finalBlob(p)),[r,l]=halves(i),a=p.nums[0],b=p.nums[1]??a+1;
+      for(const [cv,num] of [[r,a],[l,b]]){const bl=await toBlob(cv);out.push({blob:bl,url:URL.createObjectURL(bl),rot:0,nums:[num],half:true})}
+      URL.revokeObjectURL(p.url)}
+    pages.splice(0,pages.length,...out);saved=false;rebuildThumbs();renderGrid();toast('قُسّمت '+todo+' صورة: الصفحة اليمنى ثم اليسرى')}
+  finally{busy(false)}};
 function busy(on,t){$('busy').classList.toggle('on',on);if(t)$('busyTxt').textContent=t}
 const imgSize=u=>new Promise(r=>{const i=new Image();i.onload=()=>r([i.naturalWidth,i.naturalHeight]);i.src=u});
 const bufOf=b=>b.arrayBuffer();
 async function makePdf(){
   const{jsPDF}=window.jspdf;let pdf=null;
+  // أرقام صفحات الملف = أرقام الكتاب المطبوعة (تظهر في قارئ PDF وتحفظ القفزات)
+  const labels=pages.map(label);
+  const hook=function(){this.internal.write('/PageLabels << /Nums ['+labels.map((l,i)=>i+' << /P ('+l+') >>').join(' ')+'] >>')};
   for(let i=0;i<pages.length;i++){busy(true,'جارٍ جمع الصفحة '+(i+1)+' من '+pages.length+'…');
-    const[w,h]=await imgSize(pages[i].url),data=new Uint8Array(await bufOf(pages[i].blob)),o=w>h?'l':'p';
-    if(!pdf)pdf=new jsPDF({orientation:o,unit:'px',format:[w,h],compress:true});else pdf.addPage([w,h],o);
+    const fb=await finalBlob(pages[i]),im=await loadImg(fb),w=im.naturalWidth,h=im.naturalHeight,data=new Uint8Array(await bufOf(fb)),o=w>h?'l':'p';
+    if(!pdf){pdf=new jsPDF({orientation:o,unit:'px',format:[w,h],compress:true});pdf.internal.events.subscribe('putCatalog',hook)}else pdf.addPage([w,h],o);
     pdf.addImage(data,'JPEG',0,0,w,h,undefined,'FAST')}
   return new Blob([pdf.output('arraybuffer')],{type:'application/pdf'})}
 function b64(u8){let s='';for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(s)}
@@ -441,18 +516,19 @@ async function nativeWrite(folder,name,blob,mime){ // يكتب الملف قطع
   return NA.endFile(id)}
 function dl(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
 let lastPdf=null;
+const pageName=(folder,i)=>folder+' - '+pad(i+1)+' - ص '+pages[i].nums.map(pad).join('-')+'.jpg';
 async function saveFolder(){
   if(!pages.length){toast('لا توجد صفحات');return}
   const folder=fileName();
   try{
     lastPdf=await makePdf();
     if(NA&&NA.beginFile){
-      for(let i=0;i<pages.length;i++){busy(true,'جارٍ حفظ الصفحة '+(i+1)+' من '+pages.length+'…');await nativeWrite(folder,folder+' - '+pad(i+1)+'.jpg',pages[i].blob,'image/jpeg')}
+      for(let i=0;i<pages.length;i++){busy(true,'جارٍ حفظ الصفحة '+(i+1)+' من '+pages.length+'…');await nativeWrite(folder,pageName(folder,i),await finalBlob(pages[i]),'image/jpeg')}
       busy(true,'جارٍ حفظ ملف PDF…');await nativeWrite(folder,folder+'.pdf',lastPdf,'application/pdf');
       note('حُفظ المجلد في: التنزيلات ← الكاميرا المحررة ← '+folder+'<br>'+pages.length+' صفحة مرتبة، ومعها ملف «'+folder+'.pdf»');
     }else{
       busy(true,'جارٍ حزم المجلد…');const z=new JSZip(),f=z.folder(folder);
-      pages.forEach((p,i)=>f.file(folder+' - '+pad(i+1)+'.jpg',p.blob));f.file(folder+'.pdf',lastPdf);
+      for(let i=0;i<pages.length;i++)f.file(pageName(folder,i),await finalBlob(pages[i]));f.file(folder+'.pdf',lastPdf);
       dl(await z.generateAsync({type:'blob'}),folder+'.zip');
       note('نُزّل مجلد «'+folder+'» مضغوطًا: '+pages.length+' صفحة مرتبة مع ملف PDF');
     }

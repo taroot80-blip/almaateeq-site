@@ -174,6 +174,23 @@ video{width:100%;height:100%;object-fit:contain;background:#000;display:block;tr
 .sheet p{margin:0;color:var(--mut);line-height:1.7;font-size:15px}
 .sheet input{min-height:56px;border-radius:14px;border:2px solid var(--acc);background:var(--card);color:var(--txt);font:800 24px Tajawal;text-align:center}
 .sheet .two{display:grid;grid-template-columns:2fr 1fr;gap:10px}
+.opts{margin:10px 14px 0;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 12px;display:grid;gap:8px;box-shadow:var(--shadow)}
+.opt{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.opt>b{font-size:14px;color:var(--mut);min-width:52px}
+.chip{min-height:40px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--sec);color:var(--secTxt);font:700 14px var(--fBody),Tajawal;transition:transform .12s var(--ease-out)}
+.chip:active{transform:scale(.94)}
+.chip[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
+[data-skin=basma] .chip[aria-pressed=true]{color:#1a120b}
+.chip.info{background:transparent;color:var(--acc);border-style:dashed}
+.m-gray .pg img{filter:grayscale(1)}
+.m-bw .pg img{filter:grayscale(1) contrast(4) brightness(1.15)}
+.guide .box{max-height:88dvh;overflow:auto}
+.guide table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+.guide th,.guide td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:center}
+.guide th:first-child,.guide td:first-child{text-align:start}
+.guide td.best{color:var(--ok);font-weight:800}
+.guide ul{margin:0;padding-inline-start:18px;color:var(--mut);line-height:1.8;font-size:14px}
+.guide .src{font-size:13px;color:var(--mut)}
 .toast{position:fixed;top:calc(150px + env(safe-area-inset-top));left:50%;transform:translate(-50%,-14px) scale(.95);opacity:0;z-index:9;
   background:var(--card);border:1px solid var(--pri);color:var(--txt);padding:12px 18px;border-radius:14px;font-weight:700;
   transition:opacity .2s ease,transform .25s var(--ease-out);width:max-content;max-width:90vw;text-align:center;box-shadow:0 8px 26px rgba(0,0,0,.25);pointer-events:none}
@@ -214,6 +231,7 @@ video{width:100%;height:100%;object-fit:contain;background:#000;display:block;tr
     </div>
     <button id="startBtn" class="btn btn-pri">افتح الكاميرا</button>
     <div id="camErr" class="err" role="alert"></div>
+    <button class="btn btn-sec" data-guide style="width:min(460px,100%)">ⓘ دليل الصيغ والأحجام</button>
   </div>
 </section>
 
@@ -250,6 +268,13 @@ video{width:100%;height:100%;object-fit:contain;background:#000;display:block;tr
 
 <section id="review" class="screen">
   <header class="bar"><h1 id="revTitle">صفحات الكتاب</h1><button class="btn btn-sec" id="backBtn">→ أكمل التصوير</button></header>
+  <div class="opts" id="opts">
+    <div class="opt" role="group" aria-label="الألوان"><b>الألوان</b>
+      <button class="chip" data-color="gray">رمادي (للأمان)</button><button class="chip" data-color="bw">أبيض وأسود خالص</button><button class="chip" data-color="color">ألوان طبيعية</button></div>
+    <div class="opt" role="group" aria-label="الصيغ"><b>الصيغ</b>
+      <button class="chip" data-fmt="pdf">PDF</button><button class="chip" data-fmt="jpg">JPG</button><button class="chip" data-fmt="jpeg">JPEG</button><button class="chip" data-fmt="png">PNG</button>
+      <button class="chip info" data-guide>ⓘ دليل الصيغ والأحجام</button></div>
+  </div>
   <div class="saved" id="savedNote"></div>
   <div class="grid" id="grid"></div>
   <div class="actions">
@@ -267,11 +292,27 @@ video{width:100%;height:100%;object-fit:contain;background:#000;display:block;tr
   <input id="numInput" type="number" inputmode="numeric" min="1">
   <div class="two"><button class="btn btn-pri" id="numOk">اعتمد ورقّم ما بعدها</button><button class="btn btn-sec" id="numCancel">إلغاء</button></div>
 </div></div>
+<div class="sheet guide" id="guide" role="dialog" aria-labelledby="gTitle"><div class="box">
+  <h3 id="gTitle">دليل الصيغ: حجم كتاب من 100 صفحة</h3>
+  <table><thead><tr><th>الألوان</th><th>PDF</th><th>JPG / JPEG</th><th>PNG</th></tr></thead><tbody id="gBody"></tbody></table>
+  <p class="src" id="gSrc"></p>
+  <button class="btn btn-pri" id="gMeasure">قِس على صفحاتي المصوّرة</button>
+  <ul>
+    <li><b>رمادي (للأمان):</b> يحفظ الحروف والتشكيل والظلال والرسوم، بحجم معتدل. الأنسب لأغلب الكتب.</li>
+    <li><b>أبيض وأسود خالص:</b> أصغر حجم بكثير للنصوص. في PDF يُضغط بصيغة CCITT G4 التي تُحفظ بها الكتب الممسوحة. يحتاج إضاءة متساوية، وإلا اسودّت الزوايا أو بهت التشكيل الرقيق.</li>
+    <li><b>ألوان طبيعية:</b> للأغلفة والصور والكتب الملونة، وهو الأكبر حجمًا.</li>
+    <li><b>PDF:</b> الكتاب كله في ملف واحد، وأرقام صفحاته أرقام الكتاب.</li>
+    <li><b>JPG وJPEG:</b> صيغة واحدة باسمين؛ يختلف امتداد الملف فقط.</li>
+    <li><b>PNG:</b> بلا فقد في الجودة؛ صغير جدًا مع الأبيض والأسود، وكبير مع الألوان.</li>
+    <li><b>JBIG2:</b> غير متاح داخل الهاتف لعدم وجود مرمّز له يعمل في التطبيق، والفرق بينه وبين G4 في النصوص صغير.</li>
+  </ul>
+  <button class="btn btn-sec" id="gClose">إغلاق</button>
+</div></div>
 <div class="busy" id="busy"><div><div class="spin"></div><div id="busyTxt">جارٍ الحفظ…</div></div></div>
 <div class="toast" id="toast" role="status"></div>
 <canvas id="small" width="96" height="72" hidden></canvas>
 <canvas id="big" hidden></canvas>
-<script src="lib/jspdf.umd.min.js"></script>
+<script src="lib/encoders.js"></script>
 <script src="lib/jszip.min.js"></script>
 <script>
 {
@@ -282,7 +323,9 @@ const pages=[];
 let stream=null,track=null,wakeLock=null,loopT=null;
 const opt={auto:true,voice:true,split:false,torch:false,rot:0};
 try{opt.rot=(+localStorage.getItem('rot'))%360||0}catch(e){}
-let nextNum=1;                                    // رقم الصفحة المطبوع التالي في الكتاب
+let nextNum=1;
+const save={color:'gray',fmts:{pdf:true,jpg:true,jpeg:false,png:false}};
+try{const o=JSON.parse(localStorage.getItem('save')||'null');if(o&&o.color&&o.fmts)Object.assign(save,o)}catch(e){}                                    // رقم الصفحة المطبوع التالي في الكتاب
 const digits=s=>String(s).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
 const label=p=>p.nums.join('-');
 let active=false,book='',saved=false;
@@ -497,17 +540,46 @@ $('splitAllBtn').onclick=async()=>{
   finally{busy(false)}};
 function busy(on,t){$('busy').classList.toggle('on',on);if(t)$('busyTxt').textContent=t}
 const imgSize=u=>new Promise(r=>{const i=new Image();i.onload=()=>r([i.naturalWidth,i.naturalHeight]);i.src=u});
-const bufOf=b=>b.arrayBuffer();
-async function makePdf(){
-  const{jsPDF}=window.jspdf;let pdf=null;
-  // أرقام صفحات الملف = أرقام الكتاب المطبوعة (تظهر في قارئ PDF وتحفظ القفزات)
-  const labels=pages.map(label);
-  const hook=function(){this.internal.write('/PageLabels << /Nums ['+labels.map((l,i)=>i+' << /P ('+l+') >>').join(' ')+'] >>')};
-  for(let i=0;i<pages.length;i++){busy(true,'جارٍ جمع الصفحة '+(i+1)+' من '+pages.length+'…');
-    const fb=await finalBlob(pages[i]),im=await loadImg(fb),w=im.naturalWidth,h=im.naturalHeight,data=new Uint8Array(await bufOf(fb)),o=w>h?'l':'p';
-    if(!pdf){pdf=new jsPDF({orientation:o,unit:'px',format:[w,h],compress:true});pdf.internal.events.subscribe('putCatalog',hook)}else pdf.addPage([w,h],o);
-    pdf.addImage(data,'JPEG',0,0,w,h,undefined,'FAST')}
-  return new Blob([pdf.output('arraybuffer')],{type:'application/pdf'})}
+/* ===== تجهيز الصفحة حسب اختيار الألوان ===== */
+async function pageCanvas(p){const i=await loadImg(p.blob);if(p.rot)return rotated(i,p.rot);const c=document.createElement('canvas');c.width=i.naturalWidth;c.height=i.naturalHeight;c.getContext('2d').drawImage(i,0,0);return c}
+function grayOf(cv){const w=cv.width,h=cv.height,d=cv.getContext('2d').getImageData(0,0,w,h).data,g=new Uint8Array(w*h);
+  for(let i=0,j=0;j<g.length;i+=4,j++)g[j]=(d[i]*77+d[i+1]*150+d[i+2]*29)>>8;return g}
+function bwOf(g,w,h){ // عتبة متكيّفة: تقارن كل نقطة بمتوسط ما حولها، فلا تسودّ الزوايا المظللة
+  const W=w+1,I=new Uint32Array(W*(h+1));
+  for(let y=0;y<h;y++){let row=0;for(let x=0;x<w;x++){row+=g[y*w+x];I[(y+1)*W+x+1]=I[y*W+x+1]+row}}
+  const r=Math.max(8,Math.round(Math.min(w,h)/40)),out=new Uint8Array(w*h);
+  for(let y=0;y<h;y++){const y0=Math.max(0,y-r),y1=Math.min(h,y+r+1);
+    for(let x=0;x<w;x++){const x0=Math.max(0,x-r),x1=Math.min(w,x+r+1),cnt=(x1-x0)*(y1-y0),sum=I[y1*W+x1]-I[y0*W+x1]-I[y1*W+x0]+I[y0*W+x0];
+      out[y*w+x]=g[y*w+x]*cnt*100<sum*86?1:0}}
+  return out}
+function canvasOf(px,w,h,bw){const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d'),im=x.createImageData(w,h),d=im.data;
+  for(let i=0,j=0;i<px.length;i++,j+=4){const v=bw?(px[i]?0:255):px[i];d[j]=d[j+1]=d[j+2]=v;d[j+3]=255}x.putImageData(im,0,0);return c}
+const jpeg=(cv,q)=>new Promise(r=>cv.toBlob(r,'image/jpeg',q));
+const pngC=cv=>new Promise(r=>cv.toBlob(r,'image/png'));
+/* يعيد ملفات الصفحة بالصيغ المطلوبة، وعنصر PDF لها */
+async function renderPage(p,mode,want){
+  const cv=await pageCanvas(p),w=cv.width,h=cv.height,out={w,h};
+  if(mode==='color'){
+    if(want.jpg||want.pdf)out.jpg=await jpeg(cv,.78);
+    if(want.png)out.png=await pngC(cv);
+    if(want.pdf)out.pdf={w,h,jpeg:out.jpg};
+  }else{
+    const g=grayOf(cv);
+    if(mode==='gray'){
+      if(want.jpg||want.pdf)out.jpg=await jpeg(canvasOf(g,w,h,false),.62);
+      if(want.png)out.png=await pngGray(g,w,h,8);
+      if(want.pdf)out.pdf={w,h,jpeg:out.jpg};
+    }else{
+      const b=bwOf(g,w,h);
+      if(want.jpg)out.jpg=await jpeg(canvasOf(b,w,h,true),.7);
+      if(want.png)out.png=await pngGray(b,w,h,1);
+      if(want.pdf)out.pdf={w,h,g4:G4(b,w,h)};
+    }
+  }
+  return out}
+async function makePdf(mode){const items=[];
+  for(let i=0;i<pages.length;i++){busy(true,'جارٍ جمع الصفحة '+(i+1)+' من '+pages.length+'…');items.push((await renderPage(pages[i],mode,{pdf:true})).pdf)}
+  return buildPdf(items,pages.map(label))}
 function b64(u8){let s='';for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(s)}
 async function nativeWrite(folder,name,blob,mime){ // يكتب الملف قطعًا إلى: التنزيلات/الكاميرا المحررة/اسم الكتاب
   const id=NA.beginFile(folder,name,mime);if(!id)throw new Error('open');
@@ -516,31 +588,64 @@ async function nativeWrite(folder,name,blob,mime){ // يكتب الملف قطع
   return NA.endFile(id)}
 function dl(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
 let lastPdf=null;
-const pageName=(folder,i)=>folder+' - '+pad(i+1)+' - ص '+pages[i].nums.map(pad).join('-')+'.jpg';
+const pageName=(folder,i,ext)=>folder+' - '+pad(i+1)+' - ص '+pages[i].nums.map(pad).join('-')+'.'+ext;
+const MIME={jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png'};
+const kb=n=>n>=1048576?(n/1048576).toFixed(1)+' م.ب':Math.max(1,Math.round(n/1024))+' ك.ب';
 async function saveFolder(){
   if(!pages.length){toast('لا توجد صفحات');return}
-  const folder=fileName();
+  const F=save.fmts,mode=save.color,imgs=['jpg','jpeg','png'].filter(k=>F[k]);
+  if(!F.pdf&&!imgs.length){toast('اختر صيغة واحدة على الأقل');return}
+  const folder=fileName(),items=[],z=NA&&NA.beginFile?null:new JSZip(),zf=z&&z.folder(folder);let bytes=0;
   try{
-    lastPdf=await makePdf();
-    if(NA&&NA.beginFile){
-      for(let i=0;i<pages.length;i++){busy(true,'جارٍ حفظ الصفحة '+(i+1)+' من '+pages.length+'…');await nativeWrite(folder,pageName(folder,i),await finalBlob(pages[i]),'image/jpeg')}
-      busy(true,'جارٍ حفظ ملف PDF…');await nativeWrite(folder,folder+'.pdf',lastPdf,'application/pdf');
-      note('حُفظ المجلد في: التنزيلات ← الكاميرا المحررة ← '+folder+'<br>'+pages.length+' صفحة مرتبة، ومعها ملف «'+folder+'.pdf»');
-    }else{
-      busy(true,'جارٍ حزم المجلد…');const z=new JSZip(),f=z.folder(folder);
-      for(let i=0;i<pages.length;i++)f.file(pageName(folder,i),await finalBlob(pages[i]));f.file(folder+'.pdf',lastPdf);
-      dl(await z.generateAsync({type:'blob'}),folder+'.zip');
-      note('نُزّل مجلد «'+folder+'» مضغوطًا: '+pages.length+' صفحة مرتبة مع ملف PDF');
-    }
+    for(let i=0;i<pages.length;i++){busy(true,'جارٍ حفظ الصفحة '+(i+1)+' من '+pages.length+'…');
+      const r=await renderPage(pages[i],mode,{pdf:F.pdf,jpg:F.jpg||F.jpeg,png:F.png});
+      for(const k of imgs){const bl=k==='png'?r.png:r.jpg;bytes+=bl.size;
+        if(z)zf.file(pageName(folder,i,k),bl);else await nativeWrite(folder,pageName(folder,i,k),bl,MIME[k])}
+      if(F.pdf)items.push(r.pdf)}
+    if(F.pdf){busy(true,'جارٍ حفظ ملف PDF…');lastPdf=buildPdf(items,pages.map(label));lastPdfMode=mode;bytes+=lastPdf.size;
+      if(z)zf.file(folder+'.pdf',lastPdf);else await nativeWrite(folder,folder+'.pdf',lastPdf,'application/pdf')}
+    const what=[F.pdf?'ملف PDF':'',imgs.length?pages.length+' صور بصيغة '+imgs.map(x=>x.toUpperCase()).join(' و'):''].filter(Boolean).join(' و');
+    const per=bytes/pages.reduce((a,p)=>a+p.nums.length,0);
+    if(z){busy(true,'جارٍ حزم المجلد…');dl(await z.generateAsync({type:'blob'}),folder+'.zip');note('نُزّل مجلد «'+folder+'»: '+what+' ('+kb(bytes)+')<br>بهذه الإعدادات: نحو '+kb(per*100)+' لكل 100 صفحة')}
+    else note('حُفظ في: التنزيلات ← الكاميرا المحررة ← '+folder+'<br>'+what+' — الحجم '+kb(bytes)+'، أي نحو '+kb(per*100)+' لكل 100 صفحة');
     saved=true;beep(990,.12);toast('حُفظ كتاب «'+folder+'» ✓',3000);
   }catch(e){toast('تعذّر الحفظ. تأكد من مساحة الهاتف ثم اضغط «احفظ» مرة أخرى',4000)}
   finally{busy(false)}
 }
+let lastPdfMode='';
 function note(h){const n=$('savedNote');n.innerHTML='';h.split('<br>').forEach((l,i)=>{if(i)n.appendChild(document.createElement('br'));n.appendChild(document.createTextNode(l))});n.style.display='block'}
 $('saveBtn').onclick=saveFolder;
+function paintOpts(){document.querySelectorAll('[data-color]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.color===save.color));
+  document.querySelectorAll('[data-fmt]').forEach(b=>b.setAttribute('aria-pressed',!!save.fmts[b.dataset.fmt]));
+  $('grid').className='grid m-'+save.color;try{localStorage.setItem('save',JSON.stringify(save))}catch(e){}}
+document.querySelectorAll('[data-color]').forEach(b=>b.onclick=()=>{save.color=b.dataset.color;saved=false;paintOpts()});
+document.querySelectorAll('[data-fmt]').forEach(b=>b.onclick=()=>{const k=b.dataset.fmt;save.fmts[k]=!save.fmts[k];
+  if(!Object.values(save.fmts).some(Boolean)){save.fmts[k]=true;toast('تبقى صيغة واحدة على الأقل')}saved=false;paintOpts()});
+paintOpts();
+/* أحجام 100 صفحة: قياس سابق على صفحة نصية عربية تجريبية، ويمكن قياسها على صفحاتك */
+const BASE={src:'قياس على صفحة كتاب عربي نصية تجريبية (1200×1800 نقطة). الأرقام تقريبية، وتتغير بحسب الكتاب والإضاءة.',
+  gray:{pdf:25595148,jpg:25593100,png:100561500},bw:{pdf:3132148,jpg:39247000,png:4594100},color:{pdf:39081348,jpg:39079300,png:276056000}};
+function fillGuide(t,src){const names={gray:'رمادي',bw:'أبيض وأسود',color:'ألوان طبيعية'},all=[];
+  for(const m in names)for(const k of['pdf','jpg','png'])all.push(t[m][k]);const min=Math.min(...all.filter(Boolean));
+  $('gBody').innerHTML='';for(const m in names){const tr=document.createElement('tr'),th=document.createElement('td');th.textContent=names[m];tr.appendChild(th);
+    for(const k of['pdf','jpg','png']){const td=document.createElement('td');td.textContent=t[m][k]?kb(t[m][k]):'—';if(t[m][k]===min)td.className='best';tr.appendChild(td)}$('gBody').appendChild(tr)}
+  $('gSrc').textContent=src}
+async function measure(sample){ // sample: صفحات؛ يعيد حجم 100 صفحة لكل لون وصيغة
+  const t={gray:{},bw:{},color:{}},n=sample.reduce((a,p)=>a+p.nums.length,0);
+  for(const m in t){let pdf=0,jpg=0,png=0;
+    for(const p of sample){const r=await renderPage(p,m,{pdf:true,jpg:true,png:true});jpg+=r.jpg.size;png+=r.png.size;pdf+=(r.pdf.jpeg||r.pdf.g4).size??r.pdf.g4.length}
+    t[m]={pdf:pdf/n*100+2048,jpg:jpg/n*100,png:png/n*100}}
+  return t}
+document.querySelectorAll('[data-guide]').forEach(b=>b.onclick=()=>{fillGuide(BASE,BASE.src);$('guide').classList.add('on')});
+$('gClose').onclick=()=>$('guide').classList.remove('on');
+$('guide').onclick=e=>{if(e.target.id==='guide')$('guide').classList.remove('on')};
+$('gMeasure').onclick=async()=>{if(!pages.length){toast('صوّر بعض الصفحات أولًا، ثم قِس عليها');return}
+  const sample=pages.slice(0,Math.min(4,pages.length));busy(true,'جارٍ القياس على صفحاتك…');
+  try{fillGuide(await measure(sample),'قياس على '+sample.reduce((a,p)=>a+p.nums.length,0)+' من صفحاتك، محسوبًا لكتاب من 100 صفحة.')}finally{busy(false)}};
+window.__measure=measure;window.__pushPage=pushPage;
 $('shareBtn').onclick=async()=>{
   if(!pages.length){toast('لا توجد صفحات');return}
-  try{if(!lastPdf||!saved)lastPdf=await makePdf();busy(false);
+  try{if(!lastPdf||!saved||lastPdfMode!==save.color){lastPdf=await makePdf(save.color);lastPdfMode=save.color}busy(false);
     const name=fileName()+'.pdf';
     if(NA&&NA.shareLast){busy(true,'جارٍ تجهيز المشاركة…');await nativeWrite('__share',name,lastPdf,'application/pdf');busy(false);NA.shareLast();return}
     const file=new File([lastPdf],name,{type:'application/pdf'});

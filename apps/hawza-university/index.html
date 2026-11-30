@@ -486,9 +486,9 @@ footer{margin-top:40px;text-align:right;color:var(--parchment-dim);font-size:.88
       <button type="button" class="tb snd" id="sndBtn" aria-pressed="true" aria-label="الأصوات">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/></svg>
       </button>
-      <button type="button" class="tb soon" id="soonBtn" data-snd="deny" aria-disabled="true" aria-label="زر محجوز، معطّل حالياً">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3l2.4 5.6L20 9.3l-4.3 3.9 1.3 5.8L12 16l-5 3 1.3-5.8L4 9.3l5.6-.7z"/></svg>
-        <small>قريباً</small>
+      <button type="button" class="tb" id="duroosBtn" data-snd="slide" aria-label="الدروس الصوتية">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 14v-2a8 8 0 0116 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5" fill="currentColor"/><rect x="17" y="14" width="4" height="6" rx="1.5" fill="currentColor"/></svg>
+        <small>الدروس</small>
       </button>
     </div>
     <svg class="ornament" viewBox="0 0 320 14" aria-hidden="true"><path d="M0 7 H130 M190 7 H320" stroke="currentColor" stroke-width="1" opacity=".6"/><path d="M160 1 L167 7 L160 13 L153 7 Z M140 7 L145 3 L150 7 L145 11 Z M170 7 L175 3 L180 7 L175 11 Z" fill="currentColor"/></svg>
@@ -553,7 +553,8 @@ const TCLASS = {"صوتي":"t-audio","فيديو":"t-video","كتابة":"t-text
 const ARROW = '<svg class="go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>';
 const badge = t => `<span class="badge ${TCLASS[t]||"t-text"}">${ICON[t]||ICON["كتابة"]}${esc(t)}</span>`;
 const isReal = u => u && u !== "#";
-const hrefAttr = u => isReal(u) ? `href="${esc(u)}" target="_blank" rel="noopener"` : `href="#" data-demo="1"`;
+const hrefAttr = u => /^duroos:/.test(u) ? `href="#" data-du="${esc(u.slice(7))}"`
+  : isReal(u) ? `href="${esc(u)}" target="_blank" rel="noopener"` : `href="#" data-demo="1"`;
 
 let cur = 0, query = "", bookTab = Object.keys(D.books)[0] || "مصادر";
 try{ const h = location.hash.slice(1); const i = D.levels.findIndex(l=>l.id===h); if(i>=0) cur=i; }catch(e){}
@@ -775,7 +776,7 @@ applyFont();
 $("#fontDown").addEventListener("click",()=>{ if(fi>0){fi--; applyFont(); try{localStorage.setItem("hawza-font",fi)}catch(_){} } });
 $("#fontUp").addEventListener("click",()=>{ if(fi<SIZES.length-1){fi++; applyFont(); try{localStorage.setItem("hawza-font",fi)}catch(_){} } });
 /* reserved button */
-$("#soonBtn").addEventListener("click",()=>toast("هذا الزر محجوز لميزة قادمة في المنصة"));
+
 /* press feel + ripples on the level cards */
 const levelsEl=$("#levels");
 levelsEl.addEventListener("pointerdown", e=>{ const b=e.target.closest(".lvl"); if(!b) return; b.classList.add("press"); burst(b, e.clientX, e.clientY); meteors(e.clientX, e.clientY, 14, true); if(!skinChosen) applySkin("sky", true, e.clientX, e.clientY); });
@@ -1016,7 +1017,364 @@ try{ const m=new URLSearchParams(location.search).get("m");
   if(m){ const i=D.levels[cur].subjects.findIndex(x=>x.name===m||x.name.startsWith(m));
     if(i>=0){ const go=(n)=>{ const el=document.getElementById("sub-"+i); if(el&&el.offsetParent){ el.scrollIntoView({behavior:"smooth",block:"start"}); el.classList.add("hl-sub"); setTimeout(()=>el.classList.remove("hl-sub"),2400);} else if(n<40) setTimeout(()=>go(n+1),200); }; setTimeout(()=>go(0),900); } } }catch(e){}
 
+
+/* ======== باب الدروس الصوتية: الكتب ← الدورات ← الدروس ======== */
+const DUK = "hu-duroos-";
+const duGet = (k,d) => { try{ const v=localStorage.getItem(DUK+k); return v==null?d:JSON.parse(v); }catch(e){ return d; } };
+const duSet = (k,v) => { try{ localStorage.setItem(DUK+k,JSON.stringify(v)); }catch(e){} };
+const duTime = s => { s=Math.max(0,Math.floor(s||0)); const m=Math.floor(s/60), r=s%60; return AR(m)+":"+AR(String(r).padStart(2,"0")); };
+const duNorm = s => String(s||"").replace(/[ً-ْـ]/g,"").replace(/[أإآ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/\s+/g," ").trim();
+
+const DU_ICO = {
+  close:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>',
+  find:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>',
+  play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5l12 7-12 7z"/></svg>',
+  pause:'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>',
+  prev:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M18 5v14l-9-7z"/><rect x="5" y="5" width="2.6" height="14" rx="1"/></svg>',
+  next:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5v14l9-7z"/><rect x="16.4" y="5" width="2.6" height="14" rx="1"/></svg>'
+};
+const DU_SPEEDS = [1, 1.25, 1.5, 1.75, 2, .75];
+
+const DU_CHUNK = 240;
+let DU = null, duEl = null, duView = "books", duBook = null, duCourse = null, duQuery = "", duLoading = false, duShown = DU_CHUNK;
+let duAudio = null, duNow = null, duSpeed = duGet("speed", 1), duDrag = false;
+
+function duCount(n){ return n===1?"درس واحد":n===2?"درسان":(n>=3&&n<=10)?AR(n)+" دروس":AR(n)+" درساً"; }
+function duCourses(n){ return n===1?"دورة واحدة":n===2?"دورتان":(n>=3&&n<=10)?AR(n)+" دورات":AR(n)+" دورة"; }
+function duUrl(c,i){ return (c.base||"") + c.files[i]; }
+function duKey(b,c,i){ return b+"|"+c+"|"+i; }
+
+async function duLoad(){
+  if(DU || duLoading) return DU;
+  duLoading = true;
+  try{
+    const r = await fetch("duroos.json");
+    if(!r.ok) throw new Error(r.status);
+    DU = await r.json();
+    DU.books.forEach((b,i)=>{ b.i=i; b.n=b.courses.reduce((a,c)=>a+c.count,0); b.k=duNorm(b.name);
+      b.courses.forEach((c,j)=>{ c.i=j; c.k=duNorm(c.title+" "+c.teacher); }); });
+  }catch(e){ DU=null; }
+  duLoading = false;
+  return DU;
+}
+
+function duOpen(book){
+  if(duEl){ if(book) duGo(book); return; }
+  duView="books"; duBook=null; duCourse=null; duQuery="";
+  duEl = document.createElement("div");
+  duEl.className = "du"; duEl.setAttribute("role","dialog"); duEl.setAttribute("aria-modal","true");
+  duEl.setAttribute("aria-label","الدروس الصوتية");
+  duEl.innerHTML = `<div class="du-top">
+      <button type="button" class="du-btn" data-du-back hidden data-snd="tick" aria-label="رجوع">${DU_ICO.back}</button>
+      <h2 data-du-ttl>الدروس الصوتية<small>خزانةٌ من الدورات المسجّلة، مرتّبةً على الكتب</small></h2>
+      <button type="button" class="du-btn" data-du-x data-snd="tick" aria-label="إغلاق الدروس">${DU_ICO.close}</button>
+    </div>
+    <div class="du-search">${DU_ICO.find}<input type="search" data-du-q placeholder="ابحث في الكتب والدورات والأساتذة" aria-label="بحث في الدروس"></div>
+    <div class="du-body" data-du-body><div class="du-msg"><div class="du-spin"></div>يُفتح فهرس الدروس…</div></div>`;
+  document.body.appendChild(duEl);
+  document.documentElement.style.overflow = "hidden";
+  try{ Snd.play("slide"); }catch(e){}
+  duEl.querySelector("[data-du-q]").addEventListener("input", e=>{ duQuery=e.target.value; duPaint(); });
+  duLoad().then(d=>{
+    if(!duEl) return;
+    if(!d){ duEl.querySelector("[data-du-body]").innerHTML =
+      `<div class="du-msg"><b>تعذّر فتح الفهرس</b>تأكّد من الاتصال بالشبكة ثم أعد المحاولة.</div>`; return; }
+    if(book) duGo(book); else duPaint();
+  });
+}
+
+function duGo(name){
+  const k = duNorm(name);
+  const b = DU && (DU.books.find(x=>x.k===k) || DU.books.find(x=>x.k.includes(k)||k.includes(x.k)));
+  if(b){ duBook=b; duView="courses"; } else { duQuery=name; duView="books"; const q=duEl&&duEl.querySelector("[data-du-q]"); if(q) q.value=name; }
+  duPaint();
+}
+
+function duClose(){
+  if(!duEl) return;
+  const el = duEl; duEl = null;
+  if(duAudio){ duAudio.pause(); duSave(); }
+  duAudio = null; duNow = null;
+  document.documentElement.style.overflow = "";
+  el.classList.add("out"); setTimeout(()=>el.remove(), 220);
+  try{ Snd.play("tick"); }catch(e){}
+}
+
+function duPaint(){
+  if(!duEl || !DU) return;
+  const body = duEl.querySelector("[data-du-body]");
+  const ttl = duEl.querySelector("[data-du-ttl]");
+  const back = duEl.querySelector("[data-du-back]");
+  const q = duNorm(duQuery);
+  back.hidden = duView === "books";
+
+  if(duView === "books"){
+    ttl.innerHTML = `الدروس الصوتية<small>${esc(duCourses(DU.totals.courses))} في ${AR(DU.totals.books)} كتاباً</small>`;
+    const list = q ? DU.books.filter(b=>b.k.includes(q) || b.courses.some(c=>c.k.includes(q))) : DU.books;
+    const last = duGet("last", null);
+    const resume = (!q && last && DU.books[last.b] && DU.books[last.b].courses[last.c])
+      ? `<button type="button" class="du-it" data-du-resume style="--d:0s">
+           <span class="nm">متابعة الاستماع<span class="by">${esc(DU.books[last.b].name)} — الدرس ${AR(last.i+1)}</span></span>
+           <span class="ct">${DU_ICO.play.replace("<svg","<svg style=\"width:.85rem;height:.85rem;vertical-align:-1px\"")} تابع</span>
+         </button>` : "";
+    body.innerHTML = `<div class="du-crumb">الكتب الدراسية${q?` · نتائج البحث: ${AR(list.length)}`:""}</div>`
+      + (resume ? `<div class="du-grid" style="margin-bottom:.6rem">${resume}</div>` : "")
+      + (list.length ? `<div class="du-grid">${list.map((b,k)=>`
+          <button type="button" class="du-it" data-du-b="${b.i}" style="--d:${Math.min(k,14)*.03}s">
+            <span class="nm">${esc(b.name)}<span class="by">${esc(duCourses(b.courses.length))}</span></span>
+            <span class="ct">${esc(duCount(b.n))}</span>
+          </button>`).join("")}</div>`
+        : `<div class="du-msg"><b>لا نتائج</b>جرّب اسماً آخر للكتاب أو الأستاذ.</div>`);
+
+  } else if(duView === "courses"){
+    const b = duBook;
+    ttl.innerHTML = `${esc(b.name)}<small>${esc(duCourses(b.courses.length))} · ${esc(duCount(b.n))}</small>`;
+    const list = q ? b.courses.filter(c=>c.k.includes(q)) : b.courses;
+    body.innerHTML = `<div class="du-crumb"><button type="button" data-du-home>الكتب</button> · ${esc(b.name)}</div>`
+      + (list.length ? `<div class="du-grid">${list.map((c,k)=>`
+          <button type="button" class="du-it" data-du-c="${c.i}" style="--d:${Math.min(k,14)*.04}s">
+            <span class="nm">${esc(c.teacher || c.title)}<span class="by">${esc(c.teacher ? c.title : "دورة مسجّلة")}</span></span>
+            <span class="ct">${esc(duCount(c.count))}</span>
+          </button>`).join("")}</div>`
+        : `<div class="du-msg"><b>لا نتائج</b>لا دورة بهذا الاسم في هذا الكتاب.</div>`);
+
+  } else {
+    const b = duBook, c = duCourse;
+    ttl.innerHTML = `${esc(c.teacher || c.title)}<small>${esc(b.name)} · ${esc(duCount(c.count))}</small>`;
+    const done = duGet("done-"+b.i+"-"+c.i, []);
+    const show = Math.min(duShown, c.count);
+    body.innerHTML = `<div class="du-crumb"><button type="button" data-du-home>الكتب</button> · <button type="button" data-du-up>${esc(b.name)}</button> · ${esc(c.teacher||c.title)}</div>`
+      + (c.count > DU_CHUNK ? `<div class="du-jump"><label for="duJump">انتقل إلى الدرس رقم</label>
+           <input id="duJump" type="number" min="1" max="${c.count}" data-du-jump inputmode="numeric"></div>` : "")
+      + `<div class="du-nums">${c.files.slice(0,show).map((f,i)=>{
+          const on = duNow && duNow.b===b.i && duNow.c===c.i && duNow.i===i;
+          return `<button type="button" class="du-no${done.includes(i)?" done":""}" data-du-i="${i}" aria-current="${on}" style="--d:${Math.min(i,24)*.012}s">${AR(i+1)}</button>`;
+        }).join("")}</div>`
+      + (show < c.count ? `<button type="button" class="du-more" data-du-more>عرض ${AR(Math.min(DU_CHUNK, c.count-show))} درساً آخر (بقي ${AR(c.count-show)})</button>` : "");
+  }
+  const cur = body.querySelector('.du-no[aria-current="true"]');
+  if(cur) cur.scrollIntoView({block:"nearest"});
+}
+
+function duPlayer(){
+  if(!duEl) return;
+  let p = duEl.querySelector(".du-play");
+  if(!duNow){ if(p) p.remove(); return; }
+  const b = DU.books[duNow.b], c = b.courses[duNow.c];
+  if(!p){
+    p = document.createElement("div"); p.className = "du-play";
+    p.innerHTML = `<div class="pt">
+        <div class="pn"><b data-du-pn></b><span data-du-ps></span></div>
+        <div class="pc">
+          <button type="button" class="pb" data-du-prev aria-label="الدرس السابق">${DU_ICO.prev}</button>
+          <button type="button" class="pb main" data-du-tog aria-label="تشغيل أو إيقاف">${DU_ICO.play}</button>
+          <button type="button" class="pb" data-du-next aria-label="الدرس التالي">${DU_ICO.next}</button>
+          <button type="button" class="sp" data-du-sp aria-label="سرعة التشغيل">×١</button>
+        </div>
+      </div>
+      <div class="du-bar"><span data-du-t0>٠:٠٠</span>
+        <input type="range" data-du-rg min="0" max="1000" value="0" aria-label="موضع التشغيل">
+        <span data-du-t1>٠:٠٠</span></div>`;
+    duEl.appendChild(p);
+  }
+  p.querySelector("[data-du-pn]").textContent = "الدرس " + AR(duNow.i+1) + " من " + AR(c.count);
+  p.querySelector("[data-du-ps]").textContent = (c.teacher ? c.teacher + " — " : "") + b.name;
+  p.querySelector("[data-du-prev]").disabled = duNow.i <= 0;
+  p.querySelector("[data-du-next]").disabled = duNow.i >= c.count-1;
+  p.querySelector("[data-du-sp]").textContent = "×" + AR(String(duSpeed).replace(".","٫"));
+  p.querySelector("[data-du-tog]").innerHTML = (duAudio && !duAudio.paused) ? DU_ICO.pause : DU_ICO.play;
+  p.querySelector("[data-du-tog]").classList.toggle("on", !!(duAudio && !duAudio.paused));
+}
+
+function duPlay(bi, ci, i, at){
+  const b = DU.books[bi], c = b && b.courses[ci];
+  if(!c || i<0 || i>=c.files.length) return;
+  if(!duAudio){
+    duAudio = new Audio(); duAudio.preload = "metadata";
+    duAudio.addEventListener("timeupdate", ()=>{
+      if(!duEl || duDrag || !duAudio.duration) return;
+      const p = duEl.querySelector(".du-play"); if(!p) return;
+      p.querySelector("[data-du-rg]").value = Math.round(duAudio.currentTime/duAudio.duration*1000);
+      p.querySelector("[data-du-t0]").textContent = duTime(duAudio.currentTime);
+      p.querySelector("[data-du-t1]").textContent = duTime(duAudio.duration);
+    });
+    duAudio.addEventListener("ended", ()=>{ duDone(); duNext(1); });
+    duAudio.addEventListener("play", duPlayer);
+    duAudio.addEventListener("pause", ()=>{ duPlayer(); duSave(); });
+    duAudio.addEventListener("error", ()=>{ try{ toast("تعذّر تشغيل هذا الدرس"); }catch(e){} });
+  }
+  duNow = {b:bi, c:ci, i:i};
+  duAudio.src = duUrl(c, i);
+  duAudio.playbackRate = duSpeed;
+  if(at) duAudio.addEventListener("loadedmetadata", ()=>{ try{ duAudio.currentTime = at; }catch(e){} }, {once:true});
+  duAudio.play().catch(()=>{});
+  duSet("last", {b:bi, c:ci, i:i, t:at||0});
+  duPlayer();
+  if(duView === "lessons") duPaint();
+}
+
+function duSave(){
+  if(!duNow || !duAudio) return;
+  duSet("last", {b:duNow.b, c:duNow.c, i:duNow.i, t:Math.floor(duAudio.currentTime||0)});
+}
+function duDone(){
+  if(!duNow) return;
+  const k = "done-"+duNow.b+"-"+duNow.c, a = duGet(k, []);
+  if(!a.includes(duNow.i)){ a.push(duNow.i); duSet(k, a); }
+}
+function duNext(d){
+  if(!duNow) return;
+  const c = DU.books[duNow.b].courses[duNow.c], i = duNow.i + d;
+  if(i<0 || i>=c.files.length){ duPlayer(); return; }
+  duPlay(duNow.b, duNow.c, i);
+}
+
+addEventListener("click", e => {
+  if(e.target.closest("#duroosBtn")){ e.preventDefault(); return duOpen(); }
+  const dl = e.target.closest("[data-du]");
+  if(dl){ e.preventDefault(); duOpen(dl.dataset.du); return; }
+  if(!duEl) return;
+  const hit = s => e.target.closest(s);
+  if(hit("[data-du-x]")) return duClose();
+  if(hit("[data-du-home]")){ duView="books"; duBook=null; duCourse=null; return duPaint(); }
+  if(hit("[data-du-up]")){ duView="courses"; duCourse=null; return duPaint(); }
+  if(hit("[data-du-back]")){
+    if(duView==="lessons"){ duView="courses"; duCourse=null; } else if(duView==="courses"){ duView="books"; duBook=null; }
+    try{ Snd.play("tick"); }catch(err){}
+    return duPaint();
+  }
+  const rs = hit("[data-du-resume]");
+  if(rs){ const l=duGet("last",null); if(l){ duBook=DU.books[l.b]; duCourse=duBook.courses[l.c]; duShown=Math.max(DU_CHUNK, Math.ceil((l.i+1)/DU_CHUNK)*DU_CHUNK); duView="lessons"; duPaint(); duPlay(l.b,l.c,l.i,l.t); } return; }
+  const bb = hit("[data-du-b]");
+  if(bb){ duBook = DU.books[+bb.dataset.duB]; duView="courses"; duQuery=""; duEl.querySelector("[data-du-q]").value=""; try{ Snd.play("slide"); }catch(err){} return duPaint(); }
+  const cc = hit("[data-du-c]");
+  if(cc){ duCourse = duBook.courses[+cc.dataset.duC]; duShown=DU_CHUNK; duView="lessons"; duQuery=""; duEl.querySelector("[data-du-q]").value=""; try{ Snd.play("slide"); }catch(err){} return duPaint(); }
+  const nn = hit("[data-du-i]");
+  if(nn){ const r=nn.getBoundingClientRect(); try{ burst(nn, r.left+r.width/2, r.top+r.height/2); }catch(err){}
+    return duPlay(duBook.i, duCourse.i, +nn.dataset.duI); }
+  if(hit("[data-du-more]")){ duShown += DU_CHUNK; return duPaint(); }
+  if(hit("[data-du-tog]")){ if(!duAudio) return; duAudio.paused ? duAudio.play().catch(()=>{}) : duAudio.pause(); return; }
+  if(hit("[data-du-prev]")) return duNext(-1);
+  if(hit("[data-du-next]")) return duNext(1);
+  if(hit("[data-du-sp]")){
+    duSpeed = DU_SPEEDS[(DU_SPEEDS.indexOf(duSpeed)+1) % DU_SPEEDS.length];
+    duSet("speed", duSpeed); if(duAudio) duAudio.playbackRate = duSpeed; return duPlayer();
+  }
+});
+
+addEventListener("change", e => {
+  if(!duEl || !e.target.matches("[data-du-jump]")) return;
+  const n = Math.min(Math.max(1, +e.target.value||1), duCourse.count);
+  duShown = Math.max(duShown, Math.ceil(n/DU_CHUNK)*DU_CHUNK);
+  duPlay(duBook.i, duCourse.i, n-1);
+});
+addEventListener("input", e => {
+  if(!duEl || !duAudio || !e.target.matches("[data-du-rg]")) return;
+  duDrag = true;
+  if(duAudio.duration) duEl.querySelector("[data-du-t0]").textContent = duTime(e.target.value/1000*duAudio.duration);
+});
+addEventListener("change", e => {
+  if(!duEl || !duAudio || !e.target.matches("[data-du-rg]")) return;
+  if(duAudio.duration) duAudio.currentTime = e.target.value/1000*duAudio.duration;
+  duDrag = false;
+});
+addEventListener("keydown", e => { if(e.key === "Escape" && duEl) duClose(); });
+addEventListener("pagehide", duSave);
+
 })();
 </script>
 
+<style>
+/* ======== باب الدروس الصوتية ======== */
+.du{position:fixed;inset:0;z-index:80;display:flex;flex-direction:column;
+  background:radial-gradient(1100px 620px at 85% -12%,rgba(var(--acc-rgb),.16),transparent 62%),linear-gradient(180deg,var(--umber),var(--ink) 58%),var(--ink);
+  animation:duIn .34s cubic-bezier(.2,.9,.25,1);font-family:var(--f-body);
+  padding-top:env(safe-area-inset-top,0px)}
+@keyframes duIn{from{opacity:0;transform:translateY(18px) scale(.985)}to{opacity:1;transform:none}}
+.du.out{animation:duOut .22s ease forwards}
+@keyframes duOut{to{opacity:0;transform:translateY(10px) scale(.99)}}
+.du-top{display:flex;align-items:center;gap:.6rem;padding:.7rem .85rem .55rem;border-bottom:1px solid var(--line);position:relative;flex:none}
+.du-top::after{content:"";position:absolute;inset-inline:0;bottom:-1px;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(var(--acc-rgb),.85),transparent);
+  background-size:220% 100%;animation:duLaser 3.6s linear infinite}
+@keyframes duLaser{from{background-position:140% 0}to{background-position:-140% 0}}
+.du-top h2{margin:0;font-family:var(--f-title);font-size:clamp(1.15rem,4.4vw,1.5rem);color:var(--accent);
+  font-weight:400;line-height:1.5;flex:1;min-width:0;display:flex;flex-direction:column}
+.du-top h2 small{font-family:var(--f-body);font-size:.68em;color:var(--parchment-dim);font-weight:400;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.du-btn{flex:none;width:2.45rem;height:2.45rem;display:grid;place-items:center;border-radius:.8rem;cursor:pointer;
+  border:1px solid var(--line);background:var(--card-a);color:var(--parchment);transition:.18s}
+.du-btn svg{width:1.25rem;height:1.25rem}
+.du-btn:hover,.du-btn:focus-visible{background:var(--accent);color:var(--gold-ink);border-color:var(--accent);transform:translateY(-1px)}
+.du-search{flex:none;padding:.55rem .85rem;position:relative}
+.du-search input{width:100%;box-sizing:border-box;padding:.7rem 2.5rem .7rem .9rem;border-radius:.9rem;
+  border:1px solid var(--line);background:var(--card-b);color:var(--parchment);font:inherit;font-size:.95rem}
+.du-search input::placeholder{color:var(--parchment-dim)}
+.du-search input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(var(--acc-rgb),.18)}
+.du-search svg{position:absolute;inset-inline-start:1.45rem;top:50%;transform:translateY(-50%);width:1.1rem;height:1.1rem;
+  color:var(--parchment-dim);pointer-events:none}
+.du-body{flex:1;overflow:auto;overscroll-behavior:contain;padding:.25rem .85rem 1rem;-webkit-overflow-scrolling:touch}
+.du-crumb{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap;padding:.1rem 0 .6rem;font-size:.85rem;color:var(--parchment-dim)}
+.du-crumb button{background:none;border:0;color:var(--accent);font:inherit;cursor:pointer;padding:.15rem .2rem;border-radius:.4rem}
+.du-crumb button:hover{text-decoration:underline}
+.du-grid{display:grid;gap:.55rem;grid-template-columns:repeat(auto-fill,minmax(min(100%,15rem),1fr))}
+.du-it{position:relative;overflow:hidden;text-align:start;width:100%;box-sizing:border-box;cursor:pointer;
+  display:flex;align-items:center;gap:.6rem;padding:.75rem .85rem;border-radius:.9rem;font:inherit;
+  border:1px solid var(--line);background:linear-gradient(145deg,var(--card-a),var(--card-b));color:var(--parchment);
+  animation:duUp .4s cubic-bezier(.2,.9,.25,1) both;animation-delay:var(--d,0s);transition:transform .16s,border-color .16s}
+@keyframes duUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.du-it::before{content:"";position:absolute;inset:0;background:linear-gradient(120deg,transparent 35%,rgba(var(--acc-rgb),.22),transparent 65%);
+  transform:translateX(-120%);transition:transform .55s ease;pointer-events:none}
+.du-it:hover::before,.du-it:focus-visible::before{transform:translateX(120%)}
+.du-it:hover,.du-it:focus-visible{transform:translateY(-2px);border-color:var(--accent);outline:none}
+.du-it .nm{flex:1;min-width:0;font-weight:600;font-size:.98rem;line-height:1.6}
+.du-it .by{display:block;font-weight:400;font-size:.82rem;color:var(--parchment-dim);margin-top:.1rem;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.du-it .ct{flex:none;font-size:.76rem;padding:.2rem .5rem;border-radius:.6rem;background:rgba(var(--acc-rgb),.14);
+  color:var(--accent);border:1px solid rgba(var(--acc-rgb),.3);white-space:nowrap}
+.du-nums{display:grid;gap:.4rem;grid-template-columns:repeat(auto-fill,minmax(4.6rem,1fr))}
+.du-no{position:relative;cursor:pointer;font:inherit;font-size:.9rem;padding:.6rem .3rem;border-radius:.7rem;
+  border:1px solid var(--line);background:var(--card-b);color:var(--parchment);transition:.16s;
+  animation:duUp .3s ease both;animation-delay:var(--d,0s)}
+.du-no:hover,.du-no:focus-visible{border-color:var(--accent);color:var(--accent);transform:translateY(-2px);outline:none}
+.du-no[aria-current="true"]{background:var(--accent);color:var(--gold-ink);border-color:var(--accent);font-weight:700}
+.du-no.done{color:var(--parchment-dim)}
+.du-no.done::after{content:"✓";position:absolute;inset-block-start:.15rem;inset-inline-end:.3rem;font-size:.7rem;color:var(--glow)}
+.du-more{display:block;width:100%;margin-top:.7rem;padding:.7rem;border-radius:.8rem;cursor:pointer;font:inherit;
+  border:1px dashed rgba(var(--acc-rgb),.45);background:transparent;color:var(--accent)}
+.du-more:hover{background:rgba(var(--acc-rgb),.1)}
+.du-jump{display:flex;align-items:center;gap:.5rem;margin:.1rem 0 .6rem;font-size:.85rem;color:var(--parchment-dim)}
+.du-jump input{width:5.5rem;padding:.4rem .5rem;border-radius:.55rem;border:1px solid var(--line);
+  background:var(--card-b);color:var(--parchment);font:inherit}
+.du-jump input:focus{outline:none;border-color:var(--accent)}
+.du-msg{padding:2.5rem 1rem;text-align:center;color:var(--parchment-dim);font-size:.95rem}
+.du-msg b{display:block;color:var(--accent);font-family:var(--f-head);font-size:1.1rem;margin-bottom:.4rem}
+.du-spin{width:2.2rem;height:2.2rem;margin:0 auto .8rem;border-radius:50%;
+  border:3px solid rgba(var(--acc-rgb),.22);border-top-color:var(--accent);animation:duSpin .9s linear infinite}
+@keyframes duSpin{to{transform:rotate(360deg)}}
+.du-play{flex:none;border-top:1px solid var(--line);background:var(--panel-strong);padding:.6rem .85rem;
+  padding-bottom:calc(.6rem + env(safe-area-inset-bottom,0px));animation:duUp .3s ease both}
+.du-play .pt{display:flex;align-items:center;gap:.5rem;margin-bottom:.45rem}
+.du-play .pn{flex:1;min-width:0;font-size:.9rem;line-height:1.5}
+.du-play .pn b{display:block;color:var(--accent);font-weight:600}
+.du-play .pn span{display:block;color:var(--parchment-dim);font-size:.8rem;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.du-play .pc{display:flex;align-items:center;gap:.35rem}
+.du-play .pb{width:2.3rem;height:2.3rem;border-radius:50%;display:grid;place-items:center;cursor:pointer;
+  border:1px solid var(--line);background:var(--card-a);color:var(--parchment);transition:.16s}
+.du-play .pb svg{width:1.1rem;height:1.1rem}
+.du-play .pb:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
+.du-play .pb:disabled{opacity:.35;cursor:default}
+.du-play .pb.main{width:2.9rem;height:2.9rem;background:var(--accent);color:var(--gold-ink);border-color:var(--accent)}
+.du-play .pb.main svg{width:1.35rem;height:1.35rem}
+.du-play .pb.main.on{box-shadow:0 0 0 0 rgba(var(--acc-rgb),.6);animation:duPulse 1.8s ease-out infinite}
+@keyframes duPulse{70%{box-shadow:0 0 0 .75rem rgba(var(--acc-rgb),0)}100%{box-shadow:0 0 0 0 rgba(var(--acc-rgb),0)}}
+.du-play .sp{font:inherit;font-size:.78rem;padding:.3rem .45rem;border-radius:.55rem;cursor:pointer;
+  border:1px solid var(--line);background:var(--card-a);color:var(--parchment-dim)}
+.du-play .sp:hover{color:var(--accent);border-color:var(--accent)}
+.du-bar{display:flex;align-items:center;gap:.5rem;font-size:.76rem;color:var(--parchment-dim);font-variant-numeric:tabular-nums}
+.du-bar input{flex:1;min-width:0;accent-color:var(--accent);height:1.1rem;cursor:pointer}
+@media (max-width:420px){.du-play .pn span{display:none}}
+</style>
 </body></html>

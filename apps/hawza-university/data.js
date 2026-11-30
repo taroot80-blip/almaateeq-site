@@ -67,7 +67,7 @@ window.HAWZA = {
               links: [
                 { name: "متن الكتاب", teacher: "شبكة السراج", type: "كتابة", url: "http://www.alseraj.net/maktaba/kotob/feqh/shareealislam1/html/ara/books/sharaea/fehrest-3.html" },
                 { name: "متن الكتاب · ج2", teacher: "شبكة السراج", type: "كتابة", url: "http://www.alseraj.net/maktaba/kotob/feqh/shareealislam2/html/ara/books/sharaea/fehrest-1.html" },
-                { name: "دائرة المعارف الحوزوية", teacher: "متنوع", type: "صوتي", url: "https://howza.net/index.php/archives/category/%d8%aa%d8%b5%d9%86%d9%8a%d9%81-%d8%a8%d8%ad%d8%b3%d8%a8-%d8%a7%d8%b3%d9%85%d8%a7%d8%a1-%d8%a7%d9%84%d9%83%d8%aa%d8%a8/%d8%b4%d8%b1%d8%a7%d8%a6%d8%b9-%d8%a7%d9%84%d8%a7%d8%b3%d9%84%d8%a7%d9%85-%d8%aa%d8%b5%d9%86%d9%8a%d9%81-%d8%a8%d8%ad%d8%b3%d8%a8-%d8%a7%d8%b3%d9%85%d8%a7%d8%a1-%d8%a7%d9%84%d9%83%d8%aa%d8%a8" },
+                { name: "دورات مسجّلة", teacher: "متنوع", type: "صوتي", url: "duroos:شرائع الاسلام" },
                 { name: "الدورة كاملة", teacher: "الشيخ علي آل محسن", type: "صوتي", url: "https://shiavoice.com/cat-4940" },
                 { name: "الإرث", teacher: "الشيخ علي العبود", type: "صوتي", url: "https://shiavoice.com/cat-2353" },
                 { name: "الدورة كاملة", teacher: "الشيخ محمد جعفر السعيد", type: "صوتي", url: "https://shiavoice.com/cat-5206" },
@@ -138,7 +138,7 @@ window.HAWZA = {
               author: "ابن هشام الأنصاري",
               links: [
                 { name: "متن الكتاب", teacher: "أرشيف الإنترنت", type: "كتابة", url: "https://archive.org/download/WAQ40733/40733.pdf" },
-                { name: "دائرة المعارف الحوزوية", teacher: "متنوع", type: "صوتي", url: "https://howza.net/archives/category/%d8%aa%d8%b5%d9%86%d9%8a%d9%81-%d8%ad%d8%b3%d8%a8-%d8%a7%d9%84%d9%85%d8%b1%d8%a7%d8%ad%d9%84-%d8%a7%d9%84%d8%af%d8%b1%d8%a7%d8%b3%d9%8a%d8%a9/moqademat/%d8%a7%d9%84%d9%86%d8%ad%d9%88/%d9%82%d8%b7%d8%b1-%d8%a7%d9%84%d9%86%d8%af%d9%89" },
+                { name: "دورات مسجّلة", teacher: "متنوع", type: "صوتي", url: "duroos:قطر الندى" },
                 { name: "صوت الشيعة", teacher: "الشيخ علي آل محسن", type: "صوتي", url: "https://shiavoice.com/cat-5038" },
                 { name: "صوت الشيعة", teacher: "الشيخ محمد حسين بيت غانم", type: "صوتي", url: "http://shiavoice.com/cat-11098" },
                 { name: "صوت الشيعة", teacher: "الشيخ حسين السندي", type: "صوتي", url: "http://shiavoice.com/cat-156" },
@@ -166,7 +166,7 @@ window.HAWZA = {
               links: [
                 { name: "متن الكتاب", teacher: "أرشيف الإنترنت", type: "كتابة", url: "https://archive.org/download/FP129509/129509.pdf" },
                 { name: "صوت الشيعة", teacher: "متنوع", type: "صوتي", url: "http://shiavoice.com/cat-298" },
-                { name: "دائرة المعارف الحوزوية", teacher: "متنوع", type: "صوتي", url: "https://howza.net/archives/category/%d8%aa%d8%b5%d9%86%d9%8a%d9%81-%d8%ad%d8%b3%d8%a8-%d8%a7%d9%84%d9%85%d8%b1%d8%a7%d8%ad%d9%84-%d8%a7%d9%84%d8%af%d8%b1%d8%a7%d8%b3%d9%8a%d8%a9/moqademat/%d8%a7%d9%84%d9%86%d8%ad%d9%88/%d9%85%d8%ba%d9%86%d9%8a-%d8%a7%d9%84%d9%84%d8%a8%d9%8a%d8%a8" },
+                { name: "دورات مسجّلة", teacher: "متنوع", type: "صوتي", url: "duroos:مغني اللبيب" },
                 { name: "باب4", teacher: "الشيخ محمد حسين بيت غانم", type: "صوتي", url: "http://shiavoice.com/cat-2040" },
                 { name: "صوت الشيعة", teacher: "الشيخ علي آل محسن", type: "صوتي", url: "https://shiavoice.com/cat-6707" },
                 { name: "الباب 4", teacher: "الشيخ حسين السندي", type: "فيديو", url: "https://www.youtube.com/watch?v=LXcuDBnuO1A&list=PLeRn5qa2myu0s1qq9qm1xm4AfIgOGRH2s" }
@@ -252,7 +252,7 @@ window.HAWZA = {
               author: "الشيخ محمد رضا المظفر",
               links: [
                 { name: "متن الكتاب", teacher: "شبكة الفكر", type: "كتابة", url: "http://alfeker.net/library.php?id=1501" },
-                { name: "دائرة المعارف الحوزوية", teacher: "متنوع", type: "صوتي", url: "https://howza.net/archives/category/%d8%aa%d8%b5%d9%86%d9%8a%d9%81-%d8%ad%d8%b3%d8%a8-%d8%a7%d9%84%d9%85%d8%b1%d8%a7%d8%ad%d9%84-%d8%a7%d9%84%d8%af%d8%b1%d8%a7%d8%b3%d9%8a%d8%a9/moqademat/%d8%a7%d9%84%d9%85%d9%86%d8%b7%d9%82/%d9%85%d9%86%d8%b7%d9%82-%d8%a7%d9%84%d9%85%d8%b8%d9%81%d8%b1" },
+                { name: "دورات مسجّلة", teacher: "متنوع", type: "صوتي", url: "duroos:منطق المظفر" },
                 { name: "صوت الشيعة", teacher: "السيد كمال الحيدري", type: "صوتي", url: "https://shiavoice.com/cat-174" },
                 { name: "صوت الشيعة", teacher: "الشيخ علي آل محسن", type: "صوتي", url: "https://shiavoice.com/cat-6768" },
                 { name: "صوت الشيعة", teacher: "الشيخ شاكر الفردان البحريني", type: "صوتي", url: "https://shiavoice.com/cat-159" },
@@ -299,7 +299,7 @@ window.HAWZA = {
               author: "المولى محمد مهدي النراقي",
               links: [
                 { name: "متن الكتاب", teacher: "شبكة الفكر", type: "كتابة", url: "http://alfeker.net/library.php?id=1329" },
-                { name: "دائرة المعارف الحوزوية", teacher: "السيد علي الصافي", type: "صوتي", url: "https://howza.net/%d8%ac%d8%a7%d9%85%d8%b9-%d8%a7%d9%84%d8%b3%d8%b9%d8%a7%d8%af%d8%a7%d8%aa-%d8%a7%d9%84%d8%b3%d9%8a%d8%af-%d8%b9%d9%84%d9%8a-%d8%a7%d9%84%d8%b5%d8%a7%d9%81%d9%8a/" },
+                { name: "دورات مسجّلة", teacher: "السيد علي الصافي", type: "صوتي", url: "duroos:جامع السعادات" },
                 { name: "يوتيوب", teacher: "الشيخ أحمد الصافي", type: "فيديو", url: "https://www.youtube.com/watch?v=o1g4YGyHxxM&list=PLy8LBVgSc6KV0tFSTPJpUElYmeScfPf60" },
                 { name: "يوتيوب", teacher: "الشيخ عبدالله الدقاق", type: "فيديو", url: "https://www.youtube.com/watch?v=7fjch60vi6o&list=PLobv2fKAk3r29VaFeEIbuKtDJVmMeJ4Tj" }
               ]
@@ -326,7 +326,7 @@ window.HAWZA = {
                 { name: "متن الكتاب", teacher: "شبكة الفكر", type: "كتابة", url: "http://alfeker.net/library.php?id=3903" },
                 { name: "صوت الشيعة", teacher: "الشيخ علي العبود", type: "صوتي", url: "http://shiavoice.com/cat-2287" },
                 { name: "صوت الشيعة", teacher: "السيد حسن النمر", type: "صوتي", url: "https://shiavoice.com/cat-8339" },
-                { name: "دائرة المعارف الحوزوية", teacher: "الشيخ عبدالعزيز الثويني", type: "صوتي", url: "https://howza.net/%d8%a8%d8%af%d8%a7%d9%8a%d8%a9-%d8%a7%d9%84%d9%85%d8%b9%d8%b1%d9%81%d8%a9-%d8%a7%d9%84%d8%b4%d9%8a%d8%ae-%d8%b9%d8%a8%d8%af-%d8%a7%d9%84%d8%b9%d8%b2%d9%8a%d8%b2-%d8%a7%d9%84%d8%ab%d9%88%d9%8a%d9%86/" },
+                { name: "دورات مسجّلة", teacher: "الشيخ عبدالعزيز الثويني", type: "صوتي", url: "duroos:بداية المعرفة" },
                 { name: "يوتيوب", teacher: "الشيخ علي عيديبي", type: "فيديو", url: "https://www.youtube.com/watch?v=OjX9n6cTEJA&list=PLyRnLkQ1p8FOyQ382V1DMXNQ7_s_8oWxw" },
                 { name: "يوتيوب", teacher: "الشيخ علي المظفر", type: "فيديو", url: "https://www.youtube.com/watch?v=-l6esRRBYoc&list=PLdjrPKXqLQ9kZFG1RPX5P7ou6PwSb2GbO" },
                 { name: "يوتيوب", teacher: "السيد أحمد الغالبي", type: "فيديو", url: "https://www.youtube.com/watch?v=NAZ3MVcfOTg&list=PLy8LBVgSc6KUlIeQRXk_SNCFUyCQFySYW" }
@@ -345,7 +345,7 @@ window.HAWZA = {
               author: "العلامة الحلي",
               links: [
                 { name: "متن الكتاب", teacher: "شبكة الفكر", type: "كتابة", url: "http://alfeker.net/library.php?id=1725" },
-                { name: "دائرة المعارف الحوزوية", teacher: "متنوع", type: "صوتي", url: "https://howza.net/category/%d8%aa%d8%b5%d9%86%d9%8a%d9%81-%d8%a8%d8%ad%d8%b3%d8%a8-%d8%a7%d8%b3%d9%85%d8%a7%d8%a1-%d8%a7%d9%84%d9%83%d8%aa%d8%a8/%d8%a7%d9%84%d8%a8%d8%a7%d8%a8-%d8%a7%d9%84%d8%ad%d8%a7%d8%af%d9%8a-%d8%b9%d8%b4%d8%b1/" },
+                { name: "دورات مسجّلة", teacher: "متنوع", type: "صوتي", url: "duroos:الباب الحادي عشر" },
                 { name: "صوت الشيعة", teacher: "السيد كمال الحيدري", type: "صوتي", url: "http://shiavoice.com/cat-170" },
                 { name: "صوت الشيعة", teacher: "الشيخ كاظم الخاقاني", type: "صوتي", url: "http://shiavoice.com/cat-766" },
                 { name: "صوت الشيعة", teacher: "الشيخ نجاح النويني", type: "صوتي", url: "http://shiavoice.com/cat-2941" },
@@ -405,7 +405,7 @@ window.HAWZA = {
               links: [
                 { name: "متن الكتاب", teacher: "شبكة الفكر", type: "كتابة", url: "http://alfeker.net/library.php?id=1899" },
                 { name: "صوت الشيعة", teacher: "الشيخ عبدالله الدقاق", type: "صوتي", url: "https://shiavoice.com/cat-2244" },
-                { name: "دائرة المعارف الحوزوية", teacher: "الشيخ حيدر البلداوي", type: "صوتي", url: "https://howza.net/index.php/%d8%af%d8%b1%d9%88%d8%b3-%d8%aa%d9%85%d9%87%d9%8a%d8%af%d9%8a%d8%a9-%d9%81%d9%8a-%d8%a7%d9%84%d9%82%d9%88%d8%a7%d8%b9%d8%af-%d8%a7%d9%84%d8%b1%d8%ac%d8%a7%d9%84%d9%8a%d8%a9-%d8%a7%d9%84%d8%b4%d9%8a-2/" },
+                { name: "دورات مسجّلة", teacher: "الشيخ حيدر البلداوي", type: "صوتي", url: "duroos:دروس تمهيدية في القواعد الرجالية-الايرواني" },
                 { name: "يوتيوب", teacher: "السيد ابو عبد الله الجابري", type: "صوتي", url: "https://www.youtube.com/watch?v=711orfbsxh0&list=PLuoTIrEo8dSAn2xL4tSoZg1vCS7PqvDSi" }
               ]
             },
@@ -457,7 +457,7 @@ window.HAWZA = {
                 { name: "متن الكتاب", teacher: "شبكة الفكر", type: "كتابة", url: "http://alfeker.net/library.php?id=2824" },
                 { name: "صوت الشيعة", teacher: "الشيخ حسن عطوان", type: "صوتي", url: "https://shiavoice.com/cat-7978" },
                 { name: "صوت الشيعة", teacher: "الشيخ علي الإيرواني", type: "صوتي", url: "https://shiavoice.com/cat-8418" },
-                { name: "دائرة المعارف الحوزوية", teacher: "متنوع", type: "صوتي", url: "https://howza.net/archives/category/%d8%aa%d8%b5%d9%86%d9%8a%d9%81-%d8%ad%d8%b3%d8%a8-%d8%a7%d9%84%d9%85%d8%b1%d8%a7%d8%ad%d9%84-%d8%a7%d9%84%d8%af%d8%b1%d8%a7%d8%b3%d9%8a%d8%a9/sotoh/%d8%a7%d9%84%d9%81%d9%82%d9%87-sotoh/%d8%af%d8%b1%d9%88%d8%b3-%d8%aa%d9%85%d9%87%d9%8a%d8%af%d9%8a%d8%a9-%d9%81%d9%8a-%d8%a7%d9%84%d9%81%d9%82%d9%87-%d8%a7%d9%84%d8%a7%d8%b3%d8%aa%d8%af%d9%84%d8%a7%d9%84%d9%8a" },
+                { name: "دورات مسجّلة", teacher: "متنوع", type: "صوتي", url: "duroos:دروس تمهيدية في الفقه الاستدلالي" },
                 { name: "يوتيوب", teacher: "متنوع", type: "فيديو", url: "https://www.youtube.com/results?search_query=%D8%AF%D8%B1%D9%88%D8%B3+%D8%AA%D9%85%D9%87%D9%8A%D8%AF%D9%8A%D8%A9+%D9%81%D9%8A+%D8%A7%D9%84%D9%81%D9%82%D9%87+%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D8%AF%D9%84%D8%A7%D9%84%D9%8A&sp=EgIQAw%253D%253D" },
                 { name: "الجزء 1", teacher: "السيد حسين القزويني", type: "فيديو", url: "https://www.youtube.com/watch?v=DHtlfsAsdfw&list=PLN2QEZj6NfbjR30vzSKsW_hHsMUOxzs1E" },
                 { name: "الجزء 2", teacher: "السيد حسين القزويني", type: "فيديو", url: "https://www.youtube.com/watch?v=6hyb8LdCB7o&list=PLN2QEZj6NfbjbXUrIoUzOfdv4jfbEnkAR&index=27" }
@@ -469,7 +469,7 @@ window.HAWZA = {
               links: [
                 { name: "متن الكتاب", teacher: "شبكة الفكر", type: "كتابة", url: "https://alfeker.net/library.php?id=4422" },
                 { name: "صوت الشيعة", teacher: "متنوع", type: "صوتي", url: "http://shiavoice.com/cat-2775" },
-                { name: "دائرة المعارف الحوزوية", teacher: "متنوع", type: "صوتي", url: "https://howza.net/index.php/archives/category/%d8%aa%d8%b5%d9%86%d9%8a%d9%81-%d8%a8%d8%ad%d8%b3%d8%a8-%d8%a7%d8%b3%d9%85%d8%a7%d8%a1-%d8%a7%d9%84%d9%83%d8%aa%d8%a8/%d8%a7%d9%84%d9%84%d9%85%d8%b9%d8%a9-%d8%a7%d9%84%d8%af%d9%85%d8%b4%d9%82%d9%8a%d9%80%d8%a9" }
+                { name: "دورات مسجّلة", teacher: "متنوع", type: "صوتي", url: "duroos:اللمعة الدمشقيـة" }
               ]
             }
           ]
@@ -483,7 +483,7 @@ window.HAWZA = {
               links: [
                 { name: "متن الكتاب", teacher: "شبكة الفكر", type: "كتابة", url: "http://alfeker.net/library.php?id=1641" },
                 { name: "متن الكتاب · نسخة مؤسسة النشر الإسلامي", teacher: "شبكة الفكر", type: "كتابة", url: "http://alfeker.net/library.php?id=3194" },
-                { name: "دائرة المعارف الحوزوية", teacher: "متنوع", type: "صوتي", url: "https://howza.net/index.php/archives/category/%d8%aa%d8%b5%d9%86%d9%8a%d9%81-%d8%a8%d8%ad%d8%b3%d8%a8-%d8%a7%d8%b3%d9%85%d8%a7%d8%a1-%d8%a7%d9%84%d9%83%d8%aa%d8%a8/%d8%a7%d8%b5%d9%88%d9%84-%d8%a7%d9%84%d9%85%d8%b8%d9%81%d8%b1-%d8%aa%d8%b5%d9%86%d9%8a%d9%81-%d8%a8%d8%ad%d8%b3%d8%a8-%d8%a7%d8%b3%d9%85%d8%a7%d8%a1-%d8%a7%d9%84%d9%83%d8%aa%d8%a8" },
+                { name: "دورات مسجّلة", teacher: "متنوع", type: "صوتي", url: "duroos:اصول المظفر" },
                 { name: "صوت الشيعة", teacher: "متنوع", type: "صوتي", url: "https://shiavoice.com/cat-2776" },
                 { name: "صوت الشيعة", teacher: "السيد الترحيني العاملي", type: "صوتي", url: "http://shiavoice.com/cat-1957" },
                 { name: "صوت الشيعة", teacher: "الشيخ علي الفدائي", type: "صوتي", url: "https://shiavoice.com/cat-11181" },
@@ -536,7 +536,7 @@ window.HAWZA = {
               author: "بهاء الدين عبد الله بن عقيل",
               links: [
                 { name: "متن الكتاب", teacher: "waqfeya.com", type: "كتابة", url: "https://waqfeya.com/book.php?bid=3511" },
-                { name: "دائرة المعارف الحوزوية", teacher: "الشيخ علي الكركي", type: "صوتي", url: "https://howza.net/category/%d8%aa%d8%b5%d9%86%d9%8a%d9%81-%d8%a8%d8%ad%d8%b3%d8%a8-%d8%a7%d8%b3%d9%85%d8%a7%d8%a1-%d8%a7%d9%84%d9%83%d8%aa%d8%a8/%d8%b4%d8%b1%d8%ad-%d8%a7%d9%84%d8%a7%d9%84%d9%81%d9%8a%d8%a9/" },
+                { name: "دورات مسجّلة", teacher: "الشيخ علي الكركي", type: "صوتي", url: "duroos:شرح ابن عقيل، ومعه منحة الجليل" },
                 { name: "صوت الشيعة", teacher: "الشيخ محمد حسين بيت غانم", type: "صوتي", url: "http://shiavoice.com/cat-2059" },
                 { name: "يوتيوب", teacher: "الشيخ خالد الجباوي (من العامة)", type: "فيديو", url: "https://www.youtube.com/watch?v=tCdbg6FY5yc&list=PLv8TLjRnMBYf5sCBiTfRtbjzBKNCH8Yg_" }
               ]
@@ -572,7 +572,7 @@ window.HAWZA = {
               author: "سعد الدين التفتازاني",
               links: [
                 { name: "متن الكتاب", teacher: "مكتبة شيعة بوكس", type: "كتابة", url: "http://shiabooks.net/library.php?id=9590" },
-                { name: "دائرة المعارف الحوزوية", teacher: "الشيخ جعفر آل طوق", type: "صوتي", url: "https://howza.net/category/%d8%aa%d8%b5%d9%86%d9%8a%d9%81-%d8%a8%d8%ad%d8%b3%d8%a8-%d8%a7%d8%b3%d9%85%d8%a7%d8%a1-%d8%a7%d9%84%d9%83%d8%aa%d8%a8/%d9%85%d8%ae%d8%aa%d8%b5%d8%b1-%d8%a7%d9%84%d9%85%d8%b9%d8%a7%d9%86%d9%8a/" },
+                { name: "دورات مسجّلة", teacher: "الشيخ جعفر آل طوق", type: "صوتي", url: "duroos:مختصر المعاني" },
                 { name: "صوت الشيعة", teacher: "الشيخ معين دقيق العاملي", type: "صوتي", url: "https://shiavoice.com/cat-2275" },
                 { name: "صوت الشيعة", teacher: "الشيخ علي آل محسن", type: "صوتي", url: "https://shiavoice.com/cat-6678" },
                 { name: "صوت الشيعة", teacher: "الشيخ حسين السندي", type: "صوتي", url: "https://shiavoice.com/cat-157" },
@@ -621,7 +621,7 @@ window.HAWZA = {
               author: "الحكيم السبزواري، بشرح الشيخ محمد علي گرامي",
               links: [
                 { name: "متن الكتاب", teacher: "موقع مكتبة", type: "كتابة", url: "http://mktba.net/library.php?id=8282" },
-                { name: "دائرة المعارف الحوزوية", teacher: "متنوع", type: "صوتي", url: "https://howza.net/index.php/archives/category/%d8%aa%d8%b5%d9%86%d9%8a%d9%81-%d8%a8%d8%ad%d8%b3%d8%a8-%d8%a7%d8%b3%d9%85%d8%a7%d8%a1-%d8%a7%d9%84%d9%83%d8%aa%d8%a8/%d8%a7%d9%84%d9%85%d9%86%d8%b8%d9%88%d9%85%d8%a9-%d9%84%d9%84%d8%b3%d8%a8%d8%b2%d9%88%d8%b1%d8%a7%d9%8a" },
+                { name: "دورات مسجّلة", teacher: "متنوع", type: "صوتي", url: "duroos:شرح المنظومة (قسم المنطق)" },
                 { name: "صوت الشيعة", teacher: "السيد كمال الحيدري", type: "صوتي", url: "https://shiavoice.com/cat-611" },
                 { name: "آخر", teacher: "السيد جعفر النمر الصايغ", type: "صوتي", url: "https://shiavoice.com/cat-3612" },
                 { name: "رابط آخر", teacher: "السيد جعفر النمر الصايغ", type: "صوتي", url: "https://shiavoice.com/cat-5685" },
@@ -638,7 +638,7 @@ window.HAWZA = {
               author: "العلامة الحلي",
               links: [
                 { name: "متن الكتاب", teacher: "شبكة الفكر", type: "كتابة", url: "http://alfeker.net/library.php?id=2289" },
-                { name: "دائرة المعارف الحوزوية", teacher: "متنوع", type: "صوتي", url: "https://howza.net/archives/category/%d8%aa%d8%b5%d9%86%d9%8a%d9%81-%d8%ad%d8%b3%d8%a8-%d8%a7%d9%84%d9%85%d8%b1%d8%a7%d8%ad%d9%84-%d8%a7%d9%84%d8%af%d8%b1%d8%a7%d8%b3%d9%8a%d8%a9/hi-sotoh/%d8%aa%d8%ac%d8%b1%d9%8a%d8%af-%d8%a7%d9%84%d8%a7%d8%b9%d8%aa%d9%82%d8%a7%d8%af" },
+                { name: "دورات مسجّلة", teacher: "متنوع", type: "صوتي", url: "duroos:تجريد الاعتقاد" },
                 { name: "صوت الشيعة", teacher: "السيد كمال الحيدري", type: "صوتي", url: "https://shiavoice.com/cat-2963" },
                 { name: "صوت الشيعة", teacher: "الشيخ محمدي البامياني", type: "صوتي", url: "https://shiavoice.com/cat-2964" },
                 { name: "صوت الشيعة", teacher: "الشيخ حبيب حمادة", type: "صوتي", url: "https://shiavoice.com/cat-5057" },
@@ -662,7 +662,7 @@ window.HAWZA = {
               author: "السيد محمد حسين الطباطبائي",
               links: [
                 { name: "متن الكتاب", teacher: "شبكة الفكر", type: "كتابة", url: "http://alfeker.net/library.php?id=1848" },
-                { name: "دائرة المعارف الحوزوية", teacher: "السيد أحمد البطاط", type: "صوتي", url: "https://howza.net/category/%d8%aa%d8%b5%d9%86%d9%8a%d9%81-%d8%a8%d8%ad%d8%b3%d8%a8-%d8%a7%d8%b3%d9%85%d8%a7%d8%a1-%d8%a7%d9%84%d9%83%d8%aa%d8%a8/%d8%a8%d8%af%d8%a7%d9%8a%d8%a9-%d8%a7%d9%84%d8%ad%d9%83%d9%85%d8%a9/" },
+                { name: "دورات مسجّلة", teacher: "السيد أحمد البطاط", type: "صوتي", url: "duroos:بداية الحكمة" },
                 { name: "صوت الشيعة", teacher: "السيد كمال الحيدري", type: "صوتي", url: "http://shiavoice.com/cat-165" },
                 { name: "صوت الشيعة", teacher: "الشيخ علي العبود", type: "صوتي", url: "http://shiavoice.com/cat-2310" },
                 { name: "صوت الشيعة", teacher: "الشيخ حبيب حمادة", type: "صوتي", url: "http://shiavoice.com/cat-5213" },
@@ -678,7 +678,7 @@ window.HAWZA = {
               author: "السيد محمد حسين الطباطبائي",
               links: [
                 { name: "متن الكتاب", teacher: "شبكة الفكر", type: "كتابة", url: "http://alfeker.net/library.php?id=2599" },
-                { name: "دائرة المعارف الحوزوية", teacher: "متنوع", type: "صوتي", url: "https://howza.net/category/%d8%aa%d8%b5%d9%86%d9%8a%d9%81-%d8%a8%d8%ad%d8%b3%d8%a8-%d8%a7%d8%b3%d9%85%d8%a7%d8%a1-%d8%a7%d9%84%d9%83%d8%aa%d8%a8/%d9%86%d9%87%d8%a7%d9%8a%d8%a9-%d8%a7%d9%84%d8%ad%d9%83%d9%85%d8%a9/" },
+                { name: "دورات مسجّلة", teacher: "متنوع", type: "صوتي", url: "duroos:نهاية الحكمة" },
                 { name: "صوت الشيعة", teacher: "السيد كمال الحيدري", type: "صوتي", url: "http://shiavoice.com/cat-6330" },
                 { name: "صوت الشيعة", teacher: "الشيخ فضيل الجزائري", type: "صوتي", url: "http://shiavoice.com/cat-6331" },
                 { name: "صوت الشيعة", teacher: "الشيخ معين دقيق العاملي", type: "صوتي", url: "https://shiavoice.com/cat-11168" },
@@ -707,9 +707,9 @@ window.HAWZA = {
                 { name: "متن الكتاب", teacher: "شبكة الفكر", type: "كتابة", url: "http://alfeker.net/library.php?id=4322" },
                 { name: "متن الكتاب · نسخة ٢", teacher: "شبكة الفكر", type: "كتابة", url: "http://alfeker.net/library.php?id=4792" },
                 { name: "صوت الشيعة", teacher: "الشيخ محمد باقر الإيرواني", type: "صوتي", url: "http://shiavoice.com/cat-2783" },
-                { name: "البيع", teacher: "متنوع", type: "صوتي", url: "https://howza.net/category/%d8%aa%d8%b5%d9%86%d9%8a%d9%81-%d8%a8%d8%ad%d8%b3%d8%a8-%d8%a7%d8%b3%d9%85%d8%a7%d8%a1-%d8%a7%d9%84%d9%83%d8%aa%d8%a8/%d8%a7%d9%84%d9%85%d9%83%d8%a7%d8%b3%d8%a8-%d8%a7%d9%84%d8%a8%d9%8a%d8%b9/" },
-                { name: "الخيارات", teacher: "متنوع", type: "صوتي", url: "https://howza.net/category/%d8%aa%d8%b5%d9%86%d9%8a%d9%81-%d8%a8%d8%ad%d8%b3%d8%a8-%d8%a7%d8%b3%d9%85%d8%a7%d8%a1-%d8%a7%d9%84%d9%83%d8%aa%d8%a8/%d8%a7%d9%84%d9%85%d9%83%d8%a7%d8%b3%d8%a8-%d8%a7%d9%84%d8%ae%d9%8a%d8%a7%d8%b1%d8%a7%d8%aa/" },
-                { name: "المكاسب المحرمة", teacher: "متنوع", type: "صوتي", url: "https://howza.net/category/%d8%aa%d8%b5%d9%86%d9%8a%d9%81-%d8%a8%d8%ad%d8%b3%d8%a8-%d8%a7%d8%b3%d9%85%d8%a7%d8%a1-%d8%a7%d9%84%d9%83%d8%aa%d8%a8/%d8%a7%d9%84%d9%85%d9%83%d8%a7%d8%b3%d8%a8-%d8%a7%d9%84%d9%85%d8%ad%d8%b1%d9%85%d8%a9/" },
+                { name: "البيع", teacher: "متنوع", type: "صوتي", url: "duroos:المكاسب البيع" },
+                { name: "الخيارات", teacher: "متنوع", type: "صوتي", url: "duroos:المكاسب الخيارات" },
+                { name: "المكاسب المحرمة", teacher: "متنوع", type: "صوتي", url: "duroos:المكاسب المحرمة" },
                 { name: "يوتيوب", teacher: "الشيخ علي الإيرواني", type: "فيديو", url: "https://www.youtube.com/watch?v=UO7XwP-LmJo&list=PLXNQQLzru0ZEpbQcyr5oheQgl5Mc6OcKV" },
                 { name: "يوتيوب", teacher: "الشيخ عبدالله الدقاق", type: "فيديو", url: "https://www.youtube.com/watch?v=N40FNBQoxmk&list=PLXNQQLzru0ZHcbtLHZORBIYpS6zzUuyoe" }
               ]
@@ -756,7 +756,7 @@ window.HAWZA = {
                 { name: "صوت الشيعة", teacher: "السيد كمال الحيدري", type: "صوتي", url: "https://shiavoice.com/cat-613" },
                 { name: "القطع", teacher: "الشيخ صالح الفقيه", type: "فيديو", url: "https://www.youtube.com/watch?v=xUGAwxXSzx0&list=PLKyv80g-gWXpfeAmcmocabEcPuptwWF2v" },
                 { name: "يوتيوب", teacher: "السيد حسين القزويني", type: "فيديو", url: "https://www.youtube.com/watch?v=V1EWLLcVu0Q&list=PLN2QEZj6NfbgyH8ue_a60xZtvG4rZuYTl" },
-                { name: "دائرة المعارف الحوزوية", teacher: "متنوع", type: "صوتي", url: "https://howza.net/archives/category/%d8%aa%d8%b5%d9%86%d9%8a%d9%81-%d8%ad%d8%b3%d8%a8-%d8%a7%d9%84%d9%85%d8%b1%d8%a7%d8%ad%d9%84-%d8%a7%d9%84%d8%af%d8%b1%d8%a7%d8%b3%d9%8a%d8%a9/hi-sotoh/%d9%81%d8%b1%d8%a7%d8%a6%d8%af-%d8%a7%d9%84%d8%a7%d8%b5%d9%88%d9%84" },
+                { name: "دورات مسجّلة", teacher: "متنوع", type: "صوتي", url: "duroos:فرائد الاصول" },
                 { name: "صوت الشيعة", teacher: "الشيخ محمد باقر الإيرواني", type: "صوتي", url: "https://shiavoice.com/cat-162" },
                 { name: "صوت الشيعة", teacher: "الشيخ علي الصددي", type: "صوتي", url: "https://shiavoice.com/cat-7475" },
                 { name: "يوتيوب", teacher: "السيد عادل الحكيم", type: "فيديو", url: "https://www.youtube.com/watch?v=RKkJT64bhWM&list=PLXYLftvtiy7cGvlqwY03V3ElLBGErCi_C" },
@@ -769,7 +769,7 @@ window.HAWZA = {
               author: "الآخوند الخراساني",
               links: [
                 { name: "صوت الشيعة", teacher: "متنوع", type: "صوتي", url: "https://shiavoice.com/cat-780" },
-                { name: "دائرة المعارف الحوزوية", teacher: "متنوع", type: "صوتي", url: "https://howza.net/archives/category/%d8%aa%d8%b5%d9%86%d9%8a%d9%81-%d8%ad%d8%b3%d8%a8-%d8%a7%d9%84%d9%85%d8%b1%d8%a7%d8%ad%d9%84-%d8%a7%d9%84%d8%af%d8%b1%d8%a7%d8%b3%d9%8a%d8%a9/hi-sotoh/%d9%83%d9%81%d8%a7%d9%8a%d8%a9-%d8%a7%d9%84%d8%a7%d8%b5%d9%88%d9%84" },
+                { name: "دورات مسجّلة", teacher: "متنوع", type: "صوتي", url: "duroos:كفاية الاصول" },
                 { name: "الجزء 1", teacher: "الشيخ عبدالرضا الرويمي", type: "صوتي", url: "https://shiavoice.com/cat-8072" },
                 { name: "الجزء 2", teacher: "الشيخ عبدالرضا الرويمي", type: "صوتي", url: "https://shiavoice.com/cat-8112" },
                 { name: "صوت الشيعة", teacher: "السيد محمد صادق الصدر", type: "صوتي", url: "http://shiavoice.com/cat-4577" },

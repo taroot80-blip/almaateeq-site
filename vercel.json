@@ -295,6 +295,31 @@
       "source": "/apps/camera-muharrira",
       "destination": "/apps/camera-muharrira/",
       "permanent": false
+    },
+    {
+      "source": "/apps/iqaa",
+      "destination": "/apps/iqaa/",
+      "permanent": false
+    },
+    {
+      "source": "/iqaa/android",
+      "destination": "https://github.com/taroot80-blip/iqaa-alshier/releases/latest/download/iqaa-alshier.apk",
+      "permanent": false
+    },
+    {
+      "source": "/iqaa/mac",
+      "destination": "https://github.com/taroot80-blip/iqaa-alshier/releases/latest/download/iqaa-alshier-mac.dmg",
+      "permanent": false
+    },
+    {
+      "source": "/iqaa/iphone",
+      "destination": "/apps/iqaa/",
+      "permanent": false
+    },
+    {
+      "source": "/iqaa",
+      "destination": "/apps/iqaa/",
+      "permanent": false
     }
   ],
   "headers": [
@@ -389,6 +414,15 @@
         {
           "key": "Permissions-Policy",
           "value": "camera=(self), microphone=(self)"
+        }
+      ]
+    },
+    {
+      "source": "/apps/iqaa/",
+      "headers": [
+        {
+          "key": "Link",
+          "value": "<https://www.almaateeq.com/apps/iqaa/>; rel=\"canonical\""
         }
       ]
     }

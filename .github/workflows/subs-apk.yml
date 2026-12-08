@@ -1,0 +1,38 @@
+name: منبّه الاشتراكات — بناء APK
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'apps/subs/**'
+      - 'android/subs/**'
+      - '.github/workflows/subs-apk.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21' }
+      - run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0" > /dev/null
+      - name: Build
+        working-directory: android/subs
+        run: |
+          npm ci --no-audit --no-fund
+          cp ../../apps/subs/index.html www/index.html
+          npx cap sync android
+          cd android && chmod +x gradlew && ./gradlew :app:assembleRelease --no-daemon --stacktrace
+          mkdir -p ../../../out && cp app/build/outputs/apk/release/app-release.apk ../../../out/munabbih-alishtirakat.apk
+      - uses: actions/upload-artifact@v4
+        with: { name: munabbih-alishtirakat, path: out/ }
+      - name: Publish latest APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete subs-latest --yes --cleanup-tag 2>/dev/null || true
+          gh release create subs-latest out/munabbih-alishtirakat.apk --title "منبّه الاشتراكات — أحدث نسخة" \
+            --notes "تطبيق أندرويد «منبّه الاشتراكات»: تذكير قبل التجديد بإشعار والتطبيق مغلق، وإضافة بالصوت، ومربع كيف ألغي." --latest=false

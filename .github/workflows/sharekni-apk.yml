@@ -22,7 +22,7 @@ jobs:
         working-directory: android/sharekni
         run: |
           mkdir -p app/src/main/assets
-          cp offline/offline.html app/src/main/assets/
+          cp offline/offline.html ../../apps/jisr/logo.webp app/src/main/assets/
           gradle :app:assembleRelease --no-daemon --stacktrace
           mkdir -p ../../out && cp app/build/outputs/apk/release/app-release.apk ../../out/jisr-sharekni.apk
       - uses: actions/upload-artifact@v4

@@ -320,6 +320,21 @@
       "source": "/iqaa",
       "destination": "/apps/iqaa/",
       "permanent": false
+    },
+    {
+      "source": "/subs",
+      "destination": "/apps/subs/",
+      "permanent": false
+    },
+    {
+      "source": "/apps/subs",
+      "destination": "/apps/subs/",
+      "permanent": false
+    },
+    {
+      "source": "/subs-apk",
+      "destination": "https://github.com/taroot80-blip/almaateeq-site/releases/download/subs-latest/munabbih-alishtirakat.apk",
+      "permanent": false
     }
   ],
   "headers": [

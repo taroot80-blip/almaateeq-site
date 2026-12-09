@@ -1,0 +1,35 @@
+name: الكاميرا المحررة — التطبيق الأساسي (1.2)
+# يبني النسخة المحفوظة باسم «الأساسي» من الوسم camera-asasi، ولا يمسّ أحدث نسخة.
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/camera-asasi-apk.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: camera-asasi }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.14.3' }
+      - run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" > /dev/null
+      - name: Build
+        working-directory: android/camera-muharrira
+        run: |
+          rm -rf app/src/main/assets/www
+          mkdir -p app/src/main/assets
+          cp -r ../../apps/camera-muharrira app/src/main/assets/www
+          gradle :app:assembleRelease --no-daemon --stacktrace
+          mkdir -p ../../out && cp app/build/outputs/apk/release/app-release.apk ../../out/camera-muharrira-asasi.apk
+      - name: Publish base APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete camera-asasi-apk --yes 2>/dev/null || true
+          gh release create camera-asasi-apk out/camera-muharrira-asasi.apk --target camera-asasi --title "الكاميرا المحررة — التطبيق الأساسي (1.2)" \
+            --notes "النسخة 1.2 قبل تحديثات 9 ديسمبر 2026 (تسريع «اللي بعده» وتصحيح الصفحة المعوجّة)، محفوظة باسم «التطبيق الأساسي» للرجوع إليها. الكود في الوسم camera-asasi." --latest=false

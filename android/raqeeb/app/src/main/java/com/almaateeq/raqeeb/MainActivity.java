@@ -2,12 +2,14 @@ package com.almaateeq.raqeeb;
 
 import android.Manifest;
 import android.app.Activity;
+import android.content.pm.ActivityInfo;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
 import android.view.WindowManager;
+import android.webkit.JavascriptInterface;
 import android.webkit.PermissionRequest;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceError;
@@ -59,6 +61,15 @@ public class MainActivity extends Activity {
                 });
             }
         });
+        web.addJavascriptInterface(new Object() {
+            // تثبيت اتجاه الشاشة من زر «الاتجاه» في الصفحة
+            @JavascriptInterface public void setOrientation(String m) {
+                final int o = "portrait".equals(m) ? ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
+                        : "landscape".equals(m) ? ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+                        : ActivityInfo.SCREEN_ORIENTATION_FULL_SENSOR;
+                runOnUiThread(() -> setRequestedOrientation(o));
+            }
+        }, "RaqeebNative");
         if (b != null) web.restoreState(b); else web.loadUrl(URL);
     }
 

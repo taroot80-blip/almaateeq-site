@@ -12,6 +12,16 @@
       "permanent": false
     },
     {
+      "source": "/raqeeb/android",
+      "destination": "https://github.com/taroot80-blip/almaateeq-site/releases/download/raqeeb-latest/raqeeb.apk",
+      "permanent": false
+    },
+    {
+      "source": "/raqeeb-apk",
+      "destination": "https://github.com/taroot80-blip/almaateeq-site/releases/download/raqeeb-latest/raqeeb.apk",
+      "permanent": false
+    },
+    {
       "source": "/sahl/windows",
       "destination": "https://github.com/taroot80-blip/almaateeq-site/releases/download/sahl-windows/Sahl-Setup.exe",
       "permanent": false

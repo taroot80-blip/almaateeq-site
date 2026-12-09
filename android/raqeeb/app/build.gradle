@@ -1,0 +1,28 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'com.almaateeq.raqeeb'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'com.almaateeq.raqeeb'
+        minSdk 24
+        targetSdk 36
+        versionCode 1
+        versionName '1.0'
+    }
+    signingConfigs {
+        // مفتاح ثابت حتى يُثبَّت كل تحديث فوق سابقه (كلمة سره محفوظة في مجلد «كلمات السر»).
+        rel {
+            storeFile rootProject.file('raqeeb-release.keystore')
+            storePassword 'Raqeeb-2026-Almaateeq'
+            keyAlias 'raqeeb'
+            keyPassword 'Raqeeb-2026-Almaateeq'
+        }
+    }
+    buildTypes {
+        debug { signingConfig signingConfigs.rel }
+        release { minifyEnabled false; signingConfig signingConfigs.rel }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    lint { abortOnError false; checkReleaseBuilds false }
+}

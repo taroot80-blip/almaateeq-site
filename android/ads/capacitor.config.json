@@ -1,0 +1,7 @@
+{
+  "appId": "com.almaateeq.adswitch",
+  "appName": "مفتاح الإعلانات",
+  "webDir": "www",
+  "server": { "url": "https://www.almaateeq.com/ads/", "allowNavigation": ["www.almaateeq.com", "almaateeq.com", "*.supabase.co"] },
+  "android": { "backgroundColor": "#0b0805", "adjustMarginsForEdgeToEdge": "auto" }
+}

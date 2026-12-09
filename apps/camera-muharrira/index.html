@@ -245,6 +245,24 @@ video{width:100%;height:100%;object-fit:contain;background:#000;display:block;tr
 .busy .spin{width:64px;height:64px;border-radius:50%;border:4px solid rgba(255,255,255,.2);border-top-color:var(--pri);animation:spin .9s linear infinite;margin:0 auto 14px}
 .bar .btn-sec{min-height:42px;font-size:15px;background:rgba(255,255,255,.14);color:var(--headTxt);border-color:rgba(255,255,255,.3)}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important}}
+/* ===== تصحيح الصفحة المعوجّة ===== */
+.pg .f{position:absolute;top:4px;right:4px;width:36px;height:36px;border-radius:10px;background:var(--pri);color:var(--priTxt);font-size:17px;font-weight:800}
+.pg .f.ok{background:#16a34a;color:#fff}
+.pg .f:active{transform:scale(.92)}
+.fixer{position:fixed;inset:0;z-index:8;background:#0b0805;display:none;flex-direction:column;color:#fff}
+.fixer.on{display:flex;animation:pop .3s var(--ease-out)}
+.fixer header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:max(10px,env(safe-area-inset-top)) 12px 8px}
+.fixer header b{font:800 18px var(--fTitle),Tajawal;color:#F2B632}
+.fixer .stage{flex:1;position:relative;display:grid;place-items:center;overflow:hidden;touch-action:none}
+.fixer .wrap{position:relative}
+.fixer canvas{display:block;max-width:100%;max-height:100%}
+.fixer svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.fixer polygon{fill:rgba(242,182,50,.14);stroke:#F2B632;stroke-width:2.5;filter:drop-shadow(0 0 6px rgba(242,182,50,.9))}
+.fixer .h{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:3px solid #F2B632;background:rgba(242,182,50,.25);box-shadow:0 0 14px rgba(242,182,50,.8);touch-action:none;transition:transform .12s}
+.fixer .h.drag{transform:scale(1.25);background:rgba(242,182,50,.5)}
+.fixer .tools{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:10px 12px max(12px,env(safe-area-inset-bottom))}
+.fixer .tools .btn{min-height:50px;font-size:15px;padding:0 8px}
+.fixer .tools .wide3{grid-column:1/-1}
 </style>
 </head>
 <body>
@@ -324,6 +342,10 @@ video{width:100%;height:100%;object-fit:contain;background:#000;display:block;tr
   <div class="grid" id="grid"></div>
   <div class="actions">
     <button class="btn btn-pri wide" id="saveBtn">احفظ مجلد الكتاب مع ملف PDF</button>
+    <button class="btn btn-sec" id="fixModeBtn" aria-pressed="true">📐 التصحيح: تلقائي</button>
+    <button class="btn btn-sec" id="fixAllBtn">📐 صحّح الكل تلقائيًا</button>
+    <button class="btn btn-sec" id="fixEachBtn">✋ صحّح الكل يدويًا صفحةً صفحة</button>
+    <button class="btn btn-sec" id="unfixAllBtn">↺ ألغِ تصحيح الكل</button>
     <button class="btn btn-sec" id="rotAllBtn">⟳ دوّر الكل</button>
     <button class="btn btn-sec" id="splitAllBtn">✂️ قسّم كل صورة صفحتين</button>
     <button class="btn btn-sec" id="shareBtn">شارك ملف PDF</button>
@@ -353,6 +375,17 @@ video{width:100%;height:100%;object-fit:contain;background:#000;display:block;tr
   </ul>
   <button class="btn btn-sec" id="gClose">إغلاق</button>
 </div></div>
+<div class="fixer" id="fixer" role="dialog" aria-labelledby="fixT">
+  <header><b id="fixT">تصحيح الصفحة</b><span id="fixN"></span><button class="btn btn-sec" id="fixClose">إغلاق</button></header>
+  <div class="stage" id="fixStage"><div class="wrap" id="fixWrap"><canvas id="fixCv"></canvas><svg viewBox="0 0 100 100" preserveAspectRatio="none"><polygon id="fixPoly"/></svg>
+    <div class="h" data-k="0"></div><div class="h" data-k="1"></div><div class="h" data-k="2"></div><div class="h" data-k="3"></div></div></div>
+  <div class="tools">
+    <button class="btn btn-sec" id="fixAuto">📐 تلقائي</button>
+    <button class="btn btn-sec" id="fixFull">⬜ بلا تصحيح</button>
+    <button class="btn btn-sec" id="fixPrev">السابقة ◀</button>
+    <button class="btn btn-pri wide3" id="fixApply">✓ طبّق وانتقل للتالية</button>
+  </div>
+</div>
 <div class="busy" id="busy"><div><div class="spin"></div><div id="busyTxt">جارٍ الحفظ…</div></div></div>
 <div class="toast" id="toast" role="status"></div>
 <canvas id="small" width="96" height="72" hidden></canvas>
@@ -455,15 +488,16 @@ async function capture(src){
   beep(1040,.08);navigator.vibrate&&navigator.vibrate(60);
   setStatus('ready',src==='auto'?'صُوِّرت ✓ اقلب الصفحتين':'صُوِّرت ✓');
   encN++;encQ=encQ.then(async()=>{
-    const src2=rot?rotated(cv,rot):cv;
+    let src2=rot?rotated(cv,rot):cv,x=null;
+    if(fixMode==='auto'){const q=detectQuad(src2);if(q){const orig=split?null:await toBlob(src2);src2=warp(src2,q);x={orig,quad:q}}}
     const items=split?await Promise.all(halves(src2).map(async(c,i)=>[await toBlob(c),[n+i],true])):[[await toBlob(src2),[n,n+1],false]];
-    items.forEach(([b,nums,half])=>pushPage(b,nums,half));
+    items.forEach(([b,nums,half])=>pushPage(b,nums,half,split?null:x));
     const cn=$('count');cn.firstChild.nodeValue=pages.length;cn.classList.remove('bump');void cn.offsetWidth;cn.classList.add('bump');
   }).catch(()=>{}).finally(()=>{encN--});
   return encQ;
 }
 let encQ=Promise.resolve(),encN=0;const pending=()=>encN>0;
-function pushPage(b,nums,half){const url=URL.createObjectURL(b);pages.push({blob:b,url,rot:0,nums,half});addThumb(url)}
+function pushPage(b,nums,half,x){const url=URL.createObjectURL(b);pages.push(Object.assign({blob:b,url,rot:0,nums,half},x||{}));addThumb(url)}
 function rotated(src,deg){const c=document.createElement('canvas'),q=deg===90||deg===270;c.width=q?src.height:src.width;c.height=q?src.width:src.height;
   const x=c.getContext('2d');x.translate(c.width/2,c.height/2);x.rotate(deg*Math.PI/180);x.drawImage(src,-src.width/2,-src.height/2);return c}
 function halves(src){ // الكتاب العربي: الصفحة اليمنى أولًا
@@ -566,12 +600,13 @@ let newArmed=0;function confirmNew(){if(Date.now()-newArmed<4000)return true;new
 function renderGrid(){const g=$('grid');g.innerHTML='';if(!saved)$('savedNote').style.display='none';
   if(!pages.length){g.innerHTML='<div class="empty">لم تُصوَّر أي صفحة بعد.<br>ارجع إلى الكاميرا واقلب أول صفحتين.</div>';return}
   pages.forEach((p,i)=>{const d=document.createElement('div');d.className='pg';d.style.animationDelay=Math.min(i*40,600)+'ms';
-    d.innerHTML='<div class="ph"><img alt=""></div><button class="n"></button><button class="x">✕</button><button class="r" aria-label="دوّر">⟳</button>';
+    d.innerHTML='<div class="ph"><img alt=""></div><button class="n"></button><button class="x">✕</button><button class="r" aria-label="دوّر">⟳</button><button class="f" aria-label="صحّح الصفحة">📐</button>';
     const img=d.querySelector('img');img.src=p.url;tilt(img,p.rot);
     const nb=d.querySelector('.n');nb.textContent='ص '+label(p);nb.setAttribute('aria-label','عدّل رقم الصفحة '+label(p));nb.onclick=()=>askNum(i);
     d.querySelector('.x').setAttribute('aria-label','احذف الصفحة '+label(p));
     d.querySelector('.x').onclick=()=>{URL.revokeObjectURL(p.url);pages.splice(i,1);saved=false;rebuildThumbs();renderGrid()};
-    d.querySelector('.r').onclick=()=>{p.rot=(p.rot+90)%360;saved=false;tilt(img,p.rot)};g.appendChild(d)})}
+    d.querySelector('.r').onclick=()=>{p.rot=(p.rot+90)%360;saved=false;tilt(img,p.rot)};
+    const fb=d.querySelector('.f');fb.classList.toggle('ok',!!p.quad);fb.onclick=()=>openFixer(i,false);g.appendChild(d)})}
 function tilt(img,rot){img.style.transform=rot?'rotate('+rot+'deg)'+(rot%180?' scale(.75)':''):''}
 /* الترقيم على أرقام الكتاب المطبوعة: تعديل رقم صفحة يعيد ترقيم ما بعدها تباعًا، فتُثبت القفزات حيث وقعت */
 let numAt=-1;
@@ -593,6 +628,86 @@ $('splitAllBtn').onclick=async()=>{
       URL.revokeObjectURL(p.url)}
     pages.splice(0,pages.length,...out);saved=false;rebuildThumbs();renderGrid();toast('قُسّمت '+todo+' صورة: الصفحة اليمنى ثم اليسرى')}
   finally{busy(false)}};
+/* ===== تصحيح الصفحة المعوجّة: كشف حدود الورقة وتسويتها =====
+   الورقة أفتح من الخلفية: عتبة أوتسو ← أكبر كتلة فاتحة ← زواياها الأربع ← تحويل منظوري يسوّيها مستطيلًا. */
+let fixMode=(()=>{try{return localStorage.getItem('fixMode')||'auto'}catch(e){return'auto'}})();
+function paintFixMode(){const b=$('fixModeBtn');b.textContent=fixMode==='auto'?'📐 التصحيح: تلقائي':'✋ التصحيح: يدوي';b.setAttribute('aria-pressed',fixMode==='auto')}
+paintFixMode();
+$('fixModeBtn').onclick=()=>{fixMode=fixMode==='auto'?'manual':'auto';try{localStorage.setItem('fixMode',fixMode)}catch(e){}paintFixMode();
+  toast(fixMode==='auto'?'كل صورة جديدة تُصحَّح تلقائيًا عند التقاطها':'الصور الجديدة تبقى كما هي، وصحّحها بيدك بزر 📐',3200)};
+function detectQuad(cv){
+  const W=cv.width,H=cv.height,k=Math.min(1,320/Math.max(W,H)),w=Math.max(8,Math.round(W*k)),h=Math.max(8,Math.round(H*k));
+  const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.filter='blur(2px)';x.drawImage(cv,0,0,w,h);
+  const d=x.getImageData(0,0,w,h).data,n=w*h,g=new Uint8Array(n),hist=new Float64Array(256);
+  for(let i=0,j=0;j<n;i+=4,j++){const v=(d[i]*3+d[i+1]*6+d[i+2])/10|0;g[j]=v;hist[v]++}
+  let sum=0;for(let i=0;i<256;i++)sum+=i*hist[i];let sB=0,wB=0,best=0,T=128;
+  for(let t=0;t<256;t++){wB+=hist[t];if(!wB)continue;const wF=n-wB;if(!wF)break;sB+=t*hist[t];const mB=sB/wB,mF=(sum-sB)/wF,b=wB*wF*(mB-mF)*(mB-mF);if(b>best){best=b;T=t}}
+  if(best/(n*n)<60)return null;                       // لا تباين كافٍ بين الورقة والخلفية
+  const lab=new Int32Array(n),st=new Int32Array(n);let bestL=0,bestA=0,cur=0;
+  for(let s0=0;s0<n;s0++){if(lab[s0]||g[s0]<=T)continue;cur++;let top=0,a=0;st[top++]=s0;lab[s0]=cur;
+    while(top){const p=st[--top];a++;const px=p%w,py=(p/w)|0;
+      if(px>0&&!lab[p-1]&&g[p-1]>T){lab[p-1]=cur;st[top++]=p-1}if(px<w-1&&!lab[p+1]&&g[p+1]>T){lab[p+1]=cur;st[top++]=p+1}
+      if(py>0&&!lab[p-w]&&g[p-w]>T){lab[p-w]=cur;st[top++]=p-w}if(py<h-1&&!lab[p+w]&&g[p+w]>T){lab[p+w]=cur;st[top++]=p+w}}
+    if(a>bestA){bestA=a;bestL=cur}}
+  if(bestA<n*.2)return null;
+  let tl=[0,0,1e9],tr=[0,0,-1e9],br=[0,0,-1e9],bl=[0,0,1e9];
+  for(let p=0;p<n;p++){if(lab[p]!==bestL)continue;const px=p%w,py=(p/w)|0,s1=px+py,s2=px-py;
+    if(s1<tl[2])tl=[px,py,s1];if(s1>br[2])br=[px,py,s1];if(s2>tr[2])tr=[px,py,s2];if(s2<bl[2])bl=[px,py,s2]}
+  const q=[tl,tr,br,bl].map(([a,b])=>[(a+.5)/w,(b+.5)/h]);
+  const area=polyArea(q);if(area<.2)return null;
+  if(area>.95&&q.every(([a,b])=>a<.03||a>.97||b<.03||b>.97))return null;   // الورقة تملأ الصورة: لا حاجة للتصحيح
+  if(bestA/n/area<.8)return null;                     // الكتلة ليست رباعية الشكل؛ يُترك لليد
+  return q}
+function polyArea(q){let a=0;for(let i=0;i<4;i++){const[x1,y1]=q[i],[x2,y2]=q[(i+1)%4];a+=x1*y2-x2*y1}return Math.abs(a)/2}
+function homography(src,dst){ // يحلّ H بحيث dst=H(src)
+  const A=[],B=[];for(let i=0;i<4;i++){const[x,y]=src[i],[u,v]=dst[i];A.push([x,y,1,0,0,0,-u*x,-u*y]);B.push(u);A.push([0,0,0,x,y,1,-v*x,-v*y]);B.push(v)}
+  for(let c=0;c<8;c++){let m=c;for(let r=c+1;r<8;r++)if(Math.abs(A[r][c])>Math.abs(A[m][c]))m=r;[A[c],A[m]]=[A[m],A[c]];[B[c],B[m]]=[B[m],B[c]];
+    for(let r=0;r<8;r++){if(r===c)continue;const f=A[r][c]/A[c][c];for(let k=c;k<8;k++)A[r][k]-=f*A[c][k];B[r]-=f*B[c]}}
+  return B.map((b,i)=>b/A[i][i]).concat(1)}
+function warp(cv,q){
+  const W=cv.width,H=cv.height,P=q.map(([a,b])=>[a*W,b*H]),L=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+  let w=Math.round((L(P[0],P[1])+L(P[3],P[2]))/2),h=Math.round((L(P[0],P[3])+L(P[1],P[2]))/2);const k=Math.min(1,2400/Math.max(w,h));w=Math.max(1,Math.round(w*k));h=Math.max(1,Math.round(h*k));
+  const m=homography([[0,0],[w,0],[w,h],[0,h]],P),sd=cv.getContext('2d').getImageData(0,0,W,H).data;
+  const o=document.createElement('canvas');o.width=w;o.height=h;const ox=o.getContext('2d'),od=ox.createImageData(w,h),D=od.data;
+  for(let y=0;y<h;y++){const yy=y+.5;let bx=m[1]*yy+m[2],by=m[4]*yy+m[5],bz=m[7]*yy+1;
+    for(let x=0,o4=y*w*4;x<w;x++,o4+=4){const xx=x+.5,z=m[6]*xx+bz,sx=(m[0]*xx+bx)/z-.5,sy=(m[3]*xx+by)/z-.5;
+      let x0=sx|0,y0=sy|0;if(sx<0)x0=0;if(sy<0)y0=0;if(x0>W-2)x0=W-2;if(y0>H-2)y0=H-2;
+      const fx=Math.min(1,Math.max(0,sx-x0)),fy=Math.min(1,Math.max(0,sy-y0)),i00=(y0*W+x0)*4,i10=i00+4,i01=i00+W*4,i11=i01+4;
+      for(let c=0;c<3;c++){const a=sd[i00+c]+(sd[i10+c]-sd[i00+c])*fx,b=sd[i01+c]+(sd[i11+c]-sd[i01+c])*fx;D[o4+c]=a+(b-a)*fy}D[o4+3]=255}}
+  ox.putImageData(od,0,0);return o}
+const imgCanvas=img=>{const c=document.createElement('canvas');c.width=img.naturalWidth;c.height=img.naturalHeight;c.getContext('2d').drawImage(img,0,0);return c};
+async function setFix(p,q,srcCv){ // q=null: إرجاع الأصل
+  const orig=p.orig||p.blob;
+  if(!q){if(!p.orig)return;p.blob=p.orig;p.orig=null;p.quad=null}
+  else{const cv=srcCv||imgCanvas(await loadImg(orig));p.orig=orig;p.quad=q;p.blob=await toBlob(warp(cv,q))}
+  URL.revokeObjectURL(p.url);p.url=URL.createObjectURL(p.blob);saved=false}
+$('fixAllBtn').onclick=async()=>{if(!pages.length)return;busy(true,'جارٍ تصحيح الصفحات…');let ok=0,skip=0;
+  try{for(let i=0;i<pages.length;i++){const p=pages[i];$('busyTxt').textContent='جارٍ تصحيح الصفحة '+(i+1)+' من '+pages.length;
+      const cv=imgCanvas(await loadImg(p.orig||p.blob)),q=detectQuad(cv);if(q){await setFix(p,q,cv);ok++}else skip++}}
+  finally{busy(false)}rebuildThumbs();renderGrid();toast('صُحّحت '+ok+' صفحة'+(skip?'، و'+skip+' لم تُكشف حدودها فصحّحها بيدك بزر 📐':''),4200)};
+$('unfixAllBtn').onclick=async()=>{let n=0;for(const p of pages)if(p.orig){await setFix(p,null);n++}rebuildThumbs();renderGrid();toast(n?'أُعيدت '+n+' صفحة إلى أصلها':'لا توجد صفحات مصحّحة')};
+$('fixEachBtn').onclick=()=>{if(!pages.length){toast('لا توجد صفحات');return}openFixer(0,true)};
+/* --- المصحّح اليدوي: أربع زوايا تُسحب بالإصبع --- */
+let fx={i:0,seq:false,cv:null,q:null};
+async function openFixer(i,seq){const p=pages[i];if(!p)return;fx.i=i;fx.seq=seq;
+  const cv=imgCanvas(await loadImg(p.orig||p.blob));fx.cv=cv;fx.q=(p.quad||detectQuad(cv)||[[.02,.02],[.98,.02],[.98,.98],[.02,.98]]).map(a=>a.slice());
+  const c=$('fixCv');$('fixer').classList.add('on');
+  const r=$('fixStage').getBoundingClientRect(),k=Math.min((r.width-28)/cv.width,(r.height-28)/cv.height);
+  c.width=Math.round(cv.width*k);c.height=Math.round(cv.height*k);c.getContext('2d').drawImage(cv,0,0,c.width,c.height);
+  $('fixN').textContent='صفحة '+(i+1)+' من '+pages.length;$('fixApply').textContent=i<pages.length-1?'✓ طبّق وانتقل للتالية':'✓ طبّق وأنهِ';
+  $('fixPrev').disabled=i===0;paintQuad()}
+function paintQuad(){const hs=document.querySelectorAll('#fixer .h');fx.q.forEach(([a,b],k)=>{hs[k].style.left=a*100+'%';hs[k].style.top=b*100+'%'});
+  $('fixPoly').setAttribute('points',fx.q.map(([a,b])=>a*100+','+b*100).join(' '))}
+document.querySelectorAll('#fixer .h').forEach(h=>{h.onpointerdown=e=>{e.preventDefault();h.setPointerCapture(e.pointerId);h.classList.add('drag');
+  const k=+h.dataset.k,mv=ev=>{const r=$('fixCv').getBoundingClientRect();fx.q[k]=[Math.min(1,Math.max(0,(ev.clientX-r.left)/r.width)),Math.min(1,Math.max(0,(ev.clientY-r.top)/r.height))];paintQuad()};
+  h.onpointermove=mv;h.onpointerup=h.onpointercancel=()=>{h.onpointermove=null;h.classList.remove('drag');navigator.vibrate&&navigator.vibrate(15)}}});
+function closeFixer(){$('fixer').classList.remove('on');fx.cv=null;rebuildThumbs();renderGrid()}
+$('fixClose').onclick=closeFixer;
+$('fixAuto').onclick=()=>{const q=detectQuad(fx.cv);if(!q){toast('لم تُكشف حدود الورقة؛ اسحب الزوايا بيدك');return}fx.q=q;paintQuad();toast('كُشفت حدود الورقة')};
+$('fixFull').onclick=async()=>{await setFix(pages[fx.i],null);next()};
+$('fixPrev').onclick=()=>{if(fx.i>0)openFixer(fx.i-1,fx.seq)};
+$('fixApply').onclick=async()=>{busy(true,'جارٍ التصحيح…');try{await setFix(pages[fx.i],fx.q,fx.cv)}finally{busy(false)}next()};
+function next(){if(fx.i<pages.length-1)openFixer(fx.i+1,fx.seq);else{closeFixer();toast('انتهى التصحيح')}}
 function busy(on,t){$('busy').classList.toggle('on',on);if(t)$('busyTxt').textContent=t}
 const imgSize=u=>new Promise(r=>{const i=new Image();i.onload=()=>r([i.naturalWidth,i.naturalHeight]);i.src=u});
 /* ===== تجهيز الصفحة حسب اختيار الألوان ===== */

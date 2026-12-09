@@ -85,7 +85,14 @@ input[type=range]{width:100%;accent-color:var(--gold);height:32px}
 @keyframes flash{0%{opacity:0;filter:brightness(3)}100%{opacity:1;filter:none}}
 #rGrid{position:absolute;inset:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);display:grid;gap:4px;grid-template-columns:repeat(var(--c,1),minmax(0,1fr));grid-auto-rows:minmax(0,1fr)}
 #rGrid.focus .tile:not(.big){display:none}
-.tiny .tname{font-size:14px}
+.tbar{flex-wrap:wrap}.tname{flex:1 1 100%}.tbar .tb:first-of-type{margin-inline-start:auto}
+.tiny .tname{font-size:14px;flex:1 1 0}.tiny .tmode{display:none!important}
+.tile video{transition:filter .4s ease}
+.tile[data-l=bright] video{filter:brightness(1.8) contrast(1.15) saturate(1.1)}
+.tile[data-l=nv] video{filter:grayscale(1) brightness(2.1) contrast(1.35) sepia(1) hue-rotate(55deg) saturate(3.2)}
+.tile[data-l=nv]::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(circle,transparent 55%,rgba(0,0,0,.55));}
+.tmode{font-size:12px;color:#1a120b;background:var(--gold);border-radius:99px;padding:1px 8px;display:none;white-space:nowrap}
+.tile[data-l=bright] .tmode,.tile[data-l=nv] .tmode{display:inline}
 #rGrid.focus{grid-template-columns:1fr}
 .tile{position:relative;background:#0b0805;overflow:hidden;border:1px solid rgba(242,182,50,.25);animation:pop .5s var(--sp) both}
 .tile video{width:100%;height:100%;object-fit:cover;display:block}
@@ -160,7 +167,8 @@ input[type=range]{width:100%;accent-color:var(--gold);height:32px}
       <button class="cb" id="cCam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg><span>إيقاف الصورة</span></button>
       <button class="cb" id="cTorch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>الفلاش</button>
       <button class="cb" id="cScreen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg><span>عرض شاشتي</span></button>
-      <button class="cb" id="cEnd" style="border-color:var(--bad)"><svg viewBox="0 0 24 24" fill="none" stroke="#EF4444" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>إنهاء البث</button>
+      <button class="cb" id="cNight"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><span>الوضع الليلي</span></button>
+      <button class="cb" id="cEnd" style="border-color:var(--bad);grid-column:1/-1;flex-direction:row;min-height:56px"><svg viewBox="0 0 24 24" fill="none" stroke="#EF4444" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>إنهاء البث</button>
     </div>
     <div class="card vol"><label for="cVol">صوت الهاتف البعيد: <b id="cVolV">100%</b></label><input type="range" id="cVol" min="0" max="100" value="100"></div>
   </div>
@@ -196,17 +204,25 @@ const tiles=new Map(),dataBy=new Map();let soundId=null,camNo=0,bigId=null;
 const IC={snd:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>',
 flip:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 7h-3l-2-3H9L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z"/><path d="M9 13a3 3 0 0 1 5-2l1 1M15 14a3 3 0 0 1-5 2l-1-1"/></svg>',
 torch:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>',
+night:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>',
 full:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/></svg>'};
+const MODES=['auto','bright','nv','off','hw'],MODE_TX={auto:'تلقائي، تُفتَّح الصورة إذا أظلم المكان',bright:'تفتيح',nv:'رؤية ليلية',off:'بلا تحسين'};
+function setLook(t){const l=t.mode==='auto'?(t.dark?'bright':''):t.mode==='off'?'':t.mode;t.el.dataset.l=l;t.el.querySelector('.tmode').textContent=l==='nv'?'رؤية ليلية':l==='bright'?(t.mode==='auto'?'تفتيح تلقائي':'تفتيح'):'';t.el.querySelector('[data-k=night]').classList.toggle('act',!!l)}
+const probe=document.createElement('canvas');probe.width=32;probe.height=24;const pctx=probe.getContext('2d',{willReadFrequently:true});
+setInterval(()=>{tiles.forEach(t=>{if(t.mode!=='auto'||t.vid.readyState<2)return;try{pctx.drawImage(t.vid,0,0,32,24);const d=pctx.getImageData(0,0,32,24).data;let sum=0;for(let i=0;i<d.length;i+=4)sum+=d[i]*.3+d[i+1]*.59+d[i+2]*.11;const lum=sum/(d.length/4);
+  const dark=t.dark?lum<70:lum<50;if(dark!==t.dark){t.dark=dark;setLook(t)}}catch(e){}})},2500);
 function sendCmd(id,c){const d=dataBy.get(id);if(d&&d.open)d.send({t:'cmd',c});else toast('هذه الكاميرا لا تستقبل الأوامر الآن')}
 function makeTile(id,name,call){
   const el=document.createElement('div');el.className='tile';
-  el.innerHTML='<video playsinline autoplay></video><div class="tbar"><span class="tname"><span class="led live"></span><span class="nm"></span></span>'+
-  '<button class="tb" data-k="snd" aria-label="الصوت">'+IC.snd+'</button><button class="tb opt" data-k="flip" aria-label="قلب الكاميرا">'+IC.flip+'</button><button class="tb opt" data-k="torch" aria-label="الفلاش">'+IC.torch+'</button><button class="tb" data-k="full" aria-label="تكبير">'+IC.full+'</button></div>';
+  el.innerHTML='<video playsinline autoplay></video><div class="tbar"><span class="tname"><span class="led live"></span><span class="nm"></span><span class="tmode"></span></span>'+
+  '<button class="tb" data-k="snd" aria-label="الصوت">'+IC.snd+'</button><button class="tb opt" data-k="night" aria-label="الإضاءة الليلية">'+IC.night+'</button><button class="tb opt" data-k="flip" aria-label="قلب الكاميرا">'+IC.flip+'</button><button class="tb opt" data-k="torch" aria-label="الفلاش">'+IC.torch+'</button><button class="tb" data-k="full" aria-label="تكبير">'+IC.full+'</button></div>';
   el.querySelector('.nm').textContent=name;
-  const t={el,call,name,vid:el.querySelector('video'),vol:1};
+  const t={el,call,name,vid:el.querySelector('video'),vol:1,mode:'auto'};el.dataset.l='';
   el.querySelector('[data-k=snd]').onclick=()=>{soundId=soundId===id?null:id;applySound()};
   el.querySelector('[data-k=flip]').onclick=()=>sendCmd(id,'flip');
   el.querySelector('[data-k=torch]').onclick=()=>sendCmd(id,'torch');
+  el.querySelector('[data-k=night]').onclick=()=>{const i=(MODES.indexOf(t.mode)+1)%MODES.length;t.mode=MODES[i];
+    if(t.mode==='hw'){sendCmd(id,'night');t.mode='auto';toast('أُرسل أمر الوضع الليلي إلى كاميرا «'+t.name+'»');}else toast('إضاءة «'+t.name+'»: '+MODE_TX[t.mode]);setLook(t)};
   el.querySelector('[data-k=full]').onclick=()=>{bigId=bigId===id?null:id;layout()};
   $('rGrid').appendChild(el);tiles.set(id,t);layout();return t;
 }
@@ -242,6 +258,7 @@ function rConnect(){
     d.on('data',m=>{if(!m)return;const t=tiles.get(d.peer);
       if(m.t==='vol'&&t){t.vol=Math.max(0,Math.min(1,m.v/100));t.vid.volume=t.vol}
       if(m.t==='torch'&&t)t.el.querySelector('[data-k=torch]').classList.toggle('act',!!m.on);
+      if(m.t==='night'&&t){if(m.on&&t.mode==='auto'){t.dark=true;setLook(t)}}
       if(m.t==='msg')toast(String(m.m||''))})});
   rPeer.on('disconnected',()=>{if(rOn){rState('wait','انقطع الاتصال، جارٍ إعادة الاتصال');setTimeout(()=>{try{rPeer.reconnect()}catch(e){rConnect()}},2000)}});
   rPeer.on('error',e=>{
@@ -287,6 +304,7 @@ function placeCall(){
   sData.on('open',()=>sData.send({t:'vol',v:+$('cVol').value}));
   sData.on('data',async m=>{if(!m||m.t!=='cmd')return;
     if(m.c==='flip'){const e=await flip();if(e)reply(e)}
+    if(m.c==='night'){const e=await night();reply(e);sData&&sData.open&&sData.send({t:'night',on:nightOn})}
     if(m.c==='torch'){const e=await torch();if(e)reply(e);else reply(null)}});
   const pc=sCall.peerConnection;
   pc.addEventListener('connectionstatechange',()=>{
@@ -320,11 +338,23 @@ async function flip(){
   facing=facing==='user'?'environment':'user';
   try{const ns=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:1280},height:{ideal:720}}});
     const nt=ns.getVideoTracks()[0];nt.enabled=camTrack.enabled;camTrack.stop();camTrack=nt;torchOn=false;$('cTorch').classList.remove('act');
-    setPreview(camTrack,facing==='user');await replaceVideo(camTrack);reply(null);return '';
+    setPreview(camTrack,facing==='user');await replaceVideo(camTrack);if(nightOn){nightOn=false;await night()}reply(null);return '';
   }catch(e){facing=facing==='user'?'environment':'user';return 'تعذّر تبديل الكاميرا'}
 }
 $('cMic').onclick=()=>{if(!micTrack)return;micTrack.enabled=!micTrack.enabled;$('cMic').classList.toggle('act',!micTrack.enabled);$('cMic').querySelector('span').textContent=micTrack.enabled?'كتم الصوت':'الصوت مكتوم'};
 $('cCam').onclick=()=>{const t=screenTrack||camTrack;t.enabled=!t.enabled;$('cCam').classList.toggle('act',!t.enabled);$('cCam').querySelector('span').textContent=t.enabled?'إيقاف الصورة':'الصورة موقوفة'};
+let nightOn=false;
+async function night(){
+  if(screenTrack)return 'أوقف عرض الشاشة أولًا';
+  nightOn=!nightOn;const caps=camTrack.getCapabilities?camTrack.getCapabilities():{};const adv={};
+  if(caps.exposureMode&&caps.exposureMode.includes('continuous'))adv.exposureMode='continuous';
+  if(caps.exposureCompensation)adv.exposureCompensation=nightOn?caps.exposureCompensation.max:0;
+  try{await camTrack.applyConstraints({frameRate:{ideal:nightOn?12:30},advanced:[adv]})}catch(e){try{await camTrack.applyConstraints({frameRate:{ideal:nightOn?12:30}})}catch(e2){}}
+  $('cNight').classList.toggle('act',nightOn);$('cNight').querySelector('span').textContent=nightOn?'الوضع الليلي يعمل':'الوضع الليلي';
+  $('sVid').style.filter=nightOn?'brightness(1.6) contrast(1.1)':'';
+  return '';
+}
+$('cNight').onclick=async()=>{const e=await night();if(e)toast(e);else{toast(nightOn?'الوضع الليلي يعمل: إطارات أبطأ وتعريض أعلى':'عاد التصوير العادي');if(sData&&sData.open)sData.send({t:'night',on:nightOn})}};
 $('cTorch').onclick=async()=>{const e=await torch();if(e)toast(e);else reply(null)};
 async function torch(){
   const caps=camTrack.getCapabilities?camTrack.getCapabilities():{};

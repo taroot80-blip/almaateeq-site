@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b0805">
-<title>الكاميرا البعيدة</title>
-<meta name="description" content="اجعل هاتفك كاميرا تظهر صورتها وصوتها مباشرة على هاتف آخر بعيد، عبر أي شبكتين مختلفتين.">
+<title>الرقيب</title>
+<meta name="description" content="«الرقيب»: اجعل هواتفك كاميرات مراقبة، واجعل هاتفك كاميرا تظهر صورتها وصوتها مباشرة على هاتف آخر بعيد، عبر أي شبكتين مختلفتين.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=El+Messiri:wght@600;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
@@ -80,11 +80,25 @@ label{display:block;color:var(--dim);margin-bottom:8px}
 .vol{margin-top:12px}
 input[type=range]{width:100%;accent-color:var(--gold);height:32px}
 /* المستقبِل */
-#rLive{position:fixed;inset:0;z-index:5;background:#000;display:none}
+#rLive{position:fixed;inset:0;z-index:5;background:#000;display:none;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
 #rLive.on{display:block;animation:flash .6s var(--eo)}
 @keyframes flash{0%{opacity:0;filter:brightness(3)}100%{opacity:1;filter:none}}
-#rLive video{width:100%;height:100%;object-fit:contain}
-#tapSound{position:absolute;bottom:max(24px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:auto;padding:0 26px;display:none}
+#rGrid{position:absolute;inset:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);display:grid;gap:4px;grid-template-columns:repeat(var(--c,1),minmax(0,1fr));grid-auto-rows:minmax(0,1fr)}
+#rGrid.focus .tile:not(.big){display:none}
+.tiny .tname{font-size:14px}
+#rGrid.focus{grid-template-columns:1fr}
+.tile{position:relative;background:#0b0805;overflow:hidden;border:1px solid rgba(242,182,50,.25);animation:pop .5s var(--sp) both}
+.tile video{width:100%;height:100%;object-fit:cover;display:block}
+.tile.solo video,.tile.big video{object-fit:contain}
+.tile::after{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent);animation:scan 4s linear infinite;opacity:.5;pointer-events:none}
+.tbar{position:absolute;inset-inline:0;bottom:0;display:flex;gap:6px;align-items:center;padding:8px;background:linear-gradient(transparent,rgba(0,0,0,.8))}
+.tname{flex:1;font-weight:700;color:var(--gold);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:flex;align-items:center;gap:6px}
+.tb{flex-shrink:0;width:44px;height:44px;border-radius:12px;border:1px solid rgba(242,182,50,.5);background:rgba(20,14,9,.85);color:var(--gold);display:grid;place-items:center;cursor:pointer;transition:transform .14s var(--sp)}
+.tb:active{transform:scale(.9)}.tb svg{width:22px;height:22px}
+.tb.act{background:var(--gold);color:#1a120b}
+.tiny .tb.opt{display:none}
+#rHud{position:absolute;z-index:2;top:max(10px,env(safe-area-inset-top));inset-inline-start:10px;background:rgba(0,0,0,.65);border:1px solid rgba(242,182,50,.4);color:var(--ink);padding:4px 12px;border-radius:99px;font-size:14px;display:flex;gap:6px;align-items:center}
+#tapSound{position:absolute;z-index:3;bottom:max(80px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:auto;padding:0 26px;display:none}
 .standby-ring{width:150px;height:150px;margin:6px auto 14px;border-radius:50%;display:grid;place-items:center;border:2px solid rgba(242,182,50,.4);position:relative}
 .standby-ring::before,.standby-ring::after{content:"";position:absolute;inset:-2px;border-radius:50%;border:2px solid var(--gold);animation:ring 2.6s var(--eo) infinite;opacity:0}
 .standby-ring::after{animation-delay:1.3s}
@@ -106,10 +120,10 @@ input[type=range]{width:100%;accent-color:var(--gold);height:32px}
 <main>
 <!-- الاختيار -->
 <section class="screen on" id="sHome">
-  <div class="top"><h1>الكاميرا البعيدة</h1><p>هاتف يصوّرك، وهاتف بعيد يعرضك مباشرة</p></div>
+  <div class="top"><h1>الرقيب</h1><p>كاميراتك البعيدة على شاشة واحدة، مباشرة</p></div>
   <button class="card role" id="goSend"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg></span><span><h2>هذا الهاتف كاميرا</h2><p>المُرسِل: الهاتف الذي بيدك</p></span></button>
   <button class="card role" id="goRecv"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></svg></span><span><h2>هذا الهاتف شاشة</h2><p>المستقبِل: الهاتف في المكان البعيد</p></span></button>
-  <p class="note">افتح الصفحة نفسها على الهاتفين، واختر لكل هاتف دوره. يعمل البث عبر الإنترنت ولو كان كل هاتف على شبكة مختلفة.</p>
+  <p class="note">افتح الصفحة نفسها على كل هاتف، واختر دوره. يستقبل هاتف الشاشة عدة كاميرات معًا كأنها كاميرات مراقبة، ويعمل البث عبر الإنترنت ولو كان كل هاتف على شبكة مختلفة.</p>
 </section>
 
 <!-- المستقبِل: الإعداد والانتظار -->
@@ -130,6 +144,8 @@ input[type=range]{width:100%;accent-color:var(--gold);height:32px}
 <section class="screen" id="sSend">
   <button class="back" data-home>→ رجوع</button>
   <div id="sSetup" class="card">
+    <label for="sName">اسم هذه الكاميرا</label>
+    <input class="code-in" id="sName" maxlength="24" autocomplete="off" placeholder="مثل: الباب، المجلس" style="letter-spacing:0;font-size:20px;direction:rtl;margin-bottom:14px">
     <label for="sCode">رمز الهاتف البعيد</label>
     <input class="code-in" id="sCode" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="000000">
     <div style="height:12px"></div>
@@ -151,7 +167,8 @@ input[type=range]{width:100%;accent-color:var(--gold);height:32px}
 </section>
 </main>
 
-<div id="rLive"><video id="rVid" playsinline autoplay></video><button class="btn" id="tapSound">اضغط لتشغيل الصوت</button></div>
+<div id="rLive"><div id="rGrid"></div><span id="rHud"><span class="led live"></span><span id="rCount"></span></span><button class="btn" id="tapSound">اضغط لتشغيل الصوت</button></div>
+<video id="rVid" playsinline muted hidden></video>
 <div class="toast" id="toast" role="status"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
@@ -175,27 +192,64 @@ $('rCode').textContent=myCode;
 function rState(cls,txt){$('rLed').className='led '+cls;$('rStat').textContent=txt}
 async function keepAwake(){try{if('wakeLock' in navigator&&document.visibilityState==='visible'){rWake=await navigator.wakeLock.request('screen')}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(rOn&&document.visibilityState==='visible')keepAwake()});
+const tiles=new Map(),dataBy=new Map();let soundId=null,camNo=0,bigId=null;
+const IC={snd:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>',
+flip:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 7h-3l-2-3H9L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z"/><path d="M9 13a3 3 0 0 1 5-2l1 1M15 14a3 3 0 0 1-5 2l-1-1"/></svg>',
+torch:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>',
+full:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/></svg>'};
+function sendCmd(id,c){const d=dataBy.get(id);if(d&&d.open)d.send({t:'cmd',c});else toast('هذه الكاميرا لا تستقبل الأوامر الآن')}
+function makeTile(id,name,call){
+  const el=document.createElement('div');el.className='tile';
+  el.innerHTML='<video playsinline autoplay></video><div class="tbar"><span class="tname"><span class="led live"></span><span class="nm"></span></span>'+
+  '<button class="tb" data-k="snd" aria-label="الصوت">'+IC.snd+'</button><button class="tb opt" data-k="flip" aria-label="قلب الكاميرا">'+IC.flip+'</button><button class="tb opt" data-k="torch" aria-label="الفلاش">'+IC.torch+'</button><button class="tb" data-k="full" aria-label="تكبير">'+IC.full+'</button></div>';
+  el.querySelector('.nm').textContent=name;
+  const t={el,call,name,vid:el.querySelector('video'),vol:1};
+  el.querySelector('[data-k=snd]').onclick=()=>{soundId=soundId===id?null:id;applySound()};
+  el.querySelector('[data-k=flip]').onclick=()=>sendCmd(id,'flip');
+  el.querySelector('[data-k=torch]').onclick=()=>sendCmd(id,'torch');
+  el.querySelector('[data-k=full]').onclick=()=>{bigId=bigId===id?null:id;layout()};
+  $('rGrid').appendChild(el);tiles.set(id,t);layout();return t;
+}
+function dropTile(id){const t=tiles.get(id);if(!t)return;try{t.call.close()}catch(e){}t.el.remove();tiles.delete(id);if(soundId===id)soundId=tiles.size?tiles.keys().next().value:null;if(bigId===id)bigId=null;applySound();layout();if(tiles.size)toast('انقطعت كاميرا «'+t.name+'»')}
+function applySound(){let blocked=false;tiles.forEach((t,id)=>{t.vid.muted=id!==soundId;t.vid.volume=t.vol;t.el.querySelector('[data-k=snd]').classList.toggle('act',id===soundId);const p=t.vid.play();p&&p.catch(()=>{if(id===soundId)blocked=true})});setTimeout(()=>{$('tapSound').style.display=blocked?'flex':'none'},300)}
+function layout(){
+  const n=tiles.size;$('rLive').classList.toggle('on',n>0);
+  const land=innerWidth>innerHeight;const c=n<=1?1:n===2?(land?2:1):n<=4?2:3;
+  const g=$('rGrid');g.style.setProperty('--c',c);g.classList.toggle('focus',!!bigId);g.classList.toggle('tiny',c>1&&!bigId);
+  tiles.forEach((t,id)=>{t.el.classList.toggle('solo',n===1);t.el.classList.toggle('big',id===bigId)});
+  $('rCount').textContent=n===1?'كاميرا واحدة':n===2?'كاميرتان':n+' كاميرات';
+  if(rOn)rState('live',n?'يُعرض الآن: '+$('rCount').textContent:'جاهز، في انتظار البث');
+}
+addEventListener('resize',layout);
 function rConnect(){
   if(rPeer){try{rPeer.destroy()}catch(e){}}
   rState('wait','جارٍ الاتصال بالخادم');
+  tiles.forEach((t,id)=>dropTile(id));
   rPeer=new Peer(PREFIX+myCode,{debug:0});
   rPeer.on('open',()=>rState('live','جاهز، في انتظار البث'));
   rPeer.on('call',c=>{
-    if(rCall){try{rCall.close()}catch(e){}}
-    rCall=c;c.answer();
-    c.on('stream',s=>{const v=$('rVid');v.srcObject=s;$('rLive').classList.add('on');v.muted=false;v.play().then(()=>$('tapSound').style.display='none').catch(()=>{$('tapSound').style.display='flex'})});
-    const end=()=>{if(rCall!==c)return;rCall=null;$('rLive').classList.remove('on');$('rVid').srcObject=null;rState('live','انتهى البث، في انتظار بث جديد')};
+    const id=c.peer;
+    if(tiles.has(id))dropTile(id);
+    let name=String((c.metadata&&c.metadata.name)||'').slice(0,24)||('كاميرا '+(++camNo));
+    c.answer();
+    const t=makeTile(id,name,c);
+    c.on('stream',s=>{t.vid.srcObject=s;if(soundId===null)soundId=id;applySound();});
+    const end=()=>{if(tiles.get(id)===t)dropTile(id)};
     c.on('close',end);c.on('error',end);
     c.peerConnection&&c.peerConnection.addEventListener('connectionstatechange',()=>{const st=c.peerConnection.connectionState;if(st==='failed'||st==='closed')end()});
   });
-  rPeer.on('connection',d=>{d.on('data',m=>{if(m&&m.t==='vol'){$('rVid').volume=Math.max(0,Math.min(1,m.v/100))}})});
+  rPeer.on('connection',d=>{dataBy.set(d.peer,d);d.on('close',()=>{if(dataBy.get(d.peer)===d)dataBy.delete(d.peer)});
+    d.on('data',m=>{if(!m)return;const t=tiles.get(d.peer);
+      if(m.t==='vol'&&t){t.vol=Math.max(0,Math.min(1,m.v/100));t.vid.volume=t.vol}
+      if(m.t==='torch'&&t)t.el.querySelector('[data-k=torch]').classList.toggle('act',!!m.on);
+      if(m.t==='msg')toast(String(m.m||''))})});
   rPeer.on('disconnected',()=>{if(rOn){rState('wait','انقطع الاتصال، جارٍ إعادة الاتصال');setTimeout(()=>{try{rPeer.reconnect()}catch(e){rConnect()}},2000)}});
   rPeer.on('error',e=>{
     if(e.type==='unavailable-id'){rState('err','هذا الرمز مفتوح على جهاز آخر، اضغط «رمز جديد»');return}
     rState('err','تعذّر الاتصال، ستُعاد المحاولة');if(rOn)setTimeout(rConnect,4000)});
 }
 $('rStart').onclick=async()=>{
-  if(rOn){rOn=false;try{rPeer.destroy()}catch(e){};try{rWake&&rWake.release()}catch(e){};rState('','الاستقبال متوقف');$('rStart').textContent='شغّل وضع الاستقبال';return}
+  if(rOn){rOn=false;tiles.forEach((t,id)=>dropTile(id));try{rPeer.destroy()}catch(e){};try{rWake&&rWake.release()}catch(e){};rState('','الاستقبال متوقف');$('rStart').textContent='شغّل وضع الاستقبال';return}
   rOn=true;$('rStart').textContent='أوقف الاستقبال';
   /* لمسة واحدة تفتح الصوت التلقائي وإبقاء الشاشة مضاءة */
   try{const v=$('rVid');v.muted=true;await v.play().catch(()=>{});}catch(e){}
@@ -205,12 +259,14 @@ $('rStart').onclick=async()=>{
 };
 $('rNew').onclick=()=>{myCode=newCode();$('rCode').textContent=myCode;if(rOn)rConnect();toast('أُنشئ رمز جديد، أدخله في هاتف الكاميرا')};
 $('rCopy').onclick=async()=>{const u=location.origin+location.pathname+'?code='+myCode;try{await navigator.clipboard.writeText(u);toast('نُسخ الرابط، أرسله إلى هاتف الكاميرا')}catch(e){toast(u)}};
-$('tapSound').onclick=()=>{const v=$('rVid');v.muted=false;v.play().then(()=>$('tapSound').style.display='none').catch(()=>{})};
+$('tapSound').onclick=()=>{if(soundId===null&&tiles.size)soundId=tiles.keys().next().value;applySound()};
 
 /* ============ المُرسِل ============ */
 let sPeer=null,sCall=null,sData=null,stream=null,camTrack=null,micTrack=null,facing='user',screenTrack=null,sActive=false,retryT=null,torchOn=false;
 const qs=new URLSearchParams(location.search).get('code');
 $('sCode').value=qs||store.get('rc-target')||'';
+$('sName').value=store.get('rc-name')||'';
+const camName=()=>$('sName').value.trim().slice(0,24);
 $('sCode').addEventListener('input',e=>e.target.value=e.target.value.replace(/\D/g,'').slice(0,6));
 function sState(cls,txt){$('sLed').className='led '+cls;$('sStat').textContent=txt}
 async function getCam(){
@@ -224,10 +280,14 @@ function placeCall(){
   const target=PREFIX+$('sCode').value;
   sState('wait','جارٍ الاتصال بالهاتف البعيد');
   const out=new MediaStream([screenTrack||camTrack,micTrack]);
-  sCall=sPeer.call(target,out);
+  sCall=sPeer.call(target,out,{metadata:{name:camName()}});
   if(!sCall){retry();return}
-  sData=sPeer.connect(target,{reliable:true});
+  try{sData&&sData.close()}catch(e){}
+  sData=sPeer.connect(target,{reliable:true,metadata:{name:camName()}});
   sData.on('open',()=>sData.send({t:'vol',v:+$('cVol').value}));
+  sData.on('data',async m=>{if(!m||m.t!=='cmd')return;
+    if(m.c==='flip'){const e=await flip();if(e)reply(e)}
+    if(m.c==='torch'){const e=await torch();if(e)reply(e);else reply(null)}});
   const pc=sCall.peerConnection;
   pc.addEventListener('connectionstatechange',()=>{
     const st=pc.connectionState;
@@ -241,7 +301,7 @@ function retry(){clearTimeout(retryT);if(!sActive)return;try{sCall&&sCall.close(
 $('sGo').onclick=async()=>{
   const code=$('sCode').value;
   if(!/^\d{6}$/.test(code)){toast('أدخل الرمز المكوّن من 6 أرقام الظاهر على الهاتف البعيد');return}
-  store.set('rc-target',code);
+  store.set('rc-target',code);store.set('rc-name',camName());
   $('sGo').disabled=true;$('sGo').textContent='جارٍ تشغيل الكاميرا';
   try{stream=await getCam()}catch(e){$('sGo').disabled=false;$('sGo').textContent='ابدأ البث';toast('لم يُسمح بالكاميرا أو الميكروفون؛ اسمح بهما من إعدادات المتصفح للموقع');return}
   camTrack=stream.getVideoTracks()[0];micTrack=stream.getAudioTracks()[0];
@@ -253,21 +313,24 @@ $('sGo').onclick=async()=>{
   sPeer.on('disconnected',()=>{if(sActive)setTimeout(()=>{try{sPeer.reconnect()}catch(e){}},2000)});
   $('sGo').disabled=false;$('sGo').textContent='ابدأ البث';
 };
-$('cFlip').onclick=async()=>{
-  if(screenTrack){toast('أوقف عرض الشاشة أولًا');return}
+function reply(e){if(sData&&sData.open){if(e)sData.send({t:'msg',m:'«'+(camName()||'الكاميرا')+'»: '+e});sData.send({t:'torch',on:torchOn})}}
+$('cFlip').onclick=async()=>{const e=await flip();if(e)toast(e)};
+async function flip(){
+  if(screenTrack)return 'أوقف عرض الشاشة أولًا';
   facing=facing==='user'?'environment':'user';
   try{const ns=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:1280},height:{ideal:720}}});
     const nt=ns.getVideoTracks()[0];nt.enabled=camTrack.enabled;camTrack.stop();camTrack=nt;torchOn=false;$('cTorch').classList.remove('act');
-    setPreview(camTrack,facing==='user');await replaceVideo(camTrack);
-  }catch(e){facing=facing==='user'?'environment':'user';toast('تعذّر تبديل الكاميرا')}
-};
+    setPreview(camTrack,facing==='user');await replaceVideo(camTrack);reply(null);return '';
+  }catch(e){facing=facing==='user'?'environment':'user';return 'تعذّر تبديل الكاميرا'}
+}
 $('cMic').onclick=()=>{if(!micTrack)return;micTrack.enabled=!micTrack.enabled;$('cMic').classList.toggle('act',!micTrack.enabled);$('cMic').querySelector('span').textContent=micTrack.enabled?'كتم الصوت':'الصوت مكتوم'};
 $('cCam').onclick=()=>{const t=screenTrack||camTrack;t.enabled=!t.enabled;$('cCam').classList.toggle('act',!t.enabled);$('cCam').querySelector('span').textContent=t.enabled?'إيقاف الصورة':'الصورة موقوفة'};
-$('cTorch').onclick=async()=>{
+$('cTorch').onclick=async()=>{const e=await torch();if(e)toast(e);else reply(null)};
+async function torch(){
   const caps=camTrack.getCapabilities?camTrack.getCapabilities():{};
-  if(!caps.torch){toast(facing==='user'?'الفلاش يعمل مع الكاميرا الخلفية؛ اقلب الكاميرا أولًا':'هذا الهاتف أو المتصفح لا يتيح تشغيل الفلاش');return}
-  torchOn=!torchOn;try{await camTrack.applyConstraints({advanced:[{torch:torchOn}]});$('cTorch').classList.toggle('act',torchOn)}catch(e){torchOn=!torchOn;toast('تعذّر تشغيل الفلاش')}
-};
+  if(!caps.torch)return facing==='user'?'الفلاش يعمل مع الكاميرا الخلفية؛ اقلب الكاميرا أولًا':'هذا الهاتف أو المتصفح لا يتيح تشغيل الفلاش';
+  torchOn=!torchOn;try{await camTrack.applyConstraints({advanced:[{torch:torchOn}]});$('cTorch').classList.toggle('act',torchOn);return ''}catch(e){torchOn=!torchOn;return 'تعذّر تشغيل الفلاش'}
+}
 async function stopScreen(){if(!screenTrack)return;screenTrack.stop();screenTrack=null;setPreview(camTrack,facing==='user');await replaceVideo(camTrack);$('cScreen').classList.remove('act');$('cScreen').querySelector('span').textContent='عرض شاشتي'}
 $('cScreen').onclick=async()=>{
   if(screenTrack){stopScreen();return}

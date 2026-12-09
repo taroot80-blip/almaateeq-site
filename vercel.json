@@ -2,13 +2,13 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "redirects": [
     {
-      "source": "/remote-cam",
-      "destination": "/apps/remote-cam/",
+      "source": "/raqeeb",
+      "destination": "/apps/raqeeb/",
       "permanent": false
     },
     {
-      "source": "/apps/remote-cam",
-      "destination": "/apps/remote-cam/",
+      "source": "/apps/raqeeb",
+      "destination": "/apps/raqeeb/",
       "permanent": false
     },
     {
@@ -452,7 +452,7 @@
       ]
     },
     {
-      "source": "/apps/remote-cam/(.*)",
+      "source": "/apps/raqeeb/(.*)",
       "headers": [
         {
           "key": "Cache-Control",

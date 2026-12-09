@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0b0805">
+<title>مفتاح الإعلانات — لوحة التحكم</title>
+<link rel="manifest" href="/ads/manifest.webmanifest">
+<link rel="icon" href="/ads/icon-192.png">
+<link rel="apple-touch-icon" href="/ads/icon-192.png">
+<link rel="stylesheet" href="/assets/fonts/tajawal/fonts.css">
+<link rel="stylesheet" href="/assets/fonts/almaateeq/fonts.css">
+<style>
+:root{
+  --bg:#0b0805; --bg2:#2a1d12; --bg3:#1a120b;
+  --card:rgba(20,14,9,.78); --line:rgba(242,182,50,.28);
+  --gold:#F2B632; --gold2:#ffd36e; --ink:#f6ead2; --mute:#c9b38c;
+  --ok:#22C55E; --bad:#EF4444; --teal:#14B8A6;
+  --r:18px;
+  --ease-out:cubic-bezier(0.23,1,0.32,1);
+  --ease-io:cubic-bezier(0.77,0,0.175,1);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100dvh;background:var(--bg);color:var(--ink);font-family:'Tajawal',system-ui,sans-serif}
+body{background:
+  radial-gradient(1200px 600px at 80% -10%,rgba(242,182,50,.13),transparent 60%),
+  radial-gradient(900px 500px at 0% 110%,rgba(20,184,166,.08),transparent 60%),
+  linear-gradient(160deg,var(--bg),var(--bg2) 55%,var(--bg3));
+  overflow-x:hidden}
+::selection{background:var(--gold);color:#1a120b}
+button,input{font:inherit}
+:focus-visible{outline:2px solid var(--gold2);outline-offset:3px;border-radius:10px}
+
+/* نقش وليزر في الخلفية */
+.pattern{position:fixed;inset:0;pointer-events:none;opacity:.07;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cg fill='none' stroke='%23F2B632' stroke-width='1'%3E%3Cpath d='M40 4l10 26 26 10-26 10-10 26-10-26L4 40l26-10z'/%3E%3Ccircle cx='40' cy='40' r='8'/%3E%3C/g%3E%3C/svg%3E")}
+.laser{position:fixed;height:1px;width:45vw;pointer-events:none;
+  background:linear-gradient(90deg,transparent,var(--gold),transparent);opacity:.0;filter:drop-shadow(0 0 6px var(--gold));
+  animation:sweep 9s linear infinite}
+.laser.l2{top:62%;animation-delay:3.2s;background:linear-gradient(90deg,transparent,var(--teal),transparent);filter:drop-shadow(0 0 6px var(--teal))}
+.laser.l1{top:18%}
+@keyframes sweep{0%{transform:translateX(120vw);opacity:0}8%{opacity:.7}45%{opacity:.5}60%,100%{transform:translateX(-60vw);opacity:0}}
+
+.wrap{position:relative;max-width:760px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) 16px calc(40px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;gap:14px;margin:6px 0 18px}
+.logo{width:52px;height:52px;flex-shrink:0;border-radius:16px;display:grid;place-items:center;
+  background:radial-gradient(circle at 30% 25%,#3a2a16,#140e09);border:1px solid var(--line);box-shadow:0 0 0 1px rgba(0,0,0,.4),0 8px 24px rgba(242,182,50,.15)}
+.logo svg{width:30px;height:30px}
+h1{font-family:'Markazi Text','Noto Naskh Arabic',serif;font-size:clamp(26px,6vw,34px);margin:0;line-height:1.1;color:var(--gold2)}
+.sub{margin:4px 0 0;color:var(--mute);font-size:14px}
+
+.card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;
+  box-shadow:0 10px 30px rgba(0,0,0,.35);opacity:0;transform:translateY(14px) scale(.98);
+  animation:enter .55s var(--ease-out) forwards}
+@keyframes enter{to{opacity:1;transform:none}}
+.card+.card{margin-top:14px}
+
+/* شاشة الدخول */
+#login{max-width:420px;margin:12vh auto 0;text-align:center}
+#login p{color:var(--mute);margin:6px 0 16px;line-height:1.7}
+.field{width:100%;min-height:52px;border-radius:14px;border:1px solid var(--line);background:rgba(0,0,0,.35);
+  color:var(--ink);padding:0 14px;font-size:16px;text-align:center;letter-spacing:.06em}
+.err{color:#ff8a8a;min-height:22px;margin:8px 0 0;font-size:14px}
+.row-check{display:flex;align-items:center;justify-content:center;gap:8px;color:var(--mute);font-size:14px;margin-top:10px}
+
+/* الأزرار */
+.btn{position:relative;overflow:hidden;min-height:50px;border:0;border-radius:14px;padding:0 20px;cursor:pointer;
+  font-weight:700;font-size:16px;color:#1a120b;background:linear-gradient(180deg,var(--gold2),var(--gold));
+  box-shadow:0 4px 0 #a8761a,0 10px 24px rgba(242,182,50,.25);transition:transform .14s var(--ease-out),box-shadow .14s var(--ease-out)}
+.btn:active{transform:translateY(3px) scale(.97);box-shadow:0 1px 0 #a8761a,0 4px 12px rgba(242,182,50,.2)}
+.btn::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.55) 50%,transparent 65%);
+  transform:translateX(120%);animation:shine 4.5s var(--ease-io) infinite}
+@keyframes shine{0%,70%{transform:translateX(120%)}100%{transform:translateX(-120%)}}
+.btn.block{width:100%;margin-top:14px}
+.btn.ghost{background:transparent;color:var(--gold2);border:1px solid var(--line);box-shadow:none}
+.btn.ghost::after{display:none}
+.btn[disabled]{opacity:.55;pointer-events:none}
+
+/* المفتاح العام */
+.master{display:grid;gap:12px;text-align:center;overflow:hidden}
+.master .state{font-family:'Markazi Text',serif;font-size:26px;margin:0}
+.master .hint{color:var(--mute);font-size:14px;margin:0;line-height:1.7}
+.big{min-height:64px;font-size:19px;border-radius:18px}
+.big.stop{background:linear-gradient(180deg,#ff6b6b,var(--bad));color:#fff;box-shadow:0 5px 0 #9b1c1c,0 12px 30px rgba(239,68,68,.35)}
+.big.go{background:linear-gradient(180deg,#4ade80,var(--ok));color:#06240f;box-shadow:0 5px 0 #15803d,0 12px 30px rgba(34,197,94,.3)}
+.master::before{content:"";position:absolute;inset:-2px;border-radius:inherit;padding:1px;pointer-events:none;
+  background:conic-gradient(from var(--a,0deg),transparent 0 70%,var(--gold) 80%,transparent 90%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;
+  animation:spin 6s linear infinite}
+@property --a{syntax:'<angle>';inherits:false;initial-value:0deg}
+@keyframes spin{to{--a:360deg}}
+
+/* بطاقة تطبيق */
+.app-head{display:flex;align-items:center;gap:12px}
+.app-ico{width:46px;height:46px;border-radius:13px;flex-shrink:0;display:grid;place-items:center;font-size:22px;
+  background:rgba(242,182,50,.1);border:1px solid var(--line)}
+.app-name{font-weight:700;font-size:17px;margin:0;line-height:1.35}
+.app-pkg{color:var(--mute);font-size:12.5px;direction:ltr;text-align:right;margin:2px 0 0;word-break:break-all}
+.chip{margin-inline-start:auto;flex-shrink:0;font-size:13px;font-weight:700;padding:6px 10px;border-radius:999px;white-space:nowrap}
+.chip.on{background:rgba(34,197,94,.15);color:#7ef0a6;border:1px solid rgba(34,197,94,.4)}
+.chip.off{background:rgba(239,68,68,.14);color:#ffa0a0;border:1px solid rgba(239,68,68,.4)}
+.chip.on::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ok);margin-inline-end:6px;
+  box-shadow:0 0 0 0 rgba(34,197,94,.7);animation:pulse 1.8s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 8px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}
+
+.switches{margin-top:14px;display:grid;gap:4px}
+.sw{display:flex;align-items:center;gap:12px;min-height:52px;padding:4px 2px;border-top:1px solid rgba(242,182,50,.1)}
+.sw:first-child{border-top:0}
+.sw label{flex:1;cursor:pointer}
+.sw small{display:block;color:var(--mute);font-size:12.5px;margin-top:2px}
+.tog{position:relative;width:58px;height:32px;flex-shrink:0;border-radius:999px;border:1px solid var(--line);cursor:pointer;
+  background:rgba(0,0,0,.45);transition:background .25s var(--ease-out),border-color .25s var(--ease-out)}
+.tog::after{content:"";position:absolute;top:3px;right:3px;width:24px;height:24px;border-radius:50%;
+  background:#6b5a40;transition:transform .32s cubic-bezier(.34,1.56,.64,1),background .25s}
+.tog[aria-checked="true"]{background:rgba(242,182,50,.25);border-color:var(--gold)}
+.tog[aria-checked="true"]::after{transform:translateX(-26px);background:var(--gold);box-shadow:0 0 12px var(--gold)}
+.tog[disabled]{opacity:.45;cursor:default}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.link{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border-radius:12px;font-size:14px;
+  color:var(--gold2);text-decoration:none;border:1px solid var(--line);background:rgba(242,182,50,.05);transition:transform .14s var(--ease-out)}
+.link:active{transform:scale(.97)}
+.when{color:var(--mute);font-size:12.5px;margin-top:10px}
+
+.section-title{font-family:'Markazi Text',serif;font-size:22px;color:var(--gold2);margin:26px 4px 10px}
+.empty{color:var(--mute);text-align:center;padding:14px 0}
+.skel{height:120px;border-radius:var(--r);background:linear-gradient(90deg,rgba(255,255,255,.03),rgba(255,255,255,.07),rgba(255,255,255,.03));
+  background-size:200% 100%;animation:sk 1.2s linear infinite;border:1px solid rgba(242,182,50,.1)}
+.skel+.skel{margin-top:14px}
+@keyframes sk{to{background-position:-200% 0}}
+
+/* نافذة الإضافة */
+.sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.6);opacity:0;pointer-events:none;transition:opacity .25s var(--ease-out);z-index:20}
+.sheet{position:fixed;inset-inline:0;bottom:0;max-width:560px;margin:0 auto;z-index:21;background:#17100a;border:1px solid var(--line);
+  border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));transform:translateY(105%);
+  transition:transform .42s cubic-bezier(.32,.72,0,1);max-height:92dvh;overflow:auto}
+.open .sheet-bg{opacity:1;pointer-events:auto}
+.open .sheet{transform:none}
+.sheet h2{font-family:'Markazi Text',serif;font-size:24px;color:var(--gold2);margin:0 0 6px}
+.sheet p{color:var(--mute);margin:0 0 12px;line-height:1.7;font-size:14px}
+.sheet .field{text-align:right;letter-spacing:0;margin-top:8px}
+.sheet .field.ltr{direction:ltr;text-align:left}
+.lbl{display:block;font-size:14px;margin-top:12px;color:var(--ink)}
+
+.toast{position:fixed;inset-inline:16px;bottom:calc(18px + env(safe-area-inset-bottom));max-width:480px;margin:0 auto;z-index:30;
+  padding:14px 16px;border-radius:14px;background:#1f160d;border:1px solid var(--line);box-shadow:0 12px 30px rgba(0,0,0,.5);
+  transform:translateY(140%) scale(.96);opacity:0;transition:transform .35s cubic-bezier(.34,1.56,.64,1),opacity .2s}
+.toast.show{transform:none;opacity:1}
+.toast.bad{border-color:rgba(239,68,68,.6)}
+.flash{position:fixed;inset:0;pointer-events:none;z-index:25;background:radial-gradient(circle at 50% 40%,rgba(242,182,50,.35),transparent 60%);opacity:0}
+.flash.go{animation:fl .6s var(--ease-out)}
+@keyframes fl{20%{opacity:1}100%{opacity:0}}
+.hidden{display:none!important}
+footer{color:var(--mute);font-size:12.5px;text-align:center;margin-top:28px;line-height:1.8}
+
+@media (prefers-reduced-motion:reduce){
+  .laser,.btn::after,.master::before,.chip.on::before,.skel{animation:none}
+  .card{animation-duration:.01s}
+}
+</style>
+</head>
+<body>
+<div class="pattern"></div>
+<div class="laser l1"></div><div class="laser l2"></div>
+<div class="flash" id="flash"></div>
+
+<main class="wrap">
+  <header>
+    <div class="logo" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#F2B632" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.8 0"/></svg>
+    </div>
+    <div>
+      <h1>مفتاح الإعلانات</h1>
+      <p class="sub">تحكّم بإعلانات جوجل في تطبيقاتك من أي مكان</p>
+    </div>
+  </header>
+
+  <!-- الدخول -->
+  <section id="login" class="card">
+    <h2 style="font-family:'Markazi Text',serif;font-size:24px;margin:0;color:var(--gold2)">ادخل برمز لوحة التحكم</h2>
+    <p>الرمز محفوظ في مجلد «كلمات السر» في Drive.</p>
+    <form id="loginForm" autocomplete="off">
+      <input id="pass" class="field" type="password" inputmode="text" placeholder="رمز الدخول" aria-label="رمز الدخول" required>
+      <label class="row-check"><input type="checkbox" id="remember" checked> تذكّرني على هذا الجهاز</label>
+      <p class="err" id="loginErr" role="alert"></p>
+      <button class="btn block" id="loginBtn" type="submit">دخول</button>
+    </form>
+  </section>
+
+  <!-- اللوحة -->
+  <section id="panel" class="hidden">
+    <div class="card master" id="master">
+      <p class="state" id="masterState">…</p>
+      <p class="hint" id="masterHint"></p>
+      <button class="btn big" id="masterBtn" type="button"></button>
+    </div>
+
+    <h2 class="section-title">التطبيقات</h2>
+    <div id="apps"><div class="skel"></div><div class="skel"></div></div>
+
+    <button class="btn block" id="addBtn" type="button">＋ أضف الإعلانات للتطبيق الجديد</button>
+
+    <h2 class="section-title">التفاصيل والأرباح</h2>
+    <div class="card" style="animation-delay:.2s">
+      <p style="margin:0 0 10px;line-height:1.8">الأرقام الكاملة (الأرباح، مرات الظهور، النقرات، البلدان) في تقارير AdMob:</p>
+      <div class="meta">
+        <a class="link" href="https://admob.google.com/v2/home" target="_blank" rel="noopener">📊 لوحة AdMob</a>
+        <a class="link" href="https://admob.google.com/v2/reports/network" target="_blank" rel="noopener">📈 تقرير الأرباح</a>
+        <a class="link" href="https://admob.google.com/v2/pubcontrols" target="_blank" rel="noopener">🛡️ فلاتر الحظر</a>
+        <a class="link" href="https://admob.google.com/v2/pubcontrols/arc" target="_blank" rel="noopener">🔍 مراجعة الإعلانات</a>
+      </div>
+    </div>
+
+    <button class="btn ghost block" id="logoutBtn" type="button">خروج</button>
+    <footer>التغيير يصل إلى هواتف المستخدمين عند فتح التطبيق، خلال دقائق، دون تحديث ولا مراجعة من جوجل.</footer>
+  </section>
+</main>
+
+<!-- إضافة تطبيق جديد -->
+<div id="sheetWrap">
+  <div class="sheet-bg" id="sheetBg"></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <h2 id="sheetTitle">أضف الإعلانات للتطبيق الجديد</h2>
+    <p>يُضاف التطبيق هنا بمفتاح خاص به، ويبدأ مطفأً حتى تشغّله بنفسك بعد نشر نسخته التي فيها الإعلانات.</p>
+    <form id="addForm">
+      <label class="lbl" for="fName">اسم التطبيق</label>
+      <input class="field" id="fName" required placeholder="مثال: بصمتي المرنة">
+      <label class="lbl" for="fId">رمز قصير بالإنجليزية (يُكتب نفسه في كود التطبيق)</label>
+      <input class="field ltr" id="fId" required pattern="[a-z0-9_-]{2,30}" placeholder="basma">
+      <label class="lbl" for="fPkg">اسم الحزمة في Google Play (اختياري)</label>
+      <input class="field ltr" id="fPkg" placeholder="org.daralemaam.basma">
+      <label class="lbl" for="fAdmob">رقم تطبيق AdMob (اختياري)</label>
+      <input class="field ltr" id="fAdmob" placeholder="ca-app-pub-3387103384174605~…">
+      <p class="err" id="addErr" role="alert"></p>
+      <button class="btn block" id="addSave" type="submit">إضافة التطبيق</button>
+      <button class="btn ghost block" id="addCancel" type="button">إلغاء</button>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const SB = 'https://ckounswwbsfbvtwczoqn.supabase.co';
+const KEY = 'sb_publishable_5reApMleeJ9PPRSdmAD0MQ_kNlNuECa';
+const PUB = 'ca-app-pub-3387103384174605';
+const ICONS = {mawarith:'⚖️', murshid:'🕋', all:'🌐'};
+const $ = s => document.querySelector(s);
+let pass = '', rows = [];
+
+const store = {
+  get(){ try { return localStorage.getItem('adsPass') || sessionStorage.getItem('adsPass') || ''; } catch { return ''; } },
+  set(v, keep){ try { (keep ? localStorage : sessionStorage).setItem('adsPass', v); } catch {} },
+  clear(){ try { localStorage.removeItem('adsPass'); sessionStorage.removeItem('adsPass'); } catch {} }
+};
+
+async function api(path, body){
+  const r = await fetch(SB + path, {
+    method: body ? 'POST' : 'GET',
+    headers: {apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json'},
+    body: body ? JSON.stringify(body) : undefined
+  });
+  const t = await r.text();
+  if (!r.ok) { let m = 'تعذّر الاتصال، حاول مرة أخرى.'; try { const j = JSON.parse(t); if (j.message) m = j.message; } catch {} throw new Error(m); }
+  return t ? JSON.parse(t) : null;
+}
+
+function toast(msg, bad){
+  const t = $('#toast'); t.textContent = msg; t.classList.toggle('bad', !!bad); t.classList.add('show');
+  clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('show'), 2600);
+}
+function flash(){ const f = $('#flash'); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go'); }
+function vibe(){ try { navigator.vibrate && navigator.vibrate(12); } catch {} }
+const fmt = d => new Intl.DateTimeFormat('ar-KW', {dateStyle:'medium', timeStyle:'short'}).format(new Date(d));
+
+async function login(p, keep){
+  const ok = await api('/rest/v1/rpc/ad_admin_check', {p_pass: p});
+  if (!ok) throw new Error('الرمز غير صحيح. انسخه من مجلد «كلمات السر» في Drive.');
+  pass = p; store.set(p, keep);
+  $('#login').classList.add('hidden'); $('#panel').classList.remove('hidden');
+  await load();
+}
+
+async function load(){
+  rows = await api('/rest/v1/ad_switches?select=*&order=app_id');
+  render();
+}
+
+function render(){
+  const all = rows.find(r => r.app_id === 'all');
+  const apps = rows.filter(r => r.app_id !== 'all');
+  const on = all ? all.enabled : true;
+  $('#masterState').textContent = on ? 'الإعلانات تعمل' : 'الإعلانات متوقفة في كل التطبيقات';
+  $('#masterState').style.color = on ? '#7ef0a6' : '#ffa0a0';
+  $('#masterHint').textContent = on
+    ? 'يعمل كل تطبيق حسب مفتاحه الخاص أدناه.'
+    : 'المفتاح العام مطفأ، فلا يظهر أي إعلان مهما كانت مفاتيح التطبيقات.';
+  const mb = $('#masterBtn');
+  mb.className = 'btn big ' + (on ? 'stop' : 'go');
+  mb.textContent = on ? '⏻ أوقف الإعلانات في كل التطبيقات' : '▶ أعد تشغيل الإعلانات';
+
+  const box = $('#apps'); box.innerHTML = '';
+  if (!apps.length) { box.innerHTML = '<div class="card empty">لا توجد تطبيقات بعد. أضف أول تطبيق من الزر أدناه.</div>'; return; }
+  apps.forEach((a, i) => {
+    const live = on && a.enabled;
+    const c = document.createElement('article');
+    c.className = 'card'; c.style.animationDelay = (i * 60) + 'ms';
+    const admobNum = a.admob_app_id ? a.admob_app_id.split('~')[1] : '';
+    c.innerHTML = `
+      <div class="app-head">
+        <div class="app-ico" aria-hidden="true">${ICONS[a.app_id] || '📱'}</div>
+        <div style="min-width:0"><p class="app-name"></p><p class="app-pkg"></p></div>
+        <span class="chip ${live ? 'on' : 'off'}">${live ? 'تعمل' : 'متوقفة'}</span>
+      </div>
+      <div class="switches">
+        ${sw(a, 'enabled', 'الإعلانات في هذا التطبيق', 'المفتاح الرئيسي للتطبيق')}
+        ${sw(a, 'banner', 'الشريط الإعلاني (البانر)', 'أسفل الشاشة')}
+        ${sw(a, 'interstitial', 'الإعلان الذي يملأ الشاشة', 'عند الانتقال بين الأبواب فقط، مرة كل 3 دقائق على الأكثر')}
+      </div>
+      <div class="meta">
+        ${admobNum ? `<a class="link" target="_blank" rel="noopener" href="https://admob.google.com/v2/apps/${admobNum}/overview">📊 التطبيق في AdMob</a>` : ''}
+        ${a.package ? `<a class="link" target="_blank" rel="noopener" href="https://play.google.com/store/apps/details?id=${encodeURIComponent(a.package)}">▶ صفحته في Google Play</a>` : ''}
+      </div>
+      <p class="when">آخر تغيير: ${fmt(a.updated_at)}</p>`;
+    c.querySelector('.app-name').textContent = a.name;
+    c.querySelector('.app-pkg').textContent = a.package || 'لم تُحدَّد الحزمة';
+    c.querySelectorAll('.tog').forEach(t => {
+      if (t.dataset.k !== 'enabled' && !a.enabled) t.disabled = true;
+      t.addEventListener('click', () => toggle(a, t.dataset.k, t));
+    });
+    box.appendChild(c);
+  });
+}
+function sw(a, k, title, sub){
+  const id = a.app_id + '-' + k;
+  return `<div class="sw"><label for="${id}">${title}<small>${sub}</small></label>
+    <button class="tog" id="${id}" role="switch" aria-checked="${a[k]}" data-k="${k}" type="button" aria-label="${title}"></button></div>`;
+}
+
+async function setSwitch(app, patch){
+  await api('/rest/v1/rpc/ad_set_switch', {
+    p_pass: pass, p_app: app,
+    p_enabled: patch.enabled ?? null, p_banner: patch.banner ?? null, p_interstitial: patch.interstitial ?? null
+  });
+}
+
+async function toggle(a, k, el){
+  const v = !a[k]; el.setAttribute('aria-checked', v); el.disabled = true; vibe();
+  try { await setSwitch(a.app_id, {[k]: v}); a[k] = v; toast(v ? 'تم التشغيل' : 'تم الإيقاف'); if (v) flash(); await load(); }
+  catch (e) { el.setAttribute('aria-checked', !v); toast(e.message, true); }
+  finally { el.disabled = false; }
+}
+
+$('#masterBtn').addEventListener('click', async () => {
+  const all = rows.find(r => r.app_id === 'all'); const v = !(all ? all.enabled : true);
+  if (!v && !confirm('ستتوقف الإعلانات في كل التطبيقات خلال دقائق. هل تريد المتابعة؟')) return;
+  const b = $('#masterBtn'); b.disabled = true; vibe();
+  try { await setSwitch('all', {enabled: v}); toast(v ? 'عادت الإعلانات للعمل' : 'توقفت الإعلانات في كل التطبيقات'); flash(); await load(); }
+  catch (e) { toast(e.message, true); }
+  finally { b.disabled = false; }
+});
+
+const sheet = $('#sheetWrap');
+function openSheet(o){ sheet.classList.toggle('open', o); if (o) setTimeout(() => $('#fName').focus(), 300); }
+$('#addBtn').addEventListener('click', () => openSheet(true));
+$('#addCancel').addEventListener('click', () => openSheet(false));
+$('#sheetBg').addEventListener('click', () => openSheet(false));
+$('#fId').addEventListener('input', e => e.target.value = e.target.value.toLowerCase().replace(/\s+/g, ''));
+$('#addForm').addEventListener('submit', async e => {
+  e.preventDefault(); $('#addErr').textContent = '';
+  const admob = $('#fAdmob').value.trim();
+  if (admob && !admob.startsWith(PUB)) { $('#addErr').textContent = 'رقم AdMob يجب أن يبدأ بـ ' + PUB; return; }
+  const b = $('#addSave'); b.disabled = true;
+  try {
+    await api('/rest/v1/rpc/ad_add_app', {p_pass: pass, p_app: $('#fId').value, p_name: $('#fName').value, p_package: $('#fPkg').value, p_admob: admob});
+    openSheet(false); e.target.reset(); toast('أُضيف التطبيق، ومفتاحه مطفأ حتى تشغّله'); flash(); await load();
+  } catch (err) { $('#addErr').textContent = err.message; }
+  finally { b.disabled = false; }
+});
+
+$('#logoutBtn').addEventListener('click', () => { store.clear(); location.reload(); });
+$('#loginForm').addEventListener('submit', async e => {
+  e.preventDefault(); $('#loginErr').textContent = ''; const b = $('#loginBtn'); b.disabled = true;
+  try { await login($('#pass').value.trim(), $('#remember').checked); }
+  catch (err) { $('#loginErr').textContent = err.message; }
+  finally { b.disabled = false; }
+});
+
+const saved = store.get();
+if (saved) login(saved, true).catch(() => { store.clear(); });
+</script>
+</body>
+</html>

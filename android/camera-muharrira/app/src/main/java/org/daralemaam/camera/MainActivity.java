@@ -192,8 +192,10 @@ public class MainActivity extends Activity {
         i.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true);
         i.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1);
         i.putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, getPackageName());
-        i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 1200L);
-        i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 1200L);
+        // سكوت قصير يكفي لإنهاء الأمر، والتعرّف على الجهاز أسرع من الشبكة إن توفّر.
+        i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 500L);
+        i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 500L);
+        i.putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true);
         return i;
     }
 
@@ -229,7 +231,7 @@ public class MainActivity extends Activity {
                 public void onResults(Bundle b) {
                     ArrayList<String> r = b.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
                     if (r != null && !r.isEmpty()) js("window.onNativeSpeech&&onNativeSpeech(" + q(r.get(0)) + ",true)");
-                    listenAgain(150);
+                    listenAgain(40);
                 }
 
                 @Override
@@ -239,7 +241,7 @@ public class MainActivity extends Activity {
                         js("window.onNativeMic&&onNativeMic(false)");
                         return;
                     }
-                    listenAgain(err == SpeechRecognizer.ERROR_RECOGNIZER_BUSY ? 700 : 250);
+                    listenAgain(err == SpeechRecognizer.ERROR_RECOGNIZER_BUSY ? 500 : 60);
                 }
             });
         }
@@ -326,6 +328,19 @@ public class MainActivity extends Activity {
                 public void run() { startSpeechUi(); }
             });
             return true;
+        }
+
+        /* بعد تنفيذ أمر من نتيجة جزئية: نقطع الجملة الحالية ونستمع فورًا للأمر التالي */
+        @JavascriptInterface
+        public void restartSpeech() {
+            ui.post(new Runnable() {
+                @Override
+                public void run() {
+                    if (!listening || recognizer == null) return;
+                    try { recognizer.cancel(); } catch (Exception e) { /* لا شيء */ }
+                    listenAgain(30);
+                }
+            });
         }
 
         @JavascriptInterface

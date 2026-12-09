@@ -446,19 +446,23 @@ const toBlob=cv=>new Promise(r=>cv.toBlob(r,'image/jpeg',.84));
 async function capture(src){
   if(!video.videoWidth)return;
   lastCapAt=performance.now();
+  // التقاط الإطار فورًا، ثم الوميض والصوت مباشرة، والضغط إلى JPEG بعدهما دون أن يؤخرهما
   const W=video.videoWidth,H=video.videoHeight,k=Math.min(1,2400/Math.max(W,H)),w=Math.round(W*k),h=Math.round(H*k);
-  big.width=w;big.height=h;big.getContext('2d').drawImage(video,0,0,w,h);
+  const cv=document.createElement('canvas');cv.width=w;cv.height=h;cv.getContext('2d').drawImage(video,0,0,w,h);
   lastShot=grab();
-  const src2=opt.rot?rotated(big,opt.rot):big;
-  const n=nextNum;
-  if(opt.split){for(const [cv,num] of halves(src2).map((c,i)=>[c,n+i])){const b=await toBlob(cv);pushPage(b,[num],true)}nextNum=n+2}
-  else{pushPage(await toBlob(src2),[n,n+1],false);nextNum=n+2}
-  saved=false;
+  const n=nextNum,split=opt.split,rot=opt.rot;nextNum=n+2;saved=false;
   const f=$('flash');f.classList.remove('go');void f.offsetWidth;f.classList.add('go');
   beep(1040,.08);navigator.vibrate&&navigator.vibrate(60);
-  const cn=$('count');cn.firstChild.nodeValue=pages.length;cn.classList.remove('bump');void cn.offsetWidth;cn.classList.add('bump');
   setStatus('ready',src==='auto'?'صُوِّرت ✓ اقلب الصفحتين':'صُوِّرت ✓');
+  encN++;encQ=encQ.then(async()=>{
+    const src2=rot?rotated(cv,rot):cv;
+    const items=split?await Promise.all(halves(src2).map(async(c,i)=>[await toBlob(c),[n+i],true])):[[await toBlob(src2),[n,n+1],false]];
+    items.forEach(([b,nums,half])=>pushPage(b,nums,half));
+    const cn=$('count');cn.firstChild.nodeValue=pages.length;cn.classList.remove('bump');void cn.offsetWidth;cn.classList.add('bump');
+  }).catch(()=>{}).finally(()=>{encN--});
+  return encQ;
 }
+let encQ=Promise.resolve(),encN=0;const pending=()=>encN>0;
 function pushPage(b,nums,half){const url=URL.createObjectURL(b);pages.push({blob:b,url,rot:0,nums,half});addThumb(url)}
 function rotated(src,deg){const c=document.createElement('canvas'),q=deg===90||deg===270;c.width=q?src.height:src.width;c.height=q?src.width:src.height;
   const x=c.getContext('2d');x.translate(c.width/2,c.height/2);x.rotate(deg*Math.PI/180);x.drawImage(src,-src.width/2,-src.height/2);return c}
@@ -486,7 +490,7 @@ function begin(name,start){
 function shutter(){if(!$('cam').classList.contains('on'))return;if(!active){begin();return}capture('btn');moved=false}
 window.nativeShutter=shutter;           // زر الصوت في الهاتف (من تطبيق أندرويد)
 $('shot').onclick=shutter;
-$('undoBtn').onclick=()=>{if(!pages.length){toast('لا توجد صور بعد');return}
+$('undoBtn').onclick=async()=>{await encQ;if(!pages.length){toast('لا توجد صور بعد');return}
   const n=opt.split?2:1;for(let i=0;i<n&&pages.length;i++){const p=pages.pop();nextNum=p.nums[0];URL.revokeObjectURL(p.url)}
   rebuildThumbs();lastShot=null;toast('حُذفت آخر صورة، صوّرها من جديد')};
 document.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight',' ','Enter','AudioVolumeUp','AudioVolumeDown'].includes(e.key)&&$('cam').classList.contains('on')){e.preventDefault();shutter()}});
@@ -513,27 +517,32 @@ function bookFrom(raw){ // «ابدأ بتصوير كتاب اللغة العر�
   let s=digits(raw).replace(/(?:من\s+)?(?:ال)?(?:صفح[ةه]|رقم)\s*\d+/g,' ').replace(/[.،,!؟?]/g,' ');const k=s.search(/(?:^|\s)ب?(?:ال)?كتاب\s/);
   if(k>=0)s=s.slice(k).replace(/^\s*ب?(?:ال)?كتاب\s+/,'');
   return s.split(/\s+/).filter(x=>x&&!drop.test(x)).join(' ').trim()}
-let lastCmd=0;
+let lastCmd=0,utterDone=false;
+// «اللي بعده» يُنفَّذ من أول نتيجة جزئية تحمل الأمر، دون انتظار نهاية الجملة
+const NEXT=/(^|\s)(اللي\s*بعد|الي\s*بعد|بعده|بعدو|بعد|التالي|التاليه|تالي|صور|صوري|كمل|التاني|الثاني|هات|يلا|نكست|next)/;
 function onSpeech(raw,isFinal){
-  raw=(raw||'').trim();if(!raw)return;const t=norm(raw),now=Date.now();if(now-lastCmd<1500)return;
+  raw=(raw||'').trim();if(!raw)return;
+  if(utterDone){if(isFinal)utterDone=false;return}   // بقية الجملة نفسها بعد تنفيذ أمرها
+  const t=norm(raw),now=Date.now();if(now-lastCmd<600)return;
   const w=t.split(/\s+/);
   if(!$('cam').classList.contains('on'))return;
+  const fired=()=>{lastCmd=now;if(!isFinal){utterDone=true;if(NA&&NA.restartSpeech)NA.restartSpeech()}};
   if(!active){if(!w.some(x=>/^(و?ابدا|ابدئ|بدا|يلا)$/.test(x)))return;
     if(!isFinal){heard(raw);return}
     lastCmd=now;heard(raw);const m=digits(raw).match(/(?:صفح[ةه]|رقم)\s*(\d+)/);begin(bookFrom(raw),m?+m[1]:undefined);return}
   const pm=digits(t).match(/(?:صفحه|رقم)\s*(\d+)/);
-  if(pm){lastCmd=now;nextNum=+pm[1];heard('الصفحة التالية '+nextNum);toast('الصورة التالية تبدأ من صفحة '+nextNum);return}
-  if(w.some(x=>/^(تم|تمام|خلاص|انتهيت|انتهينا|خلصت|وقف)$/.test(x))){lastCmd=now;heard('تم');finish();return}
-  if(/بعده|التالي|التاليه|صور|كمل|التاني/.test(t)){lastCmd=now;heard('اللي بعده');capture('voice');moved=false}
+  if(pm){if(!isFinal)return;lastCmd=now;nextNum=+pm[1];heard('الصفحة التالية '+nextNum);toast('الصورة التالية تبدأ من صفحة '+nextNum);return}
+  if(w.some(x=>/^(تم|تمام|خلاص|انتهيت|انتهينا|خلصت|وقف)$/.test(x))){fired();heard('تم');finish();return}
+  if(NEXT.test(t)){fired();capture('voice');moved=false;heard('اللي بعده')}
 }
+window.onNativeMic=on=>{$('micDot').classList.toggle('on',!!on);if(on)utterDone=false};
 window.onNativeSpeech=onSpeech;
-window.onNativeMic=on=>$('micDot').classList.toggle('on',!!on);
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null;
 function startVoice(){
   if(NA&&NA.startSpeech){if(NA.startSpeech()!==true)toast('اسمح للتطبيق بالميكروفون لتعمل الأوامر الصوتية',3500);else toast('أنا أسمعك: قل «ابدأ بتصوير كتاب …»',3000);return}
   if(!SR){toast('الأوامر الصوتية غير متاحة هنا؛ استعمل الأزرار');opt.voice=false;$('tVoice').setAttribute('aria-pressed',false);return}
   if(rec)return;rec=new SR();rec.lang='ar-SA';rec.continuous=true;rec.interimResults=true;
-  rec.onresult=e=>{const r=e.results[e.results.length-1];onSpeech(r[0].transcript,r.isFinal)};
+  rec.onresult=e=>{const i=e.results.length-1,r=e.results[i];if(rec._i!==i){rec._i=i;utterDone=false}onSpeech(r[0].transcript,r.isFinal)};
   rec.onstart=()=>window.onNativeMic(true);
   rec.onerror=e=>{if(e.error==='not-allowed'){toast('اسمح بالميكروفون لتعمل الأوامر الصوتية');opt.voice=false;$('tVoice').setAttribute('aria-pressed',false);rec=null;window.onNativeMic(false)}};
   rec.onend=()=>{if(opt.voice&&rec&&$('cam').classList.contains('on')){try{rec.start()}catch(e){}}else{rec=null;window.onNativeMic(false)}};
@@ -542,9 +551,10 @@ function startVoice(){
 function stopVoice(){if(NA&&NA.stopSpeech){NA.stopSpeech();return}if(rec){const r=rec;rec=null;try{r.stop()}catch(e){}}window.onNativeMic(false)}
 
 /* ===== الإنهاء والحفظ ===== */
-function finish(){
-  if(!active&&!pages.length){toast('لم يبدأ التصوير بعد. قل «ابدأ بتصوير كتاب …» أو اضغط ابدأ');return}
+async function finish(){
+  if(!active&&!pages.length&&!pending()){toast('لم يبدأ التصوير بعد. قل «ابدأ بتصوير كتاب …» أو اضغط ابدأ');return}
   active=false;clearInterval(loopT);stopVoice();
+  await encQ;  // انتظار آخر صورة قيد الحفظ
   $('revTitle').textContent='📚 '+fileName();$('savedNote').style.display='none';
   renderGrid();show('review');beep(520,.1);setTimeout(()=>beep(780,.14),120);
   if(pages.length)setTimeout(saveFolder,400);

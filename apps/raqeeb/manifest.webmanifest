@@ -1,0 +1,27 @@
+{
+  "name": "الرقيب",
+  "short_name": "الرقيب",
+  "description": "اجعل هواتفك كاميرات تُعرض مباشرة على هاتف بعيد",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "/apps/raqeeb/",
+  "scope": "/apps/raqeeb/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0b0805",
+  "theme_color": "#0b0805",
+  "icons": [
+    {
+      "src": "/apps/raqeeb/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/apps/raqeeb/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

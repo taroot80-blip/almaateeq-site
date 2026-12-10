@@ -3,6 +3,7 @@
 // والتطبيق يرسل رمزه الخاص KIBOARDI_TOKEN فقط، ومعه مقطع صوتي خام
 // (PCM 16-bit أحادي بتردد 16000) لا يزيد على 55 ثانية.
 const crypto = require('crypto');
+const usage = require('./_usage');
 
 const MAX_BYTES = 16000 * 2 * 55; // 55 ثانية
 const LANGS = new Set(['ar-KW', 'ar-SA', 'ar-EG', 'en-US', 'en-GB']);
@@ -72,6 +73,9 @@ module.exports = async (req, res) => {
       .join(' ')
       .replace(/\s+/g, ' ')
       .trim();
+    // سجل الاستهلاك لكل تطبيق (لا يؤخر الرد إن فشل)
+    const app = /^[a-z0-9_-]{2,30}$/.test(String(req.headers['x-app'] || '')) ? String(req.headers['x-app']) : 'kiboardi';
+    try { await usage.log(app, 'stt', audio.length / 32000); } catch (e) { console.error('usage log failed', e); }
     return res.status(200).json({ text });
   } catch (e) {
     console.error('stt fetch failed', e);

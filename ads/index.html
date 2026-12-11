@@ -274,7 +274,7 @@ footer{color:var(--mute);font-size:12.5px;text-align:center;margin-top:28px;line
 const SB = 'https://ckounswwbsfbvtwczoqn.supabase.co';
 const KEY = 'sb_publishable_5reApMleeJ9PPRSdmAD0MQ_kNlNuECa';
 const PUB = 'ca-app-pub-3387103384174605';
-const ICONS = {mawarith:'⚖️', murshid:'🕋', kiboardi:'⌨️', all:'🌐'};
+const ICONS = {mawarith:'⚖️', murshid:'🕋', kiboardi:'⌨️', camera:'📷', all:'🌐'};
 const $ = s => document.querySelector(s);
 let pass = '', rows = [];
 
@@ -327,10 +327,10 @@ async function loadCloud(){
     $('#cloudTotal').style.color = warn ? '#ffa0a0' : '#7ef0a6';
     const m = $('#cloudMeter'); m.classList.toggle('warn', warn);
     requestAnimationFrame(() => { m.firstElementChild.style.width = Math.min(100, d.pct) + '%'; });
-    $('#cloudHint').textContent = 'تقدير من وسيط موقعك، وأول 60 دقيقة كلام في الشهر مجانية. الفاتورة الدقيقة في Google Cloud.';
+    $('#cloudHint').textContent = 'تقدير من وسيط موقعك: أول 60 دقيقة كلام وأول 1000 صفحة مقروءة في الشهر مجانية. الفاتورة الدقيقة في Google Cloud.';
     $('#cloudRows').innerHTML = d.rows.length ? d.rows.map(x => `
       <div class="usage-row"><div><div class="n">${ICONS[x.app] || '📱'} ${x.appName}</div>
-      <div class="s">${x.serviceName} · ${x.requests} طلبًا · ${x.minutes} دقيقة</div></div>
+      <div class="s">${x.serviceName} · ${x.unitName === 'صفحة' ? x.requests + ' صفحة' : x.requests + ' طلبًا · ' + x.minutes + ' دقيقة'}</div></div>
       <div class="c">${x.cost}$</div></div>`).join('') : '<p class="hint" style="margin:0">لا استهلاك بعد هذا الشهر.</p>';
     const a = $('#cloudAlert');
     if (d.alert) { a.innerHTML = '<b>⚠️ تنبيه الميزانية:</b> ' + d.alert; a.classList.add('show'); vibe(); }

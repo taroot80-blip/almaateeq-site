@@ -182,7 +182,7 @@ video{width:100%;height:100%;object-fit:contain;background:#000;display:block;tr
 .thumbs img{height:58px;border-radius:8px;border:2px solid var(--pri);flex-shrink:0;animation:thumb .45s var(--ease-out)}
 @keyframes thumb{from{opacity:0;transform:scale(.6) translateY(20px)}to{opacity:1;transform:none}}
 .dock{background:var(--dock);padding:10px 12px max(12px,env(safe-area-inset-bottom));display:grid;gap:10px;border-top:1px solid var(--line);border-radius:20px 20px 0 0;margin-top:-14px;position:relative;z-index:2}
-.toggles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.toggles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
 .toggles .btn{min-height:52px;font-size:12px;padding:2px 4px;flex-direction:column;gap:2px;line-height:1.2;border-radius:14px}
 .toggles svg{width:20px;height:20px;stroke:currentColor}
 .row{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center}
@@ -240,6 +240,36 @@ video{width:100%;height:100%;object-fit:contain;background:#000;display:block;tr
   background:var(--card);border:1px solid var(--pri);color:var(--txt);padding:12px 18px;border-radius:14px;font-weight:700;
   transition:opacity .2s ease,transform .25s var(--ease-out);width:max-content;max-width:90vw;text-align:center;box-shadow:0 8px 26px rgba(0,0,0,.25);pointer-events:none}
 .toast.show{opacity:1;transform:translate(-50%,0)}
+.pg .au{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px}
+.pg .au button{min-height:40px;border-radius:10px;background:var(--sec);color:var(--secTxt);border:1px solid var(--line);font:700 13px var(--fBody),Tajawal;display:flex;align-items:center;justify-content:center;gap:4px;transition:transform .15s var(--ease-out),background .2s}
+.pg .au button:active{transform:scale(.94)}
+.pg .au button.has{background:#16a34a;color:#fff;border-color:#16a34a}
+.pg .au button.go{background:var(--pri);color:var(--priTxt);animation:glow 1.2s infinite}
+.pg .au .del{grid-column:1/-1;min-height:30px;font-size:12px;background:transparent;color:var(--bad);border-color:rgba(239,68,68,.4)}
+.pg .nt{position:absolute;top:44px;left:4px;width:30px;height:30px;border-radius:50%;background:#16a34a;color:#fff;display:grid;place-items:center;font-size:15px;box-shadow:0 0 0 3px rgba(22,163,74,.3);animation:pop .4s var(--ease-out)}
+.vbox{position:fixed;inset:0;z-index:9;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.55);padding:18px;backdrop-filter:blur(3px)}
+.vbox.on{display:flex}
+.vbox .in{width:min(440px,100%);background:var(--card);border:1px solid var(--acc);border-radius:24px;padding:20px 18px;display:grid;gap:14px;text-align:center;animation:pop .35s var(--ease-out);box-shadow:0 20px 60px rgba(0,0,0,.45)}
+[data-skin=basma] .vbox .in{background:#1a120b}
+.vbox h3{margin:0;font:800 19px var(--fTitle),Tajawal;color:var(--acc)}
+.vbox p{margin:0;color:var(--mut);font-size:15px;line-height:1.7}
+.orb{width:110px;height:110px;margin:4px auto;border-radius:50%;background:radial-gradient(circle,var(--pri) 0 38%,transparent 40%);position:relative;display:grid;place-items:center;font-size:38px}
+.orb::before,.orb::after{content:"";position:absolute;inset:0;border-radius:50%;border:3px solid var(--pri);transform:scale(var(--lv,1));opacity:.55;transition:transform .12s linear}
+.orb::after{animation:ring 1.6s infinite;transform:none}
+@keyframes ring{from{transform:scale(.8);opacity:.7}to{transform:scale(1.45);opacity:0}}
+.vbox .tm{font:800 22px Tajawal;color:var(--txt);font-variant-numeric:tabular-nums}
+.vbox .two{display:grid;grid-template-columns:2fr 1fr;gap:10px}
+.rtext{max-height:46dvh;overflow:auto;text-align:right;white-space:pre-wrap;line-height:2;font:500 17px Amiri,"Noto Naskh Arabic",var(--fBody),serif;color:var(--txt);background:var(--page2);border-radius:14px;padding:12px 14px;border:1px solid var(--line)}
+.rtext mark{background:rgba(242,182,50,.35);color:inherit;border-radius:6px;padding:0 2px}
+.wave{display:flex;gap:4px;justify-content:center;height:26px;align-items:center}
+.wave i{width:5px;border-radius:3px;background:var(--pri);animation:wv 1s infinite ease-in-out}
+.wave i:nth-child(2){animation-delay:.12s}.wave i:nth-child(3){animation-delay:.24s}.wave i:nth-child(4){animation-delay:.36s}.wave i:nth-child(5){animation-delay:.48s}
+.wave.off i{animation:none;height:5px}
+@keyframes wv{0%,100%{height:6px}50%{height:26px}}
+.cmds{display:grid;gap:8px;text-align:right;max-height:58dvh;overflow:auto}
+.cmds div{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:center;background:var(--page2);border-radius:12px;padding:8px 12px;border:1px solid var(--line)}
+.cmds b{color:var(--acc);font-size:15px;white-space:nowrap}
+.cmds span{color:var(--txt);font-size:14px}
 .busy{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;place-items:center;z-index:8;text-align:center;color:#fff;font-weight:700}
 .busy.on{display:grid}
 .busy .spin{width:64px;height:64px;border-radius:50%;border:4px solid rgba(255,255,255,.2);border-top-color:var(--pri);animation:spin .9s linear infinite;margin:0 auto 14px}
@@ -279,7 +309,7 @@ video{width:100%;height:100%;object-fit:contain;background:#000;display:block;tr
       </div>
       <h2>صوّر كتابك كاملًا بلا لمس</h2>
       <p>ثبّت الهاتف فوق الكتاب، ثم قل أمر البدء باسم الكتاب. تصوّر الكاميرا كل صفحتين حين تثبت الورقة، وعند <b>«تم»</b> أو <b>«خلاص»</b> تُحفظ الصفحات مرتبة في مجلد باسم الكتاب.</p>
-      <div class="say">🎙️ «ابدأ بتصوير كتاب البلاغة من صفحة ١٢»</div>
+      <div class="say">🎙️ «ابدأ بتصوير كتاب البلاغة من صفحة ١٢»</div> <div class="say">📸 «سبحان الله» تصوّر فورًا</div>
     </div>
     <div class="ways">
       <div class="way"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H2zM22 5h-7a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h8z"/></svg><b>تلقائي</b>عند قلب الصفحة</div>
@@ -294,6 +324,7 @@ video{width:100%;height:100%;object-fit:contain;background:#000;display:block;tr
     </div>
     <button id="startBtn" class="btn btn-pri">افتح الكاميرا</button>
     <div id="camErr" class="err" role="alert"></div>
+    <button class="btn btn-sec" data-cmds style="width:min(460px,100%)">🎙️ الأوامر الصوتية</button>
     <button class="btn btn-sec" data-guide style="width:min(460px,100%)">ⓘ دليل الصيغ والأحجام</button>
   </div>
 </section>
@@ -319,6 +350,7 @@ video{width:100%;height:100%;object-fit:contain;background:#000;display:block;tr
       <button class="btn btn-sec" id="tSplit" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16" stroke-dasharray="2 2"/></svg>قسّم الصفحتين</button>
       <button class="btn btn-sec" id="tRot" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"/></svg><span id="rotTxt">تدوير 0°</span></button>
       <button class="btn btn-sec" id="tTorch" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 2h10l-2 6H9zM9 8h6v13H9zM12 12v3"/></svg>الإضاءة</button>
+      <button class="btn btn-sec" id="tSay" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4zM15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>الردّ</button>
     </div>
     <div class="sens"><span>حساسية القلب</span><input type="range" id="sens" min="1" max="10" value="5" aria-label="حساسية القلب"><span>ثبات <b id="holdTxt">1.0</b> ث</span></div>
     <div class="row">
@@ -386,6 +418,41 @@ video{width:100%;height:100%;object-fit:contain;background:#000;display:block;tr
     <button class="btn btn-pri wide3" id="fixApply">✓ طبّق وانتقل للتالية</button>
   </div>
 </div>
+<div class="vbox" id="noteBox" role="dialog" aria-labelledby="noteT"><div class="in">
+  <h3 id="noteT">🎙️ ملاحظة صوتية</h3>
+  <div class="orb" id="noteOrb">🎙️</div>
+  <div class="tm" id="noteTm">0:00</div>
+  <p id="noteP">تكلّم الآن، ويتوقف التسجيل وحده إذا سكتّ.</p>
+  <div class="two"><button class="btn btn-pri" id="noteOk">✓ احفظ الملاحظة</button><button class="btn btn-sec" id="noteNo">✕ ألغِ</button></div>
+</div></div>
+<div class="vbox" id="readBox" role="dialog" aria-labelledby="readT"><div class="in">
+  <h3 id="readT">🔊 قراءة الصفحة</h3>
+  <div class="wave" id="readWave"><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="rtext" id="readTxt"></div>
+  <div class="two"><button class="btn btn-pri" id="readStop">⏹ أوقف القراءة</button><button class="btn btn-sec" id="readCopy">📋 انسخ</button></div>
+  <button class="btn btn-sec" id="readClose">إغلاق</button>
+</div></div>
+<div class="vbox" id="cmdBox" role="dialog" aria-labelledby="cmdT"><div class="in">
+  <h3 id="cmdT">🎙️ الأوامر الصوتية</h3>
+  <div class="cmds">
+    <div><b>ابدأ بتصوير كتاب …</b><span>يبدأ باسم الكتاب، ويمكن «من صفحة ١٢»</span></div>
+    <div><b>سبحان الله / اللي بعده</b><span>يصوّر الآن بلا تأخير</span></div>
+    <div><b>أعِد</b><span>يحذف آخر صورة ويصوّرها من جديد</span></div>
+    <div><b>احذف / تراجع</b><span>يحذف آخر صورة</span></div>
+    <div><b>انتظر / لحظة</b><span>يوقف التصوير التلقائي مؤقتًا</span></div>
+    <div><b>كمّل / استمر</b><span>يعيد التصوير التلقائي بعد الإيقاف</span></div>
+    <div><b>دوّر</b><span>يدير الصور التالية ٩٠°</span></div>
+    <div><b>قسّم</b><span>يقسم كل صورة صفحتين أو يلغي ذلك</span></div>
+    <div><b>الضوء</b><span>يشعل إضاءة الهاتف أو يطفئها</span></div>
+    <div><b>صفحة ٥٠</b><span>الصورة التالية تبدأ من هذا الرقم</span></div>
+    <div><b>كم</b><span>يخبرك بعدد الصور والصفحة التالية</span></div>
+    <div><b>ملاحظة</b><span>يسجّل ملاحظتك بصوتك على آخر صفحة</span></div>
+    <div><b>اقرأ</b><span>يقرأ آخر صفحة بصوت عالٍ</span></div>
+    <div><b>اسكت / كفى</b><span>يوقف القراءة (وزر الصوت في الهاتف كذلك)</span></div>
+    <div><b>تم / خلاص / تمام</b><span>ينهي التصوير ويحفظ الكتاب</span></div>
+  </div>
+  <button class="btn btn-pri" id="cmdClose">فهمت</button>
+</div></div>
 <div class="busy" id="busy"><div><div class="spin"></div><div id="busyTxt">جارٍ الحفظ…</div></div></div>
 <div class="toast" id="toast" role="status"></div>
 <canvas id="small" width="96" height="72" hidden></canvas>
@@ -399,14 +466,14 @@ const NA=window.CamAndroid||null;              // جسر تطبيق أندروي
 const video=$('video'),small=$('small'),sctx=small.getContext('2d',{willReadFrequently:true}),big=$('big');
 const pages=[];
 let stream=null,track=null,wakeLock=null,loopT=null;
-const opt={auto:true,voice:true,split:false,torch:false,rot:0};
-try{opt.rot=(+localStorage.getItem('rot'))%360||0}catch(e){}
+const opt={auto:true,voice:true,split:false,torch:false,rot:0,say:true};
+try{opt.rot=(+localStorage.getItem('rot'))%360||0;opt.say=localStorage.getItem('say')!=='0'}catch(e){}
 let nextNum=1;
 const save={color:'gray',fmts:{pdf:true,jpg:true,jpeg:false,png:false}};
 try{const o=JSON.parse(localStorage.getItem('save')||'null');if(o&&o.color&&o.fmts)Object.assign(save,o)}catch(e){}                                    // رقم الصفحة المطبوع التالي في الكتاب
 const digits=s=>String(s).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
 const label=p=>p.nums.join('-');
-let active=false,book='',saved=false;
+let active=false,book='',saved=false,paused=false;
 let prev=null,lastShot=null,state='',stillSince=0,moved=false,lastCapAt=0,SENS=5,HOLD=1000;
 
 /* ===== الواجهتان ===== */
@@ -460,7 +527,7 @@ function diff(a,b){let s=0,band=0,bn=0;for(let i=0;i<a.length;i++){const v=Math.
 function analyse(){
   const g=grab();if(!g)return;if(!prev){prev=g;return}
   const d=diff(g,prev).all;prev=g;
-  if(!opt.auto||!active)return;
+  if(!opt.auto||!active||paused)return;
   const motionT=14-SENS,stillT=2.2+(10-SENS)*.25,now=performance.now();
   if(d>motionT){moved=true;stillSince=now;if(state!=='moving')setStatus('moving','يقلب الصفحة…');return}
   if(d<stillT){
@@ -488,11 +555,13 @@ async function capture(src){
   beep(1040,.08);navigator.vibrate&&navigator.vibrate(60);
   setStatus('ready',src==='auto'?'صُوِّرت ✓ اقلب الصفحتين':'صُوِّرت ✓');
   encN++;encQ=encQ.then(async()=>{
-    let src2=rot?rotated(cv,rot):cv,x=null;
+    let src2=rot?rotated(cv,rot):cv,x=null,tq=null;const tw=src2.width,th=src2.height;
     if(fixMode==='auto'){const q=detectQuad(src2);if(q){const orig=split?null:await toBlob(src2);src2=warp(src2,q);x={orig,quad:q}}}
+    else tq=detectQuad(src2);   // التصحيح اليدوي: نقيس الميل فقط لننبّه عليه
     const items=split?await Promise.all(halves(src2).map(async(c,i)=>[await toBlob(c),[n+i],true])):[[await toBlob(src2),[n,n+1],false]];
     items.forEach(([b,nums,half])=>pushPage(b,nums,half,split?null:x));
     const cn=$('count');cn.firstChild.nodeValue=pages.length;cn.classList.remove('bump');void cn.offsetWidth;cn.classList.add('bump');
+    feedback(cv,n,split,tq,tw,th);
   }).catch(()=>{}).finally(()=>{encN--});
   return encQ;
 }
@@ -508,25 +577,27 @@ const loadImg=b=>new Promise((res,rej)=>{const u=URL.createObjectURL(b),i=new Im
 async function finalBlob(p){if(!p.rot)return p.blob;const i=await loadImg(p.blob);return toBlob(rotated(i,p.rot))}
 function addThumb(url){const i=new Image();i.src=url;i.alt='';$('thumbs').prepend(i)}
 function rebuildThumbs(){$('thumbs').innerHTML='';pages.forEach(p=>addThumb(p.url));$('count').firstChild.nodeValue=pages.length}
-function clearPages(){pages.splice(0).forEach(p=>URL.revokeObjectURL(p.url));rebuildThumbs();lastShot=null;saved=false}
+function clearPages(){pages.splice(0).forEach(p=>{URL.revokeObjectURL(p.url);if(p.note)URL.revokeObjectURL(p.note.url)});rebuildThumbs();lastShot=null;saved=false}
 
 function idle(){active=false;setStatus('paused','قل: ابدأ بتصوير كتاب …');$('doneBtn').textContent='ابدأ ▶';$('bookTag').textContent=book?'📚 '+book:''}
 function begin(name,start){
   if(name&&name!==book&&pages.length)clearPages();
   if(name)book=name;else if(!book)book=$('bookName').value.trim();
   if(typeof start==='number')nextNum=start;else if(!pages.length)nextNum=+digits($('startNum').value)||1;
-  active=true;lastShot=null;prev=null;moved=true;stillSince=performance.now();
+  active=true;paused=false;lastShot=null;prev=null;moved=true;stillSince=performance.now();
   $('bookTag').textContent='📚 '+(book||'كتاب بلا اسم');$('doneBtn').textContent='تم ✓';
   setStatus('ready','بدأ التصوير… ثبّت أول صفحتين');
   beep(660,.1);setTimeout(()=>beep(990,.12),130);
   toast('بدأ تصوير «'+(book||'الكتاب')+'» من صفحة '+nextNum+'. اقلب الصفحات، وقل «تم» عند الانتهاء',3400);
 }
-function shutter(){if(!$('cam').classList.contains('on'))return;if(!active){begin();return}capture('btn');moved=false}
+function shutter(){if(speaking||reading){stopSpeak();return}if(noteOn){noteEnd(true);return}
+  if(!$('cam').classList.contains('on'))return;if(!active){begin();return}capture('btn');moved=false}
 window.nativeShutter=shutter;           // زر الصوت في الهاتف (من تطبيق أندرويد)
 $('shot').onclick=shutter;
-$('undoBtn').onclick=async()=>{await encQ;if(!pages.length){toast('لا توجد صور بعد');return}
-  const n=opt.split?2:1;for(let i=0;i<n&&pages.length;i++){const p=pages.pop();nextNum=p.nums[0];URL.revokeObjectURL(p.url)}
-  rebuildThumbs();lastShot=null;toast('حُذفت آخر صورة، صوّرها من جديد')};
+async function undoLast(quiet){await encQ;if(!pages.length){toast('لا توجد صور بعد');say('لا توجد صور بعد');return false}
+  const n=pages[pages.length-1].half?2:1;for(let i=0;i<n&&pages.length;i++){const p=pages.pop();nextNum=p.nums[0];URL.revokeObjectURL(p.url);if(p.note)URL.revokeObjectURL(p.note.url)}
+  rebuildThumbs();lastShot=null;saved=false;if(!quiet){toast('حُذفت آخر صورة، صوّرها من جديد');say('حذفتُ آخر صورة')}return true}
+$('undoBtn').onclick=()=>undoLast();
 document.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight',' ','Enter','AudioVolumeUp','AudioVolumeDown'].includes(e.key)&&$('cam').classList.contains('on')){e.preventDefault();shutter()}});
 
 /* ===== المفاتيح ===== */
@@ -556,10 +627,14 @@ let lastCmd=0,utterDone=false;
 const NEXT=/(^|\s)(سبحان|سبحن|اللي\s*بعد|الي\s*بعد|بعده|بعدو|بعد|التالي|التاليه|تالي|صور|صوري|كمل|التاني|الثاني|هات|يلا|نكست|next)/;
 function onSpeech(raw,isFinal){
   raw=(raw||'').trim();if(!raw)return;
+  if(noteOn)return;
   if(utterDone){if(isFinal)utterDone=false;return}   // بقية الجملة نفسها بعد تنفيذ أمرها
   const t=norm(raw),now=Date.now();if(now-lastCmd<600)return;
-  const w=t.split(/\s+/);
+  const w=t.split(/\s+/),has=re=>w.some(x=>re.test(x));
   if(!$('cam').classList.contains('on'))return;
+  // وهو ينطق: لا يُسمع إلا أمر الإسكات (في المتصفح؛ وفي التطبيق يتوقف السماع أثناء النطق)
+  if(speaking||now<ttsQuietUntil){if(isFinal&&has(/^(اسكت|اسكتي|كفي|كفايه|بس|قف|اوقف)$/)){lastCmd=now;stopSpeak();heard('اسكت')}return}
+  if(isFinal&&voiceCommand(t,w,has,raw)){lastCmd=now;return}
   const fired=()=>{lastCmd=now;if(!isFinal){utterDone=true;if(NA&&NA.restartSpeech)NA.restartSpeech()}};
   if(!active){if(!w.some(x=>/^(و?ابدا|ابدئ|بدا|يلا)$/.test(x)))return;
     if(!isFinal){heard(raw);return}
@@ -567,7 +642,8 @@ function onSpeech(raw,isFinal){
   const pm=digits(t).match(/(?:صفحه|رقم)\s*(\d+)/);
   if(pm){if(!isFinal)return;lastCmd=now;nextNum=+pm[1];heard('الصفحة التالية '+nextNum);toast('الصورة التالية تبدأ من صفحة '+nextNum);return}
   if(w.some(x=>/^(تم|تمام|خلاص|انتهيت|انتهينا|خلصت|وقف)$/.test(x))){fired();heard('تم');finish();return}
-  if(NEXT.test(t)){fired();capture('voice');moved=false;heard(/سبح/.test(t)?'سبحان الله ✓':'اللي بعده')}
+  if(paused&&has(/^(كمل|كملي|استمر|واصل|تابع|كمّل)$/)){if(!isFinal)return;lastCmd=now;resume();return}
+  if(NEXT.test(t)&&!(CMDW.test(t)&&!/سبح/.test(t))){fired();capture('voice');moved=false;heard(/سبح/.test(t)?'سبحان الله ✓':'اللي بعده')}
 }
 window.onNativeMic=on=>{$('micDot').classList.toggle('on',!!on);if(on)utterDone=false};
 window.onNativeSpeech=onSpeech;
@@ -584,10 +660,163 @@ function startVoice(){
 }
 function stopVoice(){if(NA&&NA.stopSpeech){NA.stopSpeech();return}if(rec){const r=rec;rec=null;try{r.stop()}catch(e){}}window.onNativeMic(false)}
 
+/* ===== الصوت: الردّ بعد كل لقطة، والأوامر الأوسع، والملاحظات، والقراءة ===== */
+// كلمات الأوامر غير التصوير: إن ظهرت في الجملة لا يُصوَّر من النتيجة الجزئية، بل يُنتظر آخرها
+const CMDW=/(^|\s)(احذف|امسح|تراجع|ارجع|اعد|عيد|اعيد|انتظر|استني|لحظه|مؤقت|توقف|دور|قسم|اقسم|الضو|ضو|النور|الفلاش|فلاش|الاضاءه|كم(?=\s|$)|ملاحظ|سجل|تعليق|اقرا|اقري|اسكت|كفي|كفايه|الاوامر)/;
+let speaking=false,reading=false,ttsQuietUntil=0,arVoice=null,readQ=[],readI=0;
+const WS=window.speechSynthesis||null;
+function pickVoice(){if(!WS)return;const v=WS.getVoices();arVoice=v.find(x=>/^ar[-_]?(KW|SA)/i.test(x.lang))||v.find(x=>/^ar/i.test(x.lang))||null}
+if(WS){pickVoice();try{WS.addEventListener('voiceschanged',pickVoice)}catch(e){WS.onvoiceschanged=pickVoice}}
+const nativeTts=()=>!!(NA&&NA.speak);
+function spokeDone(){speaking=false;ttsQuietUntil=Date.now()+450;if(reading)readNext()}
+window.onNativeTtsDone=()=>{if(speaking)spokeDone()};
+/* ينطق النص بصوت الهاتف؛ flush يقطع ما قبله */
+function say(t,flush=true,force=false){
+  if(!t||(!opt.say&&!force))return false;
+  if(nativeTts()){speaking=true;if(NA.speak(t,flush))return true;speaking=false}
+  if(WS&&arVoice){try{if(flush)WS.cancel();const u=new SpeechSynthesisUtterance(t);u.voice=arVoice;u.lang=arVoice.lang;u.rate=1.08;
+    u.onend=u.onerror=()=>{if(!WS.speaking)spokeDone()};speaking=true;WS.speak(u);return true}catch(e){speaking=false}}
+  return false}
+function stopSpeak(){const was=reading;reading=false;readQ=[];
+  if(nativeTts()&&NA.stopSpeak)NA.stopSpeak();if(WS)try{WS.cancel()}catch(e){}
+  speaking=false;ttsQuietUntil=Date.now()+450;paintRead();if(was)toast('أُوقفت القراءة')}
+$('tSay').setAttribute('aria-pressed',opt.say);
+$('tSay').onclick=()=>{opt.say=!opt.say;$('tSay').setAttribute('aria-pressed',opt.say);try{localStorage.setItem('say',opt.say?'1':'0')}catch(e){}
+  if(opt.say){if(!say('الردّ الصوتي يعمل'))toast('لا يوجد صوت عربي في هذا الهاتف؛ ثبّت «خدمات Google للكلام» وفعّل العربية',4500);else toast('الردّ الصوتي يعمل')}
+  else{stopSpeak();toast('الردّ الصوتي متوقف')}};
+
+/* جودة اللقطة: الاهتزاز (تباين الحواف) والإضاءة والميل */
+const sharpHist=[];
+function quality(cv){const W=360,H=Math.max(8,Math.round(cv.height*W/cv.width)),c=document.createElement('canvas');c.width=W;c.height=H;
+  const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(cv,0,0,W,H);const d=x.getImageData(0,0,W,H).data,g=new Float32Array(W*H);let mean=0;
+  for(let i=0,j=0;j<g.length;i+=4,j++){g[j]=(d[i]*3+d[i+1]*6+d[i+2])/10;mean+=g[j]}mean/=g.length;
+  let s=0,s2=0,m=0;for(let y=1;y<H-1;y++)for(let xx=1;xx<W-1;xx++){const i=y*W+xx,l=4*g[i]-g[i-1]-g[i+1]-g[i-W]-g[i+W];s+=l;s2+=l*l;m++}
+  const mu=s/m;return{mean,sharp:s2/m-mu*mu}}
+function tiltOf(q,w,h){if(!q)return 0;const a=(p,r)=>Math.atan2((r[1]-p[1])*h,(r[0]-p[0])*w)*180/Math.PI;return(a(q[0],q[1])+a(q[3],q[2]))/2}
+function feedback(cv,n,split,tq,tw,th){
+  let warn=[];try{const qy=quality(cv),med=sharpHist.length>=3?[...sharpHist].sort((a,b)=>a-b)[sharpHist.length>>1]:0;
+    if(med&&qy.sharp<med*.45)warn.push('الصورة مهتزة، قل أعِد');else{sharpHist.push(qy.sharp);if(sharpHist.length>9)sharpHist.shift()}
+    if(qy.mean<62)warn.push('الإضاءة ضعيفة');
+    const tl=Math.abs(tiltOf(tq,tw,th));if(tl>5&&tl<40)warn.push('الصفحة مائلة');}catch(e){}
+  if(warn.length){toast('⚠️ '+warn.join('، '),3400);navigator.vibrate&&navigator.vibrate([40,60,40])}
+  const num=split?'صفحتا '+n+' و'+(n+1):'صفحة '+n;
+  if(!reading)say(warn.length?num+'. انتبه: '+warn.join('، '):num,true)}
+
+/* إيقاف التصوير التلقائي مؤقتًا */
+function pause(){if(!active)return;paused=true;setStatus('paused','متوقف مؤقتًا — قل «كمّل»');heard('انتظر');say('توقّفتُ مؤقتًا. قل كمّل حين تريد')}
+function resume(){paused=false;moved=true;stillSince=performance.now();setStatus('ready','أكمل… اقلب الصفحتين');heard('كمّل');say('أُكمل التصوير')}
+
+/* الأوامر الأوسع (من النتيجة النهائية للجملة) */
+function voiceCommand(t,w,has,raw){
+  if(!active&&has(/^(و?ابدا|ابدئ|بدا|يلا)$/))return false;   // جملة البدء قد تحمل اسم كتاب فيه كلمة أمر
+  if(has(/^(الاوامر|اوامر)$/)){heard('الأوامر');$('cmdBox').classList.add('on');return true}
+  if(has(/^(اسكت|اسكتي|كفي|كفايه)$/)){heard('اسكت');stopSpeak();return true}
+  if(has(/^(اقرا|اقراها|اقري|اقرالي|اقراء)$/)){heard('اقرأ');readPage(pages.length-1);return true}
+  if(has(/^(ملاحظه|ملاحظة|ملاحظتي|سجل|سجلي|تعليق)$/)){heard('ملاحظة');noteStart(pages.length-1);return true}
+  if(has(/^كم$/)){heard('كم');const c=pages.reduce((a,p)=>a+p.nums.length,0);
+    say((pages.length?'صوّرتُ '+pages.length+' صورة، وعدد الصفحات '+c+'. ':'لم أصوّر شيئًا بعد. ')+'والصفحة التالية '+nextNum,true,true);return true}
+  if(has(/^(الضو|الضوء|الضوو|ضو|النور|نور|الفلاش|فلاش|الاضاءه|اضاءه|الكشاف)$/)){heard('الضوء');$('tTorch').onclick();setTimeout(()=>say(opt.torch?'أشعلتُ الضوء':'أطفأتُ الضوء'),150);return true}
+  if(has(/^(دور|دوري|دورها|لف)$/)){heard('دوّر');$('tRot').onclick();say(opt.rot?'التدوير '+opt.rot+' درجة':'بلا تدوير');return true}
+  if(has(/^(قسم|اقسم|قسمها|قسمي)$/)){heard('قسّم');$('tSplit').onclick();say(opt.split?'كل صورة صفحتان':'كل صورة تبقى كاملة');return true}
+  if(!active)return false;
+  if(has(/^(اعد|اعيد|عيد|عيدها|اعدها|اعيدها)$/)||/مره\s*(ثانيه|اخري|ثانيا)/.test(t)){heard('أعِد');
+    undoLast(true).then(ok=>{if(!ok)return;moved=false;setTimeout(()=>capture('voice'),350)});return true}
+  if(has(/^(احذف|احذفها|امسح|امسحها|تراجع|ارجع|الغ|الغي|الغيها)$/)){heard('احذف');undoLast();return true}
+  if(has(/^(انتظر|انتظري|استني|استنا|لحظه|مؤقتا|مؤقت|توقف)$/)){pause();return true}
+  return false}
+
+/* ===== الملاحظة الصوتية ===== */
+let noteOn=false,noteFor=-1,noteT0=0,noteTimer=null,webNote=null;
+function noteStart(i){
+  if(i<0||!pages[i]){toast('صوّر صفحة أولًا، ثم سجّل ملاحظتك عليها');say('صوّر صفحة أولًا');return}
+  if(noteOn)return;stopSpeak();noteOn=true;noteFor=i;noteT0=Date.now();
+  $('noteT').textContent='🎙️ ملاحظة على '+(pages[i].nums.length>1?'صفحتي ':'صفحة ')+label(pages[i]);
+  $('noteP').textContent='تكلّم الآن، ويتوقف التسجيل وحده إذا سكتّ.';$('noteBox').classList.add('on');beep(880,.08);
+  clearInterval(noteTimer);noteTimer=setInterval(()=>{const s=((Date.now()-noteT0)/1000)|0;$('noteTm').textContent=((s/60)|0)+':'+String(s%60).padStart(2,'0')},250);
+  if(NA&&NA.noteStart){if(!NA.noteStart()){noteClose();toast('اسمح للتطبيق بالميكروفون ثم أعد المحاولة',3500)}return}
+  webNoteStart()}
+window.onNativeNoteLevel=v=>{$('noteOrb').style.setProperty('--lv',(1+Math.min(1,v*2.2)*.45).toFixed(2))};
+window.onNativeNote=b=>{if(b===null){noteClose();toast('تعذّر تشغيل التسجيل في هذا الهاتف',3500);return}
+  if(!b){noteClose();if(noteCancelled){noteCancelled=false;return}toast('لم أسمع شيئًا، فلم تُحفظ ملاحظة');say('لم أسمع شيئًا');return}
+  const bin=atob(b),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
+  noteSaved(new Blob([u8],{type:'audio/mp4'}),'m4a')};
+let noteCancelled=false;
+function noteEnd(keep){if(!noteOn)return;if(!keep)noteCancelled=true;
+  if(NA&&NA.noteStop){NA.noteStop(keep);return}
+  if(webNote){webNote.keep=keep;webNote.stop()}else noteClose()}
+function noteClose(){noteOn=false;clearInterval(noteTimer);$('noteBox').classList.remove('on');$('noteOrb').style.removeProperty('--lv')}
+function noteSaved(blob,ext){const p=pages[noteFor];noteClose();
+  if(!p){toast('حُذفت الصفحة قبل حفظ الملاحظة');return}
+  if(p.note)URL.revokeObjectURL(p.note.url);p.note={blob,ext,url:URL.createObjectURL(blob)};saved=false;
+  beep(990,.1);toast('حُفظت ملاحظتك على صفحة '+label(p)+' ✓');say('حُفظت الملاحظة');
+  if($('review').classList.contains('on'))renderGrid()}
+/* في المتصفح: تسجيل بالميكروفون مع كشف السكوت */
+async function webNoteStart(){
+  const resumeVoice=opt.voice&&$('cam').classList.contains('on');if(resumeVoice)stopVoice();
+  let ms;try{ms=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}})}
+  catch(e){noteClose();toast(NA?'حدّث التطبيق إلى أحدث نسخة لتسجيل الملاحظات':'اسمح بالميكروفون لتسجيل الملاحظة',4000);if(resumeVoice)startVoice();return}
+  const type=['audio/webm;codecs=opus','audio/mp4','audio/webm'].find(x=>window.MediaRecorder&&MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(x))||'';
+  const mr=new MediaRecorder(ms,type?{mimeType:type}:{}),chunks=[];webNote=mr;mr.keep=true;
+  actx=actx||new(window.AudioContext||window.webkitAudioContext)();const an=actx.createAnalyser();an.fftSize=1024;actx.createMediaStreamSource(ms).connect(an);
+  const buf=new Uint8Array(an.fftSize);let heardAt=0,any=false;
+  const tick=setInterval(()=>{an.getByteTimeDomainData(buf);let r=0;for(const v of buf)r+=(v-128)*(v-128);r=Math.sqrt(r/buf.length)/128;
+    window.onNativeNoteLevel(r*3);const now=Date.now();if(r>.06){any=true;heardAt=now}
+    if((any&&now-heardAt>2500)||(!any&&now-noteT0>8000)||now-noteT0>60000)mr.stop()},150);
+  mr.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+  mr.onstop=()=>{clearInterval(tick);ms.getTracks().forEach(t=>t.stop());webNote=null;
+    if(resumeVoice&&$('cam').classList.contains('on'))startVoice();
+    if(!mr.keep){noteCancelled=false;noteClose();return}
+    if(!any||!chunks.length){noteClose();toast('لم أسمع شيئًا، فلم تُحفظ ملاحظة');return}
+    const t=mr.mimeType||type||'audio/webm';noteSaved(new Blob(chunks,{type:t}),/mp4/.test(t)?'m4a':'webm')};
+  mr.start(250)}
+$('noteOk').onclick=()=>noteEnd(true);$('noteNo').onclick=()=>noteEnd(false);
+let player=null;
+function playNote(p,btn){if(player){player.pause();const was=player._p;player=null;document.querySelectorAll('.au .go').forEach(b=>{b.classList.remove('go');b.textContent='▶ الملاحظة'});if(was===p)return}
+  stopSpeak();player=new Audio(p.note.url);player._p=p;btn.classList.add('go');btn.textContent='⏸ إيقاف';
+  player.onended=()=>{btn.classList.remove('go');btn.textContent='▶ الملاحظة';player=null};player.play().catch(()=>{toast('تعذّر تشغيل الملاحظة')})}
+
+/* ===== قراءة الصفحة بصوت عالٍ (Google Cloud Vision عبر خادم الموقع، والنطق بصوت الهاتف) ===== */
+const OCR_URL=/almaateeq\.com$/.test(location.hostname)?'/api/ocr':'https://www.almaateeq.com/api/ocr';
+function chunks(text){const out=[];let cur='';
+  for(const part of text.replace(/\r/g,'').split(/(?<=[.!؟?،:؛\n])\s*/)){const s=part.trim();if(!s)continue;
+    if((cur+' '+s).length>220&&cur){out.push(cur);cur=s}else cur=cur?cur+' '+s:s}
+  if(cur)out.push(cur);return out}
+function paintRead(){$('readWave').classList.toggle('off',!reading);$('readStop').textContent=reading?'⏹ أوقف القراءة':'▶ اقرأ من جديد'}
+function readNext(){if(!reading)return;if(readI>=readQ.length){reading=false;paintRead();return}
+  const box=$('readTxt'),part=readQ[readI++];box.querySelectorAll('mark').forEach(m=>m.replaceWith(...m.childNodes));
+  // إبراز الجملة المقروءة
+  const full=box.textContent,k=full.indexOf(part);if(k>=0){box.textContent='';box.append(full.slice(0,k));const m=document.createElement('mark');m.textContent=part;box.append(m,full.slice(k+part.length));m.scrollIntoView({block:'nearest',behavior:'smooth'})}
+  if(!say(part,true,true)){reading=false;paintRead();toast('لا يوجد صوت عربي في هذا الهاتف؛ ثبّت «خدمات Google للكلام» وفعّل العربية',4500)}}
+function startReading(text){readQ=chunks(text);readI=0;reading=true;$('readTxt').textContent=text;$('readBox').classList.add('on');paintRead();readNext()}
+let readFor=-1;
+async function readPage(i){
+  const p=pages[i];if(!p){toast('صوّر صفحة أولًا');say('صوّر صفحة أولًا',true,true);return}
+  stopSpeak();readFor=i;$('readT').textContent='🔊 '+(p.nums.length>1?'صفحتا ':'صفحة ')+label(p);
+  if(p.text!=null){if(!p.text){toast('لم أجد نصًا في هذه الصفحة');return}startReading(p.text);return}
+  if(!navigator.onLine){toast('قراءة الصفحة تحتاج إلى الإنترنت',3200);say('القراءة تحتاج إلى الإنترنت',true,true);return}
+  busy(true,'أقرأ الصفحة…');
+  try{let cv=await pageCanvas(p);const k=Math.min(1,2200/Math.max(cv.width,cv.height));
+    if(k<1){const c=document.createElement('canvas');c.width=Math.round(cv.width*k);c.height=Math.round(cv.height*k);c.getContext('2d').drawImage(cv,0,0,c.width,c.height);cv=c}
+    const img=await new Promise(r=>cv.toBlob(r,'image/jpeg',.86));
+    const r=await fetch(OCR_URL,{method:'POST',headers:{'Content-Type':'image/jpeg','X-App':'camera'},body:img});
+    const j=await r.json().catch(()=>({}));busy(false);
+    if(!r.ok){const m=j.error==='cap'?'بلغتَ حدّ القراءة المجاني لهذا الشهر ('+j.cap+' صفحة)':j.error==='vision_disabled'?'خدمة قراءة النص لم تُفعَّل في Google Cloud بعد':j.error==='not_configured'?'خدمة القراءة لم تُجهَّز في الموقع بعد':'تعذّرت قراءة الصفحة، حاول مرة أخرى';
+      toast(m,4500);say(m,true,true);return}
+    p.text=(j.text||'').trim();saved=false;
+    if(!p.text){toast('لم أجد نصًا مقروءًا في هذه الصفحة',3200);say('لم أجد نصًا في هذه الصفحة',true,true);return}
+    startReading(p.text);if($('review').classList.contains('on'))renderGrid()}
+  catch(e){busy(false);toast('تعذّر الاتصال بخدمة القراءة',3200)}}
+$('readStop').onclick=()=>{if(reading)stopSpeak();else if(pages[readFor]&&pages[readFor].text)startReading(pages[readFor].text)};
+$('readCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('readTxt').textContent);toast('نُسخ النص ✓')}catch(e){toast('تعذّر النسخ')}};
+$('readClose').onclick=()=>{stopSpeak();$('readBox').classList.remove('on')};
+document.querySelectorAll('[data-cmds]').forEach(b=>b.onclick=()=>$('cmdBox').classList.add('on'));
+$('cmdClose').onclick=()=>$('cmdBox').classList.remove('on');
+['cmdBox','readBox'].forEach(id=>$(id).onclick=e=>{if(e.target.id===id){if(id==='readBox')stopSpeak();$(id).classList.remove('on')}});
+
 /* ===== الإنهاء والحفظ ===== */
 async function finish(){
   if(!active&&!pages.length&&!pending()){toast('لم يبدأ التصوير بعد. قل «ابدأ بتصوير كتاب …» أو اضغط ابدأ');return}
-  active=false;clearInterval(loopT);stopVoice();
+  active=false;paused=false;clearInterval(loopT);stopVoice();if(noteOn)noteEnd(true);
   await encQ;  // انتظار آخر صورة قيد الحفظ
   $('revTitle').textContent='📚 '+fileName();$('savedNote').style.display='none';
   renderGrid();show('review');beep(520,.1);setTimeout(()=>beep(780,.14),120);
@@ -604,7 +833,16 @@ function renderGrid(){const g=$('grid');g.innerHTML='';if(!saved)$('savedNote').
     const img=d.querySelector('img');img.src=p.url;tilt(img,p.rot);
     const nb=d.querySelector('.n');nb.textContent='ص '+label(p);nb.setAttribute('aria-label','عدّل رقم الصفحة '+label(p));nb.onclick=()=>askNum(i);
     d.querySelector('.x').setAttribute('aria-label','احذف الصفحة '+label(p));
-    d.querySelector('.x').onclick=()=>{URL.revokeObjectURL(p.url);pages.splice(i,1);saved=false;rebuildThumbs();renderGrid()};
+    d.querySelector('.x').onclick=()=>{URL.revokeObjectURL(p.url);if(p.note)URL.revokeObjectURL(p.note.url);pages.splice(i,1);saved=false;rebuildThumbs();renderGrid()};
+    const au=document.createElement('div');au.className='au';
+    const rb=document.createElement('button');rb.textContent=p.text?'🔊 اقرأ ✓':'🔊 اقرأ';rb.setAttribute('aria-label','اقرأ الصفحة '+label(p)+' بصوت عالٍ');rb.onclick=()=>readPage(i);
+    const nb2=document.createElement('button');
+    if(p.note){nb2.textContent='▶ الملاحظة';nb2.className='has';nb2.setAttribute('aria-label','شغّل ملاحظة الصفحة '+label(p));nb2.onclick=()=>playNote(p,nb2);
+      const dn=document.createElement('button');dn.className='del';dn.textContent='🗑 احذف الملاحظة';
+      dn.onclick=()=>{if(player&&player._p===p){player.pause();player=null}URL.revokeObjectURL(p.note.url);delete p.note;saved=false;renderGrid();toast('حُذفت الملاحظة')};
+      au.append(rb,nb2,dn);const b=document.createElement('div');b.className='nt';b.textContent='🎙️';b.setAttribute('aria-hidden','true');d.appendChild(b)}
+    else{nb2.textContent='🎙️ ملاحظة';nb2.setAttribute('aria-label','سجّل ملاحظة صوتية على الصفحة '+label(p));nb2.onclick=()=>noteStart(i);au.append(rb,nb2)}
+    d.appendChild(au);
     d.querySelector('.r').onclick=()=>{p.rot=(p.rot+90)%360;saved=false;tilt(img,p.rot)};
     const fb=d.querySelector('.f');fb.classList.toggle('ok',!!p.quad);fb.onclick=()=>openFixer(i,false);g.appendChild(d)})}
 function tilt(img,rot){img.style.transform=rot?'rotate('+rot+'deg)'+(rot%180?' scale(.75)':''):''}
@@ -772,10 +1010,17 @@ async function saveFolder(){
       for(const k of imgs){const bl=k==='png'?r.png:r.jpg;bytes+=bl.size;
         if(z)zf.file(pageName(folder,i,k),bl);else await nativeWrite(folder,pageName(folder,i,k),bl,MIME[k])}
       if(F.pdf)items.push(r.pdf)}
+    // الملاحظات الصوتية ونصوص الصفحات المقروءة تُحفظ في مجلد الكتاب نفسه
+    let notes=0,extra=0;for(let i=0;i<pages.length;i++){const nt=pages[i].note;if(!nt)continue;busy(true,'جارٍ حفظ الملاحظات الصوتية…');
+      const nm=folder+' - ملاحظة صوتية - ص '+pages[i].nums.map(pad).join('-')+'.'+nt.ext;bytes+=nt.blob.size;extra+=nt.blob.size;notes++;
+      if(z)zf.file(nm,nt.blob);else await nativeWrite(folder,nm,nt.blob,nt.ext==='m4a'?'audio/mp4':'audio/webm')}
+    const txt=pages.filter(p=>p.text).map(p=>'— صفحة '+label(p)+' —\n'+p.text).join('\n\n');
+    if(txt){const tb=new Blob(['\ufeff'+txt],{type:'text/plain;charset=utf-8'}),nm=folder+' - نص الصفحات المقروءة.txt';bytes+=tb.size;extra+=tb.size;
+      if(z)zf.file(nm,tb);else await nativeWrite(folder,nm,tb,'text/plain')}
     if(F.pdf){busy(true,'جارٍ حفظ ملف PDF…');lastPdf=buildPdf(items,pages.map(label));lastPdfMode=mode;bytes+=lastPdf.size;
       if(z)zf.file(folder+'.pdf',lastPdf);else await nativeWrite(folder,folder+'.pdf',lastPdf,'application/pdf')}
-    const what=[F.pdf?'ملف PDF':'',imgs.length?pages.length+' صور بصيغة '+imgs.map(x=>x.toUpperCase()).join(' و'):''].filter(Boolean).join(' و');
-    const per=bytes/pages.reduce((a,p)=>a+p.nums.length,0);
+    const what=[F.pdf?'ملف PDF':'',imgs.length?pages.length+' صور بصيغة '+imgs.map(x=>x.toUpperCase()).join(' و'):'',notes?notes+' ملاحظة صوتية':'',txt?'نص الصفحات المقروءة':''].filter(Boolean).join(' و');
+    const per=(bytes-extra)/pages.reduce((a,p)=>a+p.nums.length,0);
     if(z){busy(true,'جارٍ حزم المجلد…');dl(await z.generateAsync({type:'blob'}),folder+'.zip');note('نُزّل مجلد «'+folder+'»: '+what+' ('+kb(bytes)+')<br>بهذه الإعدادات: نحو '+kb(per*100)+' لكل 100 صفحة')}
     else note('حُفظ في: التنزيلات ← الكاميرا المحررة ← '+folder+'<br>'+what+' — الحجم '+kb(bytes)+'، أي نحو '+kb(per*100)+' لكل 100 صفحة');
     saved=true;beep(990,.12);toast('حُفظ كتاب «'+folder+'» ✓',3000);

@@ -18,6 +18,9 @@ import android.provider.MediaStore;
 import android.speech.RecognitionListener;
 import android.speech.RecognizerIntent;
 import android.speech.SpeechRecognizer;
+import android.speech.tts.TextToSpeech;
+import android.speech.tts.UtteranceProgressListener;
+import android.media.MediaRecorder;
 import android.util.Base64;
 import android.view.KeyEvent;
 import android.view.View;
@@ -45,6 +48,7 @@ import java.io.OutputStream;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.Locale;
 import java.util.Map;
 import org.json.JSONObject;
 
@@ -69,6 +73,15 @@ public class MainActivity extends Activity {
     // الكلام
     private SpeechRecognizer recognizer;
     private boolean listening = false;
+    // يُعلَّق السماع وهو ينطق أو يسجّل ملاحظة، كي لا يسمع صوته فيحسبه أمرًا
+    private boolean ttsHold = false, noteHold = false;
+    private TextToSpeech tts;
+    private volatile boolean ttsOk = false;
+    private int utt = 0;
+    private MediaRecorder noteRec;
+    private File noteFile;
+    private long noteAt = 0, noteLoudAt = 0;
+    private boolean noteHeard = false;
 
     // الملفات المفتوحة للكتابة قطعة قطعة
     private final Map<String, OutputStream> open = Collections.synchronizedMap(new HashMap<String, OutputStream>());
@@ -120,6 +133,7 @@ public class MainActivity extends Activity {
                     });
         }
         askPermissions();
+        initTts();
         web.loadUrl(LIVE);
     }
 
@@ -203,7 +217,7 @@ public class MainActivity extends Activity {
         ui.postDelayed(new Runnable() {
             @Override
             public void run() {
-                if (!listening || recognizer == null) return;
+                if (!listening || recognizer == null || ttsHold || noteHold) return;
                 try { recognizer.cancel(); recognizer.startListening(speechIntent()); }
                 catch (Exception e) { listenAgain(800); }
             }
@@ -258,6 +272,122 @@ public class MainActivity extends Activity {
         js("window.onNativeMic&&onNativeMic(false)");
     }
 
+    private void hold() {
+        if (recognizer != null) { try { recognizer.cancel(); } catch (Exception e) { /* لا شيء */ } }
+    }
+
+    private void release() {
+        if (!ttsHold && !noteHold && listening) listenAgain(180);
+    }
+
+    /* ===================== النطق ===================== */
+
+    private void initTts() {
+        tts = new TextToSpeech(this, new TextToSpeech.OnInitListener() {
+            @Override
+            public void onInit(int status) {
+                if (status != TextToSpeech.SUCCESS || tts == null) return;
+                int r = tts.setLanguage(new Locale("ar"));
+                if (r < 0) r = tts.setLanguage(new Locale("ar", "SA"));
+                ttsOk = r >= 0;
+                tts.setSpeechRate(1.1f);
+                tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
+                    @Override public void onStart(String id) { }
+                    @Override public void onDone(String id) { spoke(); }
+                    @Override @SuppressWarnings("deprecation") public void onError(String id) { spoke(); }
+                    @Override public void onStop(String id, boolean interrupted) { spoke(); }
+                });
+            }
+        });
+    }
+
+    private void spoke() {
+        ui.post(new Runnable() {
+            @Override
+            public void run() {
+                if (tts != null && tts.isSpeaking()) return;
+                if (ttsHold) { ttsHold = false; release(); }
+                js("window.onNativeTtsDone&&onNativeTtsDone()");
+            }
+        });
+    }
+
+    /* ===================== الملاحظة الصوتية ===================== */
+
+    private final Runnable noteTick = new Runnable() {
+        @Override
+        public void run() {
+            if (noteRec == null) return;
+            long now = System.currentTimeMillis();
+            int a = 0;
+            try { a = noteRec.getMaxAmplitude(); } catch (Exception e) { /* لا شيء */ }
+            if (a > 1800) { noteHeard = true; noteLoudAt = now; }
+            js("window.onNativeNoteLevel&&onNativeNoteLevel(" + Math.min(1f, a / 12000f) + ")");
+            // يتوقف وحده: سكوت ثانيتين ونصف بعد الكلام، أو لا كلام في 8 ثوان، أو دقيقة كاملة
+            if ((noteHeard && now - noteLoudAt > 2500) || (!noteHeard && now - noteAt > 8000) || now - noteAt > 60000) {
+                finishNote(true);
+                return;
+            }
+            ui.postDelayed(this, 150);
+        }
+    };
+
+    private boolean startNote() {
+        if (noteRec != null) return true;
+        try {
+            noteHold = true;
+            hold();
+            if (tts != null) tts.stop();
+            noteFile = new File(getCacheDir(), "note.m4a");
+            MediaRecorder r = Build.VERSION.SDK_INT >= 31 ? new MediaRecorder(this) : new MediaRecorder();
+            r.setAudioSource(MediaRecorder.AudioSource.MIC);
+            r.setOutputFormat(MediaRecorder.OutputFormat.MPEG_4);
+            r.setAudioEncoder(MediaRecorder.AudioEncoder.AAC);
+            r.setAudioChannels(1);
+            r.setAudioSamplingRate(44100);
+            r.setAudioEncodingBitRate(64000);
+            r.setOutputFile(noteFile.getAbsolutePath());
+            r.prepare();
+            r.start();
+            noteRec = r;
+            noteAt = noteLoudAt = System.currentTimeMillis();
+            noteHeard = false;
+            ui.postDelayed(noteTick, 300);
+            return true;
+        } catch (Exception e) {
+            noteRec = null;
+            noteHold = false;
+            release();
+            return false;
+        }
+    }
+
+    private void finishNote(boolean keep) {
+        ui.removeCallbacks(noteTick);
+        MediaRecorder r = noteRec;
+        noteRec = null;
+        String b64 = "";
+        if (r != null) {
+            boolean ok = true;
+            try { r.stop(); } catch (Exception e) { ok = false; }
+            try { r.release(); } catch (Exception e) { /* لا شيء */ }
+            if (keep && ok && noteHeard && noteFile != null && noteFile.length() > 0) {
+                try {
+                    java.io.FileInputStream in = new java.io.FileInputStream(noteFile);
+                    byte[] buf = new byte[(int) noteFile.length()];
+                    int n = 0, k;
+                    while (n < buf.length && (k = in.read(buf, n, buf.length - n)) > 0) n += k;
+                    in.close();
+                    b64 = Base64.encodeToString(buf, 0, n, Base64.NO_WRAP);
+                } catch (IOException e) { b64 = ""; }
+            }
+            if (noteFile != null) noteFile.delete();
+        }
+        noteHold = false;
+        js("window.onNativeNote&&onNativeNote(" + q(b64) + ")");
+        release();
+    }
+
     @Override
     protected void onPause() {
         super.onPause();
@@ -272,6 +402,8 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        if (noteRec != null) finishNote(false);
+        if (tts != null) { try { tts.stop(); tts.shutdown(); } catch (Exception e) { /* لا شيء */ } tts = null; }
         stopSpeechUi();
         super.onDestroy();
     }
@@ -340,6 +472,53 @@ public class MainActivity extends Activity {
                     try { recognizer.cancel(); } catch (Exception e) { /* لا شيء */ }
                     listenAgain(30);
                 }
+            });
+        }
+
+        /* النطق بصوت الهاتف؛ يعيد false إن لم يتوفر صوت عربي فتتولاه الصفحة */
+        @JavascriptInterface
+        public boolean speak(final String text, final boolean flush) {
+            if (!ttsOk || tts == null) return false;
+            ui.post(new Runnable() {
+                @Override
+                public void run() {
+                    if (tts == null) return;
+                    if (!ttsHold) { ttsHold = true; hold(); }
+                    tts.speak(text, flush ? TextToSpeech.QUEUE_FLUSH : TextToSpeech.QUEUE_ADD, null, "u" + (++utt));
+                }
+            });
+            return true;
+        }
+
+        @JavascriptInterface
+        public void stopSpeak() {
+            ui.post(new Runnable() {
+                @Override
+                public void run() { if (tts != null) tts.stop(); spoke(); }
+            });
+        }
+
+        @JavascriptInterface
+        public boolean noteStart() {
+            if (!has(Manifest.permission.RECORD_AUDIO)) {
+                ui.post(new Runnable() {
+                    @Override
+                    public void run() { requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, PERMS); }
+                });
+                return false;
+            }
+            ui.post(new Runnable() {
+                @Override
+                public void run() { if (!startNote()) js("window.onNativeNote&&onNativeNote(null)"); }
+            });
+            return true;
+        }
+
+        @JavascriptInterface
+        public void noteStop(final boolean keep) {
+            ui.post(new Runnable() {
+                @Override
+                public void run() { if (noteRec != null) finishNote(keep); }
             });
         }
 

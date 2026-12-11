@@ -1,12 +1,16 @@
 // سجل استهلاك خدمات Google Cloud لكل تطبيق، شهرًا بشهر (مخزن Vercel Blob خاص)
 // الملف: cloud-usage/YYYY-MM.json = { apps: { kiboardi: { stt: { req, sec, billed } } }, t }
-// التقدير بسعر Speech-to-Text v1 بلا تسجيل بيانات: 0.024$ للدقيقة، كل طلب يُقرَّب إلى 15 ثانية،
-// وأول 60 دقيقة في الشهر مجانية للحساب كله. الأرقام تقديرية؛ الفاتورة الدقيقة في Google Cloud.
+// الأسعار: Speech-to-Text v1 ‏0.024$ للدقيقة (كل طلب يُقرَّب إلى 15 ثانية، وأول 60 دقيقة مجانية)،
+// وVision لقراءة النص 1.5$ لكل ألف صفحة بعد الألف المجانية في الشهر. الأرقام تقديرية؛ الفاتورة الدقيقة في Google Cloud.
 const { put, get } = require('@vercel/blob');
 
 const TOKEN = () => (process.env.BLOB_READ_WRITE_TOKEN ? { token: process.env.BLOB_READ_WRITE_TOKEN } : {});
-const PRICES = { stt: { perMin: 0.024, roundSec: 15, freeMin: 60, name: 'تحويل الكلام إلى نص' } };
-const APP_NAMES = { kiboardi: 'كيبوردي' };
+// kind=min: يُحسب بالدقائق؛ kind=req: يُحسب بعدد الطلبات (صفحة = طلب). free = المجاني الشهري للحساب كله.
+const PRICES = {
+  stt: { kind: 'min', perUnit: 0.024, roundSec: 15, free: 60, name: 'تحويل الكلام إلى نص', unit: 'دقيقة' },
+  ocr: { kind: 'req', perUnit: 0.0015, free: 1000, name: 'قراءة نص الصفحات', unit: 'صفحة' },
+};
+const APP_NAMES = { kiboardi: 'كيبوردي', camera: 'الكاميرا المحررة' };
 const BUDGET = () => Number(process.env.CLOUD_BUDGET_USD || 30);
 
 const month = (d = new Date()) => d.toISOString().slice(0, 7);
@@ -33,7 +37,7 @@ async function log(app, service, seconds) {
   const s = (a[service] = a[service] || { req: 0, sec: 0, billed: 0 });
   s.req += 1;
   s.sec += seconds;
-  s.billed += Math.ceil(Math.max(seconds, 0.01) / p.roundSec) * p.roundSec;
+  s.billed += p.kind === 'req' ? 1 : Math.ceil(Math.max(seconds, 0.01) / p.roundSec) * p.roundSec;
   data.t = Date.now();
   await put(path(m), JSON.stringify(data), {
     ...TOKEN(), access: 'private', contentType: 'application/json', addRandomSuffix: false, allowOverwrite: true,
@@ -47,10 +51,11 @@ function summarize(data, m) {
   const byService = {};
   for (const [app, services] of Object.entries(data.apps || {})) {
     for (const [svc, s] of Object.entries(services)) {
-      const minutes = s.billed / 60;
-      byService[svc] = (byService[svc] || 0) + minutes;
-      rows.push({ app, appName: APP_NAMES[app] || app, service: svc, serviceName: (PRICES[svc] || {}).name || svc,
-        requests: s.req, minutes: +(s.sec / 60).toFixed(1), billedMinutes: +minutes.toFixed(1) });
+      const p = PRICES[svc] || {};
+      const units = p.kind === 'req' ? s.req : s.billed / 60;
+      byService[svc] = (byService[svc] || 0) + units;
+      rows.push({ app, appName: APP_NAMES[app] || app, service: svc, serviceName: p.name || svc, unitName: p.unit || '',
+        requests: s.req, minutes: +(s.sec / 60).toFixed(1), billedMinutes: +units.toFixed(1), units: +units.toFixed(1) });
     }
   }
   // المجاني يوزَّع على التطبيقات بنسبة استهلاكها
@@ -58,8 +63,9 @@ function summarize(data, m) {
   for (const r of rows) {
     const p = PRICES[r.service];
     const all = byService[r.service] || 1;
-    const paidAll = Math.max(0, all - p.freeMin);
-    r.cost = +(paidAll * (r.billedMinutes / all) * p.perMin).toFixed(2);
+    if (!p) { r.cost = 0; continue; }
+    const paidAll = Math.max(0, all - p.free);
+    r.cost = +(paidAll * (r.units / all) * p.perUnit).toFixed(2);
     total += r.cost;
   }
   rows.sort((a, b) => b.cost - a.cost || b.billedMinutes - a.billedMinutes);

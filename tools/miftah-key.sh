@@ -1,0 +1,26 @@
+#!/bin/bash
+# ينشئ مفتاح الرفع لتطبيق «مفتاح الإعلانات» على هذا الجهاز، وينسخ نصه، ويفتح صفحة السر في GitHub.
+# لا يرسل شيئًا إلى أي مكان؛ كلمة السر تكتبها أنت ولا تظهر على الشاشة.
+set -e
+cd "$HOME/Desktop"
+T="$(mktemp -d)"
+trap 'rm -rf "$T"' EXIT
+echo ""
+echo "== 1) إنشاء المفتاح =="
+openssl req -x509 -newkey rsa:2048 -nodes -keyout "$T/k.pem" -out "$T/c.pem" -days 10000 \
+  -subj "/CN=Almaateeq Apps/O=almaateeq.com/C=KW" 2>/dev/null
+echo "اكتب كلمة سر للمفتاح (لن تظهر وأنت تكتبها) ثم Enter، ثم اكتبها مرة ثانية:"
+rm -f miftah-upload.p12
+openssl pkcs12 -export -inkey "$T/k.pem" -in "$T/c.pem" -name upload -out miftah-upload.p12 </dev/tty
+N=$(base64 -i miftah-upload.p12 | tr -d '\n' | wc -c | tr -d ' ')
+if [ "$N" -lt 2000 ]; then echo "تعذّر إنشاء المفتاح (الطول $N). صوّر هذه النافذة وأرسلها."; exit 1; fi
+base64 -i miftah-upload.p12 | tr -d '\n' | pbcopy
+echo ""
+echo "== 2) تم: المفتاح على سطح المكتب (miftah-upload.p12)، ونصه منسوخ ($N حرفًا) =="
+echo "احفظ الملف وكلمة السر في مجلد «كلمات السر» في Drive."
+echo "ستنفتح الآن صفحة MIFTAH_UPLOAD_KEYSTORE: الصق فيها (⌘V) ثم Update secret."
+open "https://github.com/taroot80-blip/almaateeq-site/settings/secrets/actions/MIFTAH_UPLOAD_KEYSTORE"
+echo ""
+read -r -p "بعد الضغط على Update secret عُد هنا واضغط Enter... " _ </dev/tty
+open "https://github.com/taroot80-blip/almaateeq-site/settings/secrets/actions/MIFTAH_UPLOAD_PASSWORD"
+echo "== 3) في الصفحة التي انفتحت اكتب كلمة السر نفسها ثم Update secret. انتهيت. =="

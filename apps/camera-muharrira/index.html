@@ -240,37 +240,6 @@ video{width:100%;height:100%;object-fit:contain;background:#000;display:block;tr
   background:var(--card);border:1px solid var(--pri);color:var(--txt);padding:12px 18px;border-radius:14px;font-weight:700;
   transition:opacity .2s ease,transform .25s var(--ease-out);width:max-content;max-width:90vw;text-align:center;box-shadow:0 8px 26px rgba(0,0,0,.25);pointer-events:none}
 .toast.show{opacity:1;transform:translate(-50%,0)}
-.dots3{display:inline-flex;align-items:center;gap:5px;min-height:40px;padding:0 13px;border-radius:999px;background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.35);backdrop-filter:blur(4px);transition:transform .15s var(--ease-out)}
-.dots3:active{transform:scale(.9)}
-.dots3 i{width:11px;height:11px;border-radius:50%;animation:dot3 2.4s ease-in-out infinite}
-.dots3 i:nth-child(1){background:#F2B632;box-shadow:0 0 0 2px #6b4a1e}
-.dots3 i:nth-child(2){background:#fff;box-shadow:0 0 0 2px rgba(0,0,0,.25);animation-delay:.25s}
-.dots3 i:nth-child(3){background:#24553f;box-shadow:0 0 0 2px #c7e3d3;animation-delay:.5s}
-@keyframes dot3{0%,70%,100%{transform:none}35%{transform:translateY(-3px) scale(1.15)}}
-.laymenu{position:absolute;top:calc(max(10px,env(safe-area-inset-top)) + 104px);left:12px;z-index:6;background:var(--card);border:1px solid var(--acc);border-radius:18px;padding:8px;display:none;gap:6px;min-width:190px;box-shadow:0 14px 40px rgba(0,0,0,.45);transform-origin:top left}
-[data-skin=basma] .laymenu{background:#1a120b}
-.laymenu.on{display:grid;animation:pop .28s var(--ease-out)}
-.laymenu b{font-size:13px;color:var(--mut);padding:2px 6px}
-.laymenu button{min-height:46px;border-radius:12px;background:var(--sec);color:var(--secTxt);border:1px solid var(--line);font:700 15px var(--fBody),Tajawal;text-align:right;padding:0 12px;display:flex;align-items:center;gap:8px}
-.laymenu button[aria-pressed=true]{background:var(--pri);color:var(--priTxt);border-color:var(--pri)}
-.peek{position:absolute;bottom:12px;left:12px;z-index:5;display:none}
-/* عمود جانبي يسار: الكاميرا يمينًا والأزرار عمود على الحافة اليسرى */
-#cam[data-lay=left]{flex-direction:row}
-#cam[data-lay=left] .dock{width:104px;margin:0;border-top:0;border-right:1px solid var(--line);border-radius:0 20px 20px 0;padding:max(10px,env(safe-area-inset-top)) 8px max(10px,env(safe-area-inset-bottom));overflow-y:auto;align-content:start;animation:slideL .4s var(--ease-out)}
-#cam[data-lay=left] .toggles{grid-template-columns:1fr;gap:5px}
-#cam[data-lay=left] .toggles .btn{min-height:46px}
-#cam[data-lay=left] .sens{flex-direction:column;font-size:11px;text-align:center;gap:2px}
-#cam[data-lay=left] .sens input{width:100%}
-#cam[data-lay=left] .row{grid-template-columns:1fr;justify-items:center;gap:8px}
-#cam[data-lay=left] .row #shot{order:-1;width:76px;height:76px}
-#cam[data-lay=left] .row .btn{width:100%;min-height:46px;font-size:14px;padding:0 4px}
-@keyframes slideL{from{transform:translateX(-40px);opacity:0}to{transform:none;opacity:1}}
-/* مخفية: الكاميرا تملأ الشاشة، والنقاط الثلاث تُظهر الأزرار وتخفيها */
-#cam[data-lay=hide] .dock{position:absolute;left:0;right:0;bottom:0;margin:0;transform:translateY(105%);transition:transform .38s var(--ease-out);box-shadow:0 -10px 30px rgba(0,0,0,.4)}
-#cam[data-lay=hide].peekon .dock{transform:none}
-#cam[data-lay=hide] .peek{display:inline-flex}
-#cam[data-lay=hide].peekon .peek{bottom:auto;top:calc(max(10px,env(safe-area-inset-top)) + 150px)}
-#cam[data-lay=hide] .thumbs{left:84px}
 .pg .au{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px}
 .pg .au button{min-height:40px;border-radius:10px;background:var(--sec);color:var(--secTxt);border:1px solid var(--line);font:700 13px var(--fBody),Tajawal;display:flex;align-items:center;justify-content:center;gap:4px;transition:transform .15s var(--ease-out),background .2s}
 .pg .au button:active{transform:scale(.94)}
@@ -368,15 +337,10 @@ video{width:100%;height:100%;object-fit:contain;background:#000;display:block;tr
     <div class="flash" id="flash"></div>
     <div class="top">
       <div><div class="status" id="status" data-s="paused"><span class="dot"></span><span id="statusTxt">جاهز</span></div><br><span class="book" id="bookTag"></span></div>
-      <div class="side"><div class="count" id="count">0<small>صورة</small></div><button class="skin" data-skin-btn>🎨 <span>بصمتي</span></button><button class="dots3" id="layBtn" aria-label="اصطفاف الأزرار" aria-expanded="false"><i></i><i></i><i></i></button></div>
+      <div class="side"><div class="count" id="count">0<small>صورة</small></div><button class="skin" data-skin-btn>🎨 <span>بصمتي</span></button></div>
     </div>
     <div class="heard"><span id="heard"></span></div>
     <div class="mic" id="micDot" title="الميكروفون"></div>
-    <button class="dots3 peek" id="peekBtn" aria-label="أظهر الأزرار"><i></i><i></i><i></i></button>
-    <div class="laymenu" id="layMenu" role="menu" aria-label="اصطفاف الأزرار"><b>اصطفاف الأزرار</b>
-      <button data-lay="bottom" role="menuitemradio">⬇️ شريط سفلي</button>
-      <button data-lay="left" role="menuitemradio">⬅️ عمود جانبي يسار</button>
-      <button data-lay="hide" role="menuitemradio">👁️ مخفية، تظهر بالنقاط الثلاث</button></div>
     <div class="thumbs" id="thumbs"></div>
   </div>
   <div class="dock">
@@ -695,19 +659,6 @@ function startVoice(){
   try{rec.start();toast('قل «ابدأ بتصوير كتاب …»، و«تم» للإنهاء',3000)}catch(e){}
 }
 function stopVoice(){if(NA&&NA.stopSpeech){NA.stopSpeech();return}if(rec){const r=rec;rec=null;try{r.stop()}catch(e){}}window.onNativeMic(false)}
-
-/* ===== اصطفاف الأزرار: شريط سفلي، أو عمود يسار، أو مخفية تظهر بالنقاط الثلاث ===== */
-const camEl=$('cam');let lay=(()=>{try{return localStorage.getItem('lay')||'bottom'}catch(e){return'bottom'}})();
-function setLay(v,quiet){lay=v;camEl.dataset.lay=v;camEl.classList.remove('peekon');try{localStorage.setItem('lay',v)}catch(e){}
-  document.querySelectorAll('#layMenu [data-lay]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lay===v));
-  $('peekBtn').setAttribute('aria-label','أظهر الأزرار');setTimeout(()=>window.dispatchEvent(new Event('resize')),60);
-  if(!quiet)toast(v==='left'?'الأزرار عمود على اليسار':v==='hide'?'الأزرار مخفية؛ أظهرها بالنقاط الثلاث':'الأزرار شريط في الأسفل')}
-setLay(lay,true);
-function layMenu(on){$('layMenu').classList.toggle('on',on);$('layBtn').setAttribute('aria-expanded',on)}
-$('layBtn').onclick=e=>{e.stopPropagation();layMenu(!$('layMenu').classList.contains('on'))};
-document.querySelectorAll('#layMenu [data-lay]').forEach(b=>b.onclick=e=>{e.stopPropagation();setLay(b.dataset.lay);layMenu(false)});
-document.addEventListener('click',e=>{if(!e.target.closest('#layMenu'))layMenu(false)});
-$('peekBtn').onclick=e=>{e.stopPropagation();const on=camEl.classList.toggle('peekon');$('peekBtn').setAttribute('aria-label',on?'أخفِ الأزرار':'أظهر الأزرار')};
 
 /* ===== الصوت: الردّ بعد كل لقطة، والأوامر الأوسع، والملاحظات، والقراءة ===== */
 // كلمات الأوامر غير التصوير: إن ظهرت في الجملة لا يُصوَّر من النتيجة الجزئية، بل يُنتظر آخرها

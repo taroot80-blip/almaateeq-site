@@ -1,0 +1,17 @@
+{
+  "appId": "com.almaateeq.miftah",
+  "appName": "مفتاح الإعلانات",
+  "webDir": "www",
+  "server": {
+    "url": "https://www.almaateeq.com/miftah/",
+    "allowNavigation": [
+      "www.almaateeq.com",
+      "almaateeq.com",
+      "*.supabase.co"
+    ]
+  },
+  "android": {
+    "backgroundColor": "#0b0805",
+    "adjustMarginsForEdgeToEdge": "auto"
+  }
+}

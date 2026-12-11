@@ -1,0 +1,36 @@
+name: مفتاح الإعلانات (للمطوّرين) — بناء APK
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'android/miftah/**'
+      - '.github/workflows/miftah-apk.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21' }
+      - run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0" > /dev/null
+      - name: Build
+        working-directory: android/miftah
+        run: |
+          npm ci --no-audit --no-fund
+          npx cap sync android
+          cd android && chmod +x gradlew && ./gradlew :app:assembleRelease --no-daemon --stacktrace
+          mkdir -p ../../../out && cp app/build/outputs/apk/release/app-release.apk ../../../out/miftah-ads.apk
+      - uses: actions/upload-artifact@v4
+        with: { name: miftah-ads, path: out/ }
+      - name: Publish latest APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete miftah-latest --yes --cleanup-tag 2>/dev/null || true
+          gh release create miftah-latest out/miftah-ads.apk --title "مفتاح الإعلانات للمطوّرين — نسخة تجريبية" \
+            --notes "نسخة تجريبية للتثبيت المباشر، موقّعة بمفتاح تجريبي. نسخة Google Play تُبنى بمفتاح رفع خاص." --latest=false

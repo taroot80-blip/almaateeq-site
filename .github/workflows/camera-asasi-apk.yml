@@ -1,4 +1,4 @@
-name: الكاميرا المحررة — التطبيق الأساسي (1.2)
+name: الكاميرا المحررة — التطبيق الأساسي (1.5)
 # يبني النسخة المحفوظة باسم «الأساسي» من الفرع camera-asasi، ولا يمسّ أحدث نسخة.
 on:
   push:
@@ -31,5 +31,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release delete camera-asasi-apk --yes 2>/dev/null || true
-          gh release create camera-asasi-apk out/camera-muharrira-asasi.apk --target camera-asasi --title "الكاميرا المحررة — التطبيق الأساسي (1.2)" \
-            --notes "النسخة 1.2 قبل تحديثات 9 ديسمبر 2026 (تسريع «اللي بعده» وتصحيح الصفحة المعوجّة)، محفوظة باسم «التطبيق الأساسي» للرجوع إليها. الكود في الفرع camera-asasi." --latest=false
+          gh release create camera-asasi-apk out/camera-muharrira-asasi.apk --target camera-asasi --title "الكاميرا المحررة — التطبيق الأساسي (1.5)" \
+            --notes "النسخة 1.5 (مميزات الصوت: الردّ بعد كل لقطة، والأوامر الأوسع، والملاحظات الصوتية، وقراءة الصفحة، و«سبحان الله» للتصوير الفوري)، معتمدة «التطبيق الأساسي» في 11 ديسمبر 2026. الكود في الفرع camera-asasi، والأساسي السابق 1.2 محفوظ في الفرع camera-asasi-1.2." --latest=false

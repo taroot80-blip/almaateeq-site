@@ -255,6 +255,8 @@ pre.code{direction:ltr;text-align:left;white-space:pre-wrap;word-break:break-wor
     <div id="apps"><div class="skel"></div></div>
     <button class="btn block" id="addBtn" type="button">＋ أضف تطبيقًا</button>
     <p class="note" id="planLine" style="text-align:center"></p>
+    <button class="btn ghost block hidden" id="proBtn" type="button">ترقية: تطبيقات بلا حدّ</button>
+    <p class="note hidden" id="proNote" style="text-align:center"></p>
 
     <footer>
       التغيير يصل إلى هواتف المستخدمين حين يفتحون التطبيق، خلال دقائق.<br>
@@ -344,8 +346,9 @@ const CAP = window.Capacitor;
 const NATIVE = !!(window.androidBridge || (CAP && CAP.isNativePlatform && CAP.isNativePlatform()));
 // داخل تطبيق أندرويد: نافذة المتصفح لتسجيل الدخول (جوجل يمنعه داخل التطبيق) والعودة منها
 let Browser = null, AppP = null;
+let Billing = null;
 if (NATIVE) {
-  try { const core = await import('https://esm.sh/@capacitor/core@7'); Browser = core.registerPlugin('Browser'); AppP = core.registerPlugin('App'); }
+  try { const core = await import('https://esm.sh/@capacitor/core@7'); Browser = core.registerPlugin('Browser'); AppP = core.registerPlugin('App'); Billing = core.registerPlugin('MiftahBilling'); }
   catch {}
 }
 const APP_REDIRECT = 'com.almaateeq.miftah://auth';
@@ -443,6 +446,7 @@ async function start() {
   renderMaster(); renderPlan();
   await loadApps();
   loadAdmob();
+  initBilling();
 }
 
 function renderMaster() {
@@ -460,12 +464,64 @@ $('masterBtn').onclick = async () => {
   toast(want ? 'عادت الإعلانات للعمل ✓' : 'أُوقفت الإعلانات في كل التطبيقات ✓');
 };
 
-function limit() { return state.me && state.me.plan === 'pro' ? 100 : FREE_LIMIT; }
+function isPro() { const m = state.me; return !!(m && m.plan === 'pro' && (!m.plan_until || new Date(m.plan_until) > new Date())); }
+function limit() { return isPro() ? 100 : FREE_LIMIT; }
 function renderPlan() {
-  const n = state.apps.length, L = limit();
-  $('planLine').textContent = state.me && state.me.plan === 'pro' ? 'الخطة الاحترافية' : `الخطة المجانية: ${n} من ${L} تطبيقات`;
+  const n = state.apps.length, L = limit(), pro = isPro();
+  $('planLine').textContent = pro ? `الخطة الكاملة: ${n} من ${L} تطبيق` : `الخطة المجانية: ${n} من ${L} تطبيقات`;
   $('addBtn').disabled = n >= L;
+  $('proBtn').classList.toggle('hidden', pro || !Billing || !state.offer);
+  const note = $('proNote');
+  if (pro) { note.textContent = ''; note.classList.add('hidden'); }
+  else if (Billing && state.offer) { note.textContent = state.offer; note.classList.remove('hidden'); }
+  else if (!NATIVE) { note.textContent = 'الخطة الكاملة (تطبيقات بلا حدّ) تُشترى من تطبيق «مفتاح الإعلانات» على أندرويد، وتعمل هنا أيضًا.'; note.classList.remove('hidden'); }
+  else { note.classList.add('hidden'); }
 }
+
+/* ———— الاشتراك عبر Google Play (داخل تطبيق أندرويد فقط) ———— */
+const MONTHS = p => { const m = /^P(\d+)([MYW])$/.exec(p || ''); if (!m) return ''; const n = +m[1]; return m[2] === 'Y' ? n * 12 : m[2] === 'M' ? n : 0; };
+async function initBilling() {
+  if (!Billing) return;
+  try {
+    const { phases } = await Billing.offer();
+    const reg = phases[phases.length - 1];
+    if (phases.length > 1) {
+      const intro = phases[0], months = MONTHS(intro.period) * (intro.cycles || 1);
+      state.offer = `${intro.price} شهريًا ${months === 12 ? 'في السنة الأولى' : `لأول ${months} شهرًا`}، ثم ${reg.price} شهريًا. تلغيه متى شئت من Google Play.`;
+    } else state.offer = `${reg.price} شهريًا. تلغيه متى شئت من Google Play.`;
+  } catch { state.offer = null; }
+  renderPlan();
+  try { const { purchases } = await Billing.restore(); if (purchases && purchases.length) await verifyPurchases(purchases, true); } catch {}
+}
+async function verifyPurchases(purchases, quiet) {
+  const ok = purchases.filter(p => p.state === 1);
+  if (!ok.length) { if (!quiet) toast('الدفع قيد المعالجة، سيُفعَّل اشتراكك حين يكتمل', true); return; }
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) return;
+  const r = await fetch(SB_URL + '/functions/v1/mf-play-verify', {
+    method: 'POST',
+    headers: { apikey: SB_KEY, Authorization: 'Bearer ' + session.access_token, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ purchases: ok.map(p => ({ json: p.json, signature: p.signature })) }),
+  });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || !j.ok) { if (!quiet) toast('لم يتأكد الاشتراك بعد. أعد فتح التطبيق بعد قليل', true); return; }
+  for (const p of ok) if (!p.acknowledged) { try { await Billing.acknowledge({ token: p.token }); } catch {} }
+  const { data: me } = await sb.rpc('mf_me'); if (me) state.me = me;
+  renderPlan(); renderApps();
+  if (!quiet) { flash(); toast('تفعّلت الخطة الكاملة ✓'); }
+}
+$('proBtn').onclick = async () => {
+  const b = $('proBtn'); b.disabled = true;
+  try {
+    const { purchases } = await Billing.subscribe({ account: state.user.id });
+    await verifyPurchases(purchases || []);
+  } catch (e) {
+    const c = e && (e.code || e.message);
+    if (c === 'already_owned') { try { const { purchases } = await Billing.restore(); await verifyPurchases(purchases || []); } catch {} }
+    else if (c !== 'cancelled') toast('لم يكتمل الاشتراك. حاول مرة أخرى', true);
+  }
+  b.disabled = false;
+};
 
 async function loadApps() {
   const { data, error } = await sb.from('mf_apps').select('*').order('created_at');

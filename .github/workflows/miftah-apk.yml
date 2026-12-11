@@ -43,7 +43,22 @@ jobs:
           clean += "=" * (-len(clean) % 4)
           open(os.environ["RUNNER_TEMP"] + "/upload.jks", "wb").write(base64.b64decode(clean))
           PY
-          keytool -list -keystore "$RUNNER_TEMP/upload.jks" -storepass "$MIFTAH_UPLOAD_PASSWORD" -alias upload > /dev/null || { echo "::error::مفتاح الرفع لا يُقرأ: تحقق من نص المفتاح وكلمة السر"; exit 1; }
+          python3 - <<'PY'
+          import os
+          p = os.environ.get("MIFTAH_UPLOAD_PASSWORD", "")
+          print(f"password: length={len(p)} trimmed_length={len(p.strip())} non_ascii={sum(1 for c in p if ord(c) > 127)}")
+          PY
+          PW="$MIFTAH_UPLOAD_PASSWORD"
+          if ! keytool -list -keystore "$RUNNER_TEMP/upload.jks" -storetype PKCS12 -storepass "$PW" > /tmp/kt.txt 2>&1; then
+            PW="$(printf '%s' "$MIFTAH_UPLOAD_PASSWORD" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')"
+            if ! keytool -list -keystore "$RUNNER_TEMP/upload.jks" -storetype PKCS12 -storepass "$PW" > /tmp/kt2.txt 2>&1; then
+              grep -i "error" /tmp/kt.txt | head -3
+              echo "::error::مفتاح الرفع لا يُقرأ: تحقق من نص المفتاح وكلمة السر"; exit 1
+            fi
+            echo "password worked after trimming spaces"
+          fi
+          grep -iE "entry|upload" /tmp/kt.txt /tmp/kt2.txt 2>/dev/null | head -3 || true
+          export MIFTAH_UPLOAD_PASSWORD="$PW"
           MIFTAH_UPLOAD_STORE="$RUNNER_TEMP/upload.jks" ./gradlew :app:bundleRelease --no-daemon --stacktrace
           rm -f "$RUNNER_TEMP/upload.jks"
           cp app/build/outputs/bundle/release/app-release.aab ../../../out/miftah-ads.aab

@@ -37,6 +37,20 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
+import android.widget.LinearLayout;
+import com.google.android.gms.ads.AdListener;
+import com.google.android.gms.ads.AdRequest;
+import com.google.android.gms.ads.AdSize;
+import com.google.android.gms.ads.AdView;
+import com.google.android.gms.ads.FullScreenContentCallback;
+import com.google.android.gms.ads.LoadAdError;
+import com.google.android.gms.ads.MobileAds;
+import com.google.android.gms.ads.RequestConfiguration;
+import com.google.android.gms.ads.interstitial.InterstitialAd;
+import com.google.android.gms.ads.interstitial.InterstitialAdLoadCallback;
+import com.google.android.ump.ConsentInformation;
+import com.google.android.ump.ConsentRequestParameters;
+import com.google.android.ump.UserMessagingPlatform;
 import android.window.OnBackInvokedCallback;
 import android.window.OnBackInvokedDispatcher;
 import java.io.ByteArrayInputStream;
@@ -109,9 +123,17 @@ public class MainActivity extends Activity {
         web.setWebViewClient(new AssetClient());
         web.setWebChromeClient(new Chrome());
         web.addJavascriptInterface(new Bridge(), "CamAndroid");
-        root.addView(web, new FrameLayout.LayoutParams(
+        // الصفحة في الأعلى، وتحتها مكان إعلان البانر (يظهر في الشاشة الأولى والمراجعة فقط، لا في التصوير)
+        LinearLayout col = new LinearLayout(this);
+        col.setOrientation(LinearLayout.VERTICAL);
+        col.addView(web, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+        adBox = new FrameLayout(this);
+        adBox.setVisibility(View.GONE);
+        col.addView(adBox, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        root.addView(col, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         setContentView(root);
+        initAds();
 
         if (Build.VERSION.SDK_INT >= 35) {
             root.setOnApplyWindowInsetsListener(new View.OnApplyWindowInsetsListener() {
@@ -135,6 +157,127 @@ public class MainActivity extends Activity {
         askPermissions();
         initTts();
         web.loadUrl(LIVE);
+    }
+
+    /* ===================== الإعلانات (AdMob) =====================
+       تعمل فقط إذا ضُبطت معرّفات الوحدات، وكان مفتاح «camera» ومفتاح «all» مفعّلين في لوحة
+       «مفتاح الإعلانات والخدمات» (almaateeq.com/ads). تصنيف المحتوى G، وموافقة المستخدم عبر UMP.
+       البانر أسفل الشاشة الأولى وشاشة المراجعة، والبينية بعد حفظ الكتاب فقط، ولا تتكرر قبل 3 دقائق. */
+    private static final String SB = "https://ckounswwbsfbvtwczoqn.supabase.co";
+    private static final String SB_KEY = "sb_publishable_5reApMleeJ9PPRSdmAD0MQ_kNlNuECa";
+    private FrameLayout adBox;
+    private AdView banner;
+    private InterstitialAd inter;
+    private volatile boolean adsReady = false;
+    private String screen = "home";
+    private long lastInter = 0;
+
+    private void initAds() {
+        if (BuildConfig.ADMOB_BANNER.isEmpty() && BuildConfig.ADMOB_INTERSTITIAL.isEmpty()) return;
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                if (!adsAllowed()) return;
+                ui.post(new Runnable() { @Override public void run() { consentThenStart(); } });
+            }
+        }).start();
+    }
+
+    private boolean adsAllowed() {
+        try {
+            java.net.HttpURLConnection c = (java.net.HttpURLConnection) new java.net.URL(
+                    SB + "/rest/v1/ad_switches?select=app_id,enabled&app_id=in.(all,camera)").openConnection();
+            c.setConnectTimeout(6000);
+            c.setReadTimeout(6000);
+            c.setRequestProperty("apikey", SB_KEY);
+            c.setRequestProperty("Authorization", "Bearer " + SB_KEY);
+            if (c.getResponseCode() != 200) return false;
+            InputStream in = c.getInputStream();
+            java.io.ByteArrayOutputStream b = new java.io.ByteArrayOutputStream();
+            byte[] buf = new byte[4096];
+            int n;
+            while ((n = in.read(buf)) > 0) b.write(buf, 0, n);
+            in.close();
+            org.json.JSONArray a = new org.json.JSONArray(b.toString("UTF-8"));
+            for (int i = 0; i < a.length(); i++) if (!a.getJSONObject(i).optBoolean("enabled", true)) return false;
+            return true;
+        } catch (Exception e) {
+            return false;   // لا اتصال أو خطأ: لا إعلانات
+        }
+    }
+
+    private void consentThenStart() {
+        final ConsentInformation ci = UserMessagingPlatform.getConsentInformation(this);
+        ci.requestConsentInfoUpdate(this, new ConsentRequestParameters.Builder().build(),
+                new ConsentInformation.OnConsentInfoUpdateSuccessListener() {
+                    @Override
+                    public void onConsentInfoUpdateSuccess() {
+                        UserMessagingPlatform.loadAndShowConsentFormIfRequired(MainActivity.this,
+                                new com.google.android.ump.ConsentForm.OnConsentFormDismissedListener() {
+                                    @Override
+                                    public void onConsentFormDismissed(com.google.android.ump.FormError e) {
+                                        if (ci.canRequestAds()) startAds();
+                                    }
+                                });
+                    }
+                },
+                new ConsentInformation.OnConsentInfoUpdateFailureListener() {
+                    @Override
+                    public void onConsentInfoUpdateFailure(com.google.android.ump.FormError e) {
+                        if (ci.canRequestAds()) startAds();
+                    }
+                });
+    }
+
+    private void startAds() {
+        if (adsReady) return;
+        adsReady = true;
+        MobileAds.setRequestConfiguration(new RequestConfiguration.Builder()
+                .setMaxAdContentRating(RequestConfiguration.MAX_AD_CONTENT_RATING_G).build());
+        MobileAds.initialize(this, st -> ui.post(new Runnable() {
+            @Override
+            public void run() {
+                if (!BuildConfig.ADMOB_BANNER.isEmpty()) loadBanner();
+                if (!BuildConfig.ADMOB_INTERSTITIAL.isEmpty()) loadInter();
+            }
+        }));
+    }
+
+    private void loadBanner() {
+        banner = new AdView(this);
+        banner.setAdUnitId(BuildConfig.ADMOB_BANNER);
+        int w = (int) (getResources().getDisplayMetrics().widthPixels / getResources().getDisplayMetrics().density);
+        banner.setAdSize(AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(this, w));
+        banner.setAdListener(new AdListener() {
+            @Override public void onAdLoaded() { paintAd(); }
+        });
+        adBox.addView(banner);
+        banner.loadAd(new AdRequest.Builder().build());
+    }
+
+    private void paintAd() {
+        adBox.setVisibility(banner != null && !"cam".equals(screen) ? View.VISIBLE : View.GONE);
+    }
+
+    private void loadInter() {
+        InterstitialAd.load(this, BuildConfig.ADMOB_INTERSTITIAL, new AdRequest.Builder().build(),
+                new InterstitialAdLoadCallback() {
+                    @Override public void onAdLoaded(InterstitialAd ad) { inter = ad; }
+                    @Override public void onAdFailedToLoad(LoadAdError e) { inter = null; }
+                });
+    }
+
+    private void showInter() {
+        long now = System.currentTimeMillis();
+        if (inter == null || now - lastInter < 180000 || !"review".equals(screen)) return;
+        lastInter = now;
+        InterstitialAd ad = inter;
+        inter = null;
+        ad.setFullScreenContentCallback(new FullScreenContentCallback() {
+            @Override public void onAdDismissedFullScreenContent() { loadInter(); }
+            @Override public void onAdFailedToShowFullScreenContent(com.google.android.gms.ads.AdError e) { loadInter(); }
+        });
+        ad.show(this);
     }
 
     /* ===================== الأذونات ===================== */
@@ -402,6 +545,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        if (banner != null) banner.destroy();
         if (noteRec != null) finishNote(false);
         if (tts != null) { try { tts.stop(); tts.shutdown(); } catch (Exception e) { /* لا شيء */ } tts = null; }
         stopSpeechUi();
@@ -520,6 +664,18 @@ public class MainActivity extends Activity {
                 @Override
                 public void run() { if (noteRec != null) finishNote(keep); }
             });
+        }
+
+        /* الصفحة تخبر بالشاشة الظاهرة: home أو cam أو review */
+        @JavascriptInterface
+        public void adScreen(final String s) {
+            ui.post(new Runnable() { @Override public void run() { screen = s == null ? "home" : s; if (adBox != null) paintAd(); } });
+        }
+
+        /* فاصل طبيعي بعد حفظ الكتاب */
+        @JavascriptInterface
+        public void adBreak() {
+            ui.post(new Runnable() { @Override public void run() { showInter(); } });
         }
 
         @JavascriptInterface

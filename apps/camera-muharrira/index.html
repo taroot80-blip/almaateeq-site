@@ -488,7 +488,7 @@ paintSkinBtns();
 
 /* ===== أدوات ===== */
 function toast(m,ms=2400){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),ms)}
-function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id))}
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));NA&&NA.adScreen&&NA.adScreen(id)}
 let actx=null;
 function beep(f=880,d=.09){try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();
   o.frequency.value=f;o.connect(g);g.connect(actx.destination);g.gain.setValueAtTime(.2,actx.currentTime);g.gain.exponentialRampToValueAtTime(.0001,actx.currentTime+d);o.start();o.stop(actx.currentTime+d)}catch(e){}}
@@ -1024,6 +1024,7 @@ async function saveFolder(){
     if(z){busy(true,'جارٍ حزم المجلد…');dl(await z.generateAsync({type:'blob'}),folder+'.zip');note('نُزّل مجلد «'+folder+'»: '+what+' ('+kb(bytes)+')<br>بهذه الإعدادات: نحو '+kb(per*100)+' لكل 100 صفحة')}
     else note('حُفظ في: التنزيلات ← الكاميرا المحررة ← '+folder+'<br>'+what+' — الحجم '+kb(bytes)+'، أي نحو '+kb(per*100)+' لكل 100 صفحة');
     saved=true;beep(990,.12);toast('حُفظ كتاب «'+folder+'» ✓',3000);
+    if(NA&&NA.adBreak)setTimeout(()=>NA.adBreak(),1800);   // فاصل طبيعي بعد الحفظ
   }catch(e){toast('تعذّر الحفظ. تأكد من مساحة الهاتف ثم اضغط «احفظ» مرة أخرى',4000)}
   finally{busy(false)}
 }

@@ -9,9 +9,19 @@ echo ""
 echo "== 1) إنشاء المفتاح =="
 openssl req -x509 -newkey rsa:2048 -nodes -keyout "$T/k.pem" -out "$T/c.pem" -days 10000 \
   -subj "/CN=Almaateeq Apps/O=almaateeq.com/C=KW" 2>/dev/null
-echo "اكتب كلمة سر للمفتاح (لن تظهر وأنت تكتبها) ثم Enter، ثم اكتبها مرة ثانية:"
+while true; do
+  printf "اكتب كلمة سر للمفتاح (لن تظهر وأنت تكتبها) ثم Enter: "
+  IFS= read -r -s PW1 </dev/tty; echo ""
+  printf "اكتبها مرة ثانية ثم Enter: "
+  IFS= read -r -s PW2 </dev/tty; echo ""
+  if [ "$PW1" != "$PW2" ]; then echo "الكلمتان مختلفتان، أعد المحاولة."; continue; fi
+  if [ ${#PW1} -lt 6 ]; then echo "اجعلها 6 أحرف أو أكثر."; continue; fi
+  break
+done
+export MIFTAH_PW="$PW1"; unset PW1 PW2
 rm -f miftah-upload.p12
-openssl pkcs12 -export -inkey "$T/k.pem" -in "$T/c.pem" -name upload -out miftah-upload.p12 </dev/tty
+openssl pkcs12 -export -inkey "$T/k.pem" -in "$T/c.pem" -name upload -out miftah-upload.p12 -passout env:MIFTAH_PW
+unset MIFTAH_PW
 N=$(base64 -i miftah-upload.p12 | tr -d '\n' | wc -c | tr -d ' ')
 if [ "$N" -lt 2000 ]; then echo "تعذّر إنشاء المفتاح (الطول $N). صوّر هذه النافذة وأرسلها."; exit 1; fi
 base64 -i miftah-upload.p12 | tr -d '\n' | pbcopy

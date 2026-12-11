@@ -34,7 +34,8 @@ jobs:
           MIFTAH_UPLOAD_PASSWORD: ${{ secrets.MIFTAH_UPLOAD_PASSWORD }}
           KEY_B64: ${{ secrets.MIFTAH_UPLOAD_KEYSTORE }}
         run: |
-          echo "$KEY_B64" | base64 -d > "$RUNNER_TEMP/upload.jks"
+          printf '%s' "$KEY_B64" | tr -d ' \r\n\t' | base64 -d -i > "$RUNNER_TEMP/upload.jks"
+          keytool -list -keystore "$RUNNER_TEMP/upload.jks" -storepass "$MIFTAH_UPLOAD_PASSWORD" -alias upload > /dev/null || { echo "::error::مفتاح الرفع لا يُقرأ: تحقق من نص المفتاح وكلمة السر"; exit 1; }
           MIFTAH_UPLOAD_STORE="$RUNNER_TEMP/upload.jks" ./gradlew :app:bundleRelease --no-daemon --stacktrace
           rm -f "$RUNNER_TEMP/upload.jks"
           cp app/build/outputs/bundle/release/app-release.aab ../../../out/miftah-ads.aab

@@ -34,7 +34,15 @@ jobs:
           MIFTAH_UPLOAD_PASSWORD: ${{ secrets.MIFTAH_UPLOAD_PASSWORD }}
           KEY_B64: ${{ secrets.MIFTAH_UPLOAD_KEYSTORE }}
         run: |
-          printf '%s' "$KEY_B64" | tr -d ' \r\n\t' | base64 -d -i > "$RUNNER_TEMP/upload.jks"
+          python3 - <<'PY'
+          import base64, os, re
+          raw = os.environ["KEY_B64"]
+          clean = re.sub(r"[^A-Za-z0-9+/]", "", raw.split("=")[0] if raw.count("=") else raw)
+          bad = len(re.sub(r"[A-Za-z0-9+/=\s]", "", raw))
+          print(f"key text: length={len(raw)} clean={len(clean)} mod4={len(clean)%4} starts_MII={clean.startswith('MII')} other_chars={bad} equals={raw.count('=')}")
+          clean += "=" * (-len(clean) % 4)
+          open(os.environ["RUNNER_TEMP"] + "/upload.jks", "wb").write(base64.b64decode(clean))
+          PY
           keytool -list -keystore "$RUNNER_TEMP/upload.jks" -storepass "$MIFTAH_UPLOAD_PASSWORD" -alias upload > /dev/null || { echo "::error::مفتاح الرفع لا يُقرأ: تحقق من نص المفتاح وكلمة السر"; exit 1; }
           MIFTAH_UPLOAD_STORE="$RUNNER_TEMP/upload.jks" ./gradlew :app:bundleRelease --no-daemon --stacktrace
           rm -f "$RUNNER_TEMP/upload.jks"

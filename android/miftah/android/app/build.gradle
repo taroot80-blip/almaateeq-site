@@ -25,10 +25,19 @@ android {
             keyAlias 'androiddebugkey'
             keyPassword 'android'
         }
+        // مفتاح الرفع إلى Google Play: يُقرأ من أسرار GitHub وقت البناء فقط، ولا يُحفظ في المستودع.
+        if (System.getenv('MIFTAH_UPLOAD_STORE')) {
+            upload {
+                storeFile file(System.getenv('MIFTAH_UPLOAD_STORE'))
+                storePassword System.getenv('MIFTAH_UPLOAD_PASSWORD')
+                keyAlias 'upload'
+                keyPassword System.getenv('MIFTAH_UPLOAD_PASSWORD')
+            }
+        }
     }
     buildTypes {
         release {
-            signingConfig signingConfigs.test
+            signingConfig System.getenv('MIFTAH_UPLOAD_STORE') ? signingConfigs.upload : signingConfigs.test
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }

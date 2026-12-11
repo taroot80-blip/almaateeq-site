@@ -11,6 +11,8 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      HAS_KEY: ${{ secrets.MIFTAH_UPLOAD_KEYSTORE != '' && 'yes' || 'no' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -25,6 +27,17 @@ jobs:
           npx cap sync android
           cd android && chmod +x gradlew && ./gradlew :app:assembleRelease --no-daemon --stacktrace
           mkdir -p ../../../out && cp app/build/outputs/apk/release/app-release.apk ../../../out/miftah-ads.apk
+      - name: Build Play bundle (AAB) with the upload key
+        if: ${{ env.HAS_KEY == 'yes' }}
+        working-directory: android/miftah/android
+        env:
+          MIFTAH_UPLOAD_PASSWORD: ${{ secrets.MIFTAH_UPLOAD_PASSWORD }}
+          KEY_B64: ${{ secrets.MIFTAH_UPLOAD_KEYSTORE }}
+        run: |
+          echo "$KEY_B64" | base64 -d > "$RUNNER_TEMP/upload.jks"
+          MIFTAH_UPLOAD_STORE="$RUNNER_TEMP/upload.jks" ./gradlew :app:bundleRelease --no-daemon --stacktrace
+          rm -f "$RUNNER_TEMP/upload.jks"
+          cp app/build/outputs/bundle/release/app-release.aab ../../../out/miftah-ads.aab
       - uses: actions/upload-artifact@v4
         with: { name: miftah-ads, path: out/ }
       - name: Publish latest APK

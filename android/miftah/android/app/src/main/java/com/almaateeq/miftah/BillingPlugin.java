@@ -60,7 +60,8 @@ public class BillingPlugin extends Plugin implements PurchasesUpdatedListener {
                     .setProductList(Collections.singletonList(QueryProductDetailsParams.Product.newBuilder()
                             .setProductId(PRODUCT).setProductType(BillingClient.ProductType.SUBS).build()))
                     .build();
-            client.queryProductDetailsAsync(p, (r, list) -> {
+            client.queryProductDetailsAsync(p, (r, res) -> {
+                List<ProductDetails> list = res == null ? null : res.getProductDetailsList();
                 if (r.getResponseCode() != BillingClient.BillingResponseCode.OK || list == null || list.isEmpty()) {
                     call.reject("no_product", String.valueOf(r.getResponseCode())); return;
                 }

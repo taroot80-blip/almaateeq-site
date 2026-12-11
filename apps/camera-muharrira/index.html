@@ -552,8 +552,8 @@ function bookFrom(raw){ // «ابدأ بتصوير كتاب اللغة العر�
   if(k>=0)s=s.slice(k).replace(/^\s*ب?(?:ال)?كتاب\s+/,'');
   return s.split(/\s+/).filter(x=>x&&!drop.test(x)).join(' ').trim()}
 let lastCmd=0,utterDone=false;
-// «اللي بعده» يُنفَّذ من أول نتيجة جزئية تحمل الأمر، دون انتظار نهاية الجملة
-const NEXT=/(^|\s)(اللي\s*بعد|الي\s*بعد|بعده|بعدو|بعد|التالي|التاليه|تالي|صور|صوري|كمل|التاني|الثاني|هات|يلا|نكست|next)/;
+// «اللي بعده» و«سبحان الله» تُنفَّذ من أول نتيجة جزئية تحمل الأمر، دون انتظار نهاية الجملة
+const NEXT=/(^|\s)(سبحان|سبحن|اللي\s*بعد|الي\s*بعد|بعده|بعدو|بعد|التالي|التاليه|تالي|صور|صوري|كمل|التاني|الثاني|هات|يلا|نكست|next)/;
 function onSpeech(raw,isFinal){
   raw=(raw||'').trim();if(!raw)return;
   if(utterDone){if(isFinal)utterDone=false;return}   // بقية الجملة نفسها بعد تنفيذ أمرها
@@ -567,7 +567,7 @@ function onSpeech(raw,isFinal){
   const pm=digits(t).match(/(?:صفحه|رقم)\s*(\d+)/);
   if(pm){if(!isFinal)return;lastCmd=now;nextNum=+pm[1];heard('الصفحة التالية '+nextNum);toast('الصورة التالية تبدأ من صفحة '+nextNum);return}
   if(w.some(x=>/^(تم|تمام|خلاص|انتهيت|انتهينا|خلصت|وقف)$/.test(x))){fired();heard('تم');finish();return}
-  if(NEXT.test(t)){fired();capture('voice');moved=false;heard('اللي بعده')}
+  if(NEXT.test(t)){fired();capture('voice');moved=false;heard(/سبح/.test(t)?'سبحان الله ✓':'اللي بعده')}
 }
 window.onNativeMic=on=>{$('micDot').classList.toggle('on',!!on);if(on)utterDone=false};
 window.onNativeSpeech=onSpeech;

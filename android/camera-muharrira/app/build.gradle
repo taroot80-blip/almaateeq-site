@@ -42,7 +42,7 @@ android {
     }
     buildTypes {
         debug { signingConfig signingConfigs.test }
-        release { minifyEnabled false; signingConfig (uploadPass && uploadFile) ? signingConfigs.upload : signingConfigs.test }
+        release { minifyEnabled false; signingConfig = (uploadPass && uploadFile) ? signingConfigs.upload : signingConfigs.test }
     }
     androidResources { noCompress += ['woff2'] }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }

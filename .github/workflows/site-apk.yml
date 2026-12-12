@@ -11,6 +11,8 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      HAS_KEY: ${{ secrets.SITE_KS_B64 != '' && 'yes' || 'no' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -23,6 +25,21 @@ jobs:
         run: |
           gradle :app:assembleRelease --no-daemon --stacktrace
           mkdir -p ../../out && cp app/build/outputs/apk/release/app-release.apk ../../out/almaateeq.apk
+      - name: Build Play bundle (AAB) with the upload key
+        if: ${{ env.HAS_KEY == 'yes' }}
+        working-directory: android/site
+        env:
+          KEY_B64: ${{ secrets.SITE_KS_B64 }}
+          UPLOAD_PASSWORD: ${{ secrets.SITE_KS_PASSWORD }}
+          UPLOAD_ALIAS: almaateeq-site-upload
+        run: |
+          printf '%s' "$KEY_B64" | tr -d ' \r\n' | base64 -d > "$RUNNER_TEMP/upload.jks"
+          if ! keytool -list -keystore "$RUNNER_TEMP/upload.jks" -storepass "$UPLOAD_PASSWORD" -alias "$UPLOAD_ALIAS" > /dev/null 2>&1; then
+            echo "::error::مفتاح الرفع لا يُقرأ: تحقق من نص المفتاح وكلمة السر"; rm -f "$RUNNER_TEMP/upload.jks"; exit 1
+          fi
+          UPLOAD_STORE="$RUNNER_TEMP/upload.jks" gradle :app:bundleRelease --no-daemon --stacktrace
+          rm -f "$RUNNER_TEMP/upload.jks"
+          mkdir -p ../../out && cp app/build/outputs/bundle/release/app-release.aab ../../out/site.aab
       - uses: actions/upload-artifact@v4
         with: { name: almaateeq-site, path: out/ }
       - name: Publish latest APK
@@ -32,3 +49,4 @@ jobs:
           gh release delete site-latest --yes --cleanup-tag 2>/dev/null || true
           gh release create site-latest out/almaateeq.apk --title "موقع المعاتيق — أحدث نسخة" \
             --notes "تطبيق أندرويد لموقع المعاتيق، يفتح دائمًا آخر تحديث من almaateeq.com." --latest=false
+          if [ -f out/site.aab ]; then gh release upload site-latest out/site.aab --clobber; fi

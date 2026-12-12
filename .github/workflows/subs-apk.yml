@@ -12,6 +12,8 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      HAS_KEY: ${{ secrets.SUBS_KS_B64 != '' && 'yes' || 'no' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -27,6 +29,21 @@ jobs:
           npx cap sync android
           cd android && chmod +x gradlew && ./gradlew :app:assembleRelease --no-daemon --stacktrace
           mkdir -p ../../../out && cp app/build/outputs/apk/release/app-release.apk ../../../out/munabbih-alishtirakat.apk
+      - name: Build Play bundle (AAB) with the upload key
+        if: ${{ env.HAS_KEY == 'yes' }}
+        working-directory: android/subs/android
+        env:
+          KEY_B64: ${{ secrets.SUBS_KS_B64 }}
+          UPLOAD_PASSWORD: ${{ secrets.SUBS_KS_PASSWORD }}
+          UPLOAD_ALIAS: subscriptions-reminder-upload
+        run: |
+          printf '%s' "$KEY_B64" | tr -d ' \r\n' | base64 -d > "$RUNNER_TEMP/upload.jks"
+          if ! keytool -list -keystore "$RUNNER_TEMP/upload.jks" -storepass "$UPLOAD_PASSWORD" -alias "$UPLOAD_ALIAS" > /dev/null 2>&1; then
+            echo "::error::مفتاح الرفع لا يُقرأ: تحقق من نص المفتاح وكلمة السر"; rm -f "$RUNNER_TEMP/upload.jks"; exit 1
+          fi
+          UPLOAD_STORE="$RUNNER_TEMP/upload.jks" ./gradlew :app:bundleRelease --no-daemon --stacktrace
+          rm -f "$RUNNER_TEMP/upload.jks"
+          mkdir -p ../../../out && cp app/build/outputs/bundle/release/app-release.aab ../../../out/subs.aab
       - uses: actions/upload-artifact@v4
         with: { name: munabbih-alishtirakat, path: out/ }
       - name: Publish latest APK
@@ -36,3 +53,4 @@ jobs:
           gh release delete subs-latest --yes --cleanup-tag 2>/dev/null || true
           gh release create subs-latest out/munabbih-alishtirakat.apk --title "منبّه الاشتراكات — أحدث نسخة" \
             --notes "تطبيق أندرويد «منبّه الاشتراكات»: تذكير قبل التجديد بإشعار والتطبيق مغلق، وإضافة بالصوت، ومربع كيف ألغي." --latest=false
+          if [ -f out/subs.aab ]; then gh release upload subs-latest out/subs.aab --clobber; fi

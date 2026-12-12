@@ -18,10 +18,19 @@ android {
             keyAlias 'sitetest'
             keyPassword 'site-test'
         }
+        // مفتاح الرفع إلى Google Play: يُقرأ من أسرار GitHub وقت بناء AAB فقط، ولا يُحفظ في المستودع.
+        if (System.getenv('UPLOAD_STORE')) {
+            upload {
+                storeFile file(System.getenv('UPLOAD_STORE'))
+                storePassword System.getenv('UPLOAD_PASSWORD')
+                keyAlias System.getenv('UPLOAD_ALIAS')
+                keyPassword System.getenv('UPLOAD_PASSWORD')
+            }
+        }
     }
     buildTypes {
         debug { signingConfig signingConfigs.test }
-        release { minifyEnabled false; signingConfig signingConfigs.test }
+        release { minifyEnabled false; signingConfig System.getenv('UPLOAD_STORE') ? signingConfigs.upload : signingConfigs.test }
     }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
     lint { abortOnError false; checkReleaseBuilds false }

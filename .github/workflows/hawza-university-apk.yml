@@ -12,6 +12,8 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      HAS_KEY: ${{ secrets.HAWZA_UNIVERSITY_KS_B64 != '' && 'yes' || 'no' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -26,6 +28,21 @@ jobs:
           cp -r ../../apps/hawza-university/. app/src/main/assets/www/
           gradle :app:assembleRelease --no-daemon --stacktrace
           mkdir -p ../../out && cp app/build/outputs/apk/release/app-release.apk ../../out/hawza-university.apk
+      - name: Build Play bundle (AAB) with the upload key
+        if: ${{ env.HAS_KEY == 'yes' }}
+        working-directory: android/hawza-university
+        env:
+          KEY_B64: ${{ secrets.HAWZA_UNIVERSITY_KS_B64 }}
+          UPLOAD_PASSWORD: ${{ secrets.HAWZA_UNIVERSITY_KS_PASSWORD }}
+          UPLOAD_ALIAS: hawza-university-upload
+        run: |
+          printf '%s' "$KEY_B64" | tr -d ' \r\n' | base64 -d > "$RUNNER_TEMP/upload.jks"
+          if ! keytool -list -keystore "$RUNNER_TEMP/upload.jks" -storepass "$UPLOAD_PASSWORD" -alias "$UPLOAD_ALIAS" > /dev/null 2>&1; then
+            echo "::error::مفتاح الرفع لا يُقرأ: تحقق من نص المفتاح وكلمة السر"; rm -f "$RUNNER_TEMP/upload.jks"; exit 1
+          fi
+          UPLOAD_STORE="$RUNNER_TEMP/upload.jks" gradle :app:bundleRelease --no-daemon --stacktrace
+          rm -f "$RUNNER_TEMP/upload.jks"
+          mkdir -p ../../out && cp app/build/outputs/bundle/release/app-release.aab ../../out/hawza-university.aab
       - uses: actions/upload-artifact@v4
         with: { name: hawza-university, path: out/ }
       - name: Publish latest APK
@@ -35,3 +52,4 @@ jobs:
           gh release delete hawza-university-latest --yes --cleanup-tag 2>/dev/null || true
           gh release create hawza-university-latest out/hawza-university.apk --title "الجامعة الحوزوية — أحدث نسخة" \
             --notes "تطبيق أندرويد للجامعة الحوزوية، يفتح دائمًا آخر تحديث من almaateeq.com." --latest=false
+          if [ -f out/hawza-university.aab ]; then gh release upload hawza-university-latest out/hawza-university.aab --clobber; fi

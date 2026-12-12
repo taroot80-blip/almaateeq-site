@@ -12,6 +12,8 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      HAS_KEY: ${{ secrets.JISR_KS_B64 != '' && 'yes' || 'no' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -26,6 +28,21 @@ jobs:
           cp ../../apps/jisr/index.html ../../apps/jisr/hero.jpg ../../apps/jisr/manifest.json ../../apps/jisr/icon-192.png ../../apps/jisr/icon-512.png ../../apps/jisr/config.js ../../apps/jisr/privacy.html ../../apps/jisr/logo-96.png ../../apps/jisr/logo.webp ../../apps/jisr/offline.html app/src/main/assets/ && cp -r ../../apps/jisr/demo app/src/main/assets/
           gradle :app:assembleRelease --no-daemon --stacktrace
           mkdir -p ../../out && cp app/build/outputs/apk/release/app-release.apk ../../out/jisr-alataa.apk
+      - name: Build Play bundle (AAB) with the upload key
+        if: ${{ env.HAS_KEY == 'yes' }}
+        working-directory: android/jisr
+        env:
+          KEY_B64: ${{ secrets.JISR_KS_B64 }}
+          UPLOAD_PASSWORD: ${{ secrets.JISR_KS_PASSWORD }}
+          UPLOAD_ALIAS: jisr-almaateeq-upload
+        run: |
+          printf '%s' "$KEY_B64" | tr -d ' \r\n' | base64 -d > "$RUNNER_TEMP/upload.jks"
+          if ! keytool -list -keystore "$RUNNER_TEMP/upload.jks" -storepass "$UPLOAD_PASSWORD" -alias "$UPLOAD_ALIAS" > /dev/null 2>&1; then
+            echo "::error::مفتاح الرفع لا يُقرأ: تحقق من نص المفتاح وكلمة السر"; rm -f "$RUNNER_TEMP/upload.jks"; exit 1
+          fi
+          UPLOAD_STORE="$RUNNER_TEMP/upload.jks" gradle :app:bundleRelease --no-daemon --stacktrace
+          rm -f "$RUNNER_TEMP/upload.jks"
+          mkdir -p ../../out && cp app/build/outputs/bundle/release/app-release.aab ../../out/jisr.aab
       - uses: actions/upload-artifact@v4
         with: { name: jisr-alataa, path: out/ }
       - name: Publish latest APK
@@ -35,3 +52,4 @@ jobs:
           gh release delete jisr-latest --yes --cleanup-tag 2>/dev/null || true
           gh release create jisr-latest out/jisr-alataa.apk --title "جسر العطاء — أحدث نسخة" \
             --notes "تطبيق أندرويد لمنصة جسر العطاء: يفتح نسخة الموقع مع الإنترنت فيظهر آخر تحديث دائمًا، والنسخة المدمجة بلا إنترنت." --latest=false
+          if [ -f out/jisr.aab ]; then gh release upload jisr-latest out/jisr.aab --clobber; fi

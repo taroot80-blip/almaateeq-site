@@ -167,6 +167,14 @@ footer{color:var(--mute);font-size:12.5px;text-align:center;margin-top:28px;line
 .dot{width:10px;height:10px;border-radius:50%;background:var(--gold);flex-shrink:0;margin-top:9px;box-shadow:0 0 10px var(--gold)}
 .gbtn{display:flex;align-items:center;justify-content:center;gap:10px}
 .gbtn svg{width:22px;height:22px;flex-shrink:0}
+.plan-card{border-color:rgba(242,182,50,.55);background:linear-gradient(160deg,rgba(242,182,50,.14),var(--card) 60%);margin-bottom:14px}
+.plan-card{display:grid;gap:8px;text-align:center}
+.plan-card .state{font-family:'Markazi Text',serif;font-size:25px;margin:0;color:var(--gold2)}
+.plan-card .hint{color:var(--ink);font-size:14.5px;margin:0;line-height:1.8}
+.plan-card.ended .state{color:#ff9b7d}
+.plan-card.ended{border-color:rgba(231,111,81,.6);background:linear-gradient(160deg,rgba(231,111,81,.16),var(--card) 60%)}
+.plan-card .btn{margin-top:12px}
+body.locked #master,body.locked #apps .switches{opacity:.55}
 .note{font-size:13px;color:var(--mute);line-height:1.8;margin-top:12px}
 .note a{color:var(--gold2)}
 .topbar{display:flex;align-items:center;gap:10px;justify-content:space-between;margin:-6px 0 14px;color:var(--mute);font-size:13.5px}
@@ -240,6 +248,12 @@ pre.code{direction:ltr;text-align:left;white-space:pre-wrap;word-break:break-wor
       <button class="btn ghost mini" id="signOutBtn" type="button">خروج</button>
     </div>
 
+    <div class="card plan-card hidden" id="planCard">
+      <p class="state" id="planTitle"></p>
+      <p class="hint" id="planHint"></p>
+      <button class="btn big go hidden" id="subBtn" type="button">اشترك شهريًا وافتح النسخة كاملة</button>
+    </div>
+
     <div class="card master" id="master">
       <p class="state" id="masterState">…</p>
       <p class="hint" id="masterHint"></p>
@@ -255,7 +269,7 @@ pre.code{direction:ltr;text-align:left;white-space:pre-wrap;word-break:break-wor
     <div id="apps"><div class="skel"></div></div>
     <button class="btn block" id="addBtn" type="button">＋ أضف تطبيقًا</button>
     <p class="note" id="planLine" style="text-align:center"></p>
-    <button class="btn ghost block hidden" id="proBtn" type="button">ترقية: تطبيقات بلا حدّ</button>
+    <button class="btn ghost block hidden" id="proBtn" type="button">اشترك شهريًا</button>
     <p class="note hidden" id="proNote" style="text-align:center"></p>
 
     <footer>
@@ -353,7 +367,7 @@ if (NATIVE) {
 }
 const APP_REDIRECT = 'com.almaateeq.miftah://auth';
 const WEB_REDIRECT = location.origin + '/miftah/';
-const FREE_LIMIT = 3;
+const TRIAL_DAYS = 7;
 
 const sb = createClient(SB_URL, SB_KEY, {
   auth: { flowType: 'implicit', persistSession: true, autoRefreshToken: true, detectSessionInUrl: !NATIVE }
@@ -454,9 +468,10 @@ function renderMaster() {
   $('masterState').textContent = on ? 'الإعلانات تعمل في تطبيقاتك' : 'الإعلانات موقوفة في كل تطبيقاتك';
   $('masterHint').textContent = on ? 'كل تطبيق يتبع مفاتيحه أدناه.' : 'لن يظهر أي إعلان مهما كانت مفاتيح التطبيقات، حتى تعيد تشغيلها.';
   b.textContent = on ? 'أوقف الإعلانات في كل التطبيقات' : 'أعد تشغيل الإعلانات';
-  b.className = 'btn big ' + (on ? 'stop' : 'go'); b.disabled = false;
+  b.className = 'btn big ' + (on ? 'stop' : 'go'); b.disabled = locked();
 }
 $('masterBtn').onclick = async () => {
+  if (locked()) { toast('انتهت التجربة المجانية. اشترك شهريًا لتفتح المفاتيح', true); return; }
   const want = !state.me.master_enabled, b = $('masterBtn'); b.disabled = true;
   const { error } = await sb.from('mf_accounts').update({ master_enabled: want }).eq('owner', state.user.id);
   if (error) { toast(niceErr(error), true); b.disabled = false; return; }
@@ -465,16 +480,39 @@ $('masterBtn').onclick = async () => {
 };
 
 function isPro() { const m = state.me; return !!(m && m.plan === 'pro' && (!m.plan_until || new Date(m.plan_until) > new Date())); }
-function limit() { return isPro() ? 100 : FREE_LIMIT; }
+function trialEnd() {
+  const m = state.me; if (!m) return null;
+  if (m.trial_until) return new Date(m.trial_until);
+  return m.created_at ? new Date(new Date(m.created_at).getTime() + TRIAL_DAYS * 864e5) : new Date(Date.now() + TRIAL_DAYS * 864e5);
+}
+function inTrial() { const e = trialEnd(); return !isPro() && !!e && e > new Date(); }
+function locked() { return !!state.me && !isPro() && !inTrial(); }
+function daysLeft() { const e = trialEnd(); return e ? Math.max(1, Math.ceil((e - Date.now()) / 864e5)) : 0; }
+const DAYS_AR = n => n === 1 ? 'يوم واحد' : n === 2 ? 'يومان' : n <= 10 ? `${n} أيام` : `${n} يومًا`;
+function limit() { return 100; }
 function renderPlan() {
-  const n = state.apps.length, L = limit(), pro = isPro();
-  $('planLine').textContent = pro ? `الخطة الكاملة: ${n} من ${L} تطبيق` : `الخطة المجانية: ${n} من ${L} تطبيقات`;
-  $('addBtn').disabled = n >= L;
-  $('proBtn').classList.toggle('hidden', pro || !Billing || !state.offer);
+  const n = state.apps.length, pro = isPro(), trial = inTrial(), lock = locked();
+  document.body.classList.toggle('locked', lock);
+  $('planLine').textContent = pro ? `الاشتراك الشهري فعّال: ${n} تطبيق` : trial ? `التجربة المجانية: بقي ${DAYS_AR(daysLeft())}` : 'انتهت التجربة المجانية';
+  $('addBtn').disabled = lock || n >= limit();
+  $('masterBtn').disabled = lock;
+  const canBuy = !pro && !!Billing && !!state.offer;
+  $('proBtn').classList.toggle('hidden', !canBuy || lock);
+  $('subBtn').classList.toggle('hidden', !canBuy);
+  const card = $('planCard');
+  card.classList.toggle('hidden', pro);
+  card.classList.toggle('ended', lock);
+  if (trial) {
+    $('planTitle').textContent = `تجربتك المجانية: بقي ${DAYS_AR(daysLeft())}`;
+    $('planHint').textContent = 'كل الخدمات مفتوحة لك الآن. بعد انتهاء التجربة تُقفل أغلبها حتى تشترك شهريًا.';
+  } else if (lock) {
+    $('planTitle').textContent = 'انتهت تجربتك المجانية';
+    $('planHint').textContent = 'أُقفلت المفاتيح وإضافة التطبيقات وعرض الأرباح، وتبقى إعلانات تطبيقاتك على آخر حال ضبطتها. اشترك شهريًا لتفتح النسخة كاملة، وإن لم يتجدد الاشتراك تُقفل من جديد.';
+  }
   const note = $('proNote');
-  if (pro) { note.textContent = ''; note.classList.add('hidden'); }
-  else if (Billing && state.offer) { note.textContent = state.offer; note.classList.remove('hidden'); }
-  else if (!NATIVE) { note.textContent = 'الخطة الكاملة (تطبيقات بلا حدّ) تُشترى من تطبيق «مفتاح الإعلانات» على أندرويد، وتعمل هنا أيضًا.'; note.classList.remove('hidden'); }
+  if (pro) { note.textContent = 'يتجدد اشتراكك شهريًا من Google Play، وتلغيه متى شئت.'; note.classList.remove('hidden'); }
+  else if (canBuy) { note.textContent = state.offer; note.classList.remove('hidden'); }
+  else if (!NATIVE) { note.textContent = 'الاشتراك الشهري يُشترى من تطبيق «مفتاح الإعلانات» على أندرويد، ويفتح النسخة هنا أيضًا.'; note.classList.remove('hidden'); }
   else { note.classList.add('hidden'); }
 }
 
@@ -507,11 +545,12 @@ async function verifyPurchases(purchases, quiet) {
   if (!r.ok || !j.ok) { if (!quiet) toast('لم يتأكد الاشتراك بعد. أعد فتح التطبيق بعد قليل', true); return; }
   for (const p of ok) if (!p.acknowledged) { try { await Billing.acknowledge({ token: p.token }); } catch {} }
   const { data: me } = await sb.rpc('mf_me'); if (me) state.me = me;
-  renderPlan(); renderApps();
-  if (!quiet) { flash(); toast('تفعّلت الخطة الكاملة ✓'); }
+  renderMaster(); renderPlan(); renderApps(); loadAdmob();
+  if (!quiet) { flash(); toast('تفعّل اشتراكك الشهري، وفُتحت النسخة كاملة ✓'); }
 }
+$('subBtn').onclick = () => $('proBtn').onclick();
 $('proBtn').onclick = async () => {
-  const b = $('proBtn'); b.disabled = true;
+  const b = $('proBtn'), sb2 = $('subBtn'); b.disabled = true; sb2.disabled = true;
   try {
     const { purchases } = await Billing.subscribe({ account: state.user.id });
     await verifyPurchases(purchases || []);
@@ -520,7 +559,7 @@ $('proBtn').onclick = async () => {
     if (c === 'already_owned') { try { const { purchases } = await Billing.restore(); await verifyPurchases(purchases || []); } catch {} }
     else if (c !== 'cancelled') toast('لم يكتمل الاشتراك. حاول مرة أخرى', true);
   }
-  b.disabled = false;
+  b.disabled = false; sb2.disabled = false;
 };
 
 async function loadApps() {
@@ -562,7 +601,7 @@ function appCard(a, i) {
     const lab = el('label', null, label); lab.id = lid; lab.append(el('small', null, hint));
     const b = el('button', 'tog'); b.type = 'button'; b.setAttribute('role', 'switch');
     b.setAttribute('aria-checked', String(!!a[k])); b.setAttribute('aria-labelledby', lid);
-    if (k !== 'enabled' && !a.enabled) b.disabled = true;
+    if ((k !== 'enabled' && !a.enabled) || locked()) b.disabled = true;
     b.onclick = () => setField(a, k, !a[k], b);
     lab.onclick = () => !b.disabled && b.click();
     row.append(lab, b); sw.append(row);
@@ -572,6 +611,7 @@ function appCard(a, i) {
   const sel = el('select', 'gap-sel'); sel.id = 'g_' + a.id;
   for (const [v, n] of GAPS) { const o = el('option', null, n); o.value = v; if (v === a.gap_sec) o.selected = true; sel.append(o); }
   if (!GAPS.some(g => g[0] === a.gap_sec)) { const o = el('option', null, a.gap_sec + ' ث'); o.value = a.gap_sec; o.selected = true; sel.append(o); }
+  sel.disabled = locked();
   sel.onchange = () => setField(a, 'gap_sec', Number(sel.value));
   gr.append(gl, sel); sw.append(gr); c.append(sw);
 
@@ -585,6 +625,7 @@ function appCard(a, i) {
   return c;
 }
 async function setField(a, k, v, btn) {
+  if (locked()) { toast('انتهت التجربة المجانية. اشترك شهريًا لتعديل تطبيقاتك', true); renderApps(); return; }
   if (btn) btn.disabled = true;
   const old = a[k]; a[k] = v; if (btn) btn.setAttribute('aria-checked', String(v));
   const { error } = await sb.from('mf_apps').update({ [k]: v }).eq('id', a.id);
@@ -596,6 +637,7 @@ async function setField(a, k, v, btn) {
 
 /* ———— إضافة وحذف ———— */
 $('addBtn').onclick = () => {
+  if (locked()) { toast('انتهت التجربة المجانية. اشترك شهريًا لإضافة تطبيقات', true); return; }
   $('addForm').reset(); $('addErr').textContent = '';
   $('importBtn').classList.toggle('hidden', !(state.admob && state.admob.apps && state.admob.apps.length));
   openSheet('addWrap');
@@ -677,6 +719,11 @@ async function api(action, q = '') {
   return j;
 }
 async function loadAdmob() {
+  if (locked()) {
+    state.admob = null; state.report = null;
+    const p = el('p', 'empty', 'عرض الأرباح واستيراد التطبيقات من AdMob متاحان مع الاشتراك الشهري.');
+    $('admobCard').replaceChildren(p); return;
+  }
   state.admobErr = null; renderAdmob(true);
   try {
     const [apps, report] = await Promise.all([api('apps'), api('report', '&days=7')]);

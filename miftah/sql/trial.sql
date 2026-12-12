@@ -1,12 +1,13 @@
 -- «مفتاح الإعلانات» — تجربة مجانية 7 أيام ثم الاشتراك الشهري
 -- تُلصق مرة واحدة في SQL Editor لمشروع Supabase (ckounswwbsfbvtwczoqn)، بعد install.sql.
--- كل حساب جديد: 7 أيام بكل الخدمات. بعدها تُقفل التعديلات حتى يشترك شهريًا عبر Google Play.
--- الحسابات الموجودة قبل هذا التحديث تأخذ 7 أيام تبدأ من لحظة تشغيله.
+-- مدة التجربة أثناء الاختبار المغلق 30 يومًا (تُعاد إلى 7 أيام قبل النشر العام)
+-- كل حساب جديد: 30 يومًا بكل الخدمات. بعدها تُقفل التعديلات حتى يشترك شهريًا عبر Google Play.
+-- الحسابات الموجودة قبل هذا التحديث تأخذ مدة التجربة كاملة تبدأ من لحظة تشغيله.
 -- إعلانات تطبيقات المشتري تبقى على آخر حال ضبطه، فلا تنقطع أرباحه فجأة.
 
 alter table public.mf_accounts add column if not exists trial_until timestamptz;
-update public.mf_accounts set trial_until = now() + interval '7 days' where trial_until is null;
-alter table public.mf_accounts alter column trial_until set default (now() + interval '7 days');
+update public.mf_accounts set trial_until = now() + interval '30 days' where trial_until is null;
+alter table public.mf_accounts alter column trial_until set default (now() + interval '30 days');
 
 -- هل الحساب في التجربة أو مشترك؟ (حساب لم يُنشأ بعد يبدأ تجربته الآن)
 create or replace function public.mf_active(p_owner uuid) returns boolean

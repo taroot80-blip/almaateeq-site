@@ -367,7 +367,7 @@ if (NATIVE) {
 }
 const APP_REDIRECT = 'com.almaateeq.miftah://auth';
 const WEB_REDIRECT = location.origin + '/miftah/';
-const TRIAL_DAYS = 7;
+const TRIAL_DAYS = 30; // أثناء الاختبار المغلق؛ تعاد إلى 7 مع trial.sql قبل النشر العام
 
 const sb = createClient(SB_URL, SB_KEY, {
   auth: { flowType: 'implicit', persistSession: true, autoRefreshToken: true, detectSessionInUrl: !NATIVE }

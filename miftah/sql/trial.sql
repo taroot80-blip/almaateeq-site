@@ -56,3 +56,8 @@ create trigger mf_before_account before update on public.mf_accounts
   for each row execute function public.mf_before_account();
 
 revoke all on function public.mf_active(uuid), public.mf_before_account() from public, anon, authenticated;
+
+-- حساب صاحب التطبيق (taroot80@gmail.com) مفتوح دائمًا بلا اشتراك
+insert into public.mf_accounts(owner, plan, plan_until)
+  select id, 'pro', null from auth.users where email = 'taroot80@gmail.com'
+on conflict (owner) do update set plan = 'pro', plan_until = null;

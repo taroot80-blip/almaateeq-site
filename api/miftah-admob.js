@@ -110,6 +110,7 @@ module.exports = async (req, res) => {
     }
     return res.status(400).json({ error: 'bad_action' });
   } catch (e) {
-    return res.status(e.status === 403 ? 403 : 502).json({ error: e.status === 403 ? 'admob_denied' : 'admob', detail: e.detail || null });
+    const code = e.status === 401 ? 'relink' : e.status === 403 ? 'admob_denied' : e.status === 404 ? 'no_admob_account' : 'admob';
+    return res.status(e.status === 403 ? 403 : e.status === 404 ? 404 : e.status === 401 ? 409 : 502).json({ error: code, detail: e.detail || null });
   }
 };

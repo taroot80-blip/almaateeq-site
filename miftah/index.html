@@ -712,7 +712,9 @@ function renderAdmob(loading) {
   if (e === 'admob_denied') { c.replaceChildren(el('p', null, 'لم يسمح AdMob بالقراءة. تأكد أنك وافقت على كل الأذونات عند الربط.'), linkBtn('أعد ربط AdMob')); return; }
   if (e) {
     const b = el('button', 'btn ghost block', 'حاول مرة أخرى'); b.type = 'button'; b.onclick = loadAdmob;
-    c.replaceChildren(el('p', 'empty', 'تعذّر جلب بيانات AdMob الآن.'), b); return;
+    const p = el('p', null, 'لم نصل إلى بيانات AdMob لهذا الحساب. اربط حساب Google الذي فيه إعلاناتك لترى أرباحك هنا. المفاتيح تعمل كاملة من دونه.');
+    p.style.cssText = 'margin:0;line-height:1.8';
+    c.replaceChildren(p, linkBtn('اربط حساب AdMob'), b); return;
   }
   const rows = (state.report && state.report.rows) || [], cur = state.report && state.report.currency;
   const tot = rows.reduce((s, r) => ({ e: s.e + r.earnings, i: s.i + r.impressions, k: s.k + r.clicks }), { e: 0, i: 0, k: 0 });

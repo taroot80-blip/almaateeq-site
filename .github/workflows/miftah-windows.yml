@@ -1,0 +1,41 @@
+name: مفتاح الإعلانات — ويندوز setup.exe
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'windows/miftah/**'
+      - '.github/workflows/miftah-windows.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: '8.0.x' }
+      - name: Build
+        working-directory: windows/miftah
+        run: dotnet build MiftahAds.csproj -c Release
+      - name: Setup.exe
+        working-directory: windows/miftah
+        shell: pwsh
+        env:
+          APP_VERSION: 1.3.${{ github.run_number }}
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress | Out-Null }
+          & $iscc setup.iss
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          Get-ChildItem ..\..\out
+      - uses: actions/upload-artifact@v4
+        with: { name: miftah-windows, path: out/MiftahAds-Setup.exe }
+      - name: Publish setup.exe
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete miftah-windows --yes --cleanup-tag 2>/dev/null || true
+          gh release create miftah-windows out/MiftahAds-Setup.exe --title "مفتاح الإعلانات — ويندوز" \
+            --notes "نزّل MiftahAds-Setup.exe وشغّله لتثبيت مفتاح الإعلانات على ويندوز 10 أو 11." --latest=false

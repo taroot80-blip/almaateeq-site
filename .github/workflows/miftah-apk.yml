@@ -71,3 +71,4 @@ jobs:
           gh release delete miftah-latest --yes --cleanup-tag 2>/dev/null || true
           gh release create miftah-latest out/miftah-ads.apk --title "مفتاح الإعلانات للمطوّرين — نسخة تجريبية" \
             --notes "نسخة تجريبية للتثبيت المباشر، موقّعة بمفتاح تجريبي. نسخة Google Play تُبنى بمفتاح رفع خاص." --latest=false
+          if [ -f out/miftah-ads.aab ]; then gh release upload miftah-latest out/miftah-ads.aab --clobber; fi

@@ -202,7 +202,7 @@ public final class MiftahAds {
     public static void onResume(Activity act) {
         last = new WeakReference<>(act);
         if (banner != null) banner.resume();
-        if (System.currentTimeMillis() - lastFetch > 60_000) fetch();
+        fetch(); // كل رجوع إلى التطبيق يقرأ المفتاح من جديد، فيصل التبديل مباشرة
     }
     public static void onPause() { if (banner != null) banner.pause(); }
     public static void onDestroy() {
@@ -308,15 +308,16 @@ public final class MiftahAds {
                 final long nGap = Math.max(30, j.optLong("gap", 180)) * 1000L;
                 prefs.edit().putBoolean("on", nOn).putBoolean("banner", nB).putBoolean("interstitial", nI)
                         .putBoolean("rewarded", nR).putBoolean("app_open", nO).putLong("gap", nGap).apply();
-                // مرة واحدة: يرسل التطبيق حزمته واسمه بالعربية والإنجليزية، فتملأ اللوحة الفارغ منها
-                if (!"null".equals(s) && !prefs.getBoolean("reported_v1", false) && report()) {
-                    prefs.edit().putBoolean("reported_v1", true).apply();
-                }
+                // الأولوية للمفتاح: تُطبَّق حالته فورًا قبل أي خطوة أخرى
                 MAIN.post(() -> {
                     on = nOn; bannerOn = nB; interOn = nI; rewardOn = nR; openOn = nO; gapMs = nGap;
                     Activity a = last.get();
                     if (a != null && !a.isFinishing() && !a.isDestroyed()) apply(a);
                 });
+                // بعده، مرة واحدة وفي الخلفية: يرسل التطبيق حزمته واسمه بالعربية والإنجليزية، فتملأ اللوحة الفارغ منها
+                if (!"null".equals(s) && !prefs.getBoolean("reported_v1", false) && report()) {
+                    prefs.edit().putBoolean("reported_v1", true).apply();
+                }
             } catch (Exception ignored) {
                 // دون اتصال: تبقى آخر حالة محفوظة
             } finally {

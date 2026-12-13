@@ -15,8 +15,9 @@ begin
   return null;
 end $$;
 drop trigger if exists mf_sync_legacy on public.mf_apps;
+-- WHEN: صفوف المشترين غير المربوطة لا تمرّ بالدالة أصلًا، فلا يتأخر تبديلها بشيء
 create trigger mf_sync_legacy after insert or update of enabled, banner, interstitial, legacy_id on public.mf_apps
-  for each row execute function public.mf_sync_legacy();
+  for each row when (new.legacy_id is not null) execute function public.mf_sync_legacy();
 
 -- المفتاح العام للمالك يصل إلى صفّ 'all' إن كان له تطبيق مربوط
 create or replace function public.mf_sync_legacy_master() returns trigger

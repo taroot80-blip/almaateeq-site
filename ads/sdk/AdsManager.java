@@ -144,18 +144,21 @@ public final class AdsManager {
                     body = sc.hasNext() ? sc.next() : "[]";
                 }
                 JSONArray rows = new JSONArray(body);
-                boolean all = true, on = false, b = false, i = false;
+                boolean all = true, on = false, b = false, i = false, noPkg = false;
                 for (int k = 0; k < rows.length(); k++) {
                     JSONObject r = rows.getJSONObject(k);
                     if ("all".equals(r.optString("app_id"))) all = r.optBoolean("enabled", true);
                     else {
                         on = r.optBoolean("enabled", false); b = r.optBoolean("banner", true); i = r.optBoolean("interstitial", false);
-                        if (r.isNull("package") || r.optString("package", "").trim().isEmpty()) reportPackage();
+                        noPkg = r.isNull("package") || r.optString("package", "").trim().isEmpty();
                     }
                 }
+                // الأولوية للمفتاح: تُطبَّق حالته فورًا قبل أي خطوة أخرى
                 boolean nb = all && on && b, ni = all && on && i;
-                prefs.edit().putBoolean("banner", nb).putBoolean("interstitial", ni).apply();
                 new Handler(Looper.getMainLooper()).post(() -> { bannerOn = nb; interstitialOn = ni; apply(); });
+                prefs.edit().putBoolean("banner", nb).putBoolean("interstitial", ni).apply();
+                // بعده وفي الخلفية: يرسل حزمته إن كانت فارغة في اللوحة
+                if (noPkg) reportPackage();
             } catch (Exception ignored) {
                 // دون اتصال: تبقى آخر حالة محفوظة
             }

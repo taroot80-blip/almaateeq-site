@@ -418,7 +418,7 @@ function render(){
       </div>`;
     c.querySelector('.app-name').textContent = a.name;
     const pk = c.querySelector('.app-pkg');
-    pk.textContent = a.package || 'لم تُحدَّد الحزمة، اضغط «تعديل» لكتابتها';
+    pk.textContent = a.package || 'الحزمة تُلتقط وحدها عند أول فتح لنسخة الإعلانات، أو اكتبها من «تعديل»';
     pk.classList.toggle('pkg-miss', !a.package);
     c.querySelector('[data-act="edit"]').addEventListener('click', () => openSheet(true, a));
     c.querySelector('[data-act="del"]').addEventListener('click', () => askDelete(a, c));

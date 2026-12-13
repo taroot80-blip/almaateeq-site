@@ -52,10 +52,23 @@ public final class AdsManager {
     private final Activity act;
     private final FrameLayout bannerHolder;
     private final SharedPreferences prefs;
-    private boolean bannerOn, interstitialOn, started;
+    private volatile boolean bannerOn, interstitialOn, started;
     private AdView banner;
     private InterstitialAd inter;
     private long lastInter;
+
+    // الاستماع المباشر: ما دام التطبيق ظاهرًا يقرأ المفتاح كل LIVE_MS، فيصل التبديل خلال ثوانٍ
+    static final long LIVE_MS = 3000;
+    private final Handler main = new Handler(Looper.getMainLooper());
+    private volatile boolean fetching, pkgSent;
+    private boolean visible;
+    private final Runnable live = new Runnable() {
+        @Override public void run() {
+            if (!visible) return;
+            fetchSwitch();
+            main.postDelayed(this, LIVE_MS);
+        }
+    };
 
     public AdsManager(Activity act, FrameLayout bannerHolder) {
         this.act = act;
@@ -130,7 +143,8 @@ public final class AdsManager {
 
     /** يقرأ صف التطبيق وصف «all» من Supabase في خيط جانبي. */
     private void fetchSwitch() {
-        if (SUPABASE_URL.isEmpty()) return;
+        if (SUPABASE_URL.isEmpty() || fetching) return;
+        fetching = true;
         new Thread(() -> {
             try {
                 URL u = new URL(SUPABASE_URL + "/rest/v1/ad_switches?select=app_id,package,enabled,banner,interstitial&app_id=in.(all," + APP_ID + ")");
@@ -155,12 +169,15 @@ public final class AdsManager {
                 }
                 // الأولوية للمفتاح: تُطبَّق حالته فورًا قبل أي خطوة أخرى
                 boolean nb = all && on && b, ni = all && on && i;
-                new Handler(Looper.getMainLooper()).post(() -> { bannerOn = nb; interstitialOn = ni; apply(); });
-                prefs.edit().putBoolean("banner", nb).putBoolean("interstitial", ni).apply();
+                boolean changed = nb != bannerOn || ni != interstitialOn;
+                if (changed || !started) main.post(() -> { bannerOn = nb; interstitialOn = ni; apply(); });
+                if (changed) prefs.edit().putBoolean("banner", nb).putBoolean("interstitial", ni).apply();
                 // بعده وفي الخلفية: يرسل حزمته إن كانت فارغة في اللوحة
-                if (noPkg) reportPackage();
+                if (noPkg && !pkgSent) { pkgSent = true; reportPackage(); }
             } catch (Exception ignored) {
                 // دون اتصال: تبقى آخر حالة محفوظة
+            } finally {
+                fetching = false;
             }
         }).start();
     }
@@ -186,7 +203,12 @@ public final class AdsManager {
         }
     }
 
-    public void resume() { if (banner != null) banner.resume(); fetchSwitch(); }
-    public void pause() { if (banner != null) banner.pause(); }
-    public void destroy() { if (banner != null) banner.destroy(); }
+    public void resume() {
+        if (banner != null) banner.resume();
+        visible = true;
+        main.removeCallbacks(live);
+        main.post(live);   // قراءة فورية ثم كل LIVE_MS
+    }
+    public void pause() { visible = false; main.removeCallbacks(live); if (banner != null) banner.pause(); }
+    public void destroy() { visible = false; main.removeCallbacks(live); if (banner != null) banner.destroy(); }
 }

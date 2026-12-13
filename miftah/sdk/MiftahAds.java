@@ -107,9 +107,21 @@ public final class MiftahAds {
     private static SharedPreferences prefs;
     private static String key = "";
     private static Units units = new Units();
-    private static boolean on, bannerOn, interOn, rewardOn, openOn, started, openShown;
+    private static volatile boolean on, bannerOn, interOn, rewardOn, openOn, started, openShown;
     private static volatile boolean fetching;
-    private static long gapMs = 180_000, lastInter, lastFetch;
+    private static volatile long gapMs = 180_000;
+    private static long lastInter, lastFetch;
+
+    // الاستماع المباشر: ما دام التطبيق ظاهرًا يقرأ المفتاح كل LIVE_MS، فيصل التبديل خلال ثوانٍ
+    private static final long LIVE_MS = 3000;
+    private static boolean visible;
+    private static final Runnable LIVE = new Runnable() {
+        @Override public void run() {
+            if (!visible) return;
+            fetch();
+            MAIN.postDelayed(this, LIVE_MS);
+        }
+    };
 
     private static ViewGroup holder;
     private static AdView banner;
@@ -202,10 +214,13 @@ public final class MiftahAds {
     public static void onResume(Activity act) {
         last = new WeakReference<>(act);
         if (banner != null) banner.resume();
-        fetch(); // كل رجوع إلى التطبيق يقرأ المفتاح من جديد، فيصل التبديل مباشرة
+        visible = true;
+        MAIN.removeCallbacks(LIVE);
+        MAIN.post(LIVE); // قراءة فورية ثم كل LIVE_MS ما دام التطبيق ظاهرًا
     }
-    public static void onPause() { if (banner != null) banner.pause(); }
+    public static void onPause() { visible = false; MAIN.removeCallbacks(LIVE); if (banner != null) banner.pause(); }
     public static void onDestroy() {
+        visible = false; MAIN.removeCallbacks(LIVE);
         if (banner != null) { banner.destroy(); banner = null; }
         if (holder != null) { holder.removeAllViews(); holder = null; }
     }
@@ -306,10 +321,11 @@ public final class MiftahAds {
                 final boolean nB = j.optBoolean("banner", false), nI = j.optBoolean("interstitial", false);
                 final boolean nR = j.optBoolean("rewarded", false), nO = j.optBoolean("app_open", false);
                 final long nGap = Math.max(30, j.optLong("gap", 180)) * 1000L;
-                prefs.edit().putBoolean("on", nOn).putBoolean("banner", nB).putBoolean("interstitial", nI)
+                final boolean changed = nOn != on || nB != bannerOn || nI != interOn || nR != rewardOn || nO != openOn || nGap != gapMs;
+                if (changed) prefs.edit().putBoolean("on", nOn).putBoolean("banner", nB).putBoolean("interstitial", nI)
                         .putBoolean("rewarded", nR).putBoolean("app_open", nO).putLong("gap", nGap).apply();
                 // الأولوية للمفتاح: تُطبَّق حالته فورًا قبل أي خطوة أخرى
-                MAIN.post(() -> {
+                if (changed || !started) MAIN.post(() -> {
                     on = nOn; bannerOn = nB; interOn = nI; rewardOn = nR; openOn = nO; gapMs = nGap;
                     Activity a = last.get();
                     if (a != null && !a.isFinishing() && !a.isDestroyed()) apply(a);

@@ -121,6 +121,28 @@ h1{font-family:'Markazi Text','Noto Naskh Arabic',serif;font-size:clamp(26px,6vw
   color:var(--gold2);text-decoration:none;border:1px solid var(--line);background:rgba(242,182,50,.05);transition:transform .14s var(--ease-out)}
 .link:active{transform:scale(.97)}
 .when{color:var(--mute);font-size:12.5px;margin-top:10px}
+.acts{display:flex;gap:10px;margin-top:12px}
+.acts .btn{flex:1;min-height:46px;font-size:15px}
+.btn.ghost.danger{color:#ffa0a0;border-color:rgba(239,68,68,.5)}
+.btn.ghost.danger:active{background:rgba(239,68,68,.12)}
+.btn.red{background:linear-gradient(180deg,#ff6b6b,var(--bad));color:#fff;box-shadow:0 4px 0 #9b1c1c,0 10px 24px rgba(239,68,68,.3)}
+.field[readonly]{opacity:.6}
+.card.bye{animation:bye .38s var(--ease-io) forwards}
+@keyframes bye{to{opacity:0;transform:translateX(30px) scale(.94)}}
+.pkg-miss{color:#ffcf7a}
+
+/* نافذة التأكيد */
+.ask-bg{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:20px;background:rgba(0,0,0,.65);
+  opacity:0;pointer-events:none;transition:opacity .22s var(--ease-out)}
+.ask-bg.open{opacity:1;pointer-events:auto}
+.ask{width:100%;max-width:400px;background:#1a120b;border:1px solid rgba(239,68,68,.55);border-radius:20px;padding:20px 18px;text-align:center;
+  box-shadow:0 0 0 1px rgba(0,0,0,.5),0 20px 50px rgba(0,0,0,.6),0 0 40px rgba(239,68,68,.15);
+  transform:scale(.9) translateY(10px);transition:transform .34s cubic-bezier(.34,1.56,.64,1)}
+.ask-bg.open .ask{transform:none}
+.ask h3{font-family:'Markazi Text',serif;font-size:24px;margin:0 0 8px;color:#ffd0d0}
+.ask p{color:var(--mute);line-height:1.8;margin:0 0 16px;font-size:15px}
+.ask .row{display:flex;gap:10px}
+.ask .row .btn{flex:1}
 
 .section-title{font-family:'Markazi Text',serif;font-size:22px;color:var(--gold2);margin:26px 4px 10px}
 .empty{color:var(--mute);text-align:center;padding:14px 0}
@@ -156,6 +178,7 @@ footer{color:var(--mute);font-size:12.5px;text-align:center;margin-top:28px;line
 @media (prefers-reduced-motion:reduce){
   .laser,.btn::after,.master::before,.chip.on::before,.skel{animation:none}
   .card{animation-duration:.01s}
+  .card.bye{animation-duration:.01s}
 }
 .cloud-alert{display:none;margin:0 0 14px;padding:14px 16px;border-radius:var(--r);border:1px solid rgba(239,68,68,.6);
   background:linear-gradient(135deg,rgba(239,68,68,.22),rgba(239,68,68,.08));color:#ffd0d0;line-height:1.8;font-weight:500;
@@ -251,11 +274,11 @@ footer{color:var(--mute);font-size:12.5px;text-align:center;margin-top:28px;line
   <div class="sheet-bg" id="sheetBg"></div>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
     <h2 id="sheetTitle">أضف الإعلانات للتطبيق الجديد</h2>
-    <p>يُضاف التطبيق هنا بمفتاح خاص به، ويبدأ مطفأً حتى تشغّله بنفسك بعد نشر نسخته التي فيها الإعلانات.</p>
+    <p id="sheetText">يُضاف التطبيق هنا بمفتاح خاص به، ويبدأ مطفأً حتى تشغّله بنفسك بعد نشر نسخته التي فيها الإعلانات.</p>
     <form id="addForm">
       <label class="lbl" for="fName">اسم التطبيق</label>
       <input class="field" id="fName" required placeholder="مثال: بصمتي المرنة">
-      <label class="lbl" for="fId">رمز قصير بالإنجليزية (يُكتب نفسه في كود التطبيق)</label>
+      <label class="lbl" for="fId" id="fIdLbl">رمز قصير بالإنجليزية (يُكتب نفسه في كود التطبيق)</label>
       <input class="field ltr" id="fId" required pattern="[a-z0-9_-]{2,30}" placeholder="basma">
       <label class="lbl" for="fPkg">اسم الحزمة في Google Play (اختياري)</label>
       <input class="field ltr" id="fPkg" placeholder="org.daralemaam.basma">
@@ -265,6 +288,18 @@ footer{color:var(--mute);font-size:12.5px;text-align:center;margin-top:28px;line
       <button class="btn block" id="addSave" type="submit">إضافة التطبيق</button>
       <button class="btn ghost block" id="addCancel" type="button">إلغاء</button>
     </form>
+  </div>
+</div>
+
+<!-- تأكيد الحذف -->
+<div class="ask-bg" id="askBg" role="alertdialog" aria-modal="true" aria-labelledby="askTitle" aria-describedby="askText">
+  <div class="ask">
+    <h3 id="askTitle"></h3>
+    <p id="askText"></p>
+    <div class="row">
+      <button class="btn red" id="askYes" type="button">احذف</button>
+      <button class="btn ghost" id="askNo" type="button">إلغاء</button>
+    </div>
   </div>
 </div>
 
@@ -376,9 +411,17 @@ function render(){
         ${admobNum ? `<a class="link" target="_blank" rel="noopener" href="https://admob.google.com/v2/apps/${admobNum}/overview">📊 التطبيق في AdMob</a>` : ''}
         ${a.package ? `<a class="link" target="_blank" rel="noopener" href="https://play.google.com/store/apps/details?id=${encodeURIComponent(a.package)}">▶ صفحته في Google Play</a>` : ''}
       </div>
-      <p class="when">آخر تغيير: ${fmt(a.updated_at)}</p>`;
+      <p class="when">آخر تغيير: ${fmt(a.updated_at)}</p>
+      <div class="acts">
+        <button class="btn ghost" type="button" data-act="edit">✎ تعديل</button>
+        <button class="btn ghost danger" type="button" data-act="del">🗑 حذف</button>
+      </div>`;
     c.querySelector('.app-name').textContent = a.name;
-    c.querySelector('.app-pkg').textContent = a.package || 'لم تُحدَّد الحزمة';
+    const pk = c.querySelector('.app-pkg');
+    pk.textContent = a.package || 'لم تُحدَّد الحزمة، اضغط «تعديل» لكتابتها';
+    pk.classList.toggle('pkg-miss', !a.package);
+    c.querySelector('[data-act="edit"]').addEventListener('click', () => openSheet(true, a));
+    c.querySelector('[data-act="del"]').addEventListener('click', () => askDelete(a, c));
     c.querySelectorAll('.tog').forEach(t => {
       if (t.dataset.k !== 'enabled' && !a.enabled) t.disabled = true;
       t.addEventListener('click', () => toggle(a, t.dataset.k, t));
@@ -391,6 +434,38 @@ function sw(a, k, title, sub){
   return `<div class="sw"><label for="${id}">${title}<small>${sub}</small></label>
     <button class="tog" id="${id}" role="switch" aria-checked="${a[k]}" data-k="${k}" type="button" aria-label="${title}"></button></div>`;
 }
+
+const PKG_RE = /^[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z][A-Za-z0-9_]*)+$/;
+async function rpc(name, body){
+  try { return await api('/rest/v1/rpc/' + name, body); }
+  catch (e) {
+    if (/Could not find the function|schema cache|PGRST202/i.test(e.message))
+      throw new Error('هذه الميزة تحتاج تشغيل ملف ads/sql/edit-delete.sql مرة واحدة في Supabase.');
+    throw e;
+  }
+}
+
+// ———— حذف تطبيق بتأكيد ————
+function askDelete(a, card){
+  $('#askTitle').textContent = 'حذف «' + a.name + '»؟';
+  $('#askText').textContent = 'يُحذف التطبيق من اللوحة بكل إعداداته (الاسم والحزمة ورقم AdMob والمفاتيح). '
+    + 'ولا تظهر فيه إعلانات حتى تضيفه من جديد بالرمز القصير نفسه «' + a.app_id + '» لأنه المكتوب في كوده.';
+  const bg = $('#askBg'), yes = $('#askYes'), no = $('#askNo');
+  const close = () => { bg.classList.remove('open'); yes.onclick = no.onclick = bg.onclick = null; };
+  bg.classList.add('open'); vibe(); setTimeout(() => no.focus(), 50);
+  no.onclick = close;
+  bg.onclick = ev => { if (ev.target === bg) close(); };
+  yes.onclick = async () => {
+    yes.disabled = true;
+    try {
+      await rpc('ad_delete_app', {p_pass: pass, p_app: a.app_id});
+      close(); card.classList.add('bye'); vibe();
+      setTimeout(async () => { toast('حُذف «' + a.name + '». أضفه من جديد متى شئت'); await load(); }, 380);
+    } catch (e) { close(); toast(e.message, true); }
+    finally { yes.disabled = false; }
+  };
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#askBg').classList.contains('open')) $('#askNo').click(); });
 
 async function setSwitch(app, patch){
   await api('/rest/v1/rpc/ad_set_switch', {
@@ -416,7 +491,27 @@ $('#masterBtn').addEventListener('click', async () => {
 });
 
 const sheet = $('#sheetWrap');
-function openSheet(o){ sheet.classList.toggle('open', o); if (o) setTimeout(() => $('#fName').focus(), 300); }
+let editing = null;
+const ADD_TEXT = $('#sheetText').textContent;
+function openSheet(o, app){
+  if (o) {
+    editing = app || null;
+    $('#addForm').reset(); $('#addErr').textContent = '';
+    $('#sheetTitle').textContent = editing ? 'تعديل «' + editing.name + '»' : 'أضف الإعلانات للتطبيق الجديد';
+    $('#sheetText').textContent = editing
+      ? 'عدّل الاسم أو اسم الحزمة أو رقم AdMob. الرمز القصير ثابت لأنه مكتوب في كود التطبيق، ومفاتيح الإعلانات تبقى كما هي.'
+      : ADD_TEXT;
+    $('#fIdLbl').textContent = editing ? 'الرمز القصير (ثابت، مكتوب في كود التطبيق)' : 'رمز قصير بالإنجليزية (يُكتب نفسه في كود التطبيق)';
+    $('#fId').readOnly = !!editing;
+    $('#addSave').textContent = editing ? 'حفظ التعديل' : 'إضافة التطبيق';
+    if (editing) {
+      $('#fName').value = editing.name || ''; $('#fId').value = editing.app_id;
+      $('#fPkg').value = editing.package || ''; $('#fAdmob').value = editing.admob_app_id || '';
+    }
+  }
+  sheet.classList.toggle('open', o);
+  if (o) setTimeout(() => (editing && !editing.package ? $('#fPkg') : $('#fName')).focus(), 300);
+}
 $('#addBtn').addEventListener('click', () => openSheet(true));
 $('#addCancel').addEventListener('click', () => openSheet(false));
 $('#sheetBg').addEventListener('click', () => openSheet(false));
@@ -425,10 +520,17 @@ $('#addForm').addEventListener('submit', async e => {
   e.preventDefault(); $('#addErr').textContent = '';
   const admob = $('#fAdmob').value.trim();
   if (admob && !admob.startsWith(PUB)) { $('#addErr').textContent = 'رقم AdMob يجب أن يبدأ بـ ' + PUB; return; }
+  const pkg = $('#fPkg').value.trim();
+  if (pkg && !PKG_RE.test(pkg)) { $('#addErr').textContent = 'اسم الحزمة غير صحيح. مثال صحيح: org.daralemaam.almisbar'; return; }
   const b = $('#addSave'); b.disabled = true;
   try {
-    await api('/rest/v1/rpc/ad_add_app', {p_pass: pass, p_app: $('#fId').value, p_name: $('#fName').value, p_package: $('#fPkg').value, p_admob: admob});
-    openSheet(false); e.target.reset(); toast('أُضيف التطبيق، ومفتاحه مطفأ حتى تشغّله'); flash(); await load();
+    if (editing) {
+      await rpc('ad_update_app', {p_pass: pass, p_app: editing.app_id, p_name: $('#fName').value.trim(), p_package: pkg, p_admob: admob});
+      openSheet(false); toast('حُفظ التعديل ✓'); flash(); await load();
+    } else {
+      await api('/rest/v1/rpc/ad_add_app', {p_pass: pass, p_app: $('#fId').value, p_name: $('#fName').value, p_package: pkg, p_admob: admob});
+      openSheet(false); e.target.reset(); toast('أُضيف التطبيق، ومفتاحه مطفأ حتى تشغّله'); flash(); await load();
+    }
   } catch (err) { $('#addErr').textContent = err.message; }
   finally { b.disabled = false; }
 });

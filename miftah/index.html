@@ -199,6 +199,19 @@ pre.code{direction:ltr;text-align:left;white-space:pre-wrap;word-break:break-wor
 .pick button:active{transform:scale(.97)}
 .pick small{display:block;color:var(--mute);font-size:12px;direction:ltr;text-align:right}
 .pick .tag{font-size:12px;color:var(--gold2);white-space:nowrap}
+.play-box{margin:-4px 0 6px}
+.play-box .pick{margin-top:6px}
+.play-box .pick button{animation:mfpop .35s cubic-bezier(.2,.9,.3,1.3) both}
+.play-box .pick button.on{border-color:var(--gold);box-shadow:0 0 0 2px rgba(242,182,50,.35),0 0 18px rgba(242,182,50,.25)}
+.play-box img{width:40px;height:40px;border-radius:10px;flex:none;background:#2a2016}
+.play-box .nm{flex:1;min-width:0}
+.play-box .nm b{display:block;font-weight:700}
+.play-box .nm span{display:block;color:var(--mute);font-size:13px}
+.play-note{color:var(--mute);font-size:13px;line-height:1.7;margin:6px 2px 0}
+.play-note.busy::after{content:'';display:inline-block;width:12px;height:12px;margin-inline-start:6px;border:2px solid var(--gold);border-top-color:transparent;border-radius:50%;animation:mfspin .7s linear infinite;vertical-align:-2px}
+@keyframes mfpop{from{opacity:0;transform:translateY(8px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes mfspin{to{transform:rotate(360deg)}}
+.app-en{color:var(--mute);font-size:13px;margin:2px 0 0}
 .steps{margin:6px 0 0;padding-inline-start:20px;line-height:1.9;color:var(--ink)}
 .warnbox{border:1px solid rgba(242,182,50,.45);background:rgba(242,182,50,.08);border-radius:14px;padding:12px;line-height:1.8;font-size:14px;margin-top:10px}
 .actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
@@ -293,8 +306,14 @@ pre.code{direction:ltr;text-align:left;white-space:pre-wrap;word-break:break-wor
     <button class="btn ghost block hidden" id="importBtn" type="button">استورد من حساب AdMob</button>
     <form id="addForm" novalidate>
       <label class="lbl" for="fName">اسم التطبيق</label>
-      <input class="field" id="fName" maxlength="80" required placeholder="مثال: حاسبة المواريث">
-      <label class="lbl" for="fPkg">اسم الحزمة في Google Play (اختياري)</label>
+      <input class="field" id="fName" maxlength="80" required placeholder="اكتب اسمه فقط، وأبحث عنه في Google Play" autocomplete="off">
+      <div class="play-box" aria-live="polite">
+        <p class="play-note" id="playNote">اكتب اسم التطبيق، فأجده في Google Play وأملأ اسمه بالإنجليزية وحزمته وحدها.</p>
+        <div class="pick" id="playList"></div>
+      </div>
+      <label class="lbl" for="fNameEn">الاسم بالإنجليزية (يُملأ وحده)</label>
+      <input class="field ltr" id="fNameEn" maxlength="80" placeholder="App name" autocomplete="off">
+      <label class="lbl" for="fPkg">اسم الحزمة في Google Play (يُملأ وحده)</label>
       <input class="field ltr" id="fPkg" maxlength="150" placeholder="com.example.app" autocapitalize="off" spellcheck="false">
       <label class="lbl" for="fAdmob">رقم التطبيق في AdMob (اختياري)</label>
       <input class="field ltr" id="fAdmob" maxlength="60" placeholder="ca-app-pub-0000000000000000~0000000000" autocapitalize="off" spellcheck="false">
@@ -591,7 +610,10 @@ function appCard(a, i) {
   const head = el('div', 'app-head');
   const ico = el('div', 'app-ico', '📱'); ico.setAttribute('aria-hidden', 'true');
   const t = el('div'); t.style.minWidth = '0';
-  t.append(el('p', 'app-name', a.name)); if (a.package) t.append(el('p', 'app-pkg', a.package));
+  t.append(el('p', 'app-name', a.name));
+  const other = [a.name_ar, a.name_en].filter(x => x && x.trim() && x.trim() !== a.name.trim());
+  if (other.length) t.append(el('p', 'app-en', [...new Set(other)].join(' · ')));
+  if (a.package) t.append(el('p', 'app-pkg', a.package));
   head.append(ico, t, el('span', 'chip ' + (live ? 'on' : 'off'), live ? 'تعمل' : 'موقوفة'));
   c.append(head);
 
@@ -638,18 +660,72 @@ async function setField(a, k, v, btn) {
 /* ———— إضافة وحذف ———— */
 $('addBtn').onclick = () => {
   if (locked()) { toast('انتهت التجربة المجانية. اشترك شهريًا لإضافة تطبيقات', true); return; }
-  $('addForm').reset(); $('addErr').textContent = '';
+  $('addForm').reset(); $('addErr').textContent = ''; resetPlay();
   $('importBtn').classList.toggle('hidden', !(state.admob && state.admob.apps && state.admob.apps.length));
   openSheet('addWrap');
 };
 $('addForm').onsubmit = async e => {
   e.preventDefault();
   const name = $('fName').value.trim(), pkg = $('fPkg').value.trim(), adm = $('fAdmob').value.trim();
+  const nameEn = $('fNameEn').value.trim(), picked = state.playPick;
   if (!name) { $('addErr').textContent = 'اكتب اسم التطبيق.'; return; }
   if (pkg && !/^[a-zA-Z][a-zA-Z0-9_]*(\.[a-zA-Z0-9_]+)+$/.test(pkg)) { $('addErr').textContent = 'اسم الحزمة غير صحيح. شكله: com.example.app'; return; }
   if (adm && !/^ca-app-pub-\d{16}~\d{10}$/.test(adm)) { $('addErr').textContent = 'رقم AdMob غير صحيح. شكله: ca-app-pub-…~…'; return; }
-  await addApp({ name, package: pkg || null, admob_app_id: adm || null }, $('addSave'), $('addErr'), 'addWrap');
+  const nameAr = picked && picked.package === pkg ? picked.name_ar : (/[\u0600-\u06FF]/.test(name) ? name : null);
+  await addApp({ name, name_ar: nameAr || null, name_en: nameEn || null, package: pkg || null, admob_app_id: adm || null }, $('addSave'), $('addErr'), 'addWrap');
 };
+
+/* ———— البحث عن التطبيق في Google Play باسمه ———— */
+let playTimer = 0, playSeq = 0;
+const PLAY_HINT = 'اكتب اسم التطبيق، فأجده في Google Play وأملأ اسمه بالإنجليزية وحزمته وحدها.';
+function resetPlay() {
+  clearTimeout(playTimer); playSeq++; state.playPick = null;
+  $('playList').replaceChildren(); $('playNote').textContent = PLAY_HINT; $('playNote').classList.remove('busy');
+}
+async function playSearch(q) {
+  const seq = ++playSeq, note = $('playNote');
+  note.textContent = 'أبحث في Google Play…'; note.classList.add('busy');
+  try {
+    const { data: { session } } = await sb.auth.getSession();
+    if (!session) throw new Error('signed_out');
+    const r = await fetch('/api/miftah-play?q=' + encodeURIComponent(q), { headers: { Authorization: 'Bearer ' + session.access_token } });
+    const j = await r.json().catch(() => ({}));
+    if (seq !== playSeq) return;
+    if (!r.ok) throw new Error(j.error || 'http');
+    const res = j.results || [];
+    note.classList.remove('busy');
+    note.textContent = res.length
+      ? 'اختر تطبيقك، فأملأ اسمه باللغتين وحزمته:'
+      : 'لم أجده في Google Play. أضفه باسمه، وسيرسل التطبيق حزمته واسمه باللغتين بنفسه عند أول فتح بعد وضع كود الربط.';
+    $('playList').replaceChildren(...res.map((x, i) => {
+      const b = el('button'); b.type = 'button'; b.style.animationDelay = (i * 0.05) + 's';
+      const img = document.createElement('img'); img.alt = ''; img.loading = 'lazy'; if (x.icon) img.src = x.icon;
+      const t = el('span', 'nm'); t.append(el('b', null, x.name_ar || x.name_en));
+      if (x.name_en && x.name_en !== x.name_ar) t.append(el('span', null, x.name_en));
+      t.append(el('small', null, x.package));
+      b.append(img, t, el('span', 'tag', 'اختر'));
+      b.onclick = () => {
+        state.playPick = x;
+        $('fName').value = x.name_ar || x.name_en; $('fNameEn').value = x.name_en || ''; $('fPkg').value = x.package;
+        for (const o of $('playList').children) { o.classList.toggle('on', o === b); o.lastChild.textContent = o === b ? 'مختار ✓' : 'اختر'; }
+        flash();
+      };
+      return b;
+    }));
+  } catch (e) {
+    if (seq !== playSeq) return;
+    note.classList.remove('busy');
+    note.textContent = 'تعذّر البحث في Google Play الآن. أضفه باسمه، وسيرسل التطبيق حزمته واسمه بنفسه عند أول فتح.';
+  }
+}
+$('fName').addEventListener('input', () => {
+  clearTimeout(playTimer);
+  const q = $('fName').value.trim();
+  if (state.playPick && q === (state.playPick.name_ar || state.playPick.name_en)) return;
+  state.playPick = null;
+  if (q.length < 2) { playSeq++; $('playList').replaceChildren(); $('playNote').textContent = PLAY_HINT; $('playNote').classList.remove('busy'); return; }
+  playTimer = setTimeout(() => playSearch(q), 700);
+});
 async function addApp(row, btn, errEl, sheet) {
   btn.disabled = true;
   const { data, error } = await sb.from('mf_apps').insert(row).select().single();

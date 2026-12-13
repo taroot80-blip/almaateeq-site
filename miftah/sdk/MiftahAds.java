@@ -7,6 +7,7 @@ package com.example.app; // ← غيّر هذا السطر إلى حزمة تط�
  * يقرأ عند كل فتح مفاتيح تطبيقك من لوحة «مفتاح الإعلانات»، فيُظهر الإعلان أو يخفيه
  * دون تحديث التطبيق. إن لم يتصل بالإنترنت عمل بآخر حالة محفوظة، وفي أول تشغيل
  * دون اتصال تبقى الإعلانات مطفأة.
+ * وفي أول اتصال يرسل حزمة تطبيقك واسمه بالعربية والإنجليزية إلى اللوحة، فتملأ الفارغ منها وحده.
  *
  * المكتبات المطلوبة في app/build.gradle:
  *   implementation 'com.google.android.gms:play-services-ads:24.4.0'
@@ -72,6 +73,7 @@ public final class MiftahAds {
 
     // ---- عنوان الخدمة (مفتاح القراءة العام فقط، لا يكشف شيئًا) ----
     private static final String API = "https://ckounswwbsfbvtwczoqn.supabase.co/rest/v1/rpc/mf_config";
+    private static final String REPORT = "https://ckounswwbsfbvtwczoqn.supabase.co/rest/v1/rpc/mf_report";
     private static final String PUBLIC_KEY = "sb_publishable_5reApMleeJ9PPRSdmAD0MQ_kNlNuECa";
 
     // وحدات جوجل التجريبية الرسمية
@@ -306,6 +308,10 @@ public final class MiftahAds {
                 final long nGap = Math.max(30, j.optLong("gap", 180)) * 1000L;
                 prefs.edit().putBoolean("on", nOn).putBoolean("banner", nB).putBoolean("interstitial", nI)
                         .putBoolean("rewarded", nR).putBoolean("app_open", nO).putLong("gap", nGap).apply();
+                // مرة واحدة: يرسل التطبيق حزمته واسمه بالعربية والإنجليزية، فتملأ اللوحة الفارغ منها
+                if (!"null".equals(s) && !prefs.getBoolean("reported_v1", false) && report()) {
+                    prefs.edit().putBoolean("reported_v1", true).apply();
+                }
                 MAIN.post(() -> {
                     on = nOn; bannerOn = nB; interOn = nI; rewardOn = nR; openOn = nO; gapMs = nGap;
                     Activity a = last.get();
@@ -317,5 +323,42 @@ public final class MiftahAds {
                 fetching = false;
             }
         }).start();
+    }
+
+    /** اسم التطبيق بلغة معيّنة كما في ملف المانيفست (android:label). */
+    private static String label(java.util.Locale loc) {
+        try {
+            android.content.pm.ApplicationInfo ai = app.getApplicationInfo();
+            if (ai.labelRes != 0) {
+                android.content.res.Configuration cf = new android.content.res.Configuration(app.getResources().getConfiguration());
+                cf.setLocale(loc);
+                return app.createConfigurationContext(cf).getResources().getString(ai.labelRes).trim();
+            }
+            return ai.nonLocalizedLabel == null ? "" : ai.nonLocalizedLabel.toString().trim();
+        } catch (Exception e) {
+            return "";
+        }
+    }
+
+    /** يرسل الحزمة والاسمين إلى اللوحة (لا تكتب اللوحة فوق ما ملأه المشتري). */
+    private static boolean report() {
+        try {
+            HttpURLConnection c = (HttpURLConnection) new URL(REPORT).openConnection();
+            c.setConnectTimeout(6000);
+            c.setReadTimeout(6000);
+            c.setRequestMethod("POST");
+            c.setDoOutput(true);
+            c.setRequestProperty("apikey", PUBLIC_KEY);
+            c.setRequestProperty("Content-Type", "application/json");
+            byte[] body = new JSONObject().put("p_key", key).put("p_package", app.getPackageName())
+                    .put("p_name_ar", label(new java.util.Locale("ar")))
+                    .put("p_name_en", label(java.util.Locale.ENGLISH))
+                    .toString().getBytes(StandardCharsets.UTF_8);
+            try (OutputStream out = c.getOutputStream()) { out.write(body); }
+            int code = c.getResponseCode();
+            return code >= 200 && code < 300;
+        } catch (Exception e) {
+            return false;
+        }
     }
 }

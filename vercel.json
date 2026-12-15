@@ -7,6 +7,11 @@
       "permanent": false
     },
     {
+      "source": "/eenas/android",
+      "destination": "https://github.com/taroot80-blip/almaateeq-site/releases/download/eenas-latest/eenas.apk",
+      "permanent": false
+    },
+    {
       "source": "/privacy/mawarith",
       "destination": "/apps/mawarith/privacy.html",
       "permanent": false

@@ -969,6 +969,20 @@ nav.tabs button:active{transform:scale(.95)}
 @keyframes flicker{0%,100%{transform:scale(1,1)}30%{transform:scale(.94,1.06)}60%{transform:scale(1.04,.95)}}
 
 
+/* ===== death anniversaries ===== */
+.dz{display:flex;gap:12px;align-items:center;padding:12px 14px}
+.dz .moon{width:62px;height:62px;flex-shrink:0;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:radial-gradient(circle at 35% 35%,#fff3d0,#F2B632 60%,#8a6a2e);color:#1a120b;font-weight:800;line-height:1.05;box-shadow:0 0 16px rgba(242,182,50,.35)}
+.dz .moon b{font-size:20px;font-variant-numeric:tabular-nums}.dz .moon small{font-size:11px}
+.dz .moon.today{background:radial-gradient(circle,#bbf7d0,#22C55E);animation:pulseGlow 2s infinite}
+.dz .moon.none{background:#3a2c1c;color:#cbb99c;box-shadow:none}
+.dz .info{flex:1;min-width:0}
+.dz .nm{font-family:var(--head);font-size:20px;font-weight:700;line-height:1.35}
+.dz .meta{color:var(--muted);font-size:13px;line-height:1.6}
+.dz .rel{display:inline-block;padding:1px 9px;border-radius:999px;border:1px solid var(--line);font-size:12px;margin-inline-end:6px;color:var(--gold2)}
+[data-t="1"] .dz .rel{color:#4A2F1D}[data-t="2"] .dz .rel{color:#24553f}
+[data-t="1"] .dz .nm{color:#2A1F16}
+
 /* ===== 3D model ===== */
 #ov-3d .ovh{position:relative;z-index:3}
 #m3Wrap{position:relative;flex:1;overflow:hidden;background:radial-gradient(80% 60% at 50% 35%,#2a1d12,#0b0805)}
@@ -1192,6 +1206,7 @@ nav.tabs button:active{transform:scale(.95)}
           <button class="btn alt sm" id="btnCar"><svg><use href="#i-car"/></svg><span id="carLbl">احفظ موقع سيارتي</span></button>
         </div>
       </div>
+      <div class="card home3d" id="openDz" role="button" tabindex="0"><div class="cube" style="animation:none;background:radial-gradient(circle,#ffe29a,#F2B632 55%,#8a6a2e);font-size:24px">🌙</div><div><h3 style="margin:0;text-align:right">ذكرى الوفاة</h3><div class="lead" style="text-align:right;margin:2px 0 0;font-size:14px" id="dzLead">أحبّتك الراحلون مرتّبين بقرب ذكراهم الهجرية</div></div></div>
       <div class="card home3d" id="open3d" role="button" tabindex="0"><div class="cube">3D</div><div><h3 style="margin:0;text-align:right">مجسّم المقبرة</h3><div class="lead" style="text-align:right;margin:2px 0 0;font-size:14px">صورة المقبرة من العلو، تديرها بيدك وتضع الدبابيس على القبور</div></div></div>
       <div class="search"><svg><use href="#i-search"/></svg><input id="q" type="search" placeholder="ابحث باسم المرحوم" aria-label="ابحث باسم المرحوم"></div>
       <div class="sec-title"><h2>قبور أحبّتي</h2><span id="count"></span></div>
@@ -1272,6 +1287,8 @@ nav.tabs button:active{transform:scale(.95)}
   <div class="ovh"><button class="iconbtn" data-close aria-label="رجوع"><svg><use href="#i-back"/></svg></button><h2 id="formTitle">قبر جديد</h2><span style="width:48px"></span></div>
   <div class="ovb">
     <div class="field"><label for="fName">اسم المرحوم</label><input id="fName" autocomplete="off" placeholder="مثال: الحاج علي معتوق المعاتيق"></div>
+    <div class="field"><label for="fRel">صلة القرابة (اختياري)</label><input id="fRel" list="rels" placeholder="مثال: الوالد، الجدة، العم، صديق"></div>
+    <datalist id="rels"><option value="الوالد"><option value="الوالدة"><option value="الجد"><option value="الجدة"><option value="الأخ"><option value="الأخت"><option value="الابن"><option value="الابنة"><option value="الزوج"><option value="الزوجة"><option value="العم"><option value="العمة"><option value="الخال"><option value="الخالة"><option value="صديق"></datalist>
     <div class="field"><label for="fDate">تاريخ الوفاة</label><input id="fDate" type="date"><div class="hint" id="fHijri">يظهر التاريخ الهجري تلقائيًا، ويُذكّرك التطبيق بذكرى الوفاة.</div></div>
     <div class="field"><label for="fYear">أو سنة الوفاة فقط (إن لم تعرف اليوم)</label><input id="fYear" inputmode="numeric" placeholder="مثال: ١٤٤٥ هـ أو 2019"></div>
     <div class="field"><label>الموقع</label>
@@ -1341,6 +1358,26 @@ nav.tabs button:active{transform:scale(.95)}
   </div>
 </div>
 
+<!-- death anniversaries -->
+<div class="ov" id="ov-dz">
+  <div class="ovh"><button class="iconbtn" data-close aria-label="رجوع"><svg><use href="#i-back"/></svg></button><h2>ذكرى الوفاة</h2>
+    <button class="iconbtn" id="dzAdd" aria-label="أضف شخصًا"><svg><use href="#i-plus"/></svg></button></div>
+  <div class="ovb" id="dzBody"></div>
+</div>
+<div class="ov" id="ov-person">
+  <div class="ovh"><button class="iconbtn" data-close aria-label="رجوع"><svg><use href="#i-back"/></svg></button><h2 id="psTitle">إضافة إلى ذكرى الوفاة</h2><span style="width:48px"></span></div>
+  <div class="ovb">
+    <div class="field"><label for="psName">اسم المرحوم أو المرحومة</label><input id="psName" autocomplete="off"></div>
+    <div class="field"><label for="psRel">صلة القرابة</label><input id="psRel" list="rels" placeholder="مثال: الجد، الخالة، صديق"></div>
+    <div class="field"><label for="psDate">تاريخ الوفاة</label><input id="psDate" type="date"><div class="hint" id="psHijri"></div></div>
+    <div class="field"><label for="psYear">أو سنة الوفاة فقط</label><input id="psYear" inputmode="numeric" placeholder="مثال: ١٤٤٥ هـ"></div>
+    <div class="field"><label for="psNote">ملاحظة (مكان دفنه، أو ما تحب أن تتذكره)</label><textarea id="psNote"></textarea></div>
+    <button class="li-switch btn ghost" id="psRem" style="width:100%;justify-content:space-between;margin-bottom:14px"><span>ذكّرني قبل الذكرى بأسبوع</span><i class="switch on" id="psRemSw"></i></button>
+    <button class="btn big" id="psSave"><svg><use href="#i-save"/></svg>احفظ</button>
+    <button class="btn ghost" id="psDel" style="width:100%;margin-top:12px;color:#fca5a5"><svg><use href="#i-trash"/></svg>احذف من القائمة</button>
+  </div>
+</div>
+
 <!-- 3D model overlay -->
 <div class="ov" id="ov-3d">
   <div class="ovh"><button class="iconbtn" data-close aria-label="رجوع"><svg><use href="#i-back"/></svg></button><h2 id="m3Title">مجسّم المقبرة</h2>
@@ -1395,14 +1432,14 @@ const DB={db:null,mem:{},
 
 /* ================= state ================= */
 const DEFAULT_CEMS=[{id:"tarout",name:"مقبرة تاروت الرئيسية",lat:26.571,lng:50.056,set:false}];
-const S={graves:[],places:[],car:null,cems:DEFAULT_CEMS,cem:"tarout",settings:{voice:true,vib:true,fs:1,notify:false,theme:"1"},pos:null};
+const S={graves:[],places:[],people:[],car:null,cems:DEFAULT_CEMS,cem:"tarout",settings:{voice:true,vib:true,fs:1,notify:false,theme:"1"},pos:null};
 async function load(){
   await DB.open();
   const d=await DB.get("kv","state");
   if(d){Object.assign(S,d);S.settings=Object.assign({voice:true,vib:true,fs:1,notify:false,theme:"1"},d.settings||{})}
-  if(!S.cems||!S.cems.length)S.cems=DEFAULT_CEMS;if(!S.places)S.places=[];
+  if(!S.cems||!S.cems.length)S.cems=DEFAULT_CEMS;if(!S.places)S.places=[];if(!S.people)S.people=[];
 }
-function persist(){const {graves,places,car,cems,cem,settings}=S;return DB.set("kv","state",{graves,places,car,cems,cem,settings})}
+function persist(){const {graves,places,people,car,cems,cem,settings}=S;return DB.set("kv","state",{graves,places,people,car,cems,cem,settings})}
 const curCem=()=>S.cems.find(c=>c.id===S.cem)||S.cems[0];
 
 /* ================= geo ================= */
@@ -1431,9 +1468,10 @@ function daysToAnniv(s){const d=parseD(s);if(!d)return null;const key=hmd(d);con
 
 /* ================= navigation & back ================= */
 const stack=[];
-function openOv(id){const e=$("#"+id);e.classList.add("on");stack.push(id);history.pushState({ov:id},"")}
-function closeTop(fromPop){const id=stack.pop();if(!id)return;const e=$("#"+id);e.classList.remove("on");if(id==="ov-guide")stopGuide();if(id==="ov-cap")stopCap();if(id==="ov-3d")cancelAnimationFrame(M3.raf);if(!fromPop)history.back()}
-window.addEventListener("popstate",()=>{if($("#lb").classList.contains("on")){$("#lb").classList.remove("on");return}if($("#modal").classList.contains("on")){$("#modal").classList.remove("on");return}if(stack.length)closeTop(true)});
+function openOv(id){const e=$("#"+id);if(stack.includes(id)){return}e.style.zIndex=20+stack.length;e.classList.add("on");stack.push(id);history.pushState({ov:id},"")}
+let ignorePop=0;
+function closeTop(fromPop){const id=stack.pop();if(!id)return;const e=$("#"+id);e.classList.remove("on");if(id==="ov-guide")stopGuide();if(id==="ov-cap")stopCap();if(id==="ov-3d")cancelAnimationFrame(M3.raf);if(!fromPop){ignorePop++;history.back()}}
+window.addEventListener("popstate",()=>{if(ignorePop>0){ignorePop--;return}if($("#lb").classList.contains("on")){$("#lb").classList.remove("on");return}if($("#modal").classList.contains("on")){$("#modal").classList.remove("on");return}if(stack.length)closeTop(true)});
 document.addEventListener("click",e=>{if(e.target.closest("[data-close]"))closeTop()});
 function tab(s){$$("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.s===s));$$(".screen").forEach(x=>x.classList.toggle("on",x.id==="s-"+s));$("#main").scrollTop=0;
   if(s==="map")initMap();if(s==="zi")renderZi();if(s==="pl")renderPl();if(s==="more")renderMore();if(s==="home")renderHome()}
@@ -1447,7 +1485,7 @@ $("#modal").addEventListener("click",e=>{if(e.target.id==="modal")closeSheet()})
 function renderNotices(){
   const n=[];const now=new Date();const d=now.getDay(),h=now.getHours();
   if((d===4&&h>=12)||(d===5&&h<5))n.push({ic:"🕯️",t:"<b>الليلة ليلة الجمعة</b> — موعد طيّب لزيارة أحبّتك وقراءة الفاتحة لهم."});
-  S.graves.forEach(g=>{const k=daysToAnniv(g.date);if(k!==null&&k<=7)n.push({ic:"🌙",t:k===0?`<b>اليوم ذكرى وفاة ${esc(g.name)}</b> بالتاريخ الهجري.`:`ذكرى وفاة <b>${esc(g.name)}</b> بعد ${num(k)} ${k<=10&&k>2?"أيام":"يوم"}.`})});
+  dzAll().filter(o=>o.remind).forEach(g=>{const k=g.days;if(k!==null&&k<=7)n.push({ic:"🌙",t:k===0?`<b>اليوم ذكرى وفاة ${esc(g.name)}</b> بالتاريخ الهجري.`:`ذكرى وفاة <b>${esc(g.name)}</b> بعد ${num(k)} ${k<=10&&k>2?"أيام":"يوم"}.`})});
   const td=todayStr();S.places.filter(x=>x.cat==="fat"&&x.from&&x.from<=td&&(x.to||x.from)>=td).forEach(x=>n.push({ic:"🏴",t:`<b>مجلس فاتحة ${esc(x.name)}</b>${x.where?" في "+esc(x.where):""}${x.time?" — "+esc(x.time):""}`}));
   $("#notices").innerHTML=n.map(x=>`<div class="notice"><span class="ic">${x.ic}</span><div>${x.t}</div></div>`).join("");
   if(S.settings.notify&&"Notification"in window&&Notification.permission==="granted"){const key="n"+now.toDateString();if(n.length&&localGet(key)!=="1"){try{new Notification("إيناس",{body:n[0].t.replace(/<[^>]+>/g,"")})}catch(e){}localSet(key,"1")}}
@@ -1455,7 +1493,7 @@ function renderNotices(){
 function localGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function localSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 function renderHome(){
-  renderNotices();
+  renderNotices();try{const nx=dzAll().find(o=>o.days!=null);if(nx)$("#dzLead").textContent=nx.days===0?"اليوم ذكرى وفاة "+nx.name:"أقربها: "+nx.name+" بعد "+num(nx.days)+" "+(nx.days<=10&&nx.days>2?"أيام":"يومًا")}catch(e){}
   $("#carLbl").textContent=S.car?"أرشدني إلى سيارتي":"احفظ موقع سيارتي";
   const q=norm($("#q").value);
   const list=S.graves.filter(g=>!q||norm(g.name+" "+(g.note||"")).includes(q));
@@ -1516,7 +1554,7 @@ function compress(file,max=1280,q=.74){return new Promise((res,rej)=>{const img=
 let F=null;
 function openForm(g,loc){F=g?JSON.parse(JSON.stringify(g)):{id:uid(),name:"",date:"",note:"",photos:[],cem:S.cem,lat:null,lng:null,acc:null};
   if(loc){F.lat=loc.lat;F.lng=loc.lng;F.acc=loc.acc}
-  $("#formTitle").textContent=g?"تعديل القبر":"قبر جديد";$("#fName").value=F.name;$("#fDate").value=F.date||"";$("#fNote").value=F.note||"";$("#fYear").value=F.year||"";
+  $("#formTitle").textContent=g?"تعديل القبر":"قبر جديد";$("#fName").value=F.name;$("#fDate").value=F.date||"";$("#fNote").value=F.note||"";$("#fYear").value=F.year||"";$("#fRel").value=F.rel||"";
   fHijri();fLoc();fPhotos();openOv("ov-form");setTimeout(()=>{if(!g)$("#fName").focus()},350)}
 function fHijri(){const v=$("#fDate").value;$("#fHijri").textContent=v?"يوافق "+hijri(v)+" — يذكّرك إيناس بذكراها كل عام.":"يظهر التاريخ الهجري تلقائيًا، ويُذكّرك التطبيق بذكرى الوفاة."}
 $("#fDate").addEventListener("input",fHijri);
@@ -1531,7 +1569,7 @@ $("#fReLoc").addEventListener("click",()=>startCap(loc=>{F.lat=loc.lat;F.lng=loc
 $("#fLink").addEventListener("click",()=>{sheet(`<h3>من رابط خرائط</h3><p>الصق رابط خرائط جوجل أو الإحداثيات (خط العرض، خط الطول).</p>
   <div class="field"><input id="lnk" dir="ltr" placeholder="https://maps.google.com/…"></div><div class="stack"><button class="btn big" id="lnkOk">استعمل هذا الموقع</button></div>`);
   $("#lnkOk").onclick=()=>{const r=parseMapsLink($("#lnk").value);if(!r){toast("لم أجد إحداثيات في الرابط؛ انسخ الرابط الكامل من الخريطة");return}F.lat=r.lat;F.lng=r.lng;F.acc=null;fLoc();closeSheet();toast("أُخذ الموقع من الرابط")}});
-$("#fSave").addEventListener("click",()=>{F.name=$("#fName").value.trim();F.date=$("#fDate").value;F.note=$("#fNote").value.trim();F.year=$("#fYear").value.trim();
+$("#fSave").addEventListener("click",()=>{F.name=$("#fName").value.trim();F.date=$("#fDate").value;F.note=$("#fNote").value.trim();F.year=$("#fYear").value.trim();F.rel=$("#fRel").value.trim();
   if(!F.name){toast("اكتب اسم المرحوم");$("#fName").focus();return}
   if(F.lat==null){toast("حدّد الموقع أولًا");return}
   const i=S.graves.findIndex(g=>g.id===F.id);if(i>=0)S.graves[i]=F;else S.graves.unshift(Object.assign(F,{created:Date.now()}));
@@ -1545,7 +1583,7 @@ function openViewRefresh(id){VID=id;renderView()}
 function renderView(){const g=S.graves.find(x=>x.id===VID);if(!g)return;const k=daysToAnniv(g.date);const dm=S.pos?dist(S.pos,g):null;
   $("#vBody").innerHTML=`<div class="stag">
    ${g.photos&&g.photos.length?`<div class="gallery">${g.photos.map((p,i)=>`<img src="${p}" data-i="${i}" alt="صورة ${i+1}">`).join("")}</div>`:""}
-   <div class="bigname">${esc(g.name)}</div>
+   <div class="bigname">${esc(g.name)}</div>${g.rel?`<p class="lead" style="margin:0">${esc(g.rel)}</p>`:""}
    ${g.date?`<p class="lead" style="margin:0 0 6px">${hijri(g.date)}<br><span style="font-size:13px">${GFMT.format(parseD(g.date))}</span></p>`:g.year?`<p class="lead" style="margin:0 0 6px">توفي سنة ${esc(g.year)}</p>`:""}
    <button class="btn big glow" id="vGo" style="margin:10px 0"><svg><use href="#i-pin"/></svg>أرشدني إلى القبر${dm!=null?` — ${dm<1000?num(Math.round(dm))+" م":num(+(dm/1000).toFixed(1))+" كم"}`:""}</button>
    ${g.note?`<div class="card"><h3>ملاحظة</h3><p class="note">${esc(g.note)}</p></div>`:""}
@@ -1800,15 +1838,46 @@ function cemsSheet(){sheet(`<h3>المقابر</h3><p>اختر المقبرة ا
 function updCemChip(){$("#cemName").textContent=curCem().name}
 function backupSheet(){sheet(`<h3>نسخة احتياطية</h3><p>احفظ قبورك وصورها في ملف، واسترجعها في أي هاتف.</p><div class="stack">
   <button class="btn big" id="bExp"><svg><use href="#i-down"/></svg>صدّر ملف النسخة</button><button class="btn ghost" id="bImp">استورد ملف نسخة</button><input type="file" id="bFile" accept=".json,application/json" hidden></div>`);
-  $("#bExp").onclick=()=>{const js=JSON.stringify({app:"eenas",v:1,graves:S.graves,places:S.places,cems:S.cems,car:S.car});const fn="eenas-backup-"+todayStr()+".json";
+  $("#bExp").onclick=()=>{const js=JSON.stringify({app:"eenas",v:1,graves:S.graves,places:S.places,people:S.people,cems:S.cems,car:S.car});const fn="eenas-backup-"+todayStr()+".json";
     if(NAT){NAT.saveFile(fn,js);return}const blob=new Blob([js],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);
     a.download="eenas-backup-"+new Date().toISOString().slice(0,10)+".json";a.click();toast("صُدّرت النسخة")};
   $("#bImp").onclick=()=>$("#bFile").click();
   $("#bFile").onchange=async e=>{try{const d=JSON.parse(await e.target.files[0].text());if(d.app!=="eenas")throw 0;let n=0;(d.graves||[]).forEach(g=>{if(!S.graves.some(x=>x.id===g.id)){S.graves.push(g);n++}});
-    (d.cems||[]).forEach(c=>{if(!S.cems.some(x=>x.id===c.id))S.cems.push(c)});(d.places||[]).forEach(c=>{if(!S.places.some(x=>x.id===c.id)){S.places.push(c);n++}});persist();closeSheet();renderHome();toast("استُرجع "+num(n)+" قبر")}catch(x){toast("الملف ليس نسخة من إيناس")}}}
+    (d.cems||[]).forEach(c=>{if(!S.cems.some(x=>x.id===c.id))S.cems.push(c)});(d.people||[]).forEach(c=>{if(!S.people.some(x=>x.id===c.id)){S.people.push(c);n++}});(d.places||[]).forEach(c=>{if(!S.places.some(x=>x.id===c.id)){S.places.push(c);n++}});persist();closeSheet();renderHome();toast("استُرجع "+num(n)+" قبر")}catch(x){toast("الملف ليس نسخة من إيناس")}}}
 
 function setTheme(v){S.settings.theme=v;document.documentElement.dataset.t=v;try{localStorage.setItem("eenas-t",v)}catch(e){}
   const m=document.querySelector('meta[name=theme-color]');if(m)m.content={"1":"#191209","2":"#173a2b","3":"#0b0805"}[v];persist()}
+/* ================= death anniversaries (ذكرى الوفاة) ================= */
+function dzAll(){const g=S.graves.map(x=>({k:"g",id:x.id,name:x.name,rel:x.rel||"",date:x.date||"",year:x.year||"",note:x.note||"",remind:x.remind!==false,grave:x}));
+  const p=S.people.map(x=>({k:"p",id:x.id,name:x.name,rel:x.rel||"",date:x.date||"",year:x.year||"",note:x.note||"",remind:x.remind!==false}));
+  return g.concat(p).map(o=>(o.days=daysToAnniv(o.date),o)).sort((a,b)=>(a.days==null)-(b.days==null)||(a.days??0)-(b.days??0)||a.name.localeCompare(b.name,"ar"))}
+function yearsSince(s){const d=parseD(s);if(!d)return null;const P=new Intl.DateTimeFormat("en-u-ca-islamic-umalqura-nu-latn",{year:"numeric"});
+  return parseInt(P.format(new Date()))-parseInt(P.format(d))}
+function renderDz(){const L=dzAll();
+  if(!L.length){$("#dzBody").innerHTML=`<div class="card empty"><svg><use href="#i-grave"/></svg>لا أحد في القائمة بعد.<br>كل قبر تحفظه يظهر هنا، وتستطيع أن تضيف من لم يُحفظ له قبر بزر ＋ في الأعلى.</div>`;return}
+  $("#dzBody").innerHTML=`<p class="lead" style="margin:0 0 6px">مرتّبون بقرب الذكرى بالتاريخ الهجري</p><div class="stag">${L.map(o=>{const d=o.days;const y=yearsSince(o.date);
+    const moon=d==null?`<div class="moon none"><small>${o.year?"سنة":"—"}</small>${o.year?`<b style="font-size:14px">${esc(o.year)}</b>`:""}</div>`:d===0?`<div class="moon today"><b>اليوم</b></div>`:`<div class="moon"><b>${num(d)}</b><small>${d<=10&&d>2?"أيام":"يومًا"}</small></div>`;
+    return `<div class="card dz" data-k="${o.k}" data-id="${o.id}" role="button" tabindex="0">${moon}<div class="info"><div class="nm">${esc(o.name)}</div>
+      <div class="meta">${o.rel?`<span class="rel">${esc(o.rel)}</span>`:""}${o.date?hijri(o.date):o.year?"توفي سنة "+esc(o.year):"لم يُحدَّد التاريخ"}${y&&y>0?` — مضى ${num(y)} ${y<=10&&y>2?"سنوات":"سنة"}`:""}${o.remind?"":" — بلا تذكير"}</div></div>
+      <button class="iconbtn" data-dzs="${o.k}:${o.id}" aria-label="شارك الذكرى"><svg><use href="#i-share"/></svg></button></div>`}).join("")}</div>`}
+$("#dzBody").addEventListener("click",e=>{const sh=e.target.closest("[data-dzs]");if(sh){e.stopPropagation();const [k,id]=sh.dataset.dzs.split(":");const o=dzAll().find(x=>x.k===k&&x.id===id);if(o)dzShare(o);return}
+  const c=e.target.closest(".dz");if(!c)return;if(c.dataset.k==="g")openView(c.dataset.id);else openPerson(S.people.find(x=>x.id===c.dataset.id))});
+function dzShare(o){const d=o.days;const when=d===0?"تحلّ اليوم":d!=null?`تحلّ بعد ${num(d)} ${d<=10&&d>2?"أيام":"يومًا"}`:"نستذكر";
+  const t=`${when} ذكرى وفاة ${o.rel?o.rel+" ":""}المرحوم${/ة$|الوالدة|الجدة|الأخت|الابنة|الزوجة|العمة|الخالة/.test(o.rel+o.name)?"ة":""} ${o.name}${o.date?" ("+hijri(o.date)+")":""}.\nنسألكم قراءة سورة الفاتحة لروحه، والدعاء له بالرحمة والمغفرة.`;
+  if(NAT){NAT.share("ذكرى الوفاة",t)}else if(navigator.share){navigator.share({title:"ذكرى الوفاة",text:t}).catch(()=>{})}else copy(t)}
+let PS=null;
+function openPerson(x){PS=x?JSON.parse(JSON.stringify(x)):{id:uid(),name:"",rel:"",date:"",year:"",note:"",remind:true};
+  $("#psTitle").textContent=x?"تعديل":"إضافة إلى ذكرى الوفاة";["Name","Rel","Date","Year","Note"].forEach(k=>$("#ps"+k).value=PS[k.toLowerCase()]||"");
+  $("#psRemSw").classList.toggle("on",PS.remind!==false);psHijri();$("#psDel").style.display=x?"":"none";openOv("ov-person")}
+function psHijri(){const v=$("#psDate").value;$("#psHijri").textContent=v?"يوافق "+hijri(v):""}
+$("#psDate").addEventListener("input",psHijri);
+$("#psRem").addEventListener("click",()=>{PS.remind=!(PS.remind!==false);$("#psRemSw").classList.toggle("on",PS.remind)});
+$("#psSave").addEventListener("click",()=>{["Name","Rel","Date","Year","Note"].forEach(k=>PS[k.toLowerCase()]=$("#ps"+k).value.trim());if(!PS.name){toast("اكتب الاسم");$("#psName").focus();return}
+  const i=S.people.findIndex(x=>x.id===PS.id);if(i>=0)S.people[i]=PS;else S.people.push(PS);persist();vib([20,60,20]);closeTop();renderDz();renderHome();toast("حُفظ")});
+$("#psDel").addEventListener("click",()=>{S.people=S.people.filter(x=>x.id!==PS.id);persist();closeTop();renderDz();renderHome();toast("حُذف من القائمة")});
+$("#dzAdd").addEventListener("click",()=>openPerson(null));
+$("#openDz").addEventListener("click",()=>{renderDz();openOv("ov-dz")});
+
 /* ================= 3D cemetery model ================= */
 const M3={r:null,scene:null,cam:null,ground:null,pins:[],yaw:-0.5,pitch:0.95,dist:900,tgt:null,auto:true,raf:0,bounds:null,mode:"3d",ptrs:new Map(),last:null,moved:0,built:false,cemId:null,sel:null,ray:null};
 function m3LL2XZ(lat,lng){const c=M3.c;return {x:(lng-c.lng)*111320*Math.cos(rad(c.lat)),z:-(lat-c.lat)*111320}}

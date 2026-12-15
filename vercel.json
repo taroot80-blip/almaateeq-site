@@ -2,6 +2,11 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "redirects": [
     {
+      "source": "/eenas",
+      "destination": "/apps/eenas/",
+      "permanent": false
+    },
+    {
       "source": "/privacy/mawarith",
       "destination": "/apps/mawarith/privacy.html",
       "permanent": false

@@ -1529,10 +1529,10 @@ function b64d(s){s=s.replace(/-/g,"+").replace(/_/g,"/");return JSON.parse(decod
 function shareGraves(gs){shareItems(gs,[])}
 function shareItems(gs,ps){const data=gs.map(g=>({n:g.name,d:g.date||"",o:g.note||"",a:+g.lat.toFixed(7),b:+g.lng.toFixed(7),c:(S.cems.find(c=>c.id===g.cem)||curCem()).name}))
    .concat(ps.map(x=>({p:1,k:x.cat,n:x.name,w:x.where,f:x.from,t:x.to,tm:x.time,ad:x.addr,ph:x.phone,o:x.note,a:x.lat,b:x.lng})));
-  const url=location.href.split("#")[0]+"#add="+b64e(data);
+  const base=/^https?:/.test(location.href)&&!/claude|usercontent/.test(location.host)?location.href.split("#")[0]:"https://www.almaateeq.com/apps/eenas/";const url=base+"#add="+b64e(data);
   const x0=ps[0];const text=ps.length&&!gs.length?(x0.cat==="fat"?`مجلس فاتحة ${x0.name}${x0.where?" في "+x0.where:""}${x0.time?" — "+x0.time:""}${x0.addr?"\nالعنوان: "+x0.addr:""}\nافتح الرابط ليضاف إلى «إيناس» ويرشدك إليه:`:`${x0.name}${x0.addr?" — "+x0.addr:""}${x0.phone?"\nهاتف: "+x0.phone:""}\nافتح الرابط ليضاف إلى «إيناس»:`)
    :gs.length===1&&!ps.length?`قبر المرحوم ${gs[0].name} — افتح الرابط ليضاف إلى «إيناس» ويرشدك إليه:`:`قبور أحبّتنا (${num(gs.length)}) — افتح الرابط لتضاف إلى «إيناس»:`;
-  if(navigator.share){navigator.share({title:"إيناس",text,url}).catch(()=>{})}else{copy(text+"\n"+url)}}
+  if(NAT){NAT.share("إيناس",text+"\n"+url)}else if(navigator.share){navigator.share({title:"إيناس",text,url}).catch(()=>{})}else{copy(text+"\n"+url)}}
 function copy(t){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast("نُسخ الرابط، أرسله لأهلك")).catch(()=>{sheet(`<h3>انسخ الرابط</h3><div class="field"><textarea readonly dir="ltr">${esc(t)}</textarea></div>`)})}
 function checkIncoming(){const m=location.hash.match(/#add=([\w-]+)/);if(!m)return;let data;try{data=b64d(m[1])}catch(e){toast("الرابط غير صالح");return}
   history.replaceState(null,"",location.href.split("#")[0]);if(!Array.isArray(data)||!data.length)return;
@@ -1575,7 +1575,7 @@ async function startGuide(t){if(!t)return;G.t=t;G.arrived=false;G.lastSpeak=0;G.
   speak("بدأ الإرشاد إلى "+(t.place?t.name:t.car?"سيارتك":t.name));
 }
 function stopGuide(){window.removeEventListener("deviceorientationabsolute",onOrient);window.removeEventListener("deviceorientation",onOrient);posListeners.delete(G.fn);
-  try{G.wl&&G.wl.release()}catch(e){}try{speechSynthesis.cancel()}catch(e){}}
+  try{G.wl&&G.wl.release()}catch(e){}try{NAT?NAT.stop():speechSynthesis.cancel()}catch(e){}}
 function dirWord(a){a=((a+540)%360)-180;const ab=Math.abs(a);if(ab<20)return ["أمامك مباشرة","تقدّم"];if(ab>150)return ["القبر خلفك","استدر إلى الخلف"];
   const side=a>0?"يمينك":"يسارك";if(ab<60)return ["إلى "+side+" قليلًا","مِل إلى "+side+" قليلًا"];return ["إلى "+side,"انعطف إلى "+side]}
 function updGuide(){const p=S.pos,t=G.t;if(!p||!t)return;const d=dist(p,t),b=bearing(p,t);
@@ -1593,7 +1593,8 @@ function updGuide(){const p=S.pos,t=G.t;if(!p||!t)return;const d=dist(p,t),b=bea
   const now=Date.now();if(aligned&&now-G.lastVib>2200){vib(35);G.lastVib=now}
   if(now-G.lastSpeak>14000){G.lastSpeak=now;const m=Math.round(d);speak(say+"، "+(m<1000?m+" متر":(m/1000).toFixed(1)+" كيلومتر"))}}
 function setRot(r){let d=((r-G.rot+540)%360)-180;G.rot+=d;$("#gArrow").style.transform=`rotate(${G.rot}deg)`}
-function speak(t){if(!S.settings.voice||!("speechSynthesis"in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="ar-SA";u.rate=.95;
+const NAT=window.EenasNative||null;
+function speak(t){if(!S.settings.voice)return;if(NAT){try{NAT.speak(t)}catch(e){}return}if(!("speechSynthesis"in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="ar-SA";u.rate=.95;
   const v=speechSynthesis.getVoices().find(v=>/^ar/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
 function setVoiceIcon(){$("#gVoice").innerHTML=`<svg><use href="#i-${S.settings.voice?"sound":"mute"}"/></svg>`}
 $("#gVoice").addEventListener("click",()=>{S.settings.voice=!S.settings.voice;persist();setVoiceIcon();toast(S.settings.voice?"الإرشاد الصوتي يعمل":"أُطفئ الصوت");if(!S.settings.voice)try{speechSynthesis.cancel()}catch(e){}});
@@ -1756,7 +1757,8 @@ function cemsSheet(){sheet(`<h3>المقابر</h3><p>اختر المقبرة ا
 function updCemChip(){$("#cemName").textContent=curCem().name}
 function backupSheet(){sheet(`<h3>نسخة احتياطية</h3><p>احفظ قبورك وصورها في ملف، واسترجعها في أي هاتف.</p><div class="stack">
   <button class="btn big" id="bExp"><svg><use href="#i-down"/></svg>صدّر ملف النسخة</button><button class="btn ghost" id="bImp">استورد ملف نسخة</button><input type="file" id="bFile" accept=".json,application/json" hidden></div>`);
-  $("#bExp").onclick=()=>{const blob=new Blob([JSON.stringify({app:"eenas",v:1,graves:S.graves,places:S.places,cems:S.cems,car:S.car})],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);
+  $("#bExp").onclick=()=>{const js=JSON.stringify({app:"eenas",v:1,graves:S.graves,places:S.places,cems:S.cems,car:S.car});const fn="eenas-backup-"+todayStr()+".json";
+    if(NAT){NAT.saveFile(fn,js);return}const blob=new Blob([js],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);
     a.download="eenas-backup-"+new Date().toISOString().slice(0,10)+".json";a.click();toast("صُدّرت النسخة")};
   $("#bImp").onclick=()=>$("#bFile").click();
   $("#bFile").onchange=async e=>{try{const d=JSON.parse(await e.target.files[0].text());if(d.app!=="eenas")throw 0;let n=0;(d.graves||[]).forEach(g=>{if(!S.graves.some(x=>x.id===g.id)){S.graves.push(g);n++}});
@@ -1764,11 +1766,20 @@ function backupSheet(){sheet(`<h3>نسخة احتياطية</h3><p>احفظ قب
 
 function setTheme(v){S.settings.theme=v;document.documentElement.dataset.t=v;try{localStorage.setItem("eenas-t",v)}catch(e){}
   const m=document.querySelector('meta[name=theme-color]');if(m)m.content={"1":"#191209","2":"#173a2b","3":"#0b0805"}[v];persist()}
+/* ================= trial expiry (only in the one-day share file) ================= */
+const EXPIRES=0;
+function checkExpiry(){if(!EXPIRES)return false;const left=EXPIRES-Date.now();
+  if(left<=0){document.body.innerHTML=`<div style="position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:28px;background:#191209;color:#F4EAD6;font-family:Tajawal,sans-serif">
+    <svg width="90" height="112" viewBox="0 0 80 100" style="opacity:.5"><use href="#i-lantern"/></svg>
+    <h2 style="font-family:Amiri,serif;font-size:30px;margin:12px 0 6px">انتهت مدة النسخة التجريبية</h2>
+    <p style="line-height:1.8;color:#CBB99C;max-width:340px">كانت هذه النسخة للتجربة وتبادل الأفكار مدة يوم واحد. شكرًا لمشاركتك.</p></div>`;return true}
+  setTimeout(()=>{const h=Math.max(1,Math.round(left/36e5));toast("نسخة تجريبية — تنتهي بعد "+num(h)+" "+(h<=10&&h>2?"ساعات":"ساعة"))},2200);
+  setTimeout(()=>location.reload(),Math.min(left+500,2147483000));return false}
 /* ================= boot ================= */
 function motes(){const sc=$("#scene");if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;for(let i=0;i<14;i++){const m=document.createElement("i");m.className="mote";
   m.style.left=Math.random()*100+"%";m.style.top=(60+Math.random()*45)+"%";m.style.setProperty("--dx",(Math.random()*80-40)+"px");m.style.animationDelay=(-Math.random()*14)+"s";m.style.animationDuration=(10+Math.random()*10)+"s";sc.appendChild(m)}}
 posListeners.add(p=>{if(!p)return;$$("[data-d]").forEach(e=>{const g=S.graves.find(x=>x.id===e.dataset.d);if(g){const dm=dist(p,g);e.textContent=dm<1000?num(Math.round(dm))+" م":num(+(dm/1000).toFixed(1))+" كم"}})});
-(async()=>{await load();document.documentElement.dataset.t=S.settings.theme||"1";motes();updCemChip();renderHome();setTimeout(()=>$("#splash").classList.add("out"),1500);checkIncoming();
+(async()=>{if(checkExpiry())return;await load();document.documentElement.dataset.t=S.settings.theme||"1";motes();updCemChip();renderHome();setTimeout(()=>$("#splash").classList.add("out"),1500);checkIncoming();
   try{if(navigator.permissions){const p=await navigator.permissions.query({name:"geolocation"});if(p.state==="granted")startGPS();0}}catch(e){}
   if("speechSynthesis"in window)speechSynthesis.getVoices();})();
 window.addEventListener("hashchange",checkIncoming);

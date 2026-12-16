@@ -972,6 +972,26 @@ nav.tabs button:active{transform:scale(.95)}
 @keyframes flicker{0%,100%{transform:scale(1,1)}30%{transform:scale(.94,1.06)}60%{transform:scale(1.04,.95)}}
 
 
+/* ===== public directory / account ===== */
+.pub{padding:14px}
+.pub .nm{font-family:var(--head);font-size:21px;font-weight:700;color:var(--gold);text-align:center;line-height:1.4}
+.pub .meta{text-align:center;color:var(--muted);font-size:13.5px;line-height:1.7;margin:2px 0 8px}
+.pub .ph{width:100%;max-height:180px;object-fit:cover;border-radius:12px;margin:6px 0;border:1px solid var(--line)}
+.pub .bio{font-size:14.5px;line-height:1.8;text-align:justify;text-align-last:right;margin:0 0 8px}
+.chipst{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700}
+.chipst.pending{background:#8A5A12;color:#fff}.chipst.approved{background:#22C55E;color:#052e12}.chipst.rejected{background:#9B2F22;color:#fff}
+.thread{display:flex;flex-direction:column;gap:8px;max-height:46vh;overflow:auto;padding:6px 2px}
+.bub{max-width:82%;padding:9px 12px;border-radius:14px;line-height:1.7;font-size:15px;white-space:pre-wrap}
+.bub.me{align-self:flex-start;background:var(--gold);color:var(--ink);border-bottom-left-radius:4px}
+.bub.adm{align-self:flex-end;background:var(--card2);border:1px solid var(--line);border-bottom-right-radius:4px}
+.bub small{display:block;font-size:11px;opacity:.7;margin-top:2px}
+.badge-n{display:inline-block;min-width:20px;padding:0 6px;border-radius:999px;background:#EF4444;color:#fff;font-size:12px;font-weight:700;text-align:center;margin-inline-start:6px}
+.chk{display:flex;gap:10px;align-items:flex-start;line-height:1.7;margin:10px 0;font-size:15px}
+.chk input{width:22px;height:22px;flex-shrink:0;margin-top:3px;accent-color:#F2B632}
+.fieldsel{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 12px}
+.fieldsel label{display:flex;align-items:center;gap:8px;padding:10px;border:1px solid var(--line);border-radius:12px;font-size:14.5px}
+.fieldsel input{width:20px;height:20px;accent-color:#F2B632}
+
 /* ===== dictation boxes ===== */
 .dict{position:relative}
 .dict{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:rgba(10,7,4,.8)}
@@ -1245,6 +1265,7 @@ nav.tabs button:active{transform:scale(.95)}
         </div>
       </div>
       <div class="card home3d" id="openDz" role="button" tabindex="0"><div class="cube" style="animation:none;background:radial-gradient(circle,#ffe29a,#F2B632 55%,#8a6a2e);font-size:24px">🌙</div><div><h3 style="margin:0;text-align:right">ذكرى الوفاة</h3><div class="lead" style="text-align:right;margin:2px 0 0;font-size:14px" id="dzLead">أحبّتك الراحلون مرتّبين بقرب ذكراهم الهجرية</div></div></div>
+      <div class="card home3d" id="openPub" role="button" tabindex="0"><div class="cube" style="animation:none;font-size:24px;background:radial-gradient(circle,#bdf0e8,#14B8A6 60%,#0b6f64)">📖</div><div><h3 style="margin:0;text-align:right">الدليل العام</h3><div class="lead" style="text-align:right;margin:2px 0 0;font-size:14px">قبور وأماكن نشرها أهلها بعد مراجعة الإدارة</div></div></div>
       <div class="card home3d" id="open3d" role="button" tabindex="0"><div class="cube">3D</div><div><h3 style="margin:0;text-align:right">مجسّم المقبرة</h3><div class="lead" style="text-align:right;margin:2px 0 0;font-size:14px">صورة المقبرة من العلو، تديرها بيدك وتضع الدبابيس على القبور</div></div></div>
       <div class="search"><svg><use href="#i-search"/></svg><input id="q" type="search" placeholder="ابحث باسم المرحوم" aria-label="ابحث باسم المرحوم"></div>
       <div class="sec-title"><h2>قبور أحبّتي</h2><span id="count"></span></div>
@@ -1396,6 +1417,21 @@ nav.tabs button:active{transform:scale(.95)}
       <button class="btn sm" id="gZi" style="display:none"><svg><use href="#i-book"/></svg>الزيارة</button>
     </div>
   </div>
+</div>
+
+<!-- public directory -->
+<div class="ov" id="ov-pub">
+  <div class="ovh"><button class="iconbtn" data-close aria-label="رجوع"><svg><use href="#i-back"/></svg></button><h2>الدليل العام</h2>
+    <button class="iconbtn" id="pubAcct" aria-label="حسابي ورسائلي"><svg><use href="#i-family"/></svg></button></div>
+  <div class="ovb"><div class="search" style="margin-top:0"><svg><use href="#i-search"/></svg><input id="pubQ" type="search" placeholder="ابحث باسم المتوفى أو المكان"></div><div id="pubList"></div></div>
+</div>
+<div class="ov" id="ov-acct">
+  <div class="ovh"><button class="iconbtn" data-close aria-label="رجوع"><svg><use href="#i-back"/></svg></button><h2>حسابي ورسائلي</h2><span style="width:48px"></span></div>
+  <div class="ovb" id="acctBody"></div>
+</div>
+<div class="ov" id="ov-submit">
+  <div class="ovh"><button class="iconbtn" data-close aria-label="رجوع"><svg><use href="#i-back"/></svg></button><h2>اطلب النشر في الدليل العام</h2><span style="width:48px"></span></div>
+  <div class="ovb" id="subBody"></div>
 </div>
 
 <!-- death anniversaries -->
@@ -1649,11 +1685,12 @@ function renderView(){const g=S.graves.find(x=>x.id===VID);if(!g)return;const k=
      <dt>دقة الموقع</dt><dd>${g.acc?"±"+num(Math.max(1,Math.round(g.acc)))+" م":"من رابط أو خريطة"}</dd>
    </dl></div>
    <div class="row"><button class="btn ghost sm" id="vZi"><svg><use href="#i-book"/></svg>الزيارة</button><button class="btn ghost sm" id="vMaps"><svg><use href="#i-map"/></svg>خرائط جوجل</button></div>
+   <div class="row" style="margin-top:10px"><button class="btn alt sm" id="vPub"><svg><use href="#i-book"/></svg>اطلب النشر في الدليل العام</button></div>
    <div class="row" style="margin-top:10px"><button class="btn ghost sm" id="vEdit"><svg><use href="#i-edit"/></svg>عدّل</button><button class="btn ghost sm" id="vDel" style="color:#fca5a5"><svg><use href="#i-trash"/></svg>احذف</button></div>
   </div>`;
   $("#vGo").onclick=()=>startGuide(g);$("#vZi").onclick=()=>{closeTop();tab("zi")};
   $("#vMaps").onclick=()=>window.open(`https://www.google.com/maps/search/?api=1&query=${g.lat},${g.lng}`,"_blank");
-  $("#vEdit").onclick=()=>openForm(g);
+  $("#vEdit").onclick=()=>openForm(g);$("#vPub").onclick=()=>openSubmit("grave",g);
   $("#vDel").onclick=()=>{sheet(`<h3>حذف «${esc(g.name)}»؟</h3><p>يُحذف القبر وصوره من هذا الهاتف، ولا يمكن استرجاعه إلا من نسخة احتياطية.</p><div class="stack"><button class="btn danger big" id="dOk">احذف نهائيًا</button><button class="btn ghost" id="dNo">تراجع</button></div>`);
     $("#dNo").onclick=closeSheet;$("#dOk").onclick=()=>{S.graves=S.graves.filter(x=>x.id!==g.id);persist();closeSheet();setTimeout(()=>{closeTop();renderHome();toast("حُذف")},60)}};
   $$("#vBody .gallery img").forEach(im=>im.onclick=()=>openLB(im.src));
@@ -1805,11 +1842,12 @@ function placeCard(x){const td=todayStr();const live=x.cat==="fat"&&x.from&&x.fr
     ${x.addr?`<span>${esc(x.addr)}</span>`:""}${x.phone?`<span dir="ltr"><a href="tel:${esc(x.phone)}">${esc(x.phone)}</a></span>`:""}${dm!=null?`<span class="dist">${dm<1000?num(Math.round(dm))+" م":num(+(dm/1000).toFixed(1))+" كم"}</span>`:""}</div>
    ${x.note?`<p class="note" style="margin:0 0 10px;color:var(--muted)">${esc(x.note)}</p>`:""}
    <div class="row">${x.lat!=null?`<a class="btn sm" href="https://www.google.com/maps/dir/?api=1&destination=${x.lat},${x.lng}" target="_blank" rel="noopener" style="text-decoration:none">الطريق</a>
-     <button class="btn ghost sm" data-pg="${x.id}">السهم</button>`:""}<button class="iconbtn" data-ps="${x.id}" aria-label="شارك"><svg><use href="#i-share"/></svg></button><button class="iconbtn" data-pe="${x.id}" aria-label="عدّل"><svg><use href="#i-edit"/></svg></button></div></div>`}
+     <button class="btn ghost sm" data-pg="${x.id}">السهم</button>`:""}<button class="iconbtn" data-pp="${x.id}" aria-label="اطلب النشر"><svg><use href="#i-book"/></svg></button><button class="iconbtn" data-ps="${x.id}" aria-label="شارك"><svg><use href="#i-share"/></svg></button><button class="iconbtn" data-pe="${x.id}" aria-label="عدّل"><svg><use href="#i-edit"/></svg></button></div></div>`}
 $("#ptabs").addEventListener("click",e=>{const b=e.target.closest("[data-k]");if(b){PK=b.dataset.k;renderPl()}});
 $("#pbody").addEventListener("click",e=>{const f=id=>S.places.find(x=>x.id===id);let b;
   if(b=e.target.closest("[data-pg]")){const x=f(b.dataset.pg);startGuide({id:x.id,name:(x.cat==="fat"?"فاتحة ":"")+x.name,lat:x.lat,lng:x.lng,car:true,place:true})}
   else if(b=e.target.closest("[data-ps]"))shareItems([],[f(b.dataset.ps)]);
+  else if(b=e.target.closest("[data-pp]"))openSubmit("place",f(b.dataset.pp));
   else if(b=e.target.closest("[data-pe]"))openPlace(f(b.dataset.pe))});
 function openPlace(x,init){P=x?JSON.parse(JSON.stringify(x)):Object.assign({id:uid(),cat:"hus",name:"",where:"",from:"",to:"",time:"",addr:"",phone:"",note:"",lat:null,lng:null},init||{});
   $("#pTitle").textContent=x?"تعديل المكان":"مكان جديد";["Name","Where","From","To","Time","Addr","Phone","Note"].forEach(k=>$("#p"+k).value=P[k.toLowerCase()]||"");
@@ -1879,6 +1917,9 @@ function renderMore(){const c=curCem();
    <button class="li" id="mVoice"><svg><use href="#i-sound"/></svg><span>الإرشاد الصوتي</span><i class="switch ${S.settings.voice?"on":""}"></i></button>
    <button class="li" id="mVib"><svg><use href="#i-target"/></svg><span>الاهتزاز</span><i class="switch ${S.settings.vib?"on":""}"></i></button>
    <button class="li" id="mNot"><svg><use href="#i-bell"/></svg><span>تذكير بليلة الجمعة والذكرى</span><i class="switch ${S.settings.notify?"on":""}"></i></button>
+   <button class="li" id="mPub"><svg><use href="#i-book"/></svg><span>الدليل العام</span></button>
+   <button class="li" id="mAcct"><svg><use href="#i-family"/></svg><span>حسابي ورسائلي</span><em id="mAcctN"></em></button>
+   <button class="li" id="mContact"><svg><use href="#i-share"/></svg><span>تواصل معنا</span><em>taroot80@gmail.com</em></button>
    <a class="li" href="https://www.almaateeq.com/apps/eenas/privacy.html" target="_blank" rel="noopener"><svg><use href="#i-info"/></svg><span>سياسة الخصوصية</span></a>
    <a class="li" href="https://www.almaateeq.com/apps/eenas/terms.html" target="_blank" rel="noopener"><svg><use href="#i-book"/></svg><span>شروط الاستخدام</span></a>
    <button class="li" id="mBak"><svg><use href="#i-save"/></svg><span>نسخة احتياطية</span><em>تصدير واستيراد</em></button>`;
@@ -1889,7 +1930,8 @@ function renderMore(){const c=curCem();
   $("#mVib").onclick=()=>{S.settings.vib=!S.settings.vib;persist();renderMore();vib(30)};
   $("#mNot").onclick=async()=>{if(!S.settings.notify&&"Notification"in window){try{const p=await Notification.requestPermission();if(p!=="granted"){toast("لم يُسمح بالتنبيهات");return}}catch(e){}}
     S.settings.notify=!S.settings.notify;persist();renderMore();toast(S.settings.notify?"سيذكّرك إيناس":"أُطفئ التذكير")};
-  $("#mBak").onclick=backupSheet;
+  $("#mBak").onclick=backupSheet;$("#mPub").onclick=openPub;$("#mAcct").onclick=openAcct;$("#mContact").onclick=()=>contactSheet();
+  sbUnread().then(n=>{const e=$("#mAcctN");if(e)e.innerHTML=n?`<span class="badge-n">${num(n)}</span>`:""});
 }
 function cemsSheet(){sheet(`<h3>المقابر</h3><p>اختر المقبرة التي تزورها، أو أضف مقبرة جديدة.</p><div class="stack">
    ${S.cems.map(c=>`<button class="btn ${c.id===S.cem?"":"ghost"}" data-cem="${c.id}">${esc(c.name)}${c.set?"":" — حدّد مركزها"}</button>`).join("")}
@@ -1910,6 +1952,123 @@ function backupSheet(){sheet(`<h3>نسخة احتياطية</h3><p>احفظ قب
 
 function setTheme(v){S.settings.theme=v;document.documentElement.dataset.t=v;try{localStorage.setItem("eenas-t",v)}catch(e){}
   const m=document.querySelector('meta[name=theme-color]');if(m)m.content={"1":"#191209","2":"#173a2b","3":"#0b0805"}[v];persist()}
+/* ================= الدليل العام والحساب والمراسلة (Supabase) ================= */
+const SB={url:"",key:""}; // يُملآن بعد إنشاء مشروع Supabase
+const ADMIN_MAIL="taroot80@gmail.com";
+const SBS={sess:null};
+const sbOn=()=>!!(SB.url&&SB.key);
+async function sbLoad(){SBS.sess=await DB.get("kv","sb")||null}
+function sbSave(){return DB.set("kv","sb",SBS.sess)}
+async function sbAuth(path,body){const r=await fetch(SB.url+"/auth/v1/"+path,{method:"POST",headers:{apikey:SB.key,"Content-Type":"application/json"},body:JSON.stringify(body)});
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.msg||j.error_description||j.message||"تعذّر الاتصال");return j}
+async function sbToken(){const s=SBS.sess;if(!s)return null;if(s.expires_at&&Date.now()/1000>s.expires_at-60){try{const j=await sbAuth("token?grant_type=refresh_token",{refresh_token:s.refresh_token});SBS.sess=j;await sbSave()}catch(e){SBS.sess=null;await sbSave();return null}}return SBS.sess.access_token}
+async function sb(path,opt={}){if(!sbOn())throw new Error("off");const t=await sbToken();const h={apikey:SB.key,Authorization:"Bearer "+(t||SB.key),"Content-Type":"application/json"};
+  if(opt.prefer)h.Prefer=opt.prefer;const r=await fetch(SB.url+"/rest/v1/"+path,{method:opt.method||"GET",headers:h,body:opt.body?JSON.stringify(opt.body):undefined});
+  if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error(j.message||("خطأ "+r.status))}return r.status===204?null:r.json().catch(()=>null)}
+const me=()=>SBS.sess&&SBS.sess.user;
+async function sbUnread(){if(!sbOn()||!me())return 0;try{const r=await sb(`messages?select=id&from_admin=eq.true&read_by_user=eq.false`);return r.length}catch(e){return 0}}
+const offMsg=`<div class="card empty"><svg><use href="#i-book"/></svg>الدليل العام قيد التفعيل، وسيعمل قريبًا بإذن الله.</div>`;
+
+/* --- الدليل العام --- */
+let PUB=[],myBlocks=[];
+async function openPub(){openOv("ov-pub");$("#pubList").innerHTML='<p class="lead">نحمّل الدليل…</p>';if(!sbOn()){$("#pubList").innerHTML=offMsg;return}
+  try{PUB=await sb("submissions?status=eq.approved&select=id,user_id,kind,name,data,lat,lng,created_at&order=created_at.desc&limit=500");
+    if(me()){try{myBlocks=(await sb("user_blocks?select=blocked")).map(x=>x.blocked)}catch(e){myBlocks=[]}}renderPub()}
+  catch(e){$("#pubList").innerHTML=`<div class="card empty">${navigator.onLine===false?"الدليل العام يحتاج اتصالًا بالإنترنت.":"تعذّر تحميل الدليل: "+esc(e.message)}</div>`}}
+function renderPub(){const q=norm($("#pubQ").value);const L=PUB.filter(x=>!myBlocks.includes(x.user_id)&&(!q||norm(x.name+" "+(x.data.cem||"")+" "+(x.data.addr||"")).includes(q)));
+  $("#pubList").innerHTML=L.length?L.map(x=>{const d=x.data||{};return `<div class="card pub">${d.photo?`<img class="ph" src="${esc(d.photo)}" alt="">`:""}<div class="nm">${x.kind==="place"&&d.cat==="fat"?"فاتحة ":""}${esc(x.name)}</div>
+    <div class="meta">${d.rel?esc(d.rel)+" — ":""}${d.date?hijri(d.date):d.year?"سنة "+esc(d.year):""}${d.cem?" — "+esc(d.cem):""}${d.addr?" — "+esc(d.addr):""}${d.where?" — "+esc(d.where):""}</div>
+    ${d.bio?`<p class="bio"><b>نبذة: </b>${esc(d.bio)}</p>`:""}${d.will?`<p class="bio"><b>من وصاياه: </b>${esc(d.will)}</p>`:""}
+    <div class="row">${x.lat!=null?`<button class="btn sm" data-pg="${x.id}">أرشدني</button>`:""}<button class="btn ghost sm" data-padd="${x.id}">أضف إلى قائمتي</button><button class="iconbtn" data-pmore="${x.id}" aria-label="خيارات">⋯</button></div></div>`}).join(""):`<div class="card empty">${q?"لا نتائج":"لا يوجد منشور بعد."}</div>`}
+$("#pubQ").addEventListener("input",renderPub);
+$("#pubList").addEventListener("click",e=>{let b;const f=id=>PUB.find(x=>x.id===id);
+  if(b=e.target.closest("[data-pg]")){const x=f(b.dataset.pg);startGuide({id:x.id,name:x.name,lat:x.lat,lng:x.lng,place:x.kind==="place"})}
+  else if(b=e.target.closest("[data-padd]")){const x=f(b.dataset.padd),d=x.data||{};
+    if(x.kind==="grave"){if(S.graves.some(g=>g.pubId===x.id)){toast("موجود في قائمتك");return}S.graves.unshift({id:uid(),pubId:x.id,name:x.name,date:d.date||"",year:d.year||"",rel:"",bio:d.bio||"",will:d.will||"",note:d.note||"",lat:x.lat,lng:x.lng,acc:null,cem:S.cem,photos:d.photo?[d.photo]:[],created:Date.now()})}
+    else{S.places.unshift({id:uid(),cat:d.cat||"hus",name:x.name,where:d.where||"",from:d.from||"",to:d.to||"",time:d.time||"",addr:d.addr||"",phone:d.phone||"",note:"",lat:x.lat,lng:x.lng})}
+    persist();renderHome();toast("أُضيف إلى قائمتك");vib(20)}
+  else if(b=e.target.closest("[data-pmore]")){const x=f(b.dataset.pmore);pubMore(x)}});
+function pubMore(x){sheet(`<h3>${esc(x.name)}</h3><div class="stack">
+  <button class="btn ghost" id="pmRem">أنا من أهل المتوفى: أطلب حذفه أو تعديله</button>
+  <button class="btn ghost" id="pmRep">أبلغ عن محتوى غير لائق أو خاطئ</button>
+  <button class="btn ghost" id="pmBlk">احظر هذا الناشر (لن ترى منشوراته)</button>
+  <button class="btn ghost" id="pmMail">راسل الإدارة بالبريد بخصوصه</button></div>`);
+  const need=fn=>async()=>{closeSheet();if(!me()){toast("سجّل دخولك أولًا");setTimeout(openAcct,250);return}setTimeout(fn,250)};
+  $("#pmRem").onclick=need(()=>reportSheet(x,"removal"));$("#pmRep").onclick=need(()=>reportSheet(x,"report"));
+  $("#pmBlk").onclick=need(async()=>{try{await sb("user_blocks",{method:"POST",body:{blocker:me().id,blocked:x.user_id},prefer:"resolution=ignore-duplicates"});myBlocks.push(x.user_id);renderPub();toast("حُظر الناشر، ولن تظهر لك منشوراته")}catch(e){toast(e.message)}});
+  $("#pmMail").onclick=()=>{closeSheet();setTimeout(()=>contactSheet(x.name),250)}}
+function reportSheet(x,kind){sheet(`<h3>${kind==="removal"?"طلب حذف أو تعديل من أهل المتوفى":"إبلاغ عن محتوى"}</h3><p>${esc(x.name)}</p>
+  <div class="field"><textarea id="rpR" placeholder="${kind==="removal"?"صلتك بالمتوفى، وما تطلبه: حذف أم تعديل وما هو":"ما المشكلة في هذا المنشور؟"}"></textarea></div>
+  <div class="field"><input id="rpC" placeholder="وسيلة للتواصل معك (اختياري)"></div><div class="stack"><button class="btn big" id="rpOk">أرسل إلى الإدارة</button></div>`);
+  $("#rpOk").onclick=async()=>{const r=$("#rpR").value.trim();if(!r){toast("اكتب السبب");return}try{await sb("reports",{method:"POST",body:{submission_id:x.id,reporter_id:me().id,kind,reason:r,contact:$("#rpC").value.trim()}});closeSheet();toast("وصل طلبك إلى الإدارة، وسيُراجع قريبًا")}catch(e){toast(e.message)}}}
+
+/* --- الحساب: الدخول بالبريد، الشروط، طلباتي، الرسائل، حذف الحساب --- */
+async function openAcct(){openOv("ov-acct");renderAcct()}
+async function renderAcct(){const B=$("#acctBody");if(!sbOn()){B.innerHTML=offMsg+contactCard();bindContact();return}
+  if(!me()){B.innerHTML=`<div class="card"><h3>الدخول بالبريد</h3><p class="lead">لا كلمة سر: نرسل إليك رمزًا من ٦ أرقام.</p>
+    <div class="field"><input id="lgE" type="email" dir="ltr" placeholder="name@example.com" autocomplete="email"></div><button class="btn big" id="lgSend">أرسل الرمز</button>
+    <div id="lgStep2" style="display:none;margin-top:14px"><div class="field"><input id="lgC" inputmode="numeric" dir="ltr" maxlength="8" placeholder="الرمز"></div><button class="btn big" id="lgOk">ادخل</button></div></div>`+contactCard();bindContact();
+    $("#lgSend").onclick=async()=>{const em=$("#lgE").value.trim();if(!/^\S+@\S+\.\S+$/.test(em)){toast("اكتب بريدًا صحيحًا");return}try{await sbAuth("otp",{email:em,create_user:true});$("#lgStep2").style.display="";toast("أُرسل الرمز إلى بريدك")}catch(e){toast(e.message)}};
+    $("#lgOk").onclick=async()=>{try{const j=await sbAuth("verify",{type:"email",email:$("#lgE").value.trim(),token:toLatin($("#lgC").value.trim())});SBS.sess=j;await sbSave();renderAcct()}catch(e){toast("الرمز غير صحيح أو انتهت مدته")}};return}
+  let prof=null;try{prof=(await sb("profiles?select=*&id=eq."+me().id))[0]||null}catch(e){}
+  if(!prof||!prof.terms_accepted_at){B.innerHTML=`<div class="card"><h3>شروط الاستخدام</h3><p class="note">قبل أن تنشر أو تراسل، اقرأ <a href="https://www.almaateeq.com/apps/eenas/terms.html" target="_blank" rel="noopener" style="color:var(--gold2)">شروط الاستخدام</a> و<a href="https://www.almaateeq.com/apps/eenas/privacy.html" target="_blank" rel="noopener" style="color:var(--gold2)">سياسة الخصوصية</a>. أهمها: لا يُنشر عن متوفى إلا الخير وما يرضاه أهله، ولا بيانات للأحياء دون إذنهم، ويُمنع المحتوى المسيء منعًا باتًا، وكل منشور يُراجع قبل ظهوره.</p>
+    <div class="field"><input id="tmN" placeholder="اسمك كما تحب أن تراه الإدارة"></div><label class="chk"><input type="checkbox" id="tmOk"><span>قرأت الشروط وأوافق عليها</span></label><button class="btn big" id="tmGo">متابعة</button></div>`;
+    $("#tmGo").onclick=async()=>{if(!$("#tmOk").checked){toast("الموافقة على الشروط شرط للنشر والمراسلة");return}
+      try{const body={id:me().id,email:me().email,display_name:$("#tmN").value.trim()||null,terms_accepted_at:new Date().toISOString()};
+        if(prof)await sb("profiles?id=eq."+me().id,{method:"PATCH",body:{display_name:body.display_name,terms_accepted_at:body.terms_accepted_at}});else await sb("profiles",{method:"POST",body});renderAcct()}catch(e){toast(e.message)}};return}
+  let subs=[],msgs=[];try{subs=await sb("submissions?select=id,kind,name,status,admin_note,created_at&user_id=eq."+me().id+"&order=created_at.desc")}catch(e){}
+  try{msgs=await sb("messages?select=*&order=created_at.asc")}catch(e){}
+  const stT={pending:"قيد المراجعة",approved:"منشور",rejected:"مرفوض"};
+  B.innerHTML=`<p class="lead" dir="ltr">${esc(me().email)}</p>${prof.blocked?`<div class="notice"><span class="ic">⛔</span><div>حسابك موقوف عن النشر والمراسلة. للاستفسار راسلنا بالبريد.</div></div>`:""}
+   <div class="card"><h3>طلباتي</h3>${subs.length?subs.map(x=>`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)"><div><b>${esc(x.name)}</b><div class="meta" style="font-size:12.5px;color:var(--muted)">${new Intl.DateTimeFormat("ar-EG",{dateStyle:"medium"}).format(new Date(x.created_at))}${x.admin_note?" — "+esc(x.admin_note):""}</div></div><span class="chipst ${x.status}">${stT[x.status]}</span></div>`).join(""):'<p class="lead">لم ترسل طلبًا بعد. افتح بطاقة أي قبر واضغط «اطلب النشر في الدليل العام».</p>'}</div>
+   <div class="card"><h3>المراسلة مع الإدارة</h3><div class="thread" id="thr">${msgs.length?msgs.map(m=>`<div class="bub ${m.from_admin?"adm":"me"}">${m.from_admin?"<b>الإدارة: </b>":""}${esc(m.body)}<small>${new Intl.DateTimeFormat("ar-EG",{dateStyle:"short",timeStyle:"short"}).format(new Date(m.created_at))}</small></div>`).join(""):'<p class="lead">اكتب للإدارة أي ملاحظة أو سؤال.</p>'}</div>
+    <div class="dict" style="margin-top:8px"><textarea id="msgT" class="rect" aria-label="رسالتك" style="min-height:70px"></textarea><button type="button" class="mic" data-mic="msgT" aria-label="املأ بالصوت"><svg><use href="#i-mic"/></svg></button></div>
+    <button class="btn big" id="msgSend" style="margin-top:10px">أرسل</button></div>
+   ${contactCard()}
+   <div class="row"><button class="btn ghost sm" id="acOut">تسجيل الخروج</button><button class="btn ghost sm" id="acDel" style="color:#fca5a5">احذف حسابي</button></div>`;
+  bindContact();const th=$("#thr");if(th)th.scrollTop=th.scrollHeight;
+  const unread=msgs.filter(m=>m.from_admin&&!m.read_by_user).map(m=>m.id);if(unread.length)sb("messages?id=in.("+unread.join(",")+")",{method:"PATCH",body:{read_by_user:true}}).catch(()=>{});
+  $("#msgSend").onclick=async()=>{const t=$("#msgT").value.trim();if(!t)return;try{await sb("messages",{method:"POST",body:{user_id:me().id,body:t}});renderAcct();toast("أُرسلت")}catch(e){toast(e.message)}};
+  $("#acOut").onclick=async()=>{SBS.sess=null;await sbSave();renderAcct()};
+  $("#acDel").onclick=()=>{sheet(`<h3>حذف حسابك نهائيًا؟</h3><p>يُحذف حسابك وطلباتك ومنشوراتك ورسائلك من الدليل العام. قبورك المحفوظة في هاتفك تبقى كما هي.</p><div class="stack"><button class="btn danger big" id="adOk">احذف حسابي نهائيًا</button><button class="btn ghost" id="adNo">تراجع</button></div>`);
+    $("#adNo").onclick=closeSheet;$("#adOk").onclick=async()=>{try{await sb("rpc/delete_my_account",{method:"POST",body:{}});SBS.sess=null;await sbSave();closeSheet();renderAcct();toast("حُذف حسابك")}catch(e){toast(e.message)}}}}
+
+/* --- طلب النشر --- */
+let SUBJ=null;
+async function openSubmit(kind,obj){SUBJ={kind,obj};openOv("ov-submit");const B=$("#subBody");
+  if(!sbOn()){B.innerHTML=offMsg;return}
+  if(!me()){B.innerHTML=`<div class="card empty">سجّل دخولك بالبريد أولًا، ثم ارجع إلى هنا.</div><button class="btn big" id="sbGoAcct">سجّل الدخول</button>`;$("#sbGoAcct").onclick=()=>{closeTop();setTimeout(openAcct,200)};return}
+  const g=obj;const isG=kind==="grave";
+  B.innerHTML=`<div class="card"><h3>${esc(g.name)}</h3><p class="lead">لن يظهر شيء للناس قبل أن تراجعه إدارة التطبيق وتوافق عليه.</p>
+   <p style="margin:4px 0 2px;font-weight:700">ما الذي يُنشر؟</p><div class="fieldsel">
+    <label><input type="checkbox" checked disabled>الاسم والموقع</label>
+    ${isG?`<label><input type="checkbox" id="sfD" checked>تاريخ الوفاة</label><label><input type="checkbox" id="sfB" ${g.bio?"checked":""}>النبذة</label><label><input type="checkbox" id="sfW" ${g.will?"checked":""}>من وصاياه</label><label><input type="checkbox" id="sfP" ${g.photos&&g.photos.length?"checked":""}>صورة الشاهد</label><label><input type="checkbox" id="sfN">الملاحظة</label>`:`<label><input type="checkbox" id="sfA" checked>العنوان والوقت</label><label><input type="checkbox" id="sfPh">رقم الهاتف</label>`}</div>
+   <div class="field"><div class="dict"><div class="dhead"><b>ملاحظة إلى إدارة التطبيق</b><span>تصل إلى الإدارة وحدها ولا تُنشر — بالكتابة أو بالميكروفون</span></div><textarea id="sbNote" class="rect" aria-label="ملاحظة إلى الإدارة"></textarea><button type="button" class="mic" data-mic="sbNote" aria-label="املأ بالصوت"><svg><use href="#i-mic"/></svg></button></div></div>
+   <label class="chk"><input type="checkbox" id="sbCons"><span>${isG?"أنا من أهل المتوفى أو مأذون منهم، وما أنشره صحيح ولا يسيء إليه":"المعلومات صحيحة، وأصحاب المكان لا يمانعون نشرها"}</span></label>
+   <button class="btn big" id="sbSend">أرسل الطلب إلى الإدارة</button></div>`;
+  $("#sbSend").onclick=async()=>{if(!$("#sbCons").checked){toast("الإقرار شرط لإرسال الطلب");return}if(g.lat==null){toast("حدّد موقعه أولًا");return}
+    const c=(S.cems.find(x=>x.id===g.cem)||curCem()).name;let data={};
+    if(isG){data={cem:c};if($("#sfD").checked){data.date=g.date||"";data.year=g.year||""}if($("#sfB").checked)data.bio=g.bio||"";if($("#sfW").checked)data.will=g.will||"";if($("#sfN").checked)data.note=g.note||"";
+      if($("#sfP").checked&&g.photos&&g.photos[0]){data.photo=await shrink(g.photos[0],520,.7)}}
+    else{data={cat:g.cat,where:g.where||"",from:g.from||"",to:g.to||""};if($("#sfA").checked){data.addr=g.addr||"";data.time=g.time||""}if($("#sfPh").checked)data.phone=g.phone||""}
+    try{const r=await sb("submissions",{method:"POST",prefer:"return=representation",body:{user_id:me().id,kind,name:g.name,data,lat:g.lat,lng:g.lng,consent:true}});
+      const note=$("#sbNote").value.trim();if(note&&r&&r[0])await sb("messages",{method:"POST",body:{user_id:me().id,submission_id:r[0].id,body:"بخصوص «"+g.name+"»: "+note}});
+      closeTop();toast("وصل طلبك إلى الإدارة، وتتابع حالته في «حسابي ورسائلي»");vib([20,60,20])}
+    catch(e){toast(/row-level/.test(e.message)?"لا يمكنك النشر الآن: وافق على الشروط من «حسابي»، أو أن حسابك موقوف":e.message)}}}
+function shrink(src,max,q){return new Promise(res=>{const im=new Image();im.onload=()=>{const s=Math.min(1,max/Math.max(im.width,im.height));const c=document.createElement("canvas");c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext("2d").drawImage(im,0,0,c.width,c.height);res(c.toDataURL("image/jpeg",q))};im.onerror=()=>res("");im.src=src})}
+
+/* --- تواصل معنا بالبريد --- */
+function contactCard(){return `<div class="card"><h3>تواصل معنا بالبريد</h3><p class="lead" dir="ltr" style="margin-bottom:10px">${ADMIN_MAIL}</p><div class="stack" style="display:flex;flex-direction:column;gap:8px">
+  <button class="btn ghost sm" data-mail="dev">تطوير واقتراح</button><button class="btn ghost sm" data-mail="bug">ملاحظة أو خلل</button><button class="btn ghost sm" data-mail="dec">بخصوص متوفى وبياناته</button></div></div>`}
+function bindContact(){$$("[data-mail]").forEach(b=>b.onclick=()=>mailTo(b.dataset.mail))}
+function contactSheet(name){sheet(`<h3>تواصل معنا</h3><p dir="ltr">${ADMIN_MAIL}</p><div class="stack"><button class="btn ghost" data-mail="dev">تطوير واقتراح</button><button class="btn ghost" data-mail="bug">ملاحظة أو خلل</button><button class="btn ghost" data-mail="dec" data-n="${esc(name||"")}">بخصوص متوفى وبياناته</button></div>`);
+  $$("#sheet [data-mail]").forEach(b=>b.onclick=()=>mailTo(b.dataset.mail,b.dataset.n))}
+function mailTo(t,name){const sub={dev:"إيناس — تطوير واقتراح",bug:"إيناس — ملاحظة أو خلل",dec:"إيناس — بخصوص متوفى"+(name?": "+name:"")}[t];
+  const body=t==="dec"?`اسم المتوفى: ${name||""}\nصلتي به: \nالمطلوب (تصحيح، حذف، إضافة): \n`:t==="bug"?"ما حدث: \nنوع الهاتف: \n":"اقتراحي: \n";
+  const u="mailto:"+ADMIN_MAIL+"?subject="+encodeURIComponent(sub)+"&body="+encodeURIComponent(body);
+  try{location.href=u}catch(e){}setTimeout(()=>toast("إن لم يفتح البريد فراسلنا على: "+ADMIN_MAIL),900)}
+$("#openPub").addEventListener("click",openPub);$("#pubAcct").addEventListener("click",openAcct);
+
 /* ================= dictation (كتابة بالصوت) ================= */
 let recOn=null;
 window.eenasDictation=(id,text)=>{document.querySelectorAll(".mic.rec").forEach(b=>b.classList.remove("rec"));const t=$("#"+id);if(!t||!text)return;t.value=(t.value?t.value.replace(/\s+$/,"")+" ":"")+text;document.querySelectorAll(".mic.rec").forEach(b=>b.classList.remove("rec"));vib(20)};
@@ -2115,7 +2274,7 @@ function checkExpiry(){if(!EXPIRES)return false;const left=EXPIRES-Date.now();
 function motes(){const sc=$("#scene");if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;for(let i=0;i<14;i++){const m=document.createElement("i");m.className="mote";
   m.style.left=Math.random()*100+"%";m.style.top=(60+Math.random()*45)+"%";m.style.setProperty("--dx",(Math.random()*80-40)+"px");m.style.animationDelay=(-Math.random()*14)+"s";m.style.animationDuration=(10+Math.random()*10)+"s";sc.appendChild(m)}}
 posListeners.add(p=>{if(!p)return;$$("[data-d]").forEach(e=>{const g=S.graves.find(x=>x.id===e.dataset.d);if(g){const dm=dist(p,g);e.textContent=dm<1000?num(Math.round(dm))+" م":num(+(dm/1000).toFixed(1))+" كم"}})});
-(async()=>{if(checkExpiry())return;await load();if(!S.settings.tilesCleared){DB.clear("tiles");S.settings.tilesCleared=true;persist()}document.documentElement.dataset.t=S.settings.theme||"1";motes();updCemChip();renderHome();setTimeout(()=>$("#splash").classList.add("out"),1500);checkIncoming();
+(async()=>{if(checkExpiry())return;await load();await sbLoad();if(!S.settings.tilesCleared){DB.clear("tiles");S.settings.tilesCleared=true;persist()}document.documentElement.dataset.t=S.settings.theme||"1";motes();updCemChip();renderHome();setTimeout(()=>$("#splash").classList.add("out"),1500);checkIncoming();
   try{if(navigator.permissions){const p=await navigator.permissions.query({name:"geolocation"});if(p.state==="granted"){S.settings.locOk=true;startGPS()}0}}catch(e){}
   if("speechSynthesis"in window)speechSynthesis.getVoices();})();
 window.addEventListener("hashchange",checkIncoming);

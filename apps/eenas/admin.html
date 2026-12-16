@@ -82,7 +82,7 @@ function loginView(){$("#tabs").style.display="none";$("#out").style.display="no
   $("#main").innerHTML=`<div class="card" style="max-width:440px;margin:30px auto"><p class="nm" style="text-align:center">دخول المشرف</p><p class="meta" style="text-align:center">يدخل بريد الإدارة وحده</p>
   <input id="em" type="email" dir="ltr" placeholder="البريد"><div style="height:10px"></div><button class="btn gold" id="send" style="width:100%">أرسل الرمز</button>
   <div id="s2" style="display:none;margin-top:12px"><input id="cd" dir="ltr" inputmode="numeric" placeholder="الرمز"><div style="height:10px"></div><button class="btn gold" id="go" style="width:100%">ادخل</button></div></div>`;
-  $("#send").onclick=async()=>{try{await auth("otp",{email:$("#em").value.trim(),create_user:false});$("#s2").style.display="";toast("أُرسل الرمز")}catch(e){toast(e.message)}};
+  $("#send").onclick=async()=>{try{await auth("otp",{email:$("#em").value.trim(),create_user:true});$("#s2").style.display="";toast("أُرسل الرمز")}catch(e){toast(e.message)}};
   $("#go").onclick=async()=>{try{sess=await auth("verify",{type:"email",email:$("#em").value.trim(),token:$("#cd").value.trim()});saveS();start()}catch(e){toast("الرمز غير صحيح")}}}
 async function load(){const [subs,reports,users,msgs]=await Promise.all([
   sb("submissions?select=*&order=created_at.desc&limit=2000"),sb("reports?select=*&order=created_at.desc"),sb("admin_users?select=*&order=created_at.desc"),sb("messages?select=*&order=created_at.asc&limit=5000")]);

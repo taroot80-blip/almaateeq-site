@@ -932,6 +932,9 @@ nav.tabs button:active{transform:scale(.95)}
 .tabs2 button.on{background:var(--gold);color:var(--ink);font-weight:700}
 
 /* more */
+.list a.li{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:0 6px;color:var(--text);border-bottom:1px solid rgba(242,182,50,.1);font-size:16px;text-decoration:none}
+.list a.li svg{width:24px;height:24px;color:var(--gold);flex-shrink:0}
+[data-t="1"] .list a.li{color:#2A1F16;border-color:#CDB58C}[data-t="1"] .list a.li svg{color:#4A2F1D}[data-t="2"] .list a.li{color:#1d2622}
 .list button.li{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:0 6px;background:none;color:var(--text);border-bottom:1px solid rgba(242,182,50,.1);font-size:16px;text-align:right}
 .list button.li:last-child{border-bottom:0}
 .list button.li svg{width:24px;height:24px;color:var(--gold);flex-shrink:0}
@@ -1026,6 +1029,7 @@ nav.tabs button:active{transform:scale(.95)}
 .m3status{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);z-index:2;background:rgba(12,8,4,.85);border:1px solid var(--line);color:#f6ead6;padding:12px 18px;border-radius:14px;text-align:center;max-width:86%;line-height:1.7}
 .m3status:empty{display:none}
 .m3hint{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 12px);left:12px;right:12px;z-index:2;text-align:center;font-size:12.5px;color:#e8dcc6;background:rgba(12,8,4,.7);padding:8px 10px;border-radius:12px;transition:opacity .6s}
+.m3attr{position:absolute;top:64px;left:12px;z-index:2;font-size:10px;color:#cbb99c;background:rgba(12,8,4,.6);padding:2px 6px;border-radius:6px}
 .m3card{position:absolute;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 12px);z-index:4;background:#1d140c;border:1px solid var(--gold);border-radius:18px;padding:14px;color:#f6ead6;
   display:none;animation:sheetIn .35s var(--ease-drawer);box-shadow:0 14px 40px rgba(0,0,0,.6);text-align:center}
 .m3card.on{display:block}
@@ -1234,7 +1238,7 @@ nav.tabs button:active{transform:scale(.95)}
       <div class="card hero stag" id="hero">
         <svg class="lantern" viewBox="0 0 80 100"><use href="#i-lantern"/></svg>
         <h2>قف عند الشاهد واحفظه</h2>
-        <p>يحفظ إيناس موقع القبر بدقة، ثم يدلّك عليه في كل زيارة بالسهم والصوت والاهتزاز، حتى بلا إنترنت.</p>
+        <p>يحفظ إيناس موقع القبر بدقة، ثم يدلّك عليه في كل زيارة بالسهم والصوت والاهتزاز؛ والإرشاد يعمل حتى بلا إنترنت.</p>
         <button class="btn big glow" id="btnSaveHere"><svg><use href="#i-plus"/></svg>احفظ قبرًا هنا</button>
         <div class="row" style="margin-top:12px">
           <button class="btn alt sm" id="btnCar"><svg><use href="#i-car"/></svg><span id="carLbl">احفظ موقع سيارتي</span></button>
@@ -1426,6 +1430,7 @@ nav.tabs button:active{transform:scale(.95)}
     <div class="m3status" id="m3st">نجهّز صورة المقبرة…</div>
     <div class="m3hint" id="m3hint">اسحب يمينًا وشمالًا للتدوير، وللأعلى والأسفل للإمالة، وقرّب بإصبعين. المس الأرض لتضع دبوسًا.</div>
     <div class="m3card" id="m3card"></div>
+    <div class="m3attr">صور: Esri, Maxar, Earthstar Geographics — المباني: © مساهمو OpenStreetMap</div>
   </div>
 </div>
 
@@ -1465,6 +1470,7 @@ const DB={db:null,mem:{},
     r.onsuccess=()=>{this.db=r.result;res()};r.onerror=()=>res()}catch(e){res()}})},
   get(store,k){return new Promise(res=>{if(!this.db)return res(this.mem[store+k]);try{const q=this.db.transaction(store).objectStore(store).get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>res()}catch(e){res()}})},
   set(store,k,v){return new Promise(res=>{if(!this.db){this.mem[store+k]=v;return res()}try{const t=this.db.transaction(store,"readwrite");t.objectStore(store).put(v,k);t.oncomplete=()=>res();t.onerror=()=>res()}catch(e){res()}})},
+  clear(store){return new Promise(res=>{if(!this.db)return res();try{const t=this.db.transaction(store,"readwrite");t.objectStore(store).clear();t.oncomplete=()=>res();t.onerror=()=>res()}catch(e){res()}})},
   count(store){return new Promise(res=>{if(!this.db)return res(0);try{const q=this.db.transaction(store).objectStore(store).count();q.onsuccess=()=>res(q.result);q.onerror=()=>res(0)}catch(e){res(0)}})}
 };
 
@@ -1486,7 +1492,15 @@ function dist(a,b){const dLat=rad(b.lat-a.lat),dLng=rad(b.lng-a.lng);const x=Mat
 function bearing(a,b){const y=Math.sin(rad(b.lng-a.lng))*Math.cos(rad(b.lat));const x=Math.cos(rad(a.lat))*Math.sin(rad(b.lat))-Math.sin(rad(a.lat))*Math.cos(rad(b.lat))*Math.cos(rad(b.lng-a.lng));return (deg(Math.atan2(y,x))+360)%360}
 function fmtDist(m){if(m==null)return "—";if(m<1000)return num(Math.round(m))+"<small>م</small>";return num(+(m/1000).toFixed(1))+"<small>كم</small>"}
 let watchId=null;const posListeners=new Set();
+let locAsking=false;
 function startGPS(){
+  if(watchId!==null||!navigator.geolocation)return;
+  if(!S.settings.locOk){if(locAsking)return;locAsking=true;
+    sheet(`<h3>استعمال موقع هاتفك</h3><p>يستعمل «إيناس» موقع هاتفك <b>أثناء استخدامك له فقط</b>، ليحفظ مواقع القبور والأماكن، ويحسب المسافة، ويرشدك بالسهم والصوت. يبقى الموقع محفوظًا في هاتفك، ولا يُرسل إلى أي جهة، ولا يُستعمل في الإعلانات.</p><div class="stack"><button class="btn big" id="locYes">متابعة</button><button class="btn ghost" id="locNo">ليس الآن</button></div>`);
+    $("#locYes").onclick=()=>{S.settings.locOk=true;persist();locAsking=false;closeSheet();setTimeout(startGPSNow,120)};
+    $("#locNo").onclick=()=>{locAsking=false;closeSheet();setTimeout(()=>{if(stack[stack.length-1]==="ov-cap")closeTop()},150);toast("لن يعمل الحفظ والإرشاد دون الموقع، ويمكنك السماح لاحقًا")};return}
+  startGPSNow()}
+function startGPSNow(){
   if(watchId!==null||!navigator.geolocation)return;
   watchId=navigator.geolocation.watchPosition(p=>{S.pos={lat:p.coords.latitude,lng:p.coords.longitude,acc:p.coords.accuracy,heading:p.coords.heading,speed:p.coords.speed,t:Date.now()};posListeners.forEach(f=>f(S.pos))},
     err=>{posListeners.forEach(f=>f(null,err))},{enableHighAccuracy:true,maximumAge:1000,timeout:20000});
@@ -1726,16 +1740,19 @@ $("#gMap").addEventListener("click",()=>{const t=G.t;closeTop();tab("map");setTi
 
 /* ================= map (offline tiles) ================= */
 let map=null,layer=null,markers=null,meMk=null;
-const TILE="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}";
+/* صور Esri World Imagery: تُعرض مباشرة ولا تُجمع ولا تُخزَّن (شروط Esri). ضع مفتاح ArcGIS Location Platform هنا للاستعمال التجاري المرخّص. */
+const ESRI_KEY="";
+const TILE=ESRI_KEY?"https://ibasemaps-api.arcgis.com/arcgis/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}?token="+ESRI_KEY:"https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}";
+const ESRI_ATTR="صور القمر الصناعي: Esri, Maxar, Earthstar Geographics";
 const tileURL=(z,x,y)=>TILE.replace("{z}",z).replace("{y}",y).replace("{x}",x);
 function initMap(){
   if(typeof L==="undefined"){$("#map").innerHTML='<div class="empty" style="padding-top:40%">الخريطة تحتاج اتصالًا في أول تشغيل</div>';return}
   if(map){setTimeout(()=>map.invalidateSize(),60);drawMarkers();return}
   const c=curCem();map=L.map("map",{zoomControl:false,attributionControl:true,maxZoom:20}).setView([c.lat,c.lng],c.set?18:14);
   const Cached=L.GridLayer.extend({createTile(co,done){const img=document.createElement("img");img.alt="";const k=co.z+"/"+co.x+"/"+co.y;
-    DB.get("tiles",k).then(b=>{if(b){img.src=URL.createObjectURL(b)}else{img.crossOrigin="anonymous";img.src=tileURL(co.z,co.x,co.y)}});
+    img.crossOrigin="anonymous";img.src=tileURL(co.z,co.x,co.y);
     img.onload=()=>done(null,img);img.onerror=()=>{img.style.visibility="hidden";done(null,img)};return img}});
-  layer=new Cached({maxNativeZoom:19,maxZoom:20,attribution:"صور: Esri"}).addTo(map);
+  layer=new Cached({maxNativeZoom:19,maxZoom:20,attribution:ESRI_ATTR}).addTo(map);
   markers=L.layerGroup().addTo(map);drawMarkers();
   let lpT=null;map.on("contextmenu",e=>mapLong(e.latlng));
   posListeners.add(p=>{if(!p||!map)return;if(!meMk)meMk=L.marker([p.lat,p.lng],{icon:L.divIcon({className:"",html:'<div class="me"></div>',iconSize:[18,18]})}).addTo(map);else meMk.setLatLng([p.lat,p.lng])});
@@ -1764,13 +1781,6 @@ async function mapSearch(){const q=$("#mq").value.trim();if(!q)return;const box=
 $("#mqBtn").addEventListener("click",mapSearch);$("#mq").addEventListener("keydown",e=>{if(e.key==="Enter")mapSearch()});
 /* offline download of tiles around cemetery */
 function lon2x(l,z){return Math.floor((l+180)/360*2**z)}function lat2y(a,z){const r=rad(a);return Math.floor((1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*2**z)}
-async function downloadOffline(radiusM=700){const c=curCem();const dLat=radiusM/111320,dLng=radiusM/(111320*Math.cos(rad(c.lat)));const jobs=[];
-  for(let z=14;z<=19;z++){const x0=lon2x(c.lng-dLng,z),x1=lon2x(c.lng+dLng,z),y0=lat2y(c.lat+dLat,z),y1=lat2y(c.lat-dLat,z);for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++)jobs.push([z,x,y])}
-  sheet(`<h3>حفظ الخريطة بلا إنترنت</h3><p id="dlT">نحمّل ${num(jobs.length)} قطعة من صور «${esc(c.name)}»…</p><div class="meter"><b id="dlB"></b></div>`);
-  let done=0,fail=0;const N=6;let i=0;
-  async function worker(){while(i<jobs.length){const [z,x,y]=jobs[i++];const k=z+"/"+x+"/"+y;if(!(await DB.get("tiles",k))){try{const r=await fetch(tileURL(z,x,y),{mode:"cors"});if(!r.ok)throw 0;await DB.set("tiles",k,await r.blob())}catch(e){fail++}}
-    done++;const b=$("#dlB");if(b)b.style.width=Math.round(done/jobs.length*100)+"%"}}
-  await Promise.all(Array.from({length:N},worker));const t=$("#dlT");if(t)t.textContent=fail?`حُفظ ${num(done-fail)} من ${num(jobs.length)}. أعد المحاولة مع اتصال أقوى لإكمال الباقي.`:"حُفظت خريطة المقبرة؛ تعمل الآن بلا إنترنت.";vib(40)}
 
 /* ================= places ================= */
 const PC={hus:{t:"الحسينيات",one:"حسينية",q:"حسينية",nm:"اسم الحسينية"},fat:{t:"مجالس الفاتحة",one:"مجلس فاتحة",q:"حسينية",nm:"اسم المرحوم أو المرحومة"},sto:{t:"الشواهد وتسوية القبور",one:"شواهد وتسوية قبور",q:"شواهد قبور رخام",nm:"اسم المحل أو الشركة"}};
@@ -1865,15 +1875,15 @@ $("#zSpeak").addEventListener("click",()=>{const z=ZI.find(x=>x.k===ZK);const t=
 function renderMore(){const c=curCem();
   $("#moreList").innerHTML=`<div style="padding:6px 0 12px;border-bottom:1px solid var(--line)"><div class="tpick">${["1","2","3"].map(v=>`<button data-tv="${v}" class="${S.settings.theme===v?"on":""}" aria-label="الواجهة ${v}">${num(+v)}</button>`).join("")}</div></div>
    <button class="li" id="mCems"><svg><use href="#i-grave"/></svg><span>المقابر</span><em>${esc(c.name)}</em></button>
-   <button class="li" id="mOff"><svg><use href="#i-down"/></svg><span>احفظ خريطة المقبرة بلا إنترنت</span><em id="tileN"></em></button>
    <button class="li" id="mFam"><svg><use href="#i-family"/></svg><span>شارك قائمتي مع العائلة</span></button>
    <button class="li" id="mVoice"><svg><use href="#i-sound"/></svg><span>الإرشاد الصوتي</span><i class="switch ${S.settings.voice?"on":""}"></i></button>
    <button class="li" id="mVib"><svg><use href="#i-target"/></svg><span>الاهتزاز</span><i class="switch ${S.settings.vib?"on":""}"></i></button>
    <button class="li" id="mNot"><svg><use href="#i-bell"/></svg><span>تذكير بليلة الجمعة والذكرى</span><i class="switch ${S.settings.notify?"on":""}"></i></button>
+   <a class="li" href="https://www.almaateeq.com/apps/eenas/privacy.html" target="_blank" rel="noopener"><svg><use href="#i-info"/></svg><span>سياسة الخصوصية</span></a>
+   <a class="li" href="https://www.almaateeq.com/apps/eenas/terms.html" target="_blank" rel="noopener"><svg><use href="#i-book"/></svg><span>شروط الاستخدام</span></a>
    <button class="li" id="mBak"><svg><use href="#i-save"/></svg><span>نسخة احتياطية</span><em>تصدير واستيراد</em></button>`;
-  DB.count("tiles").then(n=>{const e=$("#tileN");if(e)e.textContent=n?num(n)+" قطعة محفوظة":""});
   $$("[data-tv]").forEach(b=>b.onclick=()=>{setTheme(b.dataset.tv);vib(15);renderMore()});
-  $("#mCems").onclick=cemsSheet;$("#mOff").onclick=()=>{if(!curCem().set){toast("حدّد مركز المقبرة أولًا من الخريطة أو وأنت فيها");cemsSheet();return}downloadOffline()};
+  $("#mCems").onclick=cemsSheet;
   $("#mFam").onclick=()=>{if(!S.graves.length){toast("لا قبور محفوظة بعد");return}shareGraves(S.graves)};
   $("#mVoice").onclick=()=>{S.settings.voice=!S.settings.voice;persist();renderMore()};
   $("#mVib").onclick=()=>{S.settings.vib=!S.settings.vib;persist();renderMore();vib(30)};
@@ -1996,8 +2006,8 @@ async function m3Texture(c,R){const z=18;const dLat=R/111320,dLng=R/(111320*Math
   const nx=x1-x0+1,ny=y1-y0+1,cv=document.createElement("canvas");cv.width=nx*256;cv.height=ny*256;const g=cv.getContext("2d");
   g.fillStyle="#3a2c1c";g.fillRect(0,0,cv.width,cv.height);let ok=0,done=0;const tot=nx*ny;
   const jobs=[];for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++)jobs.push([x,y]);let i=0;
-  async function w(){while(i<jobs.length){const [x,y]=jobs[i++];const k=z+"/"+x+"/"+y;try{let b=await DB.get("tiles",k);
-      if(!b&&navigator.onLine!==false){const r=await fetch(tileURL(z,x,y),{mode:"cors"});if(r.ok){b=await r.blob();DB.set("tiles",k,b)}}
+  async function w(){while(i<jobs.length){const [x,y]=jobs[i++];try{let b=null;
+      if(navigator.onLine!==false){const r=await fetch(tileURL(z,x,y),{mode:"cors"});if(r.ok){b=await r.blob()}}
       if(b){const bm=await createImageBitmap(b);g.drawImage(bm,(x-x0)*256,(y-y0)*256);ok++}}catch(e){}
     done++;$("#m3st").textContent="نجهّز صورة المقبرة… "+num(Math.round(done/tot*100))+"٪"}}
   await Promise.all(Array.from({length:6},w));
@@ -2059,7 +2069,7 @@ async function m3Build(c){$("#m3st").textContent="نجهّز صورة المقب
   const base=new THREE.Mesh(new THREE.BoxGeometry(W+6,24,D+6),new THREE.MeshStandardMaterial({color:0x4A2F1D,roughness:.7,metalness:.1}));base.position.set(nw.x+W/2,-12.2,nw.z+D/2);g.add(base);
   const rim=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(W+6,24.4,D+6)),new THREE.LineBasicMaterial({color:0xF2B632}));rim.position.copy(base.position);g.add(rim);
   M3.scene.add(g);M3.ground=g;M3.groundMesh=top;m3Osm(T,g);M3.tgt=new THREE.Vector3(0,0,0);M3.dist=Math.max(W,D)*(M3.cam.aspect<1?1.9:1.2);M3.pitch=.95;M3.yaw=-.5;M3.auto=true;M3.sel=null;M3.cam.far=M3.dist*5;M3.cam.updateProjectionMatrix();M3.built=true;
-  $("#m3st").textContent=T.ok?"":(navigator.onLine===false?"لا توجد صورة محفوظة للمقبرة. اتصل بالإنترنت مرة، أو احفظ الخريطة بلا إنترنت من «المزيد».":"تعذّر جلب صورة المقبرة الآن؛ ستظهر الدبابيس على أرض بسيطة.");
+  $("#m3st").textContent=T.ok?"":(navigator.onLine===false?"صورة المقبرة تحتاج اتصالًا بالإنترنت؛ الدبابيس والمباني المحفوظة تظهر على أرض بسيطة.":"تعذّر جلب صورة المقبرة الآن؛ ستظهر الدبابيس على أرض بسيطة.");
   if(!T.ok)setTimeout(()=>$("#m3st").textContent="",4000);
   m3Pins()}
 function m3Loop(){cancelAnimationFrame(M3.raf);const t0=performance.now();
@@ -2105,8 +2115,8 @@ function checkExpiry(){if(!EXPIRES)return false;const left=EXPIRES-Date.now();
 function motes(){const sc=$("#scene");if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;for(let i=0;i<14;i++){const m=document.createElement("i");m.className="mote";
   m.style.left=Math.random()*100+"%";m.style.top=(60+Math.random()*45)+"%";m.style.setProperty("--dx",(Math.random()*80-40)+"px");m.style.animationDelay=(-Math.random()*14)+"s";m.style.animationDuration=(10+Math.random()*10)+"s";sc.appendChild(m)}}
 posListeners.add(p=>{if(!p)return;$$("[data-d]").forEach(e=>{const g=S.graves.find(x=>x.id===e.dataset.d);if(g){const dm=dist(p,g);e.textContent=dm<1000?num(Math.round(dm))+" م":num(+(dm/1000).toFixed(1))+" كم"}})});
-(async()=>{if(checkExpiry())return;await load();document.documentElement.dataset.t=S.settings.theme||"1";motes();updCemChip();renderHome();setTimeout(()=>$("#splash").classList.add("out"),1500);checkIncoming();
-  try{if(navigator.permissions){const p=await navigator.permissions.query({name:"geolocation"});if(p.state==="granted")startGPS();0}}catch(e){}
+(async()=>{if(checkExpiry())return;await load();if(!S.settings.tilesCleared){DB.clear("tiles");S.settings.tilesCleared=true;persist()}document.documentElement.dataset.t=S.settings.theme||"1";motes();updCemChip();renderHome();setTimeout(()=>$("#splash").classList.add("out"),1500);checkIncoming();
+  try{if(navigator.permissions){const p=await navigator.permissions.query({name:"geolocation"});if(p.state==="granted"){S.settings.locOk=true;startGPS()}0}}catch(e){}
   if("speechSynthesis"in window)speechSynthesis.getVoices();})();
 window.addEventListener("hashchange",checkIncoming);
 if("serviceWorker"in navigator&&(location.protocol==="https:"||location.hostname==="localhost")){window.addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})})}

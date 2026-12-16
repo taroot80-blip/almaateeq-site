@@ -46,7 +46,7 @@ public class MainActivity extends Activity {
     private ValueCallback<Uri[]> fileCb;
     private GeolocationPermissions.Callback geoCb;
     private String geoOrigin;
-    private boolean offlineShown = false;
+    private String pendingHash = null;
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -77,8 +77,8 @@ public class MainActivity extends Activity {
                 try { startActivity(new Intent(Intent.ACTION_VIEW, u)); } catch (Exception e) { toast("لا يوجد تطبيق يفتح هذا الرابط"); }
                 return true;
             }
-            @Override public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) {
-                if (r.isForMainFrame() && !offlineShown) { offlineShown = true; loadBundled(); }
+            @Override public void onPageFinished(WebView v, String url) {
+                if (pendingHash != null) { v.evaluateJavascript("location.hash=" + org.json.JSONObject.quote(pendingHash), null); pendingHash = null; }
             }
         });
 
@@ -104,12 +104,10 @@ public class MainActivity extends Activity {
         });
 
         web.addJavascriptInterface(new Bridge(), "EenasNative");
-        if (b != null) web.restoreState(b);
-        else {
-            Uri data = getIntent() != null ? getIntent().getData() : null;
-            web.loadUrl(data != null ? data.toString() : BASE);
-        }
-        if (!hasLoc()) requestPermissions(new String[]{Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION}, REQ_LOC);
+        // التطبيق يعمل دائمًا من نسخته المضمّنة (بأصل الموقع نفسه لتبقى البيانات واحدة)،
+        // ولا يطلب إذن الموقع عند الفتح؛ يُطلب حين يحتاجه المستخدم بعد شاشة التوضيح داخل التطبيق.
+        handleIntent(getIntent());
+        loadBundled();
     }
 
     /** النسخة المضمّنة في التطبيق، تُحمَّل بأصل الموقع نفسه لتبقى القبور المحفوظة كما هي. */
@@ -200,7 +198,15 @@ public class MainActivity extends Activity {
         }
     }
 
-    @Override protected void onSaveInstanceState(Bundle o) { super.onSaveInstanceState(o); web.saveState(o); }
+    private void handleIntent(Intent i) {
+        Uri d = i != null ? i.getData() : null;
+        if (d != null && d.getFragment() != null) pendingHash = d.getFragment();
+    }
+
+    @Override protected void onNewIntent(Intent i) {
+        super.onNewIntent(i); handleIntent(i);
+        if (pendingHash != null) { web.evaluateJavascript("location.hash=" + org.json.JSONObject.quote(pendingHash), null); pendingHash = null; }
+    }
 
     @Override public void onBackPressed() { if (web.canGoBack()) web.goBack(); else super.onBackPressed(); }
 

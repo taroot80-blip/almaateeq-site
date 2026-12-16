@@ -971,8 +971,16 @@ nav.tabs button:active{transform:scale(.95)}
 
 /* ===== dictation boxes ===== */
 .dict{position:relative}
-.dict textarea.rect{min-height:96px;padding-left:62px;line-height:1.8;resize:vertical}
-.dict .mic{position:absolute;left:8px;top:50%;transform:translateY(-50%);width:46px;height:46px;border-radius:50%;background:var(--gold);color:var(--ink);display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 0 rgba(242,182,50,.5)}
+.dict{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:rgba(10,7,4,.8)}
+.dict .dhead{padding:10px 14px 8px;border-bottom:1px solid var(--line);user-select:none;pointer-events:none;background:rgba(242,182,50,.10)}
+.dict .dhead b{display:block;font-family:var(--head);font-size:19px;color:var(--gold2);line-height:1.3}
+.dict .dhead span{font-size:12.5px;color:var(--muted)}
+.dict .dhead .hq{display:block;font-style:normal;font-family:"Amiri",serif;font-size:15.5px;line-height:1.7;color:var(--text);margin:2px 0 3px}
+[data-t="1"] .dict .dhead .hq{color:#8C2F1E}[data-t="2"] .dict .dhead .hq{color:#24553f}
+.dict textarea.rect{display:block;width:100%;min-height:96px;border:0!important;border-radius:0!important;background:transparent!important;padding:12px 14px 12px 64px;line-height:1.8;resize:vertical;color:inherit}
+[data-t="1"] .dict{background:#F8F1E1;border-color:#CDB58C}[data-t="1"] .dict .dhead{background:#E6D5B3;border-color:#CDB58C}[data-t="1"] .dict .dhead b{color:#4A2F1D}[data-t="1"] .dict .dhead span{color:#6E5B45}[data-t="1"] .dict textarea.rect{color:#2A1F16}
+[data-t="2"] .dict{background:#fff;border-color:#e3e8e5}[data-t="2"] .dict .dhead{background:#eef5f0;border-color:#dcebe2}[data-t="2"] .dict .dhead b{color:#173a2b}[data-t="2"] .dict textarea.rect{color:#1d2622}
+.dict .mic{position:absolute;left:8px;bottom:22px;width:46px;height:46px;border-radius:50%;background:var(--gold);color:var(--ink);display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 0 rgba(242,182,50,.5)}
 .dict .mic svg{width:22px;height:22px}
 .dict .mic.rec{background:#EF4444;color:#fff;animation:recP 1.2s infinite}
 @keyframes recP{0%{box-shadow:0 0 0 0 rgba(239,68,68,.6)}100%{box-shadow:0 0 0 16px rgba(239,68,68,0)}}
@@ -1329,8 +1337,8 @@ nav.tabs button:active{transform:scale(.95)}
       <input type="file" id="fFile" accept="image/*" multiple hidden>
       <div class="hint">تُصغَّر الصور وتُحفظ في الهاتف، واضغط أي صورة لتكبيرها.</div>
     </div>
-    <div class="field"><label for="fBio">نبذة عنه</label><div class="dict"><textarea id="fBio" class="rect" placeholder="اكتب أو تحدّث: من هو، وأين عاش، وما عُرف به"></textarea><button type="button" class="mic" data-mic="fBio" aria-label="املأ بالصوت"><svg><use href="#i-mic"/></svg></button></div></div>
-    <div class="field"><label for="fWill">من وصاياه</label><div class="dict"><textarea id="fWill" class="rect" placeholder="اكتب أو تحدّث: ما أوصى به أهله ومحبيه"></textarea><button type="button" class="mic" data-mic="fWill" aria-label="املأ بالصوت"><svg><use href="#i-mic"/></svg></button></div></div>
+    <div class="field"><div class="dict"><div class="dhead"><b>نبذة عنه</b><em class="hq">قال النبي صلى الله عليه وآله: «لا تقولوا في موتاكم إلا خيرًا» (برجاء الاستيناس)</em><span>من هو، وأين عاش، وما عُرف به — بالكتابة أو بالميكروفون</span></div><textarea id="fBio" class="rect" aria-label="نبذة عنه"></textarea><button type="button" class="mic" data-mic="fBio" aria-label="املأ بالصوت"><svg><use href="#i-mic"/></svg></button></div></div>
+    <div class="field"><div class="dict"><div class="dhead"><b>من وصاياه</b><span>ما أوصى به أهله ومحبيه — بالكتابة أو بالميكروفون</span></div><textarea id="fWill" class="rect" aria-label="من وصاياه"></textarea><button type="button" class="mic" data-mic="fWill" aria-label="املأ بالصوت"><svg><use href="#i-mic"/></svg></button></div></div>
     <div class="field"><label for="fNote">ملاحظة تدلّك على القبر</label><textarea id="fNote" placeholder="مثال: الصف الثالث خلف الشجرة، الشاهد رخام أبيض"></textarea></div>
     <button class="btn big" id="fSave"><svg><use href="#i-save"/></svg>احفظ القبر</button>
   </div>
@@ -1399,8 +1407,8 @@ nav.tabs button:active{transform:scale(.95)}
     <div class="field"><label for="psRel">صلة القرابة</label><input id="psRel" list="rels" placeholder="مثال: الجد، الخالة، صديق"></div>
     <div class="field"><label for="psDate">تاريخ الوفاة</label><input id="psDate" type="hidden"><div class="dp" data-for="psDate"></div><div class="hint" id="psHijri"></div></div>
     <div class="field"><label for="psYear">أو سنة الوفاة فقط</label><input id="psYear" inputmode="numeric" placeholder="مثال: ١٤٤٥ هـ"></div>
-    <div class="field"><label for="psBio">نبذة عنه</label><div class="dict"><textarea id="psBio" class="rect" placeholder="اكتب أو تحدّث"></textarea><button type="button" class="mic" data-mic="psBio" aria-label="املأ بالصوت"><svg><use href="#i-mic"/></svg></button></div></div>
-    <div class="field"><label for="psWill">من وصاياه</label><div class="dict"><textarea id="psWill" class="rect" placeholder="اكتب أو تحدّث"></textarea><button type="button" class="mic" data-mic="psWill" aria-label="املأ بالصوت"><svg><use href="#i-mic"/></svg></button></div></div>
+    <div class="field"><div class="dict"><div class="dhead"><b>نبذة عنه</b><em class="hq">قال النبي صلى الله عليه وآله: «لا تقولوا في موتاكم إلا خيرًا» (برجاء الاستيناس)</em><span>من هو، وأين عاش، وما عُرف به — بالكتابة أو بالميكروفون</span></div><textarea id="psBio" class="rect" aria-label="نبذة عنه"></textarea><button type="button" class="mic" data-mic="psBio" aria-label="املأ بالصوت"><svg><use href="#i-mic"/></svg></button></div></div>
+    <div class="field"><div class="dict"><div class="dhead"><b>من وصاياه</b><span>ما أوصى به أهله ومحبيه — بالكتابة أو بالميكروفون</span></div><textarea id="psWill" class="rect" aria-label="من وصاياه"></textarea><button type="button" class="mic" data-mic="psWill" aria-label="املأ بالصوت"><svg><use href="#i-mic"/></svg></button></div></div>
     <div class="field"><label for="psNote">ملاحظة (مكان دفنه، أو ما تحب أن تتذكره)</label><textarea id="psNote"></textarea></div>
     <button class="li-switch btn ghost" id="psRem" style="width:100%;justify-content:space-between;margin-bottom:14px"><span>ذكّرني قبل الذكرى بأسبوع</span><i class="switch on" id="psRemSw"></i></button>
     <button class="btn big" id="psSave"><svg><use href="#i-save"/></svg>احفظ</button>

@@ -969,6 +969,16 @@ nav.tabs button:active{transform:scale(.95)}
 @keyframes flicker{0%,100%{transform:scale(1,1)}30%{transform:scale(.94,1.06)}60%{transform:scale(1.04,.95)}}
 
 
+/* ===== dictation boxes ===== */
+.dict{position:relative}
+.dict textarea.rect{min-height:96px;padding-left:62px;line-height:1.8;resize:vertical}
+.dict .mic{position:absolute;left:8px;top:50%;transform:translateY(-50%);width:46px;height:46px;border-radius:50%;background:var(--gold);color:var(--ink);display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 0 rgba(242,182,50,.5)}
+.dict .mic svg{width:22px;height:22px}
+.dict .mic.rec{background:#EF4444;color:#fff;animation:recP 1.2s infinite}
+@keyframes recP{0%{box-shadow:0 0 0 0 rgba(239,68,68,.6)}100%{box-shadow:0 0 0 16px rgba(239,68,68,0)}}
+[data-t="1"] .dict .mic{background:#2F5A46;color:#F4EAD6}[data-t="2"] .dict .mic{background:#24553f;color:#fff}
+.vtext{white-space:pre-wrap;line-height:1.9;text-align:justify;text-align-last:right}
+
 /* ===== date picker: day / month / year ===== */
 .dp{display:flex;flex-direction:column;gap:8px}
 .dp .cal{display:flex;gap:6px}
@@ -1183,6 +1193,7 @@ nav.tabs button:active{transform:scale(.95)}
   <symbol id="i-grave" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M7 21V9a5 5 0 0110 0v12M4 21h16M10 12h4M12 10v5"/></symbol>
   <symbol id="i-places" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M4 21V10l8-6 8 6v11M9 21v-6h6v6M12 4V2M10 9h4"/></symbol>
   <symbol id="i-phone" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 3a3 3 0 013 3v6a3 3 0 01-6 0V6a3 3 0 013-3zM5 11a7 7 0 0014 0M12 18v3"/></symbol>
   <symbol id="i-info" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M12 11v6M12 7.5v.5"/></g></symbol>
   <symbol id="i-save" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6"/></symbol>
   <symbol id="i-link" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/></symbol>
@@ -1225,7 +1236,7 @@ nav.tabs button:active{transform:scale(.95)}
       <div class="card home3d" id="open3d" role="button" tabindex="0"><div class="cube">3D</div><div><h3 style="margin:0;text-align:right">مجسّم المقبرة</h3><div class="lead" style="text-align:right;margin:2px 0 0;font-size:14px">صورة المقبرة من العلو، تديرها بيدك وتضع الدبابيس على القبور</div></div></div>
       <div class="search"><svg><use href="#i-search"/></svg><input id="q" type="search" placeholder="ابحث باسم المرحوم" aria-label="ابحث باسم المرحوم"></div>
       <div class="sec-title"><h2>قبور أحبّتي</h2><span id="count"></span></div>
-      <div id="list" class="stag"></div>
+      <div id="list"></div>
       <div class="adslot" id="adslot">مساحة إعلان خفيف — تظهر في نسخة أندرويد</div>
     </section>
 
@@ -1318,6 +1329,8 @@ nav.tabs button:active{transform:scale(.95)}
       <input type="file" id="fFile" accept="image/*" multiple hidden>
       <div class="hint">تُصغَّر الصور وتُحفظ في الهاتف، واضغط أي صورة لتكبيرها.</div>
     </div>
+    <div class="field"><label for="fBio">نبذة عنه</label><div class="dict"><textarea id="fBio" class="rect" placeholder="اكتب أو تحدّث: من هو، وأين عاش، وما عُرف به"></textarea><button type="button" class="mic" data-mic="fBio" aria-label="املأ بالصوت"><svg><use href="#i-mic"/></svg></button></div></div>
+    <div class="field"><label for="fWill">من وصاياه</label><div class="dict"><textarea id="fWill" class="rect" placeholder="اكتب أو تحدّث: ما أوصى به أهله ومحبيه"></textarea><button type="button" class="mic" data-mic="fWill" aria-label="املأ بالصوت"><svg><use href="#i-mic"/></svg></button></div></div>
     <div class="field"><label for="fNote">ملاحظة تدلّك على القبر</label><textarea id="fNote" placeholder="مثال: الصف الثالث خلف الشجرة، الشاهد رخام أبيض"></textarea></div>
     <button class="btn big" id="fSave"><svg><use href="#i-save"/></svg>احفظ القبر</button>
   </div>
@@ -1386,6 +1399,8 @@ nav.tabs button:active{transform:scale(.95)}
     <div class="field"><label for="psRel">صلة القرابة</label><input id="psRel" list="rels" placeholder="مثال: الجد، الخالة، صديق"></div>
     <div class="field"><label for="psDate">تاريخ الوفاة</label><input id="psDate" type="hidden"><div class="dp" data-for="psDate"></div><div class="hint" id="psHijri"></div></div>
     <div class="field"><label for="psYear">أو سنة الوفاة فقط</label><input id="psYear" inputmode="numeric" placeholder="مثال: ١٤٤٥ هـ"></div>
+    <div class="field"><label for="psBio">نبذة عنه</label><div class="dict"><textarea id="psBio" class="rect" placeholder="اكتب أو تحدّث"></textarea><button type="button" class="mic" data-mic="psBio" aria-label="املأ بالصوت"><svg><use href="#i-mic"/></svg></button></div></div>
+    <div class="field"><label for="psWill">من وصاياه</label><div class="dict"><textarea id="psWill" class="rect" placeholder="اكتب أو تحدّث"></textarea><button type="button" class="mic" data-mic="psWill" aria-label="املأ بالصوت"><svg><use href="#i-mic"/></svg></button></div></div>
     <div class="field"><label for="psNote">ملاحظة (مكان دفنه، أو ما تحب أن تتذكره)</label><textarea id="psNote"></textarea></div>
     <button class="li-switch btn ghost" id="psRem" style="width:100%;justify-content:space-between;margin-bottom:14px"><span>ذكّرني قبل الذكرى بأسبوع</span><i class="switch on" id="psRemSw"></i></button>
     <button class="btn big" id="psSave"><svg><use href="#i-save"/></svg>احفظ</button>
@@ -1507,24 +1522,26 @@ function renderNotices(){
 }
 function localGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function localSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
-function renderHome(){
+let lastList="";
+function setList(html,anim){if(html===lastList)return;lastList=html;const L=$("#list");L.classList.toggle("stag",!!anim);L.innerHTML=html}
+function renderHome(quiet){
   renderNotices();try{const nx=dzAll().find(o=>o.days!=null);if(nx)$("#dzLead").textContent=nx.days===0?"اليوم ذكرى وفاة "+nx.name:"أقربها: "+nx.name+" بعد "+num(nx.days)+" "+(nx.days<=10&&nx.days>2?"أيام":"يومًا")}catch(e){}
   $("#carLbl").textContent=S.car?"أرشدني إلى سيارتي":"احفظ موقع سيارتي";
   const q=norm($("#q").value);
   const list=S.graves.filter(g=>!q||norm(g.name+" "+(g.note||"")).includes(q));
   if(S.pos)list.sort((a,b)=>dist(S.pos,a)-dist(S.pos,b));
   $("#count").textContent=S.graves.length?num(S.graves.length)+" "+(S.graves.length>2&&S.graves.length<11?"قبور":"قبر"):"";
-  if(!S.graves.length){$("#list").innerHTML=`<div class="card empty"><svg><use href="#i-grave"/></svg>لم تحفظ قبرًا بعد.<br>قف عند الشاهد واضغط «احفظ قبرًا هنا»، أو افتح رابطًا أرسله لك أحد أهلك.</div>`;return}
-  if(!list.length){$("#list").innerHTML=`<div class="card empty">لا يوجد اسم يطابق «${esc($("#q").value)}».</div>`;return}
-  $("#list").innerHTML=list.map(g=>{const ph=g.photos&&g.photos[0];const dm=S.pos?dist(S.pos,g):null;
+  if(!S.graves.length){setList(`<div class="card empty"><svg><use href="#i-grave"/></svg>لم تحفظ قبرًا بعد.<br>قف عند الشاهد واضغط «احفظ قبرًا هنا»، أو افتح رابطًا أرسله لك أحد أهلك.</div>`,!quiet);return}
+  if(!list.length){setList(`<div class="card empty">لا يوجد اسم يطابق «${esc($("#q").value)}».</div>`,false);return}
+  setList(list.map(g=>{const ph=g.photos&&g.photos[0];const dm=S.pos?dist(S.pos,g):null;
     return `<div class="card grave" data-id="${g.id}" role="button" tabindex="0">
       <div class="ph" style="${ph?`background-image:url(${ph})`:""}">${ph?"":'<svg><use href="#i-grave"/></svg>'}</div>
       <div class="info"><div class="nm">${esc(g.name)}</div><div class="meta">${g.date?`<span>${hijri(g.date)}</span>`:g.year?`<span>سنة ${esc(g.year)}</span>`:""}<span class="dist" data-d="${g.id}">${dm!=null?(dm<1000?num(Math.round(dm))+" م":num(+(dm/1000).toFixed(1))+" كم"):""}</span></div></div>
-      <button class="btn go" data-go="${g.id}">أرشدني</button></div>`}).join("");
+      <button class="btn go" data-go="${g.id}">أرشدني</button></div>`}).join(""),!quiet);
 }
 $("#list").addEventListener("click",e=>{const go=e.target.closest("[data-go]");if(go){e.stopPropagation();vib(12);startGuide(S.graves.find(g=>g.id===go.dataset.go));return}
   const c=e.target.closest(".grave");if(c)openView(c.dataset.id)});
-$("#q").addEventListener("input",renderHome);
+$("#q").addEventListener("input",()=>renderHome(true));
 $("#btnSaveHere").addEventListener("click",()=>{vib(15);startCap(loc=>openForm(null,loc))});
 $("#btnCar").addEventListener("click",()=>{
   if(S.car){sheet(`<h3>سيارتك</h3><p>محفوظة منذ ${new Intl.DateTimeFormat("ar-EG",{hour:"numeric",minute:"2-digit"}).format(S.car.t)}</p>
@@ -1569,7 +1586,7 @@ function compress(file,max=1280,q=.74){return new Promise((res,rej)=>{const img=
 let F=null;
 function openForm(g,loc){F=g?JSON.parse(JSON.stringify(g)):{id:uid(),name:"",date:"",note:"",photos:[],cem:S.cem,lat:null,lng:null,acc:null};
   if(loc){F.lat=loc.lat;F.lng=loc.lng;F.acc=loc.acc}
-  $("#formTitle").textContent=g?"تعديل القبر":"قبر جديد";$("#fName").value=F.name;dpSet("fDate",F.date);$("#fNote").value=F.note||"";$("#fYear").value=F.year||"";$("#fRel").value=F.rel||"";
+  $("#formTitle").textContent=g?"تعديل القبر":"قبر جديد";$("#fName").value=F.name;dpSet("fDate",F.date);$("#fNote").value=F.note||"";$("#fYear").value=F.year||"";$("#fRel").value=F.rel||"";$("#fBio").value=F.bio||"";$("#fWill").value=F.will||"";
   fHijri();fLoc();fPhotos();openOv("ov-form");setTimeout(()=>{if(!g)$("#fName").focus()},350)}
 function fHijri(){const v=$("#fDate").value;$("#fHijri").textContent=v?hijri(v)+" — الموافق "+GFMT.format(parseD(v))+". يذكّرك إيناس بالذكرى كل عام.":"اختر اليوم ثم الشهر ثم السنة، بالهجري أو بالميلادي."}
 $("#fDate").addEventListener("input",fHijri);
@@ -1584,7 +1601,7 @@ $("#fReLoc").addEventListener("click",()=>startCap(loc=>{F.lat=loc.lat;F.lng=loc
 $("#fLink").addEventListener("click",()=>{sheet(`<h3>من رابط خرائط</h3><p>الصق رابط خرائط جوجل أو الإحداثيات (خط العرض، خط الطول).</p>
   <div class="field"><input id="lnk" dir="ltr" placeholder="https://maps.google.com/…"></div><div class="stack"><button class="btn big" id="lnkOk">استعمل هذا الموقع</button></div>`);
   $("#lnkOk").onclick=()=>{const r=parseMapsLink($("#lnk").value);if(!r){toast("لم أجد إحداثيات في الرابط؛ انسخ الرابط الكامل من الخريطة");return}F.lat=r.lat;F.lng=r.lng;F.acc=null;fLoc();closeSheet();toast("أُخذ الموقع من الرابط")}});
-$("#fSave").addEventListener("click",()=>{F.name=$("#fName").value.trim();F.date=$("#fDate").value;F.note=$("#fNote").value.trim();F.year=$("#fYear").value.trim();F.rel=$("#fRel").value.trim();
+$("#fSave").addEventListener("click",()=>{F.name=$("#fName").value.trim();F.date=$("#fDate").value;F.note=$("#fNote").value.trim();F.year=$("#fYear").value.trim();F.rel=$("#fRel").value.trim();F.bio=$("#fBio").value.trim();F.will=$("#fWill").value.trim();
   if(!F.name){toast("اكتب اسم المرحوم");$("#fName").focus();return}
   if(F.lat==null){toast("حدّد الموقع أولًا");return}
   const i=S.graves.findIndex(g=>g.id===F.id);if(i>=0)S.graves[i]=F;else S.graves.unshift(Object.assign(F,{created:Date.now()}));
@@ -1601,6 +1618,8 @@ function renderView(){const g=S.graves.find(x=>x.id===VID);if(!g)return;const k=
    <div class="bigname">${esc(g.name)}</div>${g.rel?`<p class="lead" style="margin:0">${esc(g.rel)}</p>`:""}
    ${g.date?`<p class="lead" style="margin:0 0 6px">${hijri(g.date)}<br><span style="font-size:13px">${GFMT.format(parseD(g.date))}</span></p>`:g.year?`<p class="lead" style="margin:0 0 6px">توفي سنة ${esc(g.year)}</p>`:""}
    <button class="btn big glow" id="vGo" style="margin:10px 0"><svg><use href="#i-pin"/></svg>أرشدني إلى القبر${dm!=null?` — ${dm<1000?num(Math.round(dm))+" م":num(+(dm/1000).toFixed(1))+" كم"}`:""}</button>
+   ${g.bio?`<div class="card"><h3>نبذة عنه</h3><p class="vtext">${esc(g.bio)}</p></div>`:""}
+   ${g.will?`<div class="card"><h3>من وصاياه</h3><p class="vtext">${esc(g.will)}</p></div>`:""}
    ${g.note?`<div class="card"><h3>ملاحظة</h3><p class="note">${esc(g.note)}</p></div>`:""}
    <div class="card"><dl class="kv">
      ${k!==null?`<dt>الذكرى القادمة</dt><dd>${k===0?"اليوم":"بعد "+num(k)+" يومًا"}</dd>`:""}
@@ -1623,7 +1642,7 @@ $("#vShare").addEventListener("click",()=>{const g=S.graves.find(x=>x.id===VID);
 function b64e(o){return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
 function b64d(s){s=s.replace(/-/g,"+").replace(/_/g,"/");return JSON.parse(decodeURIComponent(escape(atob(s))))}
 function shareGraves(gs){shareItems(gs,[])}
-function shareItems(gs,ps){const data=gs.map(g=>({n:g.name,d:g.date||"",y:g.year||"",o:g.note||"",a:+g.lat.toFixed(7),b:+g.lng.toFixed(7),c:(S.cems.find(c=>c.id===g.cem)||curCem()).name}))
+function shareItems(gs,ps){const data=gs.map(g=>({n:g.name,d:g.date||"",y:g.year||"",o:g.note||"",bi:g.bio||"",wi:g.will||"",r:g.rel||"",a:+g.lat.toFixed(7),b:+g.lng.toFixed(7),c:(S.cems.find(c=>c.id===g.cem)||curCem()).name}))
    .concat(ps.map(x=>({p:1,k:x.cat,n:x.name,w:x.where,f:x.from,t:x.to,tm:x.time,ad:x.addr,ph:x.phone,o:x.note,a:x.lat,b:x.lng})));
   const base=/^https?:/.test(location.href)&&!/claude|usercontent/.test(location.host)?location.href.split("#")[0]:"https://www.almaateeq.com/apps/eenas/";const url=base+"#add="+b64e(data);
   const x0=ps[0];const text=ps.length&&!gs.length?(x0.cat==="fat"?`مجلس فاتحة ${x0.name}${x0.where?" في "+x0.where:""}${x0.time?" — "+x0.time:""}${x0.addr?"\nالعنوان: "+x0.addr:""}\nافتح الرابط ليضاف إلى «إيناس» ويرشدك إليه:`:`${x0.name}${x0.addr?" — "+x0.addr:""}${x0.phone?"\nهاتف: "+x0.phone:""}\nافتح الرابط ليضاف إلى «إيناس»:`)
@@ -1636,7 +1655,7 @@ function checkIncoming(){const m=location.hash.match(/#add=([\w-]+)/);if(!m)retu
   $("#inNo").onclick=closeSheet;$("#inOk").onclick=()=>{let added=0;data.forEach(x=>{if(x.p){if(S.places.some(y=>y.name===x.n&&y.cat===x.k&&y.from===(x.f||"")))return;S.places.unshift({id:uid(),cat:x.k||"hus",name:x.n,where:x.w||"",from:x.f||"",to:x.t||"",time:x.tm||"",addr:x.ad||"",phone:x.ph||"",note:x.o||"",lat:x.a??null,lng:x.b??null});added++;return}
     if(S.graves.some(g=>g.name===x.n&&Math.abs(g.lat-x.a)<1e-5))return;
     let cem=S.cems.find(c=>c.name===x.c);if(!cem){cem={id:uid(),name:x.c||"مقبرة",lat:x.a,lng:x.b,set:true};S.cems.push(cem)}
-    S.graves.unshift({id:uid(),name:x.n,date:x.d,year:x.y||"",note:x.o,lat:x.a,lng:x.b,acc:null,cem:cem.id,photos:[],created:Date.now()});added++});
+    S.graves.unshift({id:uid(),name:x.n,date:x.d,year:x.y||"",bio:x.bi||"",will:x.wi||"",rel:x.r||"",note:x.o,lat:x.a,lng:x.b,acc:null,cem:cem.id,photos:[],created:Date.now()});added++});
     persist();closeSheet();renderHome();toast(added?"أُضيف "+num(added):"موجودة عندك مسبقًا")}}
 
 /* ================= lightbox with pinch zoom ================= */
@@ -1807,7 +1826,10 @@ const ZI=[
  {k:"more",t:"ما يُقرأ معها",items:[
    {h:"سورة الحمد — ثلاثًا",x:Q.fatiha,c:3},{h:"سورة الإخلاص — ثلاثًا",x:Q.ikhlas,c:3},{h:"سورة الفلق — ثلاثًا",x:Q.falaq,c:3},{h:"سورة الناس — ثلاثًا",x:Q.nas,c:3},
    {h:"آية الكرسي — ثلاثًا",x:Q.kursi,c:3,s:"يُقرأ مع «إنا أنزلناه» سبعًا: الحمد والمعوذتان والإخلاص وآية الكرسي ثلاثًا ثلاثًا — كامل الزيارات، باب ١٠٥، الحديث ١٢"}]},
- {k:"adab",t:"آداب الزيارة",items:[{h:"زوروا موتاكم",x:"«زُورُوا مَوْتاكُمْ فَإِنَّهُمْ يَفْرَحُونَ بِزِيارَتِكُمْ، وَلْيَطْلُبْ أَحَدُكُمْ حاجَتَهُ عِنْدَ قَبْرِ أَبِيهِ وَعِنْدَ قَبْرِ أُمِّهِ بِما يَدْعُو لَهُما»",s:"عن أمير المؤمنين عليه السلام — الخصال للشيخ الصدوق، حديث الأربعمائة"}]}
+ {k:"adab",t:"روايات الزيارة",items:[
+   {h:"إنهم يأنسون بكم",x:"عن جميل بن درّاج، عن الإمام الصادق عليه السلام في زيارة القبور، قال: «إنّهم يأنسون بكم، فإذا غبتم عنهم استوحشوا».",s:"رواه ثقة الإسلام الكليني في الصحيح والحسن — الحدائق الناضرة للمحقق البحراني، ج٤، ص١٦٩"},
+   {h:"المؤمن يعلم من يزوره",x:"عن إسحاق بن عمّار، عن أبي الحسن عليه السلام، قال: قلت له: المؤمن يعلم من يزور قبره؟ قال: «نعم، لا يزال مستأنسًا به ما زال عند قبره، فإذا قام وانصرف من قبره دخله من انصرافه عن قبره وحشة».",s:"الحدائق الناضرة للمحقق البحراني، ج٤، ص١٦٩"},
+   {h:"زوروا موتاكم",x:"عن مفضّل بن عمر، عن الإمام الصادق، وعن محمد بن مسلم، عن الإمام الصادق عليه السلام، قال: قال أمير المؤمنين عليه السلام: «زوروا موتاكم فإنّهم يفرحون بزيارتكم، وليطلب أحدكم حاجته عند قبر أبيه وعند قبر أمّه بما يدعو لهما».",s:"الحدائق الناضرة للمحقق البحراني، ج٤، ص١٦٩"}]}
 ];
 let ZK="enter";const ZC={};
 function renderZi(){$("#ztabs").innerHTML=ZI.map(z=>`<button class="${z.k===ZK?"on":""}" data-k="${z.k}">${z.t}</button>`).join("");
@@ -1862,6 +1884,19 @@ function backupSheet(){sheet(`<h3>نسخة احتياطية</h3><p>احفظ قب
 
 function setTheme(v){S.settings.theme=v;document.documentElement.dataset.t=v;try{localStorage.setItem("eenas-t",v)}catch(e){}
   const m=document.querySelector('meta[name=theme-color]');if(m)m.content={"1":"#191209","2":"#173a2b","3":"#0b0805"}[v];persist()}
+/* ================= dictation (كتابة بالصوت) ================= */
+let recOn=null;
+window.eenasDictation=(id,text)=>{document.querySelectorAll(".mic.rec").forEach(b=>b.classList.remove("rec"));const t=$("#"+id);if(!t||!text)return;t.value=(t.value?t.value.replace(/\s+$/,"")+" ":"")+text;document.querySelectorAll(".mic.rec").forEach(b=>b.classList.remove("rec"));vib(20)};
+document.addEventListener("click",e=>{const b=e.target.closest("[data-mic]");if(!b)return;const id=b.dataset.mic;
+  if(NAT&&NAT.listen){b.classList.add("rec");try{NAT.listen(id)}catch(x){b.classList.remove("rec")}return}
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){toast("استعمل زر الميكروفون في لوحة المفاتيح، فهذا المتصفح لا يدعم الإملاء");$("#"+id).focus();return}
+  if(recOn){try{recOn.stop()}catch(x){}return}
+  const r=new SR();r.lang="ar-SA";r.interimResults=false;r.continuous=false;recOn=r;b.classList.add("rec");
+  r.onresult=ev=>{const t=[...ev.results].map(x=>x[0].transcript).join(" ");window.eenasDictation(id,t)};
+  r.onerror=()=>toast("لم يُسمع صوت واضح، حاول مرة أخرى");r.onend=()=>{b.classList.remove("rec");recOn=null};
+  try{r.start();toast("تحدّث الآن…")}catch(x){b.classList.remove("rec");recOn=null}});
+
 /* ================= date picker (يوم / شهر / سنة، هجري أو ميلادي) ================= */
 const HFULL=new Intl.DateTimeFormat("en-u-ca-islamic-umalqura-nu-latn",{day:"numeric",month:"numeric",year:"numeric"});
 function g2h(d){const p=HFULL.formatToParts(d);const v=t=>parseInt(p.find(x=>x.type===t).value);return {y:v("year"),m:v("month"),d:v("day")}}
@@ -1924,12 +1959,12 @@ function dzShare(o){const d=o.days;const when=d===0?"تحلّ اليوم":d!=nul
   if(NAT){NAT.share("ذكرى الوفاة",t)}else if(navigator.share){navigator.share({title:"ذكرى الوفاة",text:t}).catch(()=>{})}else copy(t)}
 let PS=null;
 function openPerson(x){PS=x?JSON.parse(JSON.stringify(x)):{id:uid(),name:"",rel:"",date:"",year:"",note:"",remind:true};
-  $("#psTitle").textContent=x?"تعديل":"إضافة إلى ذكرى الوفاة";["Name","Rel","Date","Year","Note"].forEach(k=>$("#ps"+k).value=PS[k.toLowerCase()]||"");dpSet("psDate",PS.date);
+  $("#psTitle").textContent=x?"تعديل":"إضافة إلى ذكرى الوفاة";["Name","Rel","Date","Year","Note","Bio","Will"].forEach(k=>$("#ps"+k).value=PS[k.toLowerCase()]||"");dpSet("psDate",PS.date);
   $("#psRemSw").classList.toggle("on",PS.remind!==false);psHijri();$("#psDel").style.display=x?"":"none";openOv("ov-person")}
 function psHijri(){const v=$("#psDate").value;$("#psHijri").textContent=v?hijri(v)+" — الموافق "+GFMT.format(parseD(v)):""}
 $("#psDate").addEventListener("input",psHijri);
 $("#psRem").addEventListener("click",()=>{PS.remind=!(PS.remind!==false);$("#psRemSw").classList.toggle("on",PS.remind)});
-$("#psSave").addEventListener("click",()=>{["Name","Rel","Date","Year","Note"].forEach(k=>PS[k.toLowerCase()]=$("#ps"+k).value.trim());if(!PS.name){toast("اكتب الاسم");$("#psName").focus();return}
+$("#psSave").addEventListener("click",()=>{["Name","Rel","Date","Year","Note","Bio","Will"].forEach(k=>PS[k.toLowerCase()]=$("#ps"+k).value.trim());if(!PS.name){toast("اكتب الاسم");$("#psName").focus();return}
   const i=S.people.findIndex(x=>x.id===PS.id);if(i>=0)S.people[i]=PS;else S.people.push(PS);persist();vib([20,60,20]);closeTop();renderDz();renderHome();toast("حُفظ")});
 $("#psDel").addEventListener("click",()=>{S.people=S.people.filter(x=>x.id!==PS.id);persist();closeTop();renderDz();renderHome();toast("حُذف من القائمة")});
 $("#dzAdd").addEventListener("click",()=>openPerson(null));

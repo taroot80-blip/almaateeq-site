@@ -9,6 +9,8 @@
     <uses-feature android:name="android.hardware.location.gps" android:required="false" />
     <queries>
         <intent><action android:name="android.speech.tts.TTS_SERVICE" /></intent>
+        <intent><action android:name="android.speech.action.RECOGNIZE_SPEECH" /></intent>
+        <intent><action android:name="android.speech.RecognitionService" /></intent>
         <intent><action android:name="android.intent.action.VIEW" /><data android:scheme="https" /></intent>
         <intent><action android:name="android.intent.action.DIAL" /></intent>
     </queries>

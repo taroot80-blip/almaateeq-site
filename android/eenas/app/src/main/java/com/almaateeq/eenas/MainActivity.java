@@ -11,7 +11,10 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
 import android.provider.MediaStore;
+import android.speech.RecognizerIntent;
 import android.speech.tts.TextToSpeech;
+import org.json.JSONObject;
+import java.util.ArrayList;
 import android.webkit.GeolocationPermissions;
 import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
@@ -35,7 +38,8 @@ import java.util.Locale;
  */
 public class MainActivity extends Activity {
     private static final String BASE = "https://www.almaateeq.com/apps/eenas/";
-    private static final int REQ_LOC = 11, REQ_FILE = 12;
+    private static final int REQ_LOC = 11, REQ_FILE = 12, REQ_SPEECH = 13;
+    private String micField;
     private WebView web;
     private TextToSpeech tts;
     private boolean ttsReady = false;
@@ -126,6 +130,17 @@ public class MainActivity extends Activity {
     }
 
     @Override protected void onActivityResult(int code, int result, Intent data) {
+        if (code == REQ_SPEECH) {
+            String text = "";
+            if (result == RESULT_OK && data != null) {
+                ArrayList<String> r = data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
+                if (r != null && !r.isEmpty()) text = r.get(0);
+            }
+            String js = "window.eenasDictation&&eenasDictation(" + JSONObject.quote(micField == null ? "" : micField) + "," + JSONObject.quote(text) + ")";
+            web.evaluateJavascript(js, null);
+            micField = null;
+            return;
+        }
         if (code != REQ_FILE || fileCb == null) return;
         Uri[] out = null;
         if (result == RESULT_OK && data != null) {
@@ -146,6 +161,21 @@ public class MainActivity extends Activity {
             tts.speak(t, TextToSpeech.QUEUE_FLUSH, null, "eenas");
         }
         @JavascriptInterface public void stop() { if (tts != null) tts.stop(); }
+        /** كتابة بالصوت: يفتح محرك التعرّف على الكلام في الهاتف بالعربية، ويعيد النص إلى المربع. */
+        @JavascriptInterface public void listen(String fieldId) {
+            micField = fieldId;
+            Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+            i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+            i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, "ar-SA");
+            i.putExtra(RecognizerIntent.EXTRA_PROMPT, "تحدّث الآن");
+            runOnUiThread(() -> {
+                try { startActivityForResult(i, REQ_SPEECH); }
+                catch (Exception e) {
+                    toast("لا يوجد محرك إملاء صوتي في الهاتف؛ استعمل ميكروفون لوحة المفاتيح");
+                    web.evaluateJavascript("window.eenasDictation&&eenasDictation('', '')", null);
+                }
+            });
+        }
         @JavascriptInterface public void share(String title, String text) {
             Intent i = new Intent(Intent.ACTION_SEND);
             i.setType("text/plain");

@@ -7,8 +7,8 @@ android {
         applicationId 'com.almaateeq.eenas'
         minSdk 24
         targetSdk 36
-        versionCode 6
-        versionName '0.6'
+        versionCode 7
+        versionName '0.7'
     }
     signingConfigs {
         // مفتاح ثابت حتى يُثبَّت كل تحديث فوق سابقه. كلمة سره لا تُكتب هنا: تأتي من سرّ GitHub باسم EENAS_KS_PASS، ونسختها في مجلد «كلمات السر» في Drive.

@@ -918,7 +918,7 @@ nav.tabs button:active{transform:scale(.95)}
 
 /* ziyara */
 .zcard{text-align:center}
-.ztext{font-family:var(--head);font-size:calc(22px * var(--fs));line-height:2.1;color:var(--text);text-align:justify;text-align-last:center;margin:10px 0}
+.ztext{white-space:pre-line;font-family:var(--head);font-size:calc(22px * var(--fs));line-height:2.1;color:var(--text);text-align:justify;text-align-last:center;margin:10px 0}
 .ztext .ay{color:var(--gold);font-size:.8em;margin:0 3px}
 .src{display:inline-block;margin-top:6px;font-size:12.5px;color:var(--muted);border-top:1px solid rgba(242,182,50,.18);padding-top:6px}
 .counter{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:12px}
@@ -1834,6 +1834,11 @@ const ZI=[
  {k:"more",t:"ما يُقرأ معها",items:[
    {h:"سورة الحمد — ثلاثًا",x:Q.fatiha,c:3},{h:"سورة الإخلاص — ثلاثًا",x:Q.ikhlas,c:3},{h:"سورة الفلق — ثلاثًا",x:Q.falaq,c:3},{h:"سورة الناس — ثلاثًا",x:Q.nas,c:3},
    {h:"آية الكرسي — ثلاثًا",x:Q.kursi,c:3,s:"يُقرأ مع «إنا أنزلناه» سبعًا: الحمد والمعوذتان والإخلاص وآية الكرسي ثلاثًا ثلاثًا — كامل الزيارات، باب ١٠٥، الحديث ١٢"}]},
+ {k:"mayyit",t:"صلاة الميت",items:[
+   {h:"كيفيتها: خمس تكبيرات",x:"النية: أصلّي على هذا الميت قربةً إلى الله تعالى.\n١. الله أكبر — أشهد أن لا إله إلا الله، وأنّ محمدًا رسول الله.\n٢. الله أكبر — اللهم صلِّ على محمد وآل محمد.\n٣. الله أكبر — اللهم اغفر للمؤمنين والمؤمنات.\n٤. الله أكبر — اللهم اغفر لهذا الميت (وللمرأة: لهذه الميتة).\n٥. الله أكبر — ثم ينصرف.",c:5,lbl:"كبّرتُ",
+    s:"هذا أقلّ ما يجزئ، بعد نية القربة وتعيين الميت ولو إجمالًا — العروة الوثقى مع تعليقات السيد السيستاني، فصل في كيفية صلاة الميت (sistani.org). ويرجع كلٌّ إلى فتوى مرجعه."},
+   {h:"تنبيهات",x:"• ليس فيها ركوع ولا سجود ولا قراءة ولا تشهّد ولا تسليم، وإنما هي تكبيرات تتخلّلها أذكار.\n• تكون بعد تغسيل الميت وتحنيطه وتكفينه، وإلا بطلت ولزمت إعادتها.\n• الدعاء للميت بعد التكبيرة الرابعة هو الأهم؛ والترتيب المذكور هو الأحوط استحبابًا.",
+    s:"المسائل المنتخبة للسيد السيستاني، أحكام الطهارة، كيفية صلاة الميت ومسألة ١١٩"}]},
  {k:"adab",t:"روايات الزيارة",items:[
    {h:"إنهم يأنسون بكم",x:"عن جميل بن درّاج، عن الإمام الصادق عليه السلام في زيارة القبور، قال: «إنّهم يأنسون بكم، فإذا غبتم عنهم استوحشوا».",s:"رواه ثقة الإسلام الكليني في الصحيح والحسن — الحدائق الناضرة للمحقق البحراني، ج٤، ص١٦٩"},
    {h:"المؤمن يعلم من يزوره",x:"عن إسحاق بن عمّار، عن أبي الحسن عليه السلام، قال: قلت له: المؤمن يعلم من يزور قبره؟ قال: «نعم، لا يزال مستأنسًا به ما زال عند قبره، فإذا قام وانصرف من قبره دخله من انصرافه عن قبره وحشة».",s:"الحدائق الناضرة للمحقق البحراني، ج٤، ص١٦٩"},
@@ -1843,7 +1848,7 @@ let ZK="enter";const ZC={};
 function renderZi(){$("#ztabs").innerHTML=ZI.map(z=>`<button class="${z.k===ZK?"on":""}" data-k="${z.k}">${z.t}</button>`).join("");
   const z=ZI.find(x=>x.k===ZK);document.documentElement.style.setProperty("--fs",S.settings.fs);
   $("#zbody").innerHTML=`<div class="stag">${z.items.map((it,i)=>{const id=ZK+i;const n=ZC[id]||0;return `<div class="card zcard"><h3>${it.h}</h3><div class="ztext">${fmtAy(it.x)}</div>
-   ${it.c?`<div class="counter"><div class="n">${num(n)}<small> / ${num(it.c)}</small></div><button class="btn tapcount ${n>=it.c?"done":""}" data-c="${id}" data-max="${it.c}">${n>=it.c?"تمّت":"قرأتُ"}</button><button class="iconbtn" data-r="${id}" aria-label="صفّر العدّاد">↺</button></div>`:""}
+   ${it.c?`<div class="counter"><div class="n">${num(n)}<small> / ${num(it.c)}</small></div><button class="btn tapcount ${n>=it.c?"done":""}" data-c="${id}" data-max="${it.c}">${n>=it.c?"تمّت":(it.lbl||"قرأتُ")}</button><button class="iconbtn" data-r="${id}" aria-label="صفّر العدّاد">↺</button></div>`:""}
    ${it.s?`<div class="src">${it.s}</div>`:""}</div>`}).join("")}</div>`}
 function fmtAy(t){return esc(t).replace(/﴿([٠-٩]+)﴾/g,'<span class="ay">﴿$1﴾</span>')}
 $("#ztabs").addEventListener("click",e=>{const b=e.target.closest("[data-k]");if(b){ZK=b.dataset.k;renderZi()}});

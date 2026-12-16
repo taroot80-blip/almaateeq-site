@@ -969,6 +969,21 @@ nav.tabs button:active{transform:scale(.95)}
 @keyframes flicker{0%,100%{transform:scale(1,1)}30%{transform:scale(.94,1.06)}60%{transform:scale(1.04,.95)}}
 
 
+/* ===== date picker: day / month / year ===== */
+.dp{display:flex;flex-direction:column;gap:8px}
+.dp .cal{display:flex;gap:6px}
+.dp .cal button{flex:1;min-height:40px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--muted);font-size:14px;font-weight:700}
+.dp .cal button.on{background:var(--gold);color:var(--ink);border-color:var(--gold)}
+[data-t="1"] .dp .cal button{color:#CBB99C}[data-t="1"] .dp .cal button.on{background:#F1E6CF;color:#2A1F16}
+[data-t="2"] .dp .cal button.on{background:#173a2b;color:#fff}
+.dp .row3{display:grid;grid-template-columns:1fr 1.6fr 1.2fr;gap:8px}
+.dp .row3 label{display:block;font-size:12px;color:var(--muted);margin:0 0 3px;font-weight:500}
+.dp select,.dp input{width:100%;min-height:50px;border-radius:12px;border:1px solid var(--line);background:rgba(10,7,4,.8);color:var(--text);padding:0 8px;font-size:16px;text-align:center}
+[data-t="1"] .dp select,[data-t="1"] .dp input{background:#F8F1E1;color:#2A1F16;border-color:#CDB58C}
+[data-t="2"] .dp select,[data-t="2"] .dp input{background:#fff;color:#1d2622;border-color:#e3e8e5}
+[data-t="1"] .dp .row3 label{color:#CBB99C}
+.dp .clr{align-self:flex-start;background:none;color:var(--muted);font-size:13px;text-decoration:underline;padding:2px 0}
+
 /* ===== death anniversaries ===== */
 .dz{display:flex;gap:12px;align-items:center;padding:12px 14px}
 .dz .moon{width:62px;height:62px;flex-shrink:0;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;
@@ -1289,7 +1304,7 @@ nav.tabs button:active{transform:scale(.95)}
     <div class="field"><label for="fName">اسم المرحوم</label><input id="fName" autocomplete="off" placeholder="مثال: الحاج علي معتوق المعاتيق"></div>
     <div class="field"><label for="fRel">صلة القرابة (اختياري)</label><input id="fRel" list="rels" placeholder="مثال: الوالد، الجدة، العم، صديق"></div>
     <datalist id="rels"><option value="الوالد"><option value="الوالدة"><option value="الجد"><option value="الجدة"><option value="الأخ"><option value="الأخت"><option value="الابن"><option value="الابنة"><option value="الزوج"><option value="الزوجة"><option value="العم"><option value="العمة"><option value="الخال"><option value="الخالة"><option value="صديق"></datalist>
-    <div class="field"><label for="fDate">تاريخ الوفاة</label><input id="fDate" type="date"><div class="hint" id="fHijri">يظهر التاريخ الهجري تلقائيًا، ويُذكّرك التطبيق بذكرى الوفاة.</div></div>
+    <div class="field"><label for="fDate">تاريخ الوفاة</label><input id="fDate" type="hidden"><div class="dp" data-for="fDate"></div><div class="hint" id="fHijri">يظهر التاريخ الهجري تلقائيًا، ويُذكّرك التطبيق بذكرى الوفاة.</div></div>
     <div class="field"><label for="fYear">أو سنة الوفاة فقط (إن لم تعرف اليوم)</label><input id="fYear" inputmode="numeric" placeholder="مثال: ١٤٤٥ هـ أو 2019"></div>
     <div class="field"><label>الموقع</label>
       <div class="locbox" id="fLoc"><span class="dot"></span><span class="t" id="fLocT"></span></div>
@@ -1369,7 +1384,7 @@ nav.tabs button:active{transform:scale(.95)}
   <div class="ovb">
     <div class="field"><label for="psName">اسم المرحوم أو المرحومة</label><input id="psName" autocomplete="off"></div>
     <div class="field"><label for="psRel">صلة القرابة</label><input id="psRel" list="rels" placeholder="مثال: الجد، الخالة، صديق"></div>
-    <div class="field"><label for="psDate">تاريخ الوفاة</label><input id="psDate" type="date"><div class="hint" id="psHijri"></div></div>
+    <div class="field"><label for="psDate">تاريخ الوفاة</label><input id="psDate" type="hidden"><div class="dp" data-for="psDate"></div><div class="hint" id="psHijri"></div></div>
     <div class="field"><label for="psYear">أو سنة الوفاة فقط</label><input id="psYear" inputmode="numeric" placeholder="مثال: ١٤٤٥ هـ"></div>
     <div class="field"><label for="psNote">ملاحظة (مكان دفنه، أو ما تحب أن تتذكره)</label><textarea id="psNote"></textarea></div>
     <button class="li-switch btn ghost" id="psRem" style="width:100%;justify-content:space-between;margin-bottom:14px"><span>ذكّرني قبل الذكرى بأسبوع</span><i class="switch on" id="psRemSw"></i></button>
@@ -1554,9 +1569,9 @@ function compress(file,max=1280,q=.74){return new Promise((res,rej)=>{const img=
 let F=null;
 function openForm(g,loc){F=g?JSON.parse(JSON.stringify(g)):{id:uid(),name:"",date:"",note:"",photos:[],cem:S.cem,lat:null,lng:null,acc:null};
   if(loc){F.lat=loc.lat;F.lng=loc.lng;F.acc=loc.acc}
-  $("#formTitle").textContent=g?"تعديل القبر":"قبر جديد";$("#fName").value=F.name;$("#fDate").value=F.date||"";$("#fNote").value=F.note||"";$("#fYear").value=F.year||"";$("#fRel").value=F.rel||"";
+  $("#formTitle").textContent=g?"تعديل القبر":"قبر جديد";$("#fName").value=F.name;dpSet("fDate",F.date);$("#fNote").value=F.note||"";$("#fYear").value=F.year||"";$("#fRel").value=F.rel||"";
   fHijri();fLoc();fPhotos();openOv("ov-form");setTimeout(()=>{if(!g)$("#fName").focus()},350)}
-function fHijri(){const v=$("#fDate").value;$("#fHijri").textContent=v?"يوافق "+hijri(v)+" — يذكّرك إيناس بذكراها كل عام.":"يظهر التاريخ الهجري تلقائيًا، ويُذكّرك التطبيق بذكرى الوفاة."}
+function fHijri(){const v=$("#fDate").value;$("#fHijri").textContent=v?hijri(v)+" — الموافق "+GFMT.format(parseD(v))+". يذكّرك إيناس بالذكرى كل عام.":"اختر اليوم ثم الشهر ثم السنة، بالهجري أو بالميلادي."}
 $("#fDate").addEventListener("input",fHijri);
 function fLoc(){const b=$("#fLoc");if(F.lat==null){b.classList.add("none");$("#fLocT").textContent="لم يُحدَّد الموقع بعد"}else{b.classList.remove("none");
   $("#fLocT").innerHTML=`محفوظ${F.acc?` بدقة ±${num(Math.max(1,Math.round(F.acc)))} م`:""}<br><span style="color:var(--muted);font-size:12px" dir="ltr">${F.lat.toFixed(6)}, ${F.lng.toFixed(6)}</span>`}}
@@ -1847,6 +1862,48 @@ function backupSheet(){sheet(`<h3>نسخة احتياطية</h3><p>احفظ قب
 
 function setTheme(v){S.settings.theme=v;document.documentElement.dataset.t=v;try{localStorage.setItem("eenas-t",v)}catch(e){}
   const m=document.querySelector('meta[name=theme-color]');if(m)m.content={"1":"#191209","2":"#173a2b","3":"#0b0805"}[v];persist()}
+/* ================= date picker (يوم / شهر / سنة، هجري أو ميلادي) ================= */
+const HFULL=new Intl.DateTimeFormat("en-u-ca-islamic-umalqura-nu-latn",{day:"numeric",month:"numeric",year:"numeric"});
+function g2h(d){const p=HFULL.formatToParts(d);const v=t=>parseInt(p.find(x=>x.type===t).value);return {y:v("year"),m:v("month"),d:v("day")}}
+function h2g(y,m,d){const est=new Date(Date.UTC(622,6,16)+((y-1)*354.367+(m-1)*29.5306+(d-1))*864e5);est.setUTCHours(12);
+  for(let k=0;k<=60;k++){for(const s of [k,-k]){const x=new Date(est.getTime()+s*864e5);const h=g2h(x);if(h.y===y&&h.m===m&&h.d===d)return x}}return null}
+const HM=["محرّم","صفر","ربيع الأول","ربيع الآخر","جمادى الأولى","جمادى الآخرة","رجب","شعبان","رمضان","شوّال","ذو القعدة","ذو الحجة"];
+const GM=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+const isoOf=d=>d.getUTCFullYear()+"-"+String(d.getUTCMonth()+1).padStart(2,"0")+"-"+String(d.getUTCDate()).padStart(2,"0");
+const toLatin=s=>String(s||"").replace(/[٠-٩]/g,c=>"٠١٢٣٤٥٦٧٨٩".indexOf(c)).replace(/[۰-۹]/g,c=>"۰۱۲۳۴۵۶۷۸۹".indexOf(c));
+function dpBuild(el){const id=el.dataset.for;el.dataset.cal=el.dataset.cal||"h";
+  el.innerHTML=`<div class="cal"><button type="button" data-c="h">هجري</button><button type="button" data-c="g">ميلادي</button></div>
+   <div class="row3"><div><label>اليوم</label><select data-p="d"></select></div><div><label>الشهر</label><select data-p="m"></select></div><div><label>السنة</label><input data-p="y" inputmode="numeric" maxlength="4"></div></div>
+   <button type="button" class="clr">امسح التاريخ</button>`;
+  el.querySelector(".cal").onclick=e=>{const b=e.target.closest("[data-c]");if(!b)return;el.dataset.cal=b.dataset.c;dpFill(el,$("#"+id).value)};
+  el.querySelectorAll("select,input").forEach(x=>x.addEventListener(x.tagName==="INPUT"?"input":"change",()=>dpRead(el)));
+  el.querySelector(".clr").onclick=()=>{$("#"+id).value="";dpFill(el,"");$("#"+id).dispatchEvent(new Event("input"))};
+  dpFill(el,$("#"+id).value)}
+function dpFill(el,iso){const h=el.dataset.cal==="h";el.querySelectorAll(".cal button").forEach(b=>b.classList.toggle("on",b.dataset.c===el.dataset.cal));
+  const sd=el.querySelector('[data-p=d]'),sm=el.querySelector('[data-p=m]'),iy=el.querySelector('[data-p=y]');
+  sd.innerHTML='<option value="">—</option>'+Array.from({length:h?30:31},(_,i)=>`<option value="${i+1}">${num(i+1)}</option>`).join("");
+  sm.innerHTML='<option value="">—</option>'+(h?HM:GM).map((n,i)=>`<option value="${i+1}">${n}</option>`).join("");
+  iy.placeholder=h?"١٤٤٥":"2024";
+  if(iso){const d=parseD(iso);if(h){const x=g2h(d);sd.value=x.d;sm.value=x.m;iy.value=x.y}else{sd.value=d.getDate();sm.value=d.getMonth()+1;iy.value=d.getFullYear()}}else{sd.value="";sm.value="";iy.value=""}}
+function dpRead(el){const id=el.dataset.for,h=el.dataset.cal==="h";const d=+el.querySelector('[data-p=d]').value,m=+el.querySelector('[data-p=m]').value,y=+toLatin(el.querySelector('[data-p=y]').value);
+  let iso="";if(d&&m&&y>=(h?1300:1880)&&y<=(h?1500:2100)){if(h){const g=h2g(y,m,d);if(g)iso=isoOf(g)}else{const g=new Date(Date.UTC(y,m-1,d,12));if(g.getUTCMonth()===m-1)iso=isoOf(g)}}
+  $("#"+id).value=iso;$("#"+id).dispatchEvent(new Event("input"))}
+function dpSet(id,iso){$("#"+id).value=iso||"";const el=document.querySelector(`.dp[data-for="${id}"]`);if(el)dpFill(el,iso||"")}
+$$(".dp").forEach(dpBuild);
+
+/* buildings and walls from OpenStreetMap, extruded so the model is truly 3D (cached for offline use) */
+async function m3Osm(T,g){const key="osm:"+[T.south,T.west,T.north,T.east].map(v=>v.toFixed(4)).join(",");let data=await DB.get("kv",key);
+  if(!data&&navigator.onLine!==false){try{const q=`[out:json][timeout:25];(way["building"](${T.south},${T.west},${T.north},${T.east});way["barrier"="wall"](${T.south},${T.west},${T.north},${T.east});way["landuse"="cemetery"](${T.south},${T.west},${T.north},${T.east});way["amenity"="grave_yard"](${T.south},${T.west},${T.north},${T.east}););(._;>;);out body;`;
+    const r=await fetch("https://overpass-api.de/api/interpreter",{method:"POST",body:"data="+encodeURIComponent(q),headers:{"Content-Type":"application/x-www-form-urlencoded"}});if(r.ok){data=await r.json();DB.set("kv",key,data)}}catch(e){}}
+  if(!data||!data.elements)return;const nodes={};data.elements.forEach(e=>{if(e.type==="node")nodes[e.id]=e});
+  const bMat=new THREE.MeshStandardMaterial({color:0xd9c7a6,roughness:.85}),wMat=new THREE.MeshStandardMaterial({color:0xbfae8f,roughness:.9}),cMat=new THREE.MeshStandardMaterial({color:0xF2B632,roughness:.5,metalness:.3});
+  data.elements.filter(e=>e.type==="way"&&e.nodes&&e.nodes.length>2).forEach(w=>{const pts=w.nodes.map(id=>nodes[id]).filter(Boolean).map(n=>m3LL2XZ(n.lat,n.lon));if(pts.length<3)return;const tg=w.tags||{};
+    if(tg.building){const lv=parseFloat(tg["building:levels"])||(tg.building==="mosque"?2:1.5);const h=parseFloat(tg.height)||lv*3.4;
+      const sh=new THREE.Shape(pts.map(p=>new THREE.Vector2(p.x,-p.z)));const geo=new THREE.ExtrudeGeometry(sh,{depth:h,bevelEnabled:false});geo.rotateX(-Math.PI/2);
+      const m=new THREE.Mesh(geo,bMat);g.add(m)}
+    else{const isC=tg.landuse==="cemetery"||tg.amenity==="grave_yard";const H=isC?2.4:2;for(let i=0;i<pts.length-1;i++){const a=pts[i],b=pts[i+1];const L=Math.hypot(b.x-a.x,b.z-a.z);if(L<.5)continue;
+      const seg=new THREE.Mesh(new THREE.BoxGeometry(L,H,isC?.9:.5),isC?cMat:wMat);seg.position.set((a.x+b.x)/2,H/2,(a.z+b.z)/2);seg.rotation.y=-Math.atan2(b.z-a.z,b.x-a.x);g.add(seg)}}})}
+
 /* ================= death anniversaries (ذكرى الوفاة) ================= */
 function dzAll(){const g=S.graves.map(x=>({k:"g",id:x.id,name:x.name,rel:x.rel||"",date:x.date||"",year:x.year||"",note:x.note||"",remind:x.remind!==false,grave:x}));
   const p=S.people.map(x=>({k:"p",id:x.id,name:x.name,rel:x.rel||"",date:x.date||"",year:x.year||"",note:x.note||"",remind:x.remind!==false}));
@@ -1867,9 +1924,9 @@ function dzShare(o){const d=o.days;const when=d===0?"تحلّ اليوم":d!=nul
   if(NAT){NAT.share("ذكرى الوفاة",t)}else if(navigator.share){navigator.share({title:"ذكرى الوفاة",text:t}).catch(()=>{})}else copy(t)}
 let PS=null;
 function openPerson(x){PS=x?JSON.parse(JSON.stringify(x)):{id:uid(),name:"",rel:"",date:"",year:"",note:"",remind:true};
-  $("#psTitle").textContent=x?"تعديل":"إضافة إلى ذكرى الوفاة";["Name","Rel","Date","Year","Note"].forEach(k=>$("#ps"+k).value=PS[k.toLowerCase()]||"");
+  $("#psTitle").textContent=x?"تعديل":"إضافة إلى ذكرى الوفاة";["Name","Rel","Date","Year","Note"].forEach(k=>$("#ps"+k).value=PS[k.toLowerCase()]||"");dpSet("psDate",PS.date);
   $("#psRemSw").classList.toggle("on",PS.remind!==false);psHijri();$("#psDel").style.display=x?"":"none";openOv("ov-person")}
-function psHijri(){const v=$("#psDate").value;$("#psHijri").textContent=v?"يوافق "+hijri(v):""}
+function psHijri(){const v=$("#psDate").value;$("#psHijri").textContent=v?hijri(v)+" — الموافق "+GFMT.format(parseD(v)):""}
 $("#psDate").addEventListener("input",psHijri);
 $("#psRem").addEventListener("click",()=>{PS.remind=!(PS.remind!==false);$("#psRemSw").classList.toggle("on",PS.remind)});
 $("#psSave").addEventListener("click",()=>{["Name","Rel","Date","Year","Note"].forEach(k=>PS[k.toLowerCase()]=$("#ps"+k).value.trim());if(!PS.name){toast("اكتب الاسم");$("#psName").focus();return}
@@ -1898,11 +1955,18 @@ function m3Label(text,color){const cv=document.createElement("canvas"),g=cv.getC
   const w=Math.min(900,g.measureText(text).width+48);cv.width=w;cv.height=78;g.font="700 44px Amiri, Tajawal, serif";g.direction="rtl";
   g.fillStyle="rgba(20,14,9,.86)";const r=20;g.beginPath();g.moveTo(r,0);g.arcTo(w,0,w,78,r);g.arcTo(w,78,0,78,r);g.arcTo(0,78,0,0,r);g.arcTo(0,0,w,0,r);g.fill();
   g.strokeStyle=color;g.lineWidth=3;g.stroke();g.fillStyle="#fff3d6";g.textAlign="center";g.textBaseline="middle";g.fillText(text,w/2,42);
-  const t=new THREE.CanvasTexture(cv);t.anisotropy=4;const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthTest:false,transparent:true}));sp.scale.set(w/78*9,9,1);sp.renderOrder=10;return sp}
+  const t=new THREE.CanvasTexture(cv);t.anisotropy=4;const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthTest:false,transparent:true,sizeAttenuation:false}));sp.userData.base=[w/78*.032,.032];sp.scale.set(w/78*.032,.032,1);sp.renderOrder=10;return sp}
 function m3Pin(lat,lng,color,label,data){const {x,z}=m3LL2XZ(lat,lng);const grp=new THREE.Group();grp.position.set(x,0,z);
   const mat=new THREE.MeshStandardMaterial({color,emissive:color,emissiveIntensity:.35,metalness:.4,roughness:.35});
-  const stick=new THREE.Mesh(new THREE.CylinderGeometry(.6,.6,18,10),mat);stick.position.y=9;grp.add(stick);
-  const head=new THREE.Mesh(new THREE.SphereGeometry(3.6,20,16),mat);head.position.y=20;grp.add(head);
+  let head;
+  if(data&&data.grave){const stone=new THREE.MeshStandardMaterial({color:0xefe6d4,roughness:.6,metalness:.05});
+    const slab=new THREE.Mesh(new THREE.BoxGeometry(3,.8,6),new THREE.MeshStandardMaterial({color:0x8a7a62,roughness:.9}));slab.position.y=.4;grp.add(slab);
+    const st=new THREE.Mesh(new THREE.BoxGeometry(2.6,4.4,.5),stone);st.position.set(0,2.6,-2.4);grp.add(st);
+    const cap=new THREE.Mesh(new THREE.CylinderGeometry(1.3,1.3,.5,20,1,false,0,Math.PI),stone);cap.rotation.x=Math.PI/2;cap.rotation.z=Math.PI/2;cap.position.set(0,4.8,-2.4);grp.add(cap);
+    const beam=new THREE.Mesh(new THREE.CylinderGeometry(.18,.18,16,8),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.55}));beam.position.y=12;grp.add(beam);
+    head=new THREE.Mesh(new THREE.SphereGeometry(1.6,16,12),mat);head.position.y=20;grp.add(head)}
+  else{const stick=new THREE.Mesh(new THREE.CylinderGeometry(.6,.6,18,10),mat);stick.position.y=9;grp.add(stick);
+    head=new THREE.Mesh(new THREE.SphereGeometry(3.6,20,16),mat);head.position.y=20;grp.add(head)}
   const ring=new THREE.Mesh(new THREE.RingGeometry(3,4.6,32),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.7,side:THREE.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.position.y=.4;grp.add(ring);
   if(label){const l=m3Label(label,"#"+new THREE.Color(color).getHexString());l.position.y=30;grp.add(l)}
   grp.userData=data||{};grp.userData.head=head;grp.userData.ring=ring;M3.scene.add(grp);M3.pins.push(grp);return grp}
@@ -1918,7 +1982,7 @@ async function open3D(){if(typeof THREE==="undefined"){toast("المجسّم ي�
   if(M3.cemId!==c.id||!M3.built){M3.cemId=c.id;M3.built=false;await m3Build(c)}else{m3Pins()}
   m3Loop()}
 function m3Init(){const cv=$("#m3");M3.r=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});M3.r.setPixelRatio(Math.min(2,devicePixelRatio||1));
-  M3.scene=new THREE.Scene();M3.scene.fog=new THREE.Fog(0x140d07,1400,3200);
+  M3.scene=new THREE.Scene();
   M3.cam=new THREE.PerspectiveCamera(45,1,1,6000);M3.ray=new THREE.Raycaster();
   M3.scene.add(new THREE.HemisphereLight(0xfff1d0,0x2a1d12,.9));const sun=new THREE.DirectionalLight(0xffe2a8,.9);sun.position.set(-300,600,200);M3.scene.add(sun);
   window.addEventListener("resize",m3Resize);
@@ -1936,13 +2000,14 @@ async function m3Build(c){$("#m3st").textContent="نجهّز صورة المقب
   const lat=c.set?c.lat:(S.graves[0]?S.graves[0].lat:c.lat),lng=c.set?c.lng:(S.graves[0]?S.graves[0].lng:c.lng);M3.c={lat,lng};
   const T=await m3Texture({lat,lng},520);M3.bounds=T;
   const nw=m3LL2XZ(T.north,T.west),se=m3LL2XZ(T.south,T.east);const W=se.x-nw.x,D=se.z-nw.z;
-  const tex=new THREE.CanvasTexture(T.cv);tex.anisotropy=M3.r.capabilities.getMaxAnisotropy();
+  const P2=document.createElement("canvas");P2.width=P2.height=2048;P2.getContext("2d").drawImage(T.cv,0,0,2048,2048);
+  const tex=new THREE.CanvasTexture(P2);tex.anisotropy=Math.min(8,M3.r.capabilities.getMaxAnisotropy());tex.minFilter=THREE.LinearMipmapLinearFilter;tex.generateMipmaps=true;
   if(THREE.sRGBEncoding)tex.encoding=THREE.sRGBEncoding;
   const g=new THREE.Group();
   const top=new THREE.Mesh(new THREE.PlaneGeometry(W,D),new THREE.MeshStandardMaterial({map:tex,roughness:.95}));top.rotation.x=-Math.PI/2;top.position.set(nw.x+W/2,0,nw.z+D/2);top.name="ground";g.add(top);
   const base=new THREE.Mesh(new THREE.BoxGeometry(W+6,24,D+6),new THREE.MeshStandardMaterial({color:0x4A2F1D,roughness:.7,metalness:.1}));base.position.set(nw.x+W/2,-12.2,nw.z+D/2);g.add(base);
   const rim=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(W+6,24.4,D+6)),new THREE.LineBasicMaterial({color:0xF2B632}));rim.position.copy(base.position);g.add(rim);
-  M3.scene.add(g);M3.ground=g;M3.groundMesh=top;M3.tgt=new THREE.Vector3(0,0,0);M3.dist=Math.max(W,D)*(M3.cam.aspect<1?1.9:1.2);M3.pitch=.95;M3.yaw=-.5;M3.auto=true;M3.sel=null;M3.scene.fog.near=M3.dist*1.2;M3.scene.fog.far=M3.dist*3.2;M3.cam.far=M3.dist*5;M3.cam.updateProjectionMatrix();M3.built=true;
+  M3.scene.add(g);M3.ground=g;M3.groundMesh=top;m3Osm(T,g);M3.tgt=new THREE.Vector3(0,0,0);M3.dist=Math.max(W,D)*(M3.cam.aspect<1?1.9:1.2);M3.pitch=.95;M3.yaw=-.5;M3.auto=true;M3.sel=null;M3.cam.far=M3.dist*5;M3.cam.updateProjectionMatrix();M3.built=true;
   $("#m3st").textContent=T.ok?"":(navigator.onLine===false?"لا توجد صورة محفوظة للمقبرة. اتصل بالإنترنت مرة، أو احفظ الخريطة بلا إنترنت من «المزيد».":"تعذّر جلب صورة المقبرة الآن؛ ستظهر الدبابيس على أرض بسيطة.");
   if(!T.ok)setTimeout(()=>$("#m3st").textContent="",4000);
   m3Pins()}
@@ -1950,7 +2015,7 @@ function m3Loop(){cancelAnimationFrame(M3.raf);const t0=performance.now();
   const step=t=>{if(!$("#ov-3d").classList.contains("on"))return;if(M3.auto&&M3.mode==="3d")M3.yaw+=.0016;
     const p=M3.mode==="2d"?1.5:M3.pitch;const tg=M3.tgt||new THREE.Vector3();
     M3.cam.position.set(tg.x+M3.dist*Math.cos(p)*Math.sin(M3.yaw),tg.y+M3.dist*Math.sin(p),tg.z+M3.dist*Math.cos(p)*Math.cos(M3.yaw));M3.cam.lookAt(tg);
-    const k=(t-t0)/1000;M3.pins.forEach((g,i)=>{const s=M3.dist/320;g.scale.setScalar(Math.max(.5,Math.min(6,s)));g.userData.head.position.y=20+Math.sin(k*2+i)*1.2;
+    const k=(t-t0)/1000;M3.pins.forEach((g,i)=>{const s=M3.dist/320;const sc=Math.max(.5,Math.min(6,s));g.scale.setScalar(sc);g.children.forEach(c=>{if(c.isSprite&&c.userData.base){c.scale.set(c.userData.base[0]/sc,c.userData.base[1]/sc,1)}});g.userData.head.position.y=20+Math.sin(k*2+i)*1.2;
       const hl=M3.sel===g;g.userData.ring.scale.setScalar(hl?1.4+Math.sin(k*5)*.4:1+Math.sin(k*2+i)*.08)});
     if(M3.fly){const f=M3.fly;f.t=Math.min(1,f.t+.03);const e=1-Math.pow(1-f.t,3);M3.tgt.lerpVectors(f.a,f.b,e);M3.dist=f.d0+(f.d1-f.d0)*e;if(f.t>=1)M3.fly=null}
     M3.r.render(M3.scene,M3.cam);M3.raf=requestAnimationFrame(step)};M3.raf=requestAnimationFrame(step)}

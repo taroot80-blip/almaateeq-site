@@ -450,6 +450,16 @@
       "source": "/terms/mukarrar",
       "destination": "/apps/mukarrar/terms.html",
       "permanent": false
+    },
+    {
+      "source": "/privacy/macro",
+      "destination": "/apps/macro/privacy.html",
+      "permanent": false
+    },
+    {
+      "source": "/terms/macro",
+      "destination": "/apps/macro/terms.html",
+      "permanent": false
     }
   ],
   "headers": [

@@ -440,6 +440,16 @@
       "source": "/subs-apk",
       "destination": "/api/dl?f=subs",
       "permanent": false
+    },
+    {
+      "source": "/privacy/mukarrar",
+      "destination": "/apps/mukarrar/privacy.html",
+      "permanent": false
+    },
+    {
+      "source": "/terms/mukarrar",
+      "destination": "/apps/mukarrar/terms.html",
+      "permanent": false
     }
   ],
   "headers": [

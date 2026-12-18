@@ -8,5 +8,6 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(BillingPlugin.class);
         super.onCreate(savedInstanceState);
+        InAppUpdates.attach(this);
     }
 }

@@ -48,6 +48,7 @@ public class MainActivity extends Activity {
 
   @Override protected void onCreate(Bundle b) {
     super.onCreate(b);
+    InAppUpdates.attach(this);
     getWindow().setStatusBarColor(Color.parseColor("#0E8F8F"));
     getWindow().setNavigationBarColor(Color.parseColor("#FFFFFF"));
     web = new WebView(this);

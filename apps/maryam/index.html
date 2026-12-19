@@ -35,6 +35,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
+#blkV{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:24px;background:rgba(8,6,4,.96);backdrop-filter:blur(8px);text-align:center;color:#f3e7d3}#blkV>div{max-width:420px;border:1px solid rgba(242,182,50,.35);border-radius:20px;padding:26px 20px;background:#16110c}#blkV h2{color:#F2B632;margin:0 0 10px}#blkV p{margin:0;line-height:1.9}
+.vnote{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:12px}.vnote p{margin:0 0 6px;line-height:1.9}.vnote small{opacity:.7}
 :root{color-scheme:dark;--bg:#0b0805;--bg2:#1a120b;--card:rgba(28,19,12,.86);--ink:#f6ead8;--mute:#c9b79c;--gold:#F2B632;--gold2:#ffd77a;--red:#B3263A;--ok:#22C55E;--bad:#EF4444;--line:rgba(242,182,50,.28);--cink:var(--ink);--cmute:var(--mute);--btnbg:linear-gradient(180deg,var(--gold2),var(--gold));--btnink:#1a120b;--btnsh:#a9761a;--sheet:linear-gradient(180deg,#22170e,#140e08);--imbg:#2a1d12;--hdbg:rgba(11,8,5,.9);--hdink:var(--ink);--annbg:linear-gradient(90deg,#2a1a0e,#4a2e14,#2a1a0e);--annink:var(--mute);--rad:1;--hf:Amiri,serif;--fld:rgba(255,255,255,.05);--ease:cubic-bezier(.23,1,.32,1)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
@@ -543,7 +545,7 @@ function checkout(){
     const notes=v("cNotes"),items=cart.map(i=>({id:i.id,name:i.name,option:i.option,unit:i.unit,qty:i.qty})),total=Math.max(sub-off,0)+F;
     const btn=$("#sendB");btn.disabled=true;btn.textContent="جارٍ حفظ الطلب…";
     let no=null;
-    if(db){try{const{data,error}=await db.rpc("place_order",{payload:{customer:c,items,total,notes,code,need_by:need}});if(error)throw error;no=data}
+    if(db){try{const{data,error}=await db.rpc("place_order",{payload:{customer:c,items,total,notes,code,need_by:need}});if(error)throw error;no=data;if(!user&&GUEST())pingV(c.name,c.phone)}
       catch(x){const t=String(x.message||"");if(/نفدت|المتوفر/.test(t)){btn.disabled=false;btn.textContent="أرسل الطلب";
         const nm0=(t.match(/«(.+?)»|: (.+)$/)||[]).slice(1).find(Boolean);
         P.forEach(p=>{if(nm0&&p.name===nm0&&/نفدت/.test(t))p.stock=0});await refreshStock();toast(t);showCart(1);return}
@@ -714,8 +716,18 @@ function showInstall(){
     :`<li>افتح المتجر في متصفح <b>Chrome</b>.</li><li>اضغط النقاط الثلاث <b>⋮</b> في أعلى المتصفح.</li><li>اختر <b>Install app</b> (تثبيت التطبيق) أو <b>Add to Home screen</b> (إضافة إلى الشاشة الرئيسية).</li><li>اضغط <b>Install</b> (تثبيت).</li>`}</ol>
    <button class="btn ghost" data-close>حسنًا</button>`)}
 const GUEST=()=>{try{return localStorage.getItem("mm-guest")==="1"}catch(e){return false}};
+/* لائحة المسجّلين: يسجّل الضيف برقمه والمسجّل ببريده، ويعرف الحظر، ويعرض ملاحظات مريم */
+let vKey=null;
+async function pingV(name,phone){if(!db||!window.__meReady)return;const k=user?"u"+user.id:GUEST()?"g":"n";if(!name&&k===vKey)return;vKey=k;
+  let dev=null;try{dev=localStorage.getItem("mm-dev");if(!dev){dev=crypto.randomUUID?crypto.randomUUID():Date.now()+"-"+Math.random().toString(36).slice(2);localStorage.setItem("mm-dev",dev)}}catch(e){}
+  try{const{data,error}=await db.rpc("visitor_hello",{p_dev:dev,p_guest:!user&&GUEST(),p_name:name||null,p_phone:phone||null});if(error||!data)return;
+    if(data.blocked){showBlocked();return}
+    if(data.gone){try{localStorage.removeItem("mm-guest");localStorage.removeItem("mm-entry")}catch(e){}if(user){try{await db.auth.signOut()}catch(e){}user=null;prof=null;$("#accDot").hidden=true}vKey=null;renderHello();setTimeout(showEntry,500);return}
+    if(data.notes&&data.notes.length)setTimeout(()=>open(`<h2 id="shT">رسالة من متجر مريم المعاتيق 🌸</h2>${data.notes.map(n=>`<div class="vnote"><p>${esc(n.body).replace(/\n/g,"<br>")}</p><small>${new Date(n.at).toLocaleString("ar-KW",{day:"numeric",month:"long",hour:"numeric",minute:"2-digit"})}</small></div>`).join("")}<button class="btn" data-close>شكرًا</button>`),700)}catch(e){}}
+function showBlocked(){if(document.getElementById("blkV"))return;const d=document.createElement("div");d.id="blkV";d.setAttribute("role","alertdialog");
+  d.innerHTML=`<div><h2>عذرًا، دخولك إلى المتجر موقوف</h2><p>أوقفت إدارة متجر مريم المعاتيق دخولك إلى المتجر. إن كان في الأمر خطأ فتواصل مع المتجر.</p></div>`;document.body.append(d);document.body.style.overflow="hidden"}
 /* الترحيب: حسابي أو ضيف، ثم «أهلًا وسهلًا» بالاسم أو البريد أو بضيفنا العزيز */
-function renderHello(){const h=document.getElementById("hello");if(!h)return;
+function renderHello(){pingV();const h=document.getElementById("hello");if(!h)return;
   if(user){const n=(prof&&prof.name)||user.email||"";h.innerHTML=`<div class="hb u"><span><span class="top"><b>أهلًا وسهلًا يا 🌸</b><small>أنت داخل حسابك</small></span><bdi class="nm" dir="auto">${esc(n)}</bdi></span><span class="hbs"><button type="button" data-acc2>حسابي</button><button type="button" id="uOut">خروج</button></span></div>`}
   else if(GUEST())h.innerHTML=`<div class="hb"><span><b>أهلًا وسهلًا بضيفنا العزيز 🌸</b><small>تتصفّح كضيف</small></span><button type="button" id="gOut">خروج</button></div>`;
   else h.innerHTML=`<div class="two"><button type="button" data-acc2>حسابي · تسجيل الدخول</button><button type="button" data-guest2>تصفّح كضيف</button></div>`;
@@ -779,7 +791,7 @@ function bindReviews(p){
   if($("#likeB"))$("#likeB").onclick=async e=>{e.stopPropagation();const on=!MYL[id],btn=$("#likeB");btn.classList.toggle("on",on);btn.animate([{transform:"scale(1)"},{transform:"scale(1.35)"},{transform:"scale(1)"}],{duration:320});
     if(on)MYL[id]=1;else delete MYL[id];try{localStorage.setItem("mm-likes",JSON.stringify(MYL))}catch(x){}
     LK[id]=Math.max(0,(LK[id]||0)+(on?1:-1));btn.querySelector("b").textContent=ar(LK[id]).split("٫")[0];renderGrid();
-    try{const{data}=await db.rpc("like_product",{p:id,d:on?1:-1});if(typeof data==="number"){LK[id]=data;btn.querySelector("b").textContent=ar(data).split("٫")[0]}}catch(x){}};
+    try{let{data,error}=await db.rpc("like_product",{p:id,d:on?1:-1,dev:user?user.id:DEV});if(error)({data}=await db.rpc("like_product",{p:id,d:on?1:-1}));if(typeof data==="number"){LK[id]=data;btn.querySelector("b").textContent=ar(data).split("٫")[0]}}catch(x){}};
   if($("#rvLogin"))$("#rvLogin").onclick=e=>{e.stopPropagation();showAccount()};
   if(!$("#rvSend"))return;
   if(!SET.show_ratings)pick=pick||5;
@@ -794,7 +806,7 @@ function bindReviews(p){
 
 /* ===== الحساب: ضيف أو مسجّل (كود على الإيميل) ===== */
 const GOVS=["العاصمة","حولي","الفروانية","الأحمدي","الجهراء","مبارك الكبير"];
-async function loadMe(){if(!db)return;try{const{data:{session}}=await db.auth.getSession();user=session?session.user:null;window.IS_ADMIN=false;if(user){try{const{data:ia}=await db.rpc("is_admin");window.IS_ADMIN=!!ia}catch(x){}}$("#accDot").hidden=!user;
+async function loadMe(){if(!db)return;try{const{data:{session}}=await db.auth.getSession();user=session?session.user:null;window.IS_ADMIN=false;if(user){try{const{data:ia}=await db.rpc("is_admin");window.IS_ADMIN=!!ia}catch(x){}}$("#accDot").hidden=!user;window.__meReady=true;
   if(user){const{data}=await db.from("customers").select("*").eq("user_id",user.id).maybeSingle();prof=data||null;
     if(cart.length)save();else{const{data:c}=await db.from("carts").select("items,updated_at").eq("user_id",user.id).maybeSingle();if(c&&c.items&&c.items.length&&Date.now()-new Date(c.updated_at)<3*DAY){cart=c.items.map(i=>({...i,at:+new Date(c.updated_at)}));try{localStorage.setItem("mm-cart",JSON.stringify(cart))}catch(e){}badge()}}}}catch(e){}}
 function showEntry(){open(`<div class="entry"><h2 id="shT">أهلًا بك في متجر مريم المعاتيق</h2><p class="note">كيف تحب الدخول؟</p>

@@ -62,6 +62,8 @@ header{position:sticky;top:0;z-index:20;background:rgba(11,8,5,.92);backdrop-fil
   <nav class="wrap tabs" id="tabs" role="tablist" hidden>
     <button class="tab" role="tab" data-t="orders" aria-selected="true">الطلبات<b id="newN"></b></button>
     <button class="tab" role="tab" data-t="customers">الزبائن</button>
+    <button class="tab" role="tab" data-t="members">المسجّلون</button>
+    <button class="tab" role="tab" data-t="indicators">المؤشرات</button>
     <button class="tab" role="tab" data-t="products">المنتجات</button>
     <button class="tab" role="tab" data-t="engage">التفاعل</button>
     <button class="tab" role="tab" data-t="carts">السلات المتروكة</button>
@@ -199,7 +201,7 @@ confirm3($("#outB"),out);
 db.auth.onAuthStateChange(ev=>{if(ev==="PASSWORD_RECOVERY")sheet(`<h2>كلمة مرور جديدة</h2><form id="np"><div class="fld"><label for="p1">كلمة المرور الجديدة</label><input id="p1" type="password" dir="ltr" autocomplete="new-password" minlength="8" required></div><button class="btn">حفظ</button></form>`)||($("#np").onsubmit=async e=>{e.preventDefault();const{error}=await db.auth.updateUser({password:$("#p1").value});toast(error?"لم تُحفظ: "+error.message:"حُفظت كلمة المرور");if(!error){close();boot()}})});
 
 document.addEventListener("click",e=>{const t=e.target.closest("[data-t]");if(t){show(t.dataset.t)}});
-function show(t){tab=t;document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));({orders,customers,products,importer,engage,carts,deals}[t==="import"?"importer":t])()}
+function show(t){tab=t;document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));({orders,customers,members,indicators,products,importer,engage,carts,deals}[t==="import"?"importer":t])()}
 const loading=()=>app.innerHTML=`<div class="panel"><p class="hint">جارٍ التحميل…</p></div>`;
 const fail=e=>app.innerHTML=`<div class="panel"><div class="msg bad">تعذّر الاتصال بالقاعدة: ${esc(e.message||e)}</div><button class="btn ghost" onclick="location.reload()">أعيدي المحاولة</button></div>`;
 
@@ -220,8 +222,10 @@ async function orders(){
    ${o.subtotal!=null?`<small>المنتجات <span class="num">${kd(o.subtotal)}</span> · التوصيل <span class="num">${kd(o.delivery_fee||0)}</span>${+o.discount?` · الخصم${o.discount_code?" ("+esc(o.discount_code)+")":""} <span class="num">−${kd(o.discount)}</span>`:""}</small><br>`:""}
    <div><b>المجموع: <span class="num">${kd(o.total)}</span></b> · ${esc(ad)}${o.notes?`<br><span class="mute">ملاحظات: ${esc(o.notes)}</span>`:""}</div>
    <div class="row" style="margin-top:10px"><select class="in" style="width:auto" data-os="${o.id}" aria-label="حالة الطلب">${STS.map(s=>`<option ${s===o.status?"selected":""}>${s}</option>`).join("")}</select>
+   <button class="btn ${o.paid_at?"":"ghost"} sm" data-paid="${o.id}" data-v="${o.paid_at?1:0}">${o.paid_at?"مدفوع ✓":"تم الدفع؟"}</button>
    ${c.phone?`<a class="btn green sm" href="https://wa.me/965${esc(c.phone)}" target="_blank" rel="noopener">واتساب الزبون</a>`:""}</div></article>`}).join(""):`<p class="hint">لا توجد طلبات ${filter==="الكل"?"بعد. ستظهر هنا فور إرسال أي زبون طلبًا من المتجر.":"بهذه الحالة."}</p>`}</div></div>`;
-  app.onclick=e=>{const f=e.target.closest("[data-f]");if(f){filter=f.dataset.f;orders()}};
+  app.onclick=async e=>{const f=e.target.closest("[data-f]");if(f){filter=f.dataset.f;orders();return}
+    const pd=e.target.closest("[data-paid]");if(pd){const on=pd.dataset.v!=="1";const{error}=await db.from("orders").update({paid_at:on?new Date().toISOString():null}).eq("id",pd.dataset.paid);toast(error?(/paid_at/.test(error.message)?"شغّلي ملف maryam-visitors.sql أولًا":"لم يُحفظ: "+error.message):on?"سُجّل الدفع":"أُلغي تسجيل الدفع");if(!error)orders()}};
   app.onchange=async e=>{const s=e.target.closest("[data-os]");if(!s)return;const{error}=await db.from("orders").update({status:s.value}).eq("id",s.dataset.os);toast(error?"لم يُحفظ: "+error.message:"حُدّثت الحالة");if(!error)orders()};
 }
 
@@ -251,6 +255,120 @@ function editC(c){
     const q=c.id?db.from("customers").update(r).eq("id",c.id):db.from("customers").insert({...r,source:"يدوي"});const{error}=await q;
     if(error){toast(/duplicate|unique/i.test(error.message)?"هذا الرقم مسجل لزبون آخر":"لم يُحفظ: "+error.message);return}close();toast("حُفظ");customers()};
   if(c.id)$("#cdel").onclick=()=>{const b=$("#cdel");if(b.dataset.sure){db.from("customers").delete().eq("id",c.id).then(({error})=>{toast(error?"لم يُحذف":"حُذف الزبون");close();customers()})}else{b.dataset.sure=1;b.textContent="اضغطي مرة أخرى لتأكيد الحذف"}};
+}
+
+/* ===== المسجّلون: كل حساب وكل ضيف، مع الحظر والحذف والرسائل والإحصاء ===== */
+let vf="الكل",vq="";
+const dAgo=(t,d)=>Date.now()-new Date(t)<d*864e5;
+const vLabel=v=>v.kind==="guest"?`ضيف رقم <span class="num">${v.guest_no}</span>`:esc(v.email||"مسجّل");
+async function members(){
+  loading();
+  const[a,b,c]=await Promise.all([db.from("visitors").select("*").order("created_at",{ascending:false}).limit(10000),db.from("visitor_notes").select("visitor_id,via,created_at").limit(20000),db.from("customers").select("user_id,name,phone").not("user_id","is",null)]);
+  if(a.error)return a.error.code==="42P01"||/visitors/.test(a.error.message)?needSql("maryam-visitors.sql"):fail(a.error);
+  const V=a.data,NC={};(b.data||[]).forEach(n=>NC[n.visitor_id]=(NC[n.visitor_id]||0)+1);
+  const CU={};(c.data||[]).forEach(x=>CU[x.user_id]=x);V.forEach(v=>{const x=CU[v.user_id];if(x){v.name=v.name||x.name;v.phone=v.phone||x.phone}});
+  draw();
+  function draw(){
+    const M=V.filter(v=>v.kind==="member"),G=V.filter(v=>v.kind==="guest"),B=V.filter(v=>v.blocked);
+    const days=[...Array(14)].map((_,i)=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-13+i);return d});
+    const per=days.map(d=>{const e=+d+864e5;return{d,m:M.filter(v=>+new Date(v.created_at)>=+d&&+new Date(v.created_at)<e).length,g:G.filter(v=>+new Date(v.created_at)>=+d&&+new Date(v.created_at)<e).length}}),mx=Math.max(1,...per.map(p=>p.m+p.g));
+    const FL={"الكل":V,"المسجّلون":M,"الضيوف":G,"المحظورون":B},n=norm(vq);
+    const L=FL[vf].filter(v=>!n||norm([v.email,v.name,v.phone,v.guest_no&&"ضيف"+v.guest_no].join(" ")).includes(n));
+    app.innerHTML=`<div class="panel"><h2>المسجّلون</h2>
+    <div class="kpis">${[["الكل",V.length],["المسجّلون رسميًا",M.length],["الضيوف",G.length],["المحظورون",B.length],["جدد اليوم",V.filter(v=>dAgo(v.created_at,1)).length],["جدد هذا الأسبوع",V.filter(v=>dAgo(v.created_at,7)).length],["جدد هذا الشهر",V.filter(v=>dAgo(v.created_at,30)).length],["نشطون هذا الأسبوع",V.filter(v=>dAgo(v.last_seen,7)).length]].map(([t,x])=>`<div class="kpi"><b class="num">${x}</b><span>${t}</span></div>`).join("")}</div>
+    <h3 class="sub">التسجيل في آخر 14 يومًا</h3>
+    <div class="bars" role="img" aria-label="عدد المسجلين يوميًا">${per.map(p=>`<div class="bar" title="${p.d.toLocaleDateString("ar-KW",{day:"numeric",month:"short"})}: ${p.m} مسجّل، ${p.g} ضيف"><i class="g" style="height:${p.g/mx*100}%"></i><i class="m" style="height:${p.m/mx*100}%"></i><small>${p.d.getDate()}</small></div>`).join("")}</div>
+    <p class="hint legend"><i class="m"></i> مسجّل رسميًا &nbsp; <i class="g"></i> ضيف</p>
+    <div class="fgrid">${Object.keys(FL).map(k=>`<button class="btn ${k===vf?"":"ghost"}" data-vf="${k}"><span>${k}</span><b class="num">${FL[k].length}</b></button>`).join("")}</div>
+    <div class="row" style="margin-block:10px"><input class="in" id="vs" type="search" placeholder="ابحثي بالبريد أو الاسم أو الرقم أو رقم الضيف" value="${esc(vq)}" style="flex:1;min-width:200px"><button class="btn ghost sm" id="expV">تصدير CSV</button></div>
+    <div class="list">${L.slice(0,500).map(v=>`<article class="item vrow ${v.blocked?"blk":""}"><div class="top"><h3>${vLabel(v)}${v.name?` · ${esc(v.name)}`:""}</h3><span class="tag">${v.blocked?"محظور":v.kind==="guest"?"ضيف":"مسجّل"}</span></div>
+      <small>سجّل: ${when(v.created_at)} · آخر دخول: ${when(v.last_seen)} · الزيارات <span class="num">${v.visits}</span>${v.phone?` · <span dir="ltr" class="num">${esc(v.phone)}</span>`:""}${NC[v.id]?` · رسائل مرسلة <span class="num">${NC[v.id]}</span>`:""}</small>
+      <div class="vact"><button class="btn ghost sm" data-vn="${v.id}">ملاحظة</button>${v.email?`<button class="btn ghost sm" data-ve="${v.id}">إيميل</button>`:""}${v.phone?`<button class="btn green sm" data-vw="${v.id}">واتساب</button>`:""}<button class="btn ${v.blocked?"":"ghost"} sm" data-vb="${v.id}">${v.blocked?"فك الحظر":"حظر"}</button><button class="btn red sm" data-vd="${v.id}">حذف</button></div></article>`).join("")||`<p class="hint">${V.length?"لا أحد بهذا البحث.":"لا يوجد مسجّلون بعد. يظهر هنا كل من يدخل حسابه أو يختار التصفح كضيف."}</p>`}</div></div>`;
+    $("#vs").oninput=e=>{vq=e.target.value;const p=e.target.selectionStart;draw();const i=$("#vs");i.focus();i.setSelectionRange(p,p)};
+    $("#expV").onclick=()=>download("musajjalun-maryam.csv",csv(V.map(v=>({...v,who:v.kind==="guest"?"ضيف رقم "+v.guest_no:v.email,t:v.kind==="guest"?"ضيف":"مسجّل",b:v.blocked?"نعم":"",c:when(v.created_at),l:when(v.last_seen)})),[["who","المسجّل"],["t","النوع"],["name","الاسم"],["phone","الهاتف"],["c","توقيت التسجيل"],["l","آخر دخول"],["visits","الزيارات"],["b","محظور"]]));
+    app.onchange=null;
+    app.onclick=async e=>{const g=k=>{const b=e.target.closest("[data-"+k+"]");return b&&{b,v:V.find(x=>x.id==b.dataset[k])}};let h;
+      if(h=g("vf")){vf=h.b.dataset.vf;draw();return}
+      if(h=g("vn"))return note(h.v,"store");
+      if(h=g("ve"))return note(h.v,"email");
+      if(h=g("vw"))return note(h.v,"whatsapp");
+      if(h=g("vb")){const on=!h.v.blocked;const{error}=await db.from("visitors").update({blocked:on,blocked_at:on?new Date().toISOString():null}).eq("id",h.v.id);if(error)return toast("لم يُحفظ: "+error.message);h.v.blocked=on;toast(on?"حُظر، ولن يدخل المتجر":"فُكّ الحظر");draw();return}
+      if(h=g("vd")){const b=h.b;if(!b.dataset.sure){b.dataset.sure=1;b.textContent=h.v.kind==="member"?"اضغطي مرة أخرى: يُحذف حسابه كله":"اضغطي مرة أخرى للحذف";setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent="حذف"}},5000);return}
+        const{error}=await db.rpc("admin_delete_visitor",{p_id:h.v.id});if(error)return toast("لم يُحذف: "+error.message);V.splice(V.indexOf(h.v),1);toast("حُذف");draw()}};
+  }
+  function note(v,via){const T={store:["ملاحظة داخل المتجر","تظهر له في نافذة عند فتحه المتجر في المرة القادمة."],email:["رسالة على الإيميل","يُفتح بريدكِ والرسالة جاهزة إلى "+v.email+"، ثم تضغطين إرسال."],whatsapp:["رسالة على الواتساب","يُفتح واتساب والرسالة جاهزة إلى الرقم "+v.phone+"."]}[via];
+    sheet(`<h2>${T[0]}</h2><p class="hint">إلى: ${vLabel(v)}${v.name?" · "+esc(v.name):""}<br>${esc(T[1])}</p><form id="nf"><div class="fld"><label for="nb">نص الرسالة</label><textarea class="in" id="nb" rows="5" required maxlength="1000"></textarea></div>${via==="email"?`<div class="fld"><label for="ns">عنوان الإيميل</label><input class="in" id="ns" value="من متجر مريم المعاتيق"></div>`:""}<div class="row"><button class="btn">${via==="store"?"إرسال":"افتحي وأرسلي"}</button><button type="button" class="btn ghost" id="nx">إلغاء</button></div></form>`);
+    $("#nx").onclick=close;
+    $("#nf").onsubmit=async e=>{e.preventDefault();const body=$("#nb").value.trim();if(!body)return;
+      if(via==="email")open_("mailto:"+encodeURIComponent(v.email)+"?subject="+encodeURIComponent($("#ns").value)+"&body="+encodeURIComponent(body));
+      if(via==="whatsapp")open_("https://wa.me/965"+phoneN(v.phone)+"?text="+encodeURIComponent(body));
+      const{error}=await db.from("visitor_notes").insert({visitor_id:v.id,body,via});
+      if(error&&via==="store")return toast("لم تُرسل: "+error.message);close();toast(via==="store"?"أُرسلت الملاحظة، وتظهر له عند دخوله":"سُجّلت الرسالة في سجله");members()}}
+}
+const open_=u=>{const a=document.createElement("a");a.href=u;a.target="_blank";a.rel="noopener";document.body.append(a);a.click();a.remove()};
+const needSql=f=>app.innerHTML=`<div class="panel"><h2>يحتاج هذا البند تشغيل ملف واحد</h2><p>شغّلي الملف <b>${f}</b> مرة واحدة في Supabase ← SQL Editor ← Run، ثم أعيدي فتح التبويب.</p></div>`;
+
+/* ===== المؤشرات: حصر حركة المتجر كلها ===== */
+async function indicators(){
+  loading();
+  const[o,v,r,l,p,lk]=await Promise.all([db.from("orders").select("*").order("created_at").limit(20000),db.from("visitors").select("*").limit(20000),db.from("product_reviews").select("*").limit(20000),db.from("product_like_log").select("*").limit(50000),db.from("products").select("id,name,category,price"),db.from("product_likes").select("*")]);
+  if(o.error)return fail(o.error);
+  const O=o.data,OK=O.filter(x=>x.status!=="ملغي"),V=v.data||[],R=r.data||[],LL=l.error?null:l.data,P=p.data||[],PN={};P.forEach(x=>PN[x.id]=x);
+  const who={};V.forEach(x=>{if(x.user_id)who[x.user_id]=x;if(x.device)who[x.device]=x});
+  const nm=k=>{const x=who[k];return x?(x.name?x.name+" · ":"")+(x.kind==="guest"?"ضيف رقم "+x.guest_no:x.email||""):"غير معروف"};
+  const cnt=(arr,f)=>{const m={};arr.forEach(x=>{const k=f(x);if(k!=null&&k!=="")m[k]=(m[k]||0)+1});return Object.entries(m).sort((a,b)=>b[1]-a[1])};
+  const sum=(arr,f,g)=>{const m={};arr.forEach(x=>{const k=f(x);if(k!=null)m[k]=(m[k]||0)+g(x)});return Object.entries(m).sort((a,b)=>b[1]-a[1])};
+  const pct=(a,b)=>b?Math.round(a/b*100):0,hrs=ms=>ms<864e5?(ms/36e5).toFixed(1)+" ساعة":(ms/864e5).toFixed(1)+" يوم";
+  const med=a=>{if(!a.length)return null;const s=[...a].sort((x,y)=>x-y),m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2};
+  const bars=(rows,fmt=x=>x)=>{const mx=Math.max(1,...rows.map(r=>+r[1]));return `<div class="hb2">${rows.map(([k,x])=>`<div class="hr"><span>${esc(k)}</span><i><b style="width:${x/mx*100}%"></b></i><em class="num">${fmt(x)}</em></div>`).join("")||`<p class="hint">لا بيانات بعد.</p>`}</div>`};
+  const card=(t,h)=>`<section class="ind"><h3>${t}</h3>${h}</section>`;
+  // الزمن
+  const dayN=["الأحد","الإثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"],kt=t=>new Date(new Date(t).toLocaleString("en-US",{timeZone:"Asia/Kuwait"}));
+  const last30=[...Array(30)].map((_,i)=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-29+i);return d});
+  const byDay=last30.map(d=>[d.toLocaleDateString("ar-KW",{day:"numeric",month:"short"}),OK.filter(x=>{const t=+new Date(x.created_at);return t>=+d&&t<+d+864e5}).length]);
+  const byMonth=sum(OK,x=>{const d=kt(x.created_at);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")},x=>+x.total||0).sort((a,b)=>a[0]<b[0]?-1:1).slice(-12);
+  const byWd=dayN.map((n,i)=>[n,OK.filter(x=>kt(x.created_at).getDay()===i).length]);
+  const byHr=[["الفجر والصباح (4–12)",[4,12]],["الظهر والعصر (12–17)",[12,17]],["المساء (17–21)",[17,21]],["الليل (21–4)",[21,28]]].map(([n,[a,b]])=>[n,OK.filter(x=>{let h=kt(x.created_at).getHours();if(h<4)h+=24;return h>=a&&h<b}).length]);
+  // السلع
+  const items=OK.flatMap(x=>(x.items||[]).map(i=>({...i,q:+i.qty||1,u:+i.unit||0})));
+  const topQ=sum(items,i=>i.name,i=>i.q).slice(0,12),topR=sum(items,i=>i.name,i=>i.q*i.u).slice(0,12);
+  const byCat=sum(items,i=>(PN[i.id]&&PN[i.id].category)||"غير مصنّف",i=>i.q);
+  // المناطق
+  const dl=OK.filter(x=>x.delivery==="توصيل"&&x.address);
+  const byGov=cnt(dl,x=>x.address.gov),byArea=cnt(dl,x=>x.address.area&&(x.address.gov?x.address.gov+" · ":"")+x.address.area).slice(0,15),revGov=sum(dl,x=>x.address.gov,x=>+x.total||0);
+  // التأخير
+  const dDel=O.filter(x=>x.delivered_at).map(x=>new Date(x.delivered_at)-new Date(x.created_at)),dPay=O.filter(x=>x.paid_at).map(x=>new Date(x.paid_at)-new Date(x.created_at));
+  const urg=O.filter(x=>x.need_by),late=urg.filter(x=>x.delivered_at&&new Date(x.delivered_at)>new Date(x.need_by)).length;
+  const stCnt=cnt(O,x=>x.status);
+  // الإعجاب
+  const likers=LL?cnt(LL,x=>x.user_id||x.device):[],likedSet=new Set(likers.map(x=>x[0]));
+  const pop=V.filter(x=>!x.blocked),liked=pop.filter(x=>likedSet.has(x.user_id)||likedSet.has(x.device)).length;
+  const topLiked=(lk.data||[]).filter(x=>x.likes>0).sort((a,b)=>b.likes-a.likes).slice(0,10).map(x=>[(PN[x.product_id]||{}).name||x.product_id,x.likes]);
+  // التقييم والتعليقات
+  const ratedCnt=cnt(R,x=>x.device),comm=cnt(R.filter(x=>x.comment),x=>x.device);
+  const hi=R.filter(x=>x.rating>=3).length,lo=R.filter(x=>x.rating<3).length,avg=R.length?(R.reduce((a,x)=>a+x.rating,0)/R.length).toFixed(2):"—";
+  const dist=[5,4,3,2,1].map(s=>["★".repeat(s),R.filter(x=>x.rating===s).length]);
+  const raters=new Set(R.map(x=>x.device)).size,ppl=V.filter(x=>x.kind==="member").length;
+  const revenue=OK.reduce((a,x)=>a+(+x.total||0),0);
+  app.innerHTML=`<div class="panel"><h2>المؤشرات</h2>
+  <div class="kpis">${[["الطلبات",O.length],["المبيعات (بلا الملغي)",kd(revenue)],["متوسط الطلب",kd(OK.length?revenue/OK.length:0)],["القطع المباعة",items.reduce((a,i)=>a+i.q,0)],["المسجّلون",V.length],["نسبة الإلغاء",pct(O.length-OK.length,O.length)+"%"],["متوسط التقييم",avg+" من 5"],["من أعجبهم منتج",pct(liked,pop.length)+"%"]].map(([t,x])=>`<div class="kpi"><b class="num">${x}</b><span>${t}</span></div>`).join("")}</div>
+  <div class="inds">
+  ${card("الحركة الزمنية: الطلبات في آخر 30 يومًا",`<div class="bars">${byDay.map(([d,x],i)=>`<div class="bar" title="${d}: ${x} طلب"><i class="m" style="height:${x/Math.max(1,...byDay.map(y=>y[1]))*100}%"></i><small>${i%5===4?d.split(" ")[0]:""}</small></div>`).join("")}</div>`)}
+  ${card("المبيعات حسب الشهر",bars(byMonth,kd))}
+  ${card("أيام الأسبوع",bars(byWd))}
+  ${card("أوقات اليوم",bars(byHr))}
+  ${card("أكثر السلع مبيعًا (بالقطعة)",bars(topQ))}
+  ${card("أكثر السلع دخلًا",bars(topR,kd))}
+  ${card("الأقسام",bars(byCat))}
+  ${card("الطلبات حسب المحافظة",bars(byGov))}
+  ${card("المبيعات حسب المحافظة",bars(revGov,kd))}
+  ${card("أكثر المناطق طلبًا",bars(byArea))}
+  ${card("التأخير بين الحجز والاستلام والدفع",`<ul class="facts"><li>من الطلب إلى التسليم: المتوسط <b>${dDel.length?hrs(dDel.reduce((a,b)=>a+b,0)/dDel.length):"—"}</b>، والوسيط <b>${dDel.length?hrs(med(dDel)):"—"}</b> (<span class="num">${dDel.length}</span> طلب سُلِّم)</li><li>من الطلب إلى الدفع: المتوسط <b>${dPay.length?hrs(dPay.reduce((a,b)=>a+b,0)/dPay.length):"—"}</b>، والوسيط <b>${dPay.length?hrs(med(dPay)):"—"}</b> (<span class="num">${dPay.length}</span> طلب مدفوع)</li><li>طلبات مستعجلة: <b class="num">${urg.length}</b>، تأخر تسليمها عن الموعد: <b class="num">${late}</b></li><li>طلبات لم تُدفع بعد: <b class="num">${OK.filter(x=>!x.paid_at).length}</b></li></ul>${bars(stCnt)}<p class="hint">يُحسب التسليم من حين تختارين «تم التسليم»، والدفع من زر «تم الدفع» في الطلبات. الطلبات القديمة قبل هذا التحديث لا وقت لها.</p>`)}
+  ${card("الإعجاب",LL?`<ul class="facts"><li>أعجب بمنتج واحد على الأقل: <b class="num">${liked}</b> من <b class="num">${pop.length}</b> (${pct(liked,pop.length)}%)</li><li>لم يضع إعجابًا: <b class="num">${pop.length-liked}</b> (${100-pct(liked,pop.length)}%)</li></ul><h4>أكثر من يضع إعجابًا</h4>${bars(likers.slice(0,10).map(([k,x])=>[nm(k),x]))}<h4>أكثر المنتجات إعجابًا</h4>${bars(topLiked)}`:`<p class="hint">شغّلي ملف maryam-visitors.sql ليبدأ تسجيل أصحاب الإعجاب.</p>${bars(topLiked)}`)}
+  ${card("التقييم",`<ul class="facts"><li>قيّم بالإيجاب (3 نجوم فأكثر، فوق النصف): <b class="num">${hi}</b> تقييم (${pct(hi,R.length)}%)</li><li>قيّم بأقل (نجمة أو نجمتان، دون النصف): <b class="num">${lo}</b> تقييم (${pct(lo,R.length)}%)</li><li>عدد من قيّموا: <b class="num">${raters}</b>${ppl?` من <b class="num">${ppl}</b> مسجّل (${pct(raters,ppl)}%)`:""}</li></ul>${bars(dist)}<h4>أكثر من لديه تقييمات</h4>${bars(ratedCnt.slice(0,10).map(([k,x])=>[nm(k),x]))}`)}
+  ${card("التعليقات",`<ul class="facts"><li>عدد التعليقات: <b class="num">${R.filter(x=>x.comment).length}</b>، المخفي منها: <b class="num">${R.filter(x=>x.comment&&x.hidden).length}</b></li></ul><h4>أكثر من لديه تعليقات</h4>${bars(comm.slice(0,10).map(([k,x])=>[nm(k),x]))}`)}
+  </div></div>`;
+  app.onclick=null;app.onchange=null;
 }
 
 /* ===== المنتجات ===== */
@@ -557,6 +675,25 @@ button,.btn,.tab,.tag{min-width:0;max-width:100%;overflow-wrap:anywhere;line-hei
 input,select,textarea,.in{font-size:max(16px,min(1rem,18px))!important;min-width:0;max-width:100%}
 .item,.panel{overflow-wrap:anywhere}
 th,td{font-size:min(.9rem,16px)}
+
+/* المسجّلون والمؤشرات */
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-block:10px 14px}@media(min-width:700px){.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.kpi{border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--fld);display:grid;gap:2px;animation:pop .35s var(--ease) both}.kpi b{font-size:1.35rem;color:var(--gold2)}.kpi span{font-size:.85rem;color:var(--mute)}
+.sub{font-size:1rem;margin:6px 0}
+.bars{display:flex;align-items:flex-end;gap:3px;height:120px;padding:6px 2px 18px;border-bottom:1px solid var(--line);direction:ltr}
+.bar{flex:1;height:100%;display:flex;flex-direction:column-reverse;position:relative;min-width:0}.bar i{display:block;border-radius:4px 4px 0 0;transform-origin:bottom;animation:grow .6s var(--ease) both}.bar i.m{background:linear-gradient(180deg,var(--gold2),var(--gold))}.bar i.g{background:rgba(242,182,50,.35)}
+.bar small{position:absolute;bottom:-17px;inset-inline:0;text-align:center;font-size:.62rem;color:var(--mute)}
+@keyframes grow{from{transform:scaleY(0)}}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;vertical-align:middle}.legend i.m{background:var(--gold)}.legend i.g{background:rgba(242,182,50,.35)}
+.vrow.blk{opacity:.72;border-color:var(--bad)}
+.vact{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.inds{display:grid;gap:12px}@media(min-width:800px){.inds{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ind{border:1px solid var(--line);border-radius:16px;padding:14px;background:var(--fld);animation:pop .4s var(--ease) both;min-width:0}.ind h3{margin:0 0 10px;font-size:1.02rem;color:var(--gold2)}.ind h4{margin:12px 0 6px;font-size:.92rem}
+.hb2{display:grid;gap:6px}.hr{display:grid;grid-template-columns:minmax(0,9em) 1fr auto;align-items:center;gap:8px;font-size:.88rem}.hr span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hr i{height:10px;border-radius:6px;background:rgba(242,182,50,.12);overflow:hidden}.hr i b{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--gold),var(--gold2));transform-origin:right;animation:grow2 .7s var(--ease) both}
+@keyframes grow2{from{transform:scaleX(0)}}.hr em{font-style:normal;min-width:2.5em;text-align:end}
+.facts{margin:0 0 8px;padding-inline-start:18px;line-height:2}
+[data-skin=tasweeq] .ind h3,[data-skin=tasweeq] .kpi b{color:#1f6f50}
 </style>
 </body>
 </html>

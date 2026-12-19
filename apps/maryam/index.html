@@ -751,7 +751,7 @@ function showAccount(){
   open(`<h2 id="shT">حسابي</h2><p class="note" dir="ltr" style="text-align:right">${esc(user.email||"")}</p>
    <div class="acct"><button class="btn ghost" id="aProf">بياناتي وعنواني</button><button class="btn ghost" id="aOrd">طلباتي</button><button class="btn ghost" id="aOut">تسجيل الخروج</button></div><div id="aBody"></div>`);
   $("#aProf").onclick=()=>profile(false);$("#aOrd").onclick=myOrders;
-  $("#aOut").onclick=async()=>{await db.auth.signOut();user=null;prof=null;$("#accDot").hidden=true;close();toast("خرجتِ من الحساب");renderGrid()};
+  confirm3($("#aOut"),async()=>{await db.auth.signOut();user=null;prof=null;$("#accDot").hidden=true;close();toast("خرجتِ من الحساب");renderGrid()});
   myOrders();
 }
 function profile(first){const m=Object.assign({},me,prof||{});
@@ -980,5 +980,19 @@ footer{padding-bottom:calc(22px + env(safe-area-inset-bottom))!important}
 .rail.on .rt i{box-shadow:0 0 0 3px var(--ring2),0 0 16px var(--ring)}
 .rail.on .rt{cursor:grabbing}
 </style>
+<style>
+.c3a{outline:2px solid #F2B632!important;outline-offset:2px}
+.c3b{background:#EF4444!important;color:#fff!important;border-color:#EF4444!important;animation:c3s .35s}
+@keyframes c3s{25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
+</style>
+<script>
+/* الخروج بثلاث ضغطات: الأولى تنبّه، والثانية تحذّر، والثالثة تُخرج */
+function confirm3(btn,action){const L=btn.textContent;let n=0,t;
+  btn.onclick=e=>{e.preventDefault();clearTimeout(t);n++;
+    if(n===1){btn.textContent="اضغطي مرة أخرى للخروج";btn.classList.add("c3a")}
+    else if(n===2){btn.textContent="انتبهي! ستخرجين من الحساب · اضغطي للتأكيد";btn.classList.add("c3b")}
+    else{btn.classList.remove("c3a","c3b");btn.textContent="جارٍ الخروج…";action();return}
+    t=setTimeout(()=>{n=0;btn.textContent=L;btn.classList.remove("c3a","c3b")},5000)}}
+</script>
 </body>
 </html>

@@ -340,7 +340,7 @@ async function carts(){
   const ago=t=>{const h=Math.round((Date.now()-new Date(t))/36e5);return h<24?`قبل ${h} ساعة`:`قبل ${Math.round(h/24)} يوم`};
   app.innerHTML=`<div class="panel"><h2>السلات المتروكة (${data.length})</h2><p class="hint">زبونات مسجّلات أضفن منتجات ولم يُكملن الطلب. تُفرَّغ السلة وحدها بعد 3 أيام.</p>
   <div class="list">${data.length?data.map(c=>{const items=(c.items||[]),tot=items.reduce((a,i)=>a+(+i.unit||0)*(+i.qty||1),0);
-   const msg=`أهلًا ${(c.name||"").split(" ")[0]}، معكِ متجر مريم المعاتيق 🌸\nلاحظنا في سلّتكِ: ${items.map(i=>i.name+(i.option?" ("+i.option+")":"")).join("، ")}\nهل تحبين إكمال طلبكِ؟ https://almaateeq.com/maryam`;
+   const msg=`أهلًا ${(c.name||"").split(" ")[0]}، معك متجر مريم المعاتيق 🌸\nلاحظنا في سلّتك: ${items.map(i=>i.name+(i.option?" ("+i.option+")":"")).join("، ")}\nهل تحب إكمال طلبك؟ https://almaateeq.com/maryam`;
    return `<article class="item"><div class="top"><h3>${esc(c.name||c.email||"زبونة")}</h3><small>${ago(c.updated_at)}</small></div>
    <small dir="ltr">${esc(c.phone||"")} ${c.email?"· "+esc(c.email):""}</small>
    <ul class="lines">${items.map(i=>`<li>${esc(i.name)}${i.option?" ("+esc(i.option)+")":""} × ${+i.qty||1}</li>`).join("")}</ul><b>المجموع: <span class="num">${kd(tot)}</span></b>

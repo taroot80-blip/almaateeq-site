@@ -2,6 +2,16 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "redirects": [
     {
+      "source": "/maryam/admin",
+      "destination": "/apps/maryam/admin.html",
+      "permanent": false
+    },
+    {
+      "source": "/maryam",
+      "destination": "/apps/maryam/",
+      "permanent": false
+    },
+    {
       "source": "/eenas",
       "destination": "/apps/eenas/",
       "permanent": false

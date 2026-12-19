@@ -588,12 +588,14 @@ function showFavs(){const L=P.filter(p=>isFav(p.id));
 function showShip(){const t=String(SET.shipping_info||"نشحن منتجاتنا إلى دول الخليج والعالم.\n• تُحسب تكلفة الشحن حسب البلد ووزن الطلب.\n• مدة الوصول عادةً من 5 إلى 10 أيام عمل.\n• راسلينا على واتساب مع اسم البلد والمدينة، ونرسل لكِ التكلفة قبل التأكيد.");
   open(`<h2 id="shT">الشحن الدولي</h2><div class="shipt">${esc(t).replace(/\n/g,"<br>")}</div><a class="btn wa" href="https://wa.me/${WA}?text=${encodeURIComponent("السلام عليكم، أريد الاستفسار عن الشحن الدولي إلى: ")}" target="_blank" rel="noopener">اسألي عن الشحن إلى بلدكِ</a><button class="btn ghost" data-close>رجوع</button>`)}
 
+/* تبديل الألوان دفعة واحدة بتلاشٍ ناعم للصفحة كلها، بلا ارتجاف */
+function swapTheme(fn){try{if(document.startViewTransition&&!document.hidden){document.startViewTransition(fn);return}}catch(e){}fn()}
 /* ===== الإضاءة: تلقائي (إضاءة المكان ووضع الهاتف والوقت) أو فاتح أو داكن ===== */
 let MODE="auto",LUX=null;try{MODE=localStorage.getItem("mm-mode")||"auto"}catch(e){}
 const MQ=matchMedia("(prefers-color-scheme: dark)");
 function applyMode(){const d=document.documentElement,h=new Date().getHours();let dk;
   if(MODE!=="auto")dk=MODE==="dark";else if(LUX!=null)dk=LUX<25?true:LUX>70?false:d.dataset.mode==="dark";else dk=MQ.matches||h<6||h>=18;
-  d.dataset.pref=MODE;const v=dk?"dark":"light";if(d.dataset.mode!==v){d.classList.add("modefx");d.dataset.mode=v;clearTimeout(applyMode.t);applyMode.t=setTimeout(()=>d.classList.remove("modefx"),800)}}
+  d.dataset.pref=MODE;const v=dk?"dark":"light";if(d.dataset.mode!==v)swapTheme(()=>{d.dataset.mode=v})}
 function setMode(k){MODE=k;try{localStorage.setItem("mm-mode",k)}catch(e){}applyMode()}
 try{MQ.addEventListener("change",applyMode)}catch(e){try{MQ.addListener(applyMode)}catch(x){}}
 setInterval(applyMode,6e4);document.addEventListener("visibilitychange",()=>{if(!document.hidden)applyMode()});
@@ -629,7 +631,7 @@ function showMenu(){
    <div class="mwrap"><div class="mscroll" id="mscroll"><nav class="menu" id="pmenu">${L.map(([h,c,t],i)=>`<a href="${h}" ${c?`data-mc="${esc(c)}"`:at[h]||"data-close"} style="animation-delay:${i*45}ms">${esc(t)}</a>`).join("")}</nav></div>
    <div class="rail" id="rail" aria-hidden="true"><button type="button" class="ra" data-rs="-1" tabindex="-1">▲</button><div class="rt" id="rt"><i id="rth"></i></div><button type="button" class="ra" data-rs="1" tabindex="-1">▼</button></div></div>`);
   bindFs();bindRail();
-  $("#shBody").onclick=e=>{const md=e.target.closest("[data-md]");if(md){setMode(md.dataset.md);showMenu();return}
+  $("#shBody").onclick=e=>{const md=e.target.closest("[data-md]");if(md){setMode(md.dataset.md);document.querySelectorAll("[data-md]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.md===MODE));const n=$(".mdn");if(n)n.textContent=MODE==="auto"?"تلقائي: تتبع إضاءة المكان ووضع هاتفكِ (نهاري أو ليلي) ووقت اليوم.":MODE==="light"?"فاتح دائمًا.":"داكن دائمًا.";return}
     const a=e.target.closest("[data-mc]");if(a){cat=a.dataset.mc;renderCats();renderGrid();close()}if(e.target.closest("[data-acc]")){e.preventDefault();showAccount()}if(e.target.closest("[data-skins]")){e.preventDefault();showSkins()}};
   /* البيانو */
   const nav=$("#pmenu"),items=[...nav.children];let down=false;
@@ -644,6 +646,7 @@ function showMenu(){
 
 document.addEventListener("click",e=>{
   const t=e.target;
+  if(t.closest("[data-guest]")){try{localStorage.setItem("mm-guest","1")}catch(x){}}
   if(t.closest("[data-close]")||t.id==="scrim"){close();return}
   const fv=t.closest("[data-fav]");if(fv){e.preventDefault();togFav(fv.dataset.fav);if(fv.classList.contains("in"))showFavs();return}
   if(t.closest("[data-favs]")){e.preventDefault();showFavs();return}
@@ -653,7 +656,8 @@ document.addEventListener("click",e=>{
   const d=t.closest("[data-d]");if(d){slideTo(+d.dataset.d);return}
 });
 /* لوحة مريم: خمس ضغطات متتالية على الشعار خلال ثلاث ثوانٍ */
-{let taps=[];document.querySelector(".logo").addEventListener("click",e=>{const t=Date.now();taps=taps.filter(x=>t-x<3000);taps.push(t);
+const GUEST=()=>{try{return localStorage.getItem("mm-guest")==="1"}catch(e){return false}};
+{let taps=[];document.querySelector(".logo").addEventListener("click",e=>{if(user||GUEST()){taps=[];return}const t=Date.now();taps=taps.filter(x=>t-x<3000);taps.push(t);
   if(taps.length>=2)e.preventDefault();
   const lg=e.currentTarget;lg.animate([{transform:"scale(1)"},{transform:`scale(${1+taps.length*.05})`},{transform:"scale(1)"}],{duration:220});
   if(taps.length>=5){taps=[];location.href="admin.html"}})}
@@ -679,7 +683,7 @@ function bindFs(){$("#fsUp").onclick=()=>{const c=curFs();setFs(FS.find(x=>x>c)?
 if(fs)setFs(fs);
 const SK=[["gold","الذهبية","دافئة بلمسات ذهبية وحركة حيّة (الأساسية)","linear-gradient(135deg,#0b0805,#2a1d12 60%,#F2B632)"],["abyad","البيضاء","بيضاء بسيطة كمتجر مريم الأصلي","linear-gradient(135deg,#9a9a9a,#9a9a9a 50%,#fff 51%,#f2f2f2)"],["tasweeq","تسويق","فاتحة خفيفة، أخضر وذهبي وبطاقات بيضاء","linear-gradient(135deg,#173a2b,#24553f 50%,#f6f7f5 51%,#c8963e)"],["maktabi","مكتبية","ورق بردي على رفوف مكتبة من خشب الجوز","linear-gradient(135deg,#191209,#4A2F1D 50%,#F1E6CF 51%,#2F5A46)"]];
 function showSkins(){const cur=document.documentElement.dataset.skin||"gold";open(`<h2 id="shT">اختاري الواجهة</h2><p class="note">تُحفظ على هذا الجهاز. ولكل واجهة نسخة فاتحة وداكنة تتبع «الإضاءة» في الإعدادات.</p><div class="skins">${SK.map(([k,n,d,g])=>`<button class="skin" data-sk="${k}" aria-pressed="${k===cur}"><i style="background:${g}"></i><span><b>${n}</b><small>${d}</small></span></button>`).join("")}</div>`);
- $("#shBody").onclick=e=>{const b=e.target.closest("[data-sk]");if(!b)return;const k=b.dataset.sk;document.documentElement.dataset.skin=k;try{localStorage.setItem("mm-skin",k)}catch(x){}showSkins()}}
+ $("#shBody").onclick=e=>{const b=e.target.closest("[data-sk]");if(!b)return;const k=b.dataset.sk;if(document.documentElement.dataset.skin===k)return;swapTheme(()=>{document.documentElement.dataset.skin=k});try{localStorage.setItem("mm-skin",k)}catch(x){}document.querySelectorAll("[data-sk]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.sk===k))}}
 
 
 /* ===== التقييم والإعجاب والتعليق ===== */
@@ -728,14 +732,14 @@ async function loadMe(){if(!db)return;try{const{data:{session}}=await db.auth.ge
     if(cart.length)save();else{const{data:c}=await db.from("carts").select("items,updated_at").eq("user_id",user.id).maybeSingle();if(c&&c.items&&c.items.length&&Date.now()-new Date(c.updated_at)<3*DAY){cart=c.items.map(i=>({...i,at:+new Date(c.updated_at)}));try{localStorage.setItem("mm-cart",JSON.stringify(cart))}catch(e){}badge()}}}}catch(e){}}
 function showEntry(){open(`<div class="entry"><h2 id="shT">أهلًا بكِ في متجر مريم المعاتيق</h2><p class="note">كيف تحبين الدخول؟</p>
   <button class="btn" data-go="login">تسجيل الدخول أو حساب جديد</button><p class="note" style="text-align:center;margin:6px 0 12px">تُحفظ بياناتكِ وعنوانكِ، وتتابعين طلباتكِ، وتقيّمين المنتجات</p>
-  <button class="btn ghost" data-close>تصفّحي كضيفة</button></div>`);
+  <button class="btn ghost" data-close data-guest>تصفّحي كضيفة</button></div>`);
   $("#shBody").onclick=e=>{if(e.target.closest("[data-go]"))showAccount()};}
 function showAccount(){
   if(!db){open(`<h2 id="shT">حسابي</h2><p class="note">الحسابات غير متاحة الآن.</p>`);return}
   if(!user){let email="";const step1=()=>{open(`<h2 id="shT">تسجيل الدخول</h2><p class="note">يصلكِ كود من 6 أرقام. وإن لم يكن لكِ حساب يُنشأ لكِ.</p>
      <div class="seg"><button type="button" class="opt" aria-pressed="true">بالإيميل</button><button type="button" class="opt off" disabled>بالهاتف<small>(قريبًا: SMS أو واتساب)</small></button></div>
      <form id="lf" novalidate><div class="fld"><label for="lEm">البريد الإلكتروني</label><input id="lEm" type="email" dir="ltr" autocomplete="email" value="${esc(email||me.email)}"><span class="err">اكتبي بريدًا صحيحًا</span></div>
-     <button class="btn" id="lBtn">أرسلي الكود</button><p class="rvmsg" id="lMsg"></p></form><button class="btn ghost" data-close style="margin-top:10px">متابعة كضيفة</button>`);
+     <button class="btn" id="lBtn">أرسلي الكود</button><p class="rvmsg" id="lMsg"></p></form><button class="btn ghost" data-close style="margin-top:10px" data-guest>متابعة كضيفة</button>`);
      $("#lf").onsubmit=async e=>{e.preventDefault();email=$("#lEm").value.trim();const ok=/^\S+@\S+\.\S+$/.test(email);$("#lEm").closest(".fld").classList.toggle("bad",!ok);if(!ok)return;
        $("#lBtn").disabled=true;$("#lBtn").textContent="جارٍ الإرسال…";const{error}=await db.auth.signInWithOtp({email,options:{shouldCreateUser:true,emailRedirectTo:"https://www.almaateeq.com/apps/maryam/"}});
        if(error){$("#lBtn").disabled=false;$("#lBtn").textContent="أرسلي الكود";$("#lMsg").textContent=/rate|seconds/i.test(error.message)?"انتظري دقيقة ثم أعيدي المحاولة":"لم يُرسل الكود، تأكدي من البريد";$("#lMsg").className="rvmsg bad";return}step2()}};
@@ -896,7 +900,7 @@ html .logo img,html .logo span{background:#fff!important;border:0!important;box-
 [data-skin=maktabi][data-mode=light] .reach h3,[data-skin=maktabi][data-mode=light] footer{color:#4A2F1D}
 
 /* انتقال ناعم عند تبدّل الإضاءة */
-.modefx body,.modefx header,.modefx .card,.modefx .slide,.modefx .sheet,.modefx .chip,.modefx footer,.modefx .ann{transition:background .6s,color .6s,border-color .6s,box-shadow .6s!important}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.45s;animation-timing-function:cubic-bezier(.4,0,.2,1)}
 
 /* ===== الترس: الإعدادات ===== */
 .setp{display:grid;gap:10px;padding:12px;border:1px solid var(--line);border-radius:16px;background:var(--fld);margin-bottom:14px}

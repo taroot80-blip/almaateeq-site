@@ -1,0 +1,43 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'com.almaateeq.maryam'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'com.almaateeq.maryam'
+        minSdk 24
+        targetSdk 36
+        versionCode 1
+        versionName '1.0'
+    }
+    signingConfigs {
+        // مفتاح ثابت حتى يُثبَّت كل تحديث فوق سابقه.
+        test {
+            storeFile rootProject.file('maryam-test.keystore')
+            storePassword 'maryam-test'
+            keyAlias 'maryam'
+            keyPassword 'maryam-test'
+        }
+        // مفتاح الرفع إلى Google Play: يُقرأ من أسرار GitHub وقت بناء AAB فقط، ولا يُحفظ في المستودع.
+        if (System.getenv('UPLOAD_STORE')) {
+            upload {
+                storeFile file(System.getenv('UPLOAD_STORE'))
+                storePassword System.getenv('UPLOAD_PASSWORD')
+                keyAlias System.getenv('UPLOAD_ALIAS')
+                keyPassword System.getenv('UPLOAD_PASSWORD')
+            }
+        }
+    }
+    buildTypes {
+        debug { signingConfig signingConfigs.test }
+        release { minifyEnabled false; signingConfig System.getenv('UPLOAD_STORE') ? signingConfigs.upload : signingConfigs.test }
+    }
+    androidResources { noCompress += ['html','js'] }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    lint { abortOnError false; checkReleaseBuilds false }
+}
+
+dependencies {
+    // تحديثات Google Play من داخل التطبيق (مرن وإجباري)
+    implementation 'com.google.android.play:app-update:2.1.0'
+}

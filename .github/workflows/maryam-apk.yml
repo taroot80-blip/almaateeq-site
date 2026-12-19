@@ -1,0 +1,55 @@
+name: متجر مريم المعاتيق — بناء APK
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'apps/maryam/**'
+      - 'android/maryam/**'
+      - '.github/workflows/maryam-apk.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      HAS_KEY: ${{ secrets.MARYAM_KS_B64 != '' && 'yes' || 'no' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.14.3' }
+      - run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" > /dev/null
+      - name: Build
+        working-directory: android/maryam
+        run: |
+          mkdir -p app/src/main/assets
+          cp ../../apps/maryam/index.html ../../apps/maryam/config.js ../../apps/maryam/products.js app/src/main/assets/
+          gradle :app:assembleRelease --no-daemon --stacktrace
+          mkdir -p ../../out && cp app/build/outputs/apk/release/app-release.apk ../../out/maryam.apk
+      - name: Build Play bundle (AAB) with the upload key
+        if: ${{ env.HAS_KEY == 'yes' }}
+        working-directory: android/maryam
+        env:
+          KEY_B64: ${{ secrets.MARYAM_KS_B64 }}
+          UPLOAD_PASSWORD: ${{ secrets.MARYAM_KS_PASSWORD }}
+          UPLOAD_ALIAS: maryam-upload
+        run: |
+          printf '%s' "$KEY_B64" | tr -d ' \r\n' | base64 -d > "$RUNNER_TEMP/upload.jks"
+          if ! keytool -list -keystore "$RUNNER_TEMP/upload.jks" -storepass "$UPLOAD_PASSWORD" -alias "$UPLOAD_ALIAS" > /dev/null 2>&1; then
+            echo "::error::مفتاح الرفع لا يُقرأ: تحقق من نص المفتاح وكلمة السر"; rm -f "$RUNNER_TEMP/upload.jks"; exit 1
+          fi
+          UPLOAD_STORE="$RUNNER_TEMP/upload.jks" gradle :app:bundleRelease --no-daemon --stacktrace
+          rm -f "$RUNNER_TEMP/upload.jks"
+          mkdir -p ../../out && cp app/build/outputs/bundle/release/app-release.aab ../../out/maryam.aab
+      - uses: actions/upload-artifact@v4
+        with: { name: maryam, path: out/ }
+      - name: Publish latest APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete maryam-latest --yes --cleanup-tag 2>/dev/null || true
+          gh release create maryam-latest out/maryam.apk --title "متجر مريم المعاتيق — أحدث نسخة" \
+            --notes "تطبيق أندرويد لمتجر مريم المعاتيق (صُنع بحب الحسين): المنتجات والسلة ونموذج الطلب وواتساب، ويفتح المتجر الحي فيتحدث وحده." --latest=false
+          if [ -f out/maryam.aab ]; then gh release upload maryam-latest out/maryam.aab --clobber; fi

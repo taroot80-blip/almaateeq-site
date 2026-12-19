@@ -2,6 +2,11 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "redirects": [
     {
+      "source": "/maryam/android",
+      "destination": "https://github.com/taroot80-blip/almaateeq-site/releases/download/maryam-latest/maryam.apk",
+      "permanent": false
+    },
+    {
       "source": "/maryam/admin",
       "destination": "/apps/maryam/admin.html",
       "permanent": false

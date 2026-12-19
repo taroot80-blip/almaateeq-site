@@ -6,7 +6,7 @@
 <title>لوحة مريم المعاتيق</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#1a120b">
-<script>try{const d=document.documentElement,g=k=>localStorage.getItem('mm-a-'+k)||localStorage.getItem('mm-'+k);const m=g('look')||'dark',h=new Date().getHours(),dk=m==='auto'?(matchMedia('(prefers-color-scheme: dark)').matches||h<6||h>=18):m!=='light';d.dataset.skin=m==='bardi'?'maktabi':dk?'gold':'tasweeq';d.dataset.font=g('font')||'tajawal';const f=g('fs');if(f)d.style.setProperty('--fs',f+'px')}catch(e){}</script>
+<script>try{const d=document.documentElement,g=k=>localStorage.getItem('mm-a-'+k);const m=g('look')||'dark',h=new Date().getHours(),dk=m==='auto'?(matchMedia('(prefers-color-scheme: dark)').matches||h<6||h>=18):m!=='light';d.dataset.skin=m==='bardi'?'maktabi':dk?'gold':'tasweeq';d.dataset.font=g('font')||'tajawal';const f=g('fs');if(f)d.style.setProperty('--fs',f+'px')}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -57,7 +57,7 @@ header{position:sticky;top:0;z-index:20;background:rgba(11,8,5,.92);backdrop-fil
     <div class="sr"><span>الواجهة</span><div class="md lk"></div></div>
     <div class="sr"><span>الخط</span><div class="md fnt"></div></div>
     <div class="sr"><span>حجم الخط</span><div class="fzb"><button type="button" id="fsD" aria-label="تصغير الخط">أ−</button><b id="fsV"></b><button type="button" id="fsU" aria-label="تكبير الخط">أ+</button></div></div>
-    <p class="hint">هذا الاختيار للوحة وحدها. والترس في المتجر يغيّر المتجر واللوحة معًا.</p>
+    <p class="hint">هذه الإعدادات للوحة وحدها، ومنفصلة عن ترس المتجر.</p>
   </div>
   <nav class="wrap tabs" id="tabs" role="tablist" hidden>
     <button class="tab" role="tab" data-t="orders" aria-selected="true">الطلبات<b id="newN"></b></button>
@@ -141,12 +141,12 @@ function sheet(h){$("#sheet").innerHTML=h;$("#sheet").classList.add("on");$("#sc
 function close(){$("#sheet").classList.remove("on");$("#scrim").classList.remove("on")}
 $("#scrim").onclick=close;addEventListener("keydown",e=>{if(e.key==="Escape")close()});
 /* حجم الخط */
-let fs=null;try{fs=+(localStorage.getItem("mm-a-fs")||localStorage.getItem("mm-fs"))||null}catch(e){}const curFs=()=>fs||Math.round(parseFloat(getComputedStyle(document.documentElement).fontSize));const setFs=v=>{if(v==null)return;fs=Math.max(13,Math.min(20,v));document.documentElement.style.setProperty("--fs",fs+"px");try{localStorage.setItem("mm-a-fs",fs)}catch(e){}const fv=document.getElementById("fsV");if(fv)fv.textContent=fs};
+let fs=null;try{fs=+localStorage.getItem("mm-a-fs")||null}catch(e){}const curFs=()=>fs||Math.round(parseFloat(getComputedStyle(document.documentElement).fontSize));const setFs=v=>{if(v==null)return;fs=Math.max(13,Math.min(20,v));document.documentElement.style.setProperty("--fs",fs+"px");try{localStorage.setItem("mm-a-fs",fs)}catch(e){}const fv=document.getElementById("fsV");if(fv)fv.textContent=fs};
 $("#fsU").onclick=()=>setFs(curFs()+1);$("#fsD").onclick=()=>setFs(curFs()-1);setFs(fs);$("#fsV").textContent=curFs();
 /* إعدادات اللوحة: الواجهة والخط وحجم الخط (للوحة وحدها) */
 {const LK=[["auto","التلقائي"],["dark","الذهبي"],["light","الفاتح"],["bardi","البردي"]],FN=[["tajawal","الخط ١"],["cairo","الخط ٢"],["naskh","الخط ٣"],["markazi","الخط ٤"]];
  const FF={tajawal:"Tajawal",cairo:"'KB Cairo'",naskh:"'KB Naskh'",markazi:"'KB Markazi'"};const d=document.documentElement;
- const g=k=>{try{return localStorage.getItem("mm-a-"+k)||localStorage.getItem("mm-"+k)}catch(e){return null}};
+ const g=k=>{try{return localStorage.getItem("mm-a-"+k)}catch(e){return null}};
  const look=()=>g("look")||"dark";
  const apply=()=>{const m=look(),h=new Date().getHours(),dk=m==="auto"?(matchMedia("(prefers-color-scheme: dark)").matches||h<6||h>=18):m!=="light",sk=m==="bardi"?"maktabi":dk?"gold":"tasweeq";
    const go=()=>{d.dataset.skin=sk;d.dataset.font=g("font")||"tajawal"};if(d.dataset.skin!==sk&&document.startViewTransition)document.startViewTransition(go);else go();draw()};
@@ -155,7 +155,7 @@ $("#fsU").onclick=()=>setFs(curFs()+1);$("#fsD").onclick=()=>setFs(curFs()-1);se
  $("#aset").addEventListener("click",e=>{const a=e.target.closest("[data-lk]"),b=e.target.closest("[data-fn]");
    if(a){try{localStorage.setItem("mm-a-look",a.dataset.lk)}catch(x){}apply()}if(b){try{localStorage.setItem("mm-a-font",b.dataset.fn)}catch(x){}apply()}});
  $("#setB").onclick=()=>{const p=$("#aset"),on=p.hidden;p.hidden=!on;$("#setB").setAttribute("aria-expanded",on)};
- addEventListener("storage",e=>{if(e.key&&/^mm-/.test(e.key)){fs=+(localStorage.getItem("mm-a-fs")||localStorage.getItem("mm-fs"))||fs;if(fs)d.style.setProperty("--fs",fs+"px");apply()}});
+ addEventListener("storage",e=>{if(e.key&&/^mm-a-/.test(e.key)){fs=+localStorage.getItem("mm-a-fs")||fs;if(fs)d.style.setProperty("--fs",fs+"px");apply()}});
  setInterval(()=>{if(look()==="auto")apply()},6e4);draw()}
 /* تنزيل ملف (يعمل على الموقع نفسه) */
 function download(name,text){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+text],{type:"text/csv;charset=utf-8"}));a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}

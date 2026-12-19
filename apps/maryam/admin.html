@@ -250,10 +250,10 @@ const GUESS={
   phone:["customerphone","billingphone","shippingphone","phone","mobile","tel","هاتف","الهاتف","جوال","الجوال","رقم"],email:["customeremail","email","mail","البريد","الايميل","بريد"],
   area:["billingcity","shippingcity","city","المنطقه","المدينه"],street:["billingstreet","shippingstreet","street","address1","الشارع"],address:["address","عنوان","العنوان"],gov:["state","province","region","المحافظه"],notes:["note","notes","ملاحظات","comment"]},
  products:{name:["productname","name","title","الاسم","اسمالمنتج","المنتج"],price:["productprice","price","السعر"],description:["productdescription","description","الوصف"],
-  category:["productcategory1","category","categories","القسم","التصنيف","الفئه"],image:["productmediamainimageurl","mainimage","image","imageurl","الصوره"],stock:["productquantity","quantity","stock","المخزون","الكميه"],sku:["productsku","sku","الرمز"]}
+  category:["productcategory1","category","categories","القسم","التصنيف","الفئه"],image:["productmediamainimageurl","mainimage","image","imageurl","الصوره"],stock:["productquantity","quantity","stock","المخزون","الكميه"],sku:["productsku","sku","الرمز"],enabled:["enabled","productisavailable","available","visible","ظاهر","متاح"]}
 };
 const FIELDS={customers:[["name","الاسم"],["first","الاسم الأول (إن كان منفصلًا)"],["last","اسم العائلة (إن كان منفصلًا)"],["phone","الهاتف"],["email","البريد"],["gov","المحافظة"],["area","المنطقة / المدينة"],["street","الشارع"],["address","العنوان النصي"],["notes","ملاحظات"]],
- products:[["name","الاسم"],["price","السعر"],["category","القسم"],["description","الوصف"],["image","رابط الصورة"],["stock","المخزون"],["sku","الرمز"]]};
+ products:[["name","الاسم"],["price","السعر"],["category","القسم"],["description","الوصف"],["image","رابط الصورة"],["stock","المخزون"],["sku","الرمز"],["enabled","ظاهر في المتجر (نعم/لا)"]]};
 let imp={kind:"customers",cols:[],rows:[],map:{}};
 function guess(kind,cols){const m={},used=new Set();for(const[f]of FIELDS[kind]){const keys=GUESS[kind][f]||[];let best="";
   for(const k of keys){const c=cols.find(c=>!used.has(c)&&norm(c)===k)||cols.find(c=>!used.has(c)&&norm(c).includes(k));if(c){best=c;break}}if(best){m[f]=best;used.add(best)}}return m}
@@ -285,7 +285,7 @@ function mapped(r){const m=imp.map,g=f=>m[f]?String(r[m[f]]??"").trim():"";
   if(imp.kind==="customers"){let name=g("name")||[g("first"),g("last")].filter(Boolean).join(" ");const ph=phoneN(g("phone"));
     return{name:name||null,phone:ph||null,email:g("email").toLowerCase()||null,gov:g("gov")||null,area:g("area")||null,street:g("street")||null,address:g("address")||null,notes:g("notes")||null}}
   const pr=parseFloat(digits(g("price")).replace(/[^\d.]/g,""));const st=parseInt(digits(g("stock")));
-  return{name:g("name")||null,price:isNaN(pr)?0:pr,category:(g("category").split(/[\/>]/).pop()||"").trim()||"أخرى",description:g("description").replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim(),images:g("image")?[g("image")]:[],stock:isNaN(st)?null:st,sku:g("sku")||null,active:true}}
+  return{name:g("name")||null,price:isNaN(pr)?0:pr,category:(g("category").split(/[\/>]/).pop()||"").trim()||null,description:g("description").replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim(),images:g("image")?[g("image")]:[],stock:isNaN(st)?null:st,sku:g("sku").replace(/^"|"$/g,"")||null,active:!/^(no|false|0|لا|مخفي)$/i.test(g("enabled"))}}
 function mapping(){
   const F=FIELDS[imp.kind],need=imp.kind==="customers"?"name":"name";
   const sample=imp.rows.slice(0,5).map(mapped);
@@ -321,8 +321,8 @@ async function run(){
       const{data:ex,error}=await db.from("products").select("id,name,sku");if(error)throw error;
       for(const r of rows){if(!r.name){skip++;continue}
         const old=ex.find(p=>(r.sku&&p.sku===r.sku)||norm(p.name)===norm(r.name));
-        if(old){const{error}=await db.from("products").update(r).eq("id",old.id);if(error)throw error;upd++}
-        else{const{error}=await db.from("products").insert(r);if(error)throw error;add++}}
+        if(old){const patch={};for(const[k,v]of Object.entries(r))if(v!==null&&v!==""&&!(Array.isArray(v)&&!v.length))patch[k]=v;const{error}=await db.from("products").update(patch).eq("id",old.id);if(error)throw error;upd++}
+        else{const{error}=await db.from("products").insert({...r,category:r.category||"أخرى"});if(error)throw error;add++}}
     }
     res.innerHTML=`<div class="msg ok">تم: أُضيف ${add} · حُدّث ${upd} · تُرك ${skip} (مكرر أو بلا بيانات).</div>`;toast("انتهى الاستيراد");
   }catch(e){res.innerHTML=`<div class="msg bad">توقّف الاستيراد: ${esc(e.message)}. ما حُفظ قبل الخطأ باقٍ، ويمكنكِ إعادة المحاولة دون تكرار.</div>`;b.disabled=false}

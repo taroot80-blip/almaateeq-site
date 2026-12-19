@@ -41,7 +41,7 @@ main,header,footer,.ann{position:relative;z-index:1}
 [data-skin=tasweeq] body::before,[data-skin=tasweeq] .lasers,[data-skin=maktabi] .lasers{display:none}
 [data-skin=tasweeq] h1,[data-skin=tasweeq] h2,[data-skin=tasweeq] h3{font-weight:800}
 [data-skin=tasweeq] .card,[data-skin=tasweeq] .slide,[data-skin=tasweeq] .about{box-shadow:0 4px 18px rgba(23,58,43,.08)}
-[data-skin=tasweeq] .sec h2.t{color:#173a2b}
+[data-skin=tasweeq] .sec h2.t,[data-skin=tasweeq] .reach h2{color:#173a2b}
 [data-skin=tasweeq] .chip[aria-pressed=true]{background:#24553f;color:#fff;box-shadow:none}
 [data-skin=tasweeq] .chip{background:#e9f1ec;color:#24553f;box-shadow:none}
 [data-skin=tasweeq] .btn.ghost{background:#e9f1ec;color:#24553f;box-shadow:none}
@@ -65,7 +65,7 @@ main,header,footer,.ann{position:relative;z-index:1}
 [data-skin=abyad] .pill{color:#1e73be;border-color:#1e73be}
 [data-skin=abyad] .logo{background:#fff;box-shadow:0 0 0 1px #dcdcdc}
 [data-skin=abyad] header{border-bottom-color:#e6e6e6}
-[data-skin=abyad] .contact a{background:#f6f6f6;border-color:#e6e6e6}
+[data-skin=abyad] .links a{background:#fff;border-color:#dcdcdc}[data-skin=abyad] .links svg{stroke:#555}[data-skin=abyad] .reach h2{color:#111}[data-skin=abyad] .links a[href*=mailto] bdi,[data-skin=abyad] .links a[href*=instagram] bdi,[data-skin=abyad] .links a[href*="almaateeq.com"] bdi{color:#1e73be}
 [data-skin=abyad] .card .st{background:#fff;color:#111;border-color:#dcdcdc}
 [data-skin=abyad] footer{background:#f6f6f6;color:#555}
 [data-skin=abyad] footer b{color:#111}
@@ -77,7 +77,7 @@ main,header,footer,.ann{position:relative;z-index:1}
 [data-skin=maktabi] .btn{animation:none;border-radius:5px}
 [data-skin=maktabi] .btn::after{display:none}
 [data-skin=maktabi] .card,[data-skin=maktabi] .slide,[data-skin=maktabi] .about,[data-skin=maktabi] .sheet{box-shadow:0 2px 0 #CDB58C,0 10px 24px rgba(0,0,0,.35);background-image:linear-gradient(180deg,#F8F1E1,#F1E6CF 60%,#E6D5B3)}
-[data-skin=maktabi] .sec h2.t{color:#F4EAD6}
+[data-skin=maktabi] .sec h2.t,[data-skin=maktabi] .reach h2{color:#F4EAD6}
 [data-skin=maktabi] .chip{border-radius:5px;background:rgba(241,230,207,.08);color:#F4EAD6}
 [data-skin=maktabi] .logo{background:#8A6A2E;box-shadow:0 0 22px rgba(255,196,110,.3)}
 [data-skin=maktabi] .logo::before{display:none}
@@ -104,7 +104,7 @@ header{position:sticky;top:0;z-index:20;background:var(--hdbg);backdrop-filter:b
 .badge:empty{display:none}.badge.bump{animation:pop .35s var(--ease)}
 .logo{position:relative;width:76px;height:76px;border-radius:50%;padding:4px;background:var(--gold);box-shadow:0 0 0 6px rgba(242,182,50,.12),0 0 28px rgba(242,182,50,.45);display:block}
 .logo::before{content:"";position:absolute;inset:-7px;border-radius:50%;background:conic-gradient(transparent 0 75%,var(--gold2) 88%,transparent);animation:ring 4s linear infinite;-webkit-mask:radial-gradient(circle,transparent 62%,#000 64%);mask:radial-gradient(circle,transparent 62%,#000 64%)}
-.logo img,.logo span{width:100%;height:100%;border-radius:50%;object-fit:cover;display:grid;place-items:center;background:#2a1d12;font:700 1.5rem Amiri;color:var(--gold2)}
+.logo img,.logo span{width:100%;height:100%;border-radius:50%;object-fit:contain;display:grid;place-items:center;background:#fff!important;padding:6px;font:700 1.5rem Amiri;color:var(--gold2)}
 .searchbar{display:none;padding-bottom:12px}.searchbar.on{display:block;animation:pop .25s var(--ease)}
 .searchbar input{width:100%;height:50px;border-radius:14px;border:1px solid var(--line);background:var(--fld);color:var(--ink);font-size:1rem;padding:0 16px}
 .searchbar input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 4px rgba(242,182,50,.15)}
@@ -189,20 +189,48 @@ header{position:sticky;top:0;z-index:20;background:var(--hdbg);backdrop-filter:b
       <h2>من هي مريم المعاتيق؟</h2>
       <p>هاوية لعدّة فنون، أفضّل توظيفها في خدمة الإمام الحنون - الحسين بن علي عليهما السلام - بصناعة منتجات بتصاميم فريدة وأسعار رمزية.</p>
       <p>أرجو من الله ورسوله وأهل بيت رسوله القبول.</p>
-      <div class="contact" id="contact">
-        <a id="waLink" href="https://wa.me/96597702992" target="_blank" rel="noopener">واتساب<span>97702992</span></a>
-        <a href="https://instagram.com/almaateeq.maryam" target="_blank" rel="noopener">إنستغرام<span>@almaateeq.maryam</span></a>
-        <a href="mailto:maryamamaateeq@gmail.com">البريد<span>maryamamaateeq@gmail.com</span></a>
-      </div>
     </div>
   </div>
 </section>
 </main>
 
 <style>
-footer{text-align:center;color:var(--mute);padding:30px 16px calc(30px + env(safe-area-inset-bottom));border-top:1px solid var(--line);font-size:0.875rem}
+.reach{text-align:center;padding-block:34px 10px}
+.reach h2{font-size:clamp(1.6rem,6vw,2.2rem);color:var(--gold2)}
+.reach h3{font-family:Tajawal;font-weight:700;font-size:1.05rem;color:var(--mute);margin:22px 0 10px}
+.reach .made{margin-bottom:22px}
+.links{display:grid;gap:10px;max-width:520px;margin:14px auto 0}
+.links a{display:flex;align-items:center;justify-content:center;gap:12px;min-height:54px;padding:0 16px;border-radius:calc(14px*var(--rad) + 4px);background:var(--card);border:1px solid var(--line);color:var(--cink);text-decoration:none;font-weight:700;transition:transform .14s var(--ease),border-color .2s}
+.links a:active{transform:scale(.97)}
+@media(hover:hover) and (pointer:fine){.links a:hover{border-color:var(--gold)}}
+.links svg{width:22px;height:22px;flex:none;fill:none;stroke:var(--gold);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.links bdi{direction:ltr;unicode-bidi:isolate}
+.share{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:8px}
+.share a{min-height:44px;display:inline-flex;align-items:center;padding:0 16px;border-radius:10px;background:var(--fld);border:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:700;font-size:.9rem}
+footer{text-align:center;color:var(--mute);padding:22px 16px calc(26px + env(safe-area-inset-bottom));border-top:1px solid var(--line);font-size:0.875rem;margin-top:26px}
 footer b{color:var(--gold)}
 </style>
+<section class="wrap reach" id="contact" aria-labelledby="reachT">
+  <h2 class="made">صُنع في الكويت</h2>
+  <h2 id="reachT">للتواصل</h2>
+  <div class="links">
+    <a href="tel:+96597702992"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><span>الهاتف</span><bdi>97702992</bdi></a>
+    <a id="waLink" href="https://wa.me/96597702992" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/><path d="M9 9.5c.5 2.5 2.5 4.5 5 5l1.2-1.2-2-1-.8.8a5 5 0 0 1-2-2l.8-.8-1-2z"/></svg><span>واتساب</span><bdi>97702992</bdi></a>
+    <a href="mailto:maryamamaateeq@gmail.com"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg><bdi>maryamamaateeq@gmail.com</bdi></a>
+    <a href="https://almaateeq.com/maryam"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><bdi>almaateeq.com/maryam</bdi></a>
+  </div>
+  <h3>تجدوني في</h3>
+  <div class="links">
+    <a href="https://instagram.com/almaateeq.maryam" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg><span>إنستغرام</span><bdi>@almaateeq.maryam</bdi></a>
+  </div>
+  <h3>شاركوا المتجر</h3>
+  <div class="share">
+    <a href="https://wa.me/?text=%D9%85%D8%AA%D8%AC%D8%B1%20%D9%85%D8%B1%D9%8A%D9%85%20%D8%A7%D9%84%D9%85%D8%B9%D8%A7%D8%AA%D9%8A%D9%82%20https%3A%2F%2Falmaateeq.com%2Fmaryam" target="_blank" rel="noopener">واتساب</a>
+    <a href="https://x.com/intent/post?url=https%3A%2F%2Falmaateeq.com%2Fmaryam&amp;text=%D9%85%D8%AA%D8%AC%D8%B1%20%D9%85%D8%B1%D9%8A%D9%85%20%D8%A7%D9%84%D9%85%D8%B9%D8%A7%D8%AA%D9%8A%D9%82" target="_blank" rel="noopener">X</a>
+    <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Falmaateeq.com%2Fmaryam" target="_blank" rel="noopener">فيسبوك</a>
+    <a href="https://pinterest.com/pin/create/button/?url=https%3A%2F%2Falmaateeq.com%2Fmaryam&amp;description=%D9%85%D8%AA%D8%AC%D8%B1%20%D9%85%D8%B1%D9%8A%D9%85%20%D8%A7%D9%84%D9%85%D8%B9%D8%A7%D8%AA%D9%8A%D9%82" target="_blank" rel="noopener">بنترست</a>
+  </div>
+</section>
 <footer>© <b>مريم المعاتيق</b> · صُنع في الكويت</footer>
 
 <style>
@@ -403,7 +431,7 @@ function checkout(){
 /* ===== القائمة ===== */
 function showMenu(){
   const cs=[...new Set(P.map(p=>p.category).filter(Boolean))];
-  open(`<h2 id="shT">مريم المعاتيق</h2><nav class="menu"><a href="#shop" data-mc="الكل">كل المنتجات</a>${cs.map(c=>`<a href="#shop" data-mc="${esc(c)}">${esc(c)}</a>`).join("")}<a href="#about" data-close>من هي مريم</a><a href="#about" data-close>التواصل</a></nav>`);
+  open(`<h2 id="shT">مريم المعاتيق</h2><nav class="menu"><a href="#shop" data-mc="الكل">كل المنتجات</a>${cs.map(c=>`<a href="#shop" data-mc="${esc(c)}">${esc(c)}</a>`).join("")}<a href="#about" data-close>من هي مريم</a><a href="#contact" data-close>التواصل</a></nav>`);
   $("#shBody").onclick=e=>{const a=e.target.closest("[data-mc]");if(a){cat=a.dataset.mc;renderCats();renderGrid();close()}};
 }
 

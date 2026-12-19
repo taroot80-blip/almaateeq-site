@@ -86,7 +86,7 @@ main,header,footer,.ann{position:relative;z-index:1}
 [data-skin=maktabi] .about h2{color:#4A2F1D}
 
 </style>
-<script>try{const d=document.documentElement,s=localStorage.getItem('mm-skin'),f=localStorage.getItem('mm-fs');d.dataset.skin=s||'gold';const m=localStorage.getItem('mm-mode')||'auto',h=new Date().getHours();d.dataset.pref=m;d.dataset.mode=(m==='dark'||(m==='auto'&&(matchMedia('(prefers-color-scheme: dark)').matches||h<6||h>=18)))?'dark':'light';if(f)d.style.setProperty('--fs',f+'px')}catch(e){}</script>
+<script>try{const d=document.documentElement,s=localStorage.getItem('mm-skin'),f=localStorage.getItem('mm-fs');d.dataset.skin=s||'gold';d.dataset.font=localStorage.getItem('mm-font')||'tajawal';const m=localStorage.getItem('mm-mode')||'auto',h=new Date().getHours();d.dataset.pref=m;d.dataset.mode=(m==='dark'||(m==='auto'&&(matchMedia('(prefers-color-scheme: dark)').matches||h<6||h>=18)))?'dark':'light';if(f)d.style.setProperty('--fs',f+'px')}catch(e){}</script>
 </head>
 <body>
 <div class="lasers" aria-hidden="true"><i style="top:14%"></i><i></i><i></i></div>
@@ -603,6 +603,16 @@ try{if("AmbientLightSensor" in window){const ls=new AmbientLightSensor({frequenc
 window.mmLux=v=>{LUX=+v;applyMode()}; /* تطبيق أندرويد يرسل قراءة حسّاس الضوء */
 applyMode();
 
+/* الخطوط الأربعة (خطوط كيبوردي): ستارة منسدلة تختار منها */
+const FONTS=[["tajawal","تجوال"],["cairo","القاهرة"],["naskh","النسخ"],["markazi","المركزي"]];
+const FFAM={tajawal:"Tajawal",cairo:"'KB Cairo'",naskh:"'KB Naskh'",markazi:"'KB Markazi'"};
+function bindFont(){const dd=$("#fdd"),b=$("#fdb");if(!dd)return;
+  const cur=()=>document.documentElement.dataset.font||"tajawal";
+  const draw=(k=cur())=>{b.querySelector("b").textContent=(FONTS.find(x=>x[0]===k)||FONTS[0])[1];b.querySelector("b").style.fontFamily=FFAM[k];dd.querySelectorAll("[data-fn]").forEach(o=>o.setAttribute("aria-selected",o.dataset.fn===k))};
+  const tog=on=>{dd.classList.toggle("on",on);b.setAttribute("aria-expanded",on)};
+  b.onclick=e=>{e.stopPropagation();tog(!dd.classList.contains("on"))};
+  dd.querySelectorAll("[data-fn]").forEach(o=>o.onclick=e=>{e.stopPropagation();const k=o.dataset.fn;swapTheme(()=>{document.documentElement.dataset.font=k});try{localStorage.setItem("mm-font",k)}catch(x){}draw(k);setTimeout(()=>tog(false),180)});
+  draw()}
 /* شريط طولي بجانب القائمة: للتمرير أعلى وأسفل، فتبقى أزرار البيانو للمس وحده */
 function bindRail(){
   const sc=$("#mscroll"),rails=[...document.querySelectorAll("#shBody .rail")];if(!sc||!rails.length)return;
@@ -625,11 +635,12 @@ function showMenu(){
   const at={"#account":"data-acc","#skins":"data-skins","#fav":"data-favs","#ship":"data-ship"};
   open(`<h2 id="shT">الإعدادات والقائمة</h2>
    <div class="setp"><div class="sr"><span>حجم الخط</span><div class="fzb"><button type="button" id="fsDown" aria-label="تصغير الخط">أ−</button><b id="fsV"></b><button type="button" id="fsUp" aria-label="تكبير الخط">أ+</button></div></div>
+   <div class="sr"><span>الخط</span><div class="fdd" id="fdd"><button type="button" class="fdb" id="fdb" aria-haspopup="listbox" aria-expanded="false"><b></b><i>▾</i></button><div class="fdl" role="listbox" id="fdl">${FONTS.map(([k,n])=>`<button type="button" role="option" data-fn="${k}" style="font-family:${FFAM[k]}">${n}</button>`).join("")}</div></div></div>
    <div class="sr"><span>الإضاءة</span><div class="md" role="radiogroup" aria-label="الإضاءة">${[["auto","تلقائي"],["light","فاتح"],["dark","داكن"]].map(([k,t])=>`<button type="button" data-md="${k}" aria-pressed="${k===MODE}">${t}</button>`).join("")}</div></div>
    <p class="mdn">${MODE==="auto"?"تلقائي: تتبع إضاءة المكان ووضع هاتفك (نهاري أو ليلي) ووقت اليوم.":MODE==="light"?"فاتح دائمًا.":"داكن دائمًا."}</p></div>
    <div class="mwrap"><div class="rail" aria-hidden="true"><div class="rt"><i></i></div></div><div class="mscroll" id="mscroll"><nav class="menu" id="pmenu">${L.map(([h,c,t],i)=>`<a href="${h}" ${c?`data-mc="${esc(c)}"`:at[h]||"data-close"} style="animation-delay:${i*45}ms">${esc(t)}</a>`).join("")}</nav></div>
    <div class="rail" aria-hidden="true"><div class="rt"><i></i></div></div></div>`);
-  bindFs();bindRail();
+  bindFs();bindFont();bindRail();
   $("#shBody").onclick=e=>{const md=e.target.closest("[data-md]");if(md){setMode(md.dataset.md);document.querySelectorAll("[data-md]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.md===MODE));const n=$(".mdn");if(n)n.textContent=MODE==="auto"?"تلقائي: تتبع إضاءة المكان ووضع هاتفك (نهاري أو ليلي) ووقت اليوم.":MODE==="light"?"فاتح دائمًا.":"داكن دائمًا.";return}
     const a=e.target.closest("[data-mc]");if(a){cat=a.dataset.mc;renderCats();renderGrid();close()}if(e.target.closest("[data-acc]")){e.preventDefault();showAccount()}if(e.target.closest("[data-skins]")){e.preventDefault();showSkins()}};
   /* البيانو */
@@ -997,5 +1008,26 @@ function confirm3(btn,action){const L=btn.textContent;let n=0,t;
     t=setTimeout(()=>{n=0;btn.textContent=L;btn.classList.remove("c3a","c3b")},5000)}}
 </script>
 <style>.lsteps{margin:4px 0 12px;padding-inline-start:20px;display:grid;gap:6px;font-size:.92rem;line-height:1.7}.lsteps b{color:var(--gold)}</style>
+<style>
+@font-face{font-family:"KB Cairo";src:url(/assets/fonts/kb/cairo-500.ttf) format("truetype");font-weight:400 600;font-display:swap}
+@font-face{font-family:"KB Cairo";src:url(/assets/fonts/kb/cairo-700.ttf) format("truetype");font-weight:700 900;font-display:swap}
+@font-face{font-family:"KB Naskh";src:url(/assets/fonts/kb/naskh-500.ttf) format("truetype");font-weight:400 600;font-display:swap}
+@font-face{font-family:"KB Naskh";src:url(/assets/fonts/kb/naskh-700.ttf) format("truetype");font-weight:700 900;font-display:swap}
+@font-face{font-family:"KB Markazi";src:url(/assets/fonts/kb/markazi-500.ttf) format("truetype");font-weight:400 600;font-display:swap}
+@font-face{font-family:"KB Markazi";src:url(/assets/fonts/kb/markazi-700.ttf) format("truetype");font-weight:700 900;font-display:swap}
+html[data-font=cairo] body,html[data-font=cairo] button,html[data-font=cairo] input,html[data-font=cairo] select,html[data-font=cairo] textarea{font-family:"KB Cairo",Tajawal,sans-serif}
+html[data-font=naskh] body,html[data-font=naskh] button,html[data-font=naskh] input,html[data-font=naskh] select,html[data-font=naskh] textarea{font-family:"KB Naskh",Tajawal,serif}
+html[data-font=markazi] body,html[data-font=markazi] button,html[data-font=markazi] input,html[data-font=markazi] select,html[data-font=markazi] textarea{font-family:"KB Markazi",Tajawal,serif}
+html[data-font=markazi]{font-size:108%}
+.fdd{position:relative;min-width:150px}
+.fdb{width:100%;min-height:44px;font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--sheet);color:var(--cink);font-size:1.05rem}
+.fdb i{font-style:normal;color:var(--gold);transition:transform .3s cubic-bezier(.23,1,.32,1)}
+.fdd.on .fdb i{transform:rotate(180deg)}
+.fdl{position:absolute;inset-inline:0;top:calc(100% + 6px);z-index:5;display:grid;gap:4px;padding:6px;border-radius:14px;border:1px solid var(--line);background:var(--sheet);box-shadow:0 14px 30px rgba(0,0,0,.22);transform-origin:top center;transform:scaleY(.4) translateY(-8px);opacity:0;pointer-events:none;transition:transform .32s cubic-bezier(.23,1,.32,1),opacity .2s}
+.fdd.on .fdl{transform:none;opacity:1;pointer-events:auto}
+.fdl button{min-height:46px;border-radius:10px;font-size:1.2rem;font-weight:700;color:var(--cink);text-align:start;padding:0 12px;transition:background .15s}
+.fdl button[aria-selected=true]{background:var(--gold);color:var(--bg2)}
+[data-skin=maktabi] .fdl button[aria-selected=true]{color:#F8F1E1}
+</style>
 </body>
 </html>

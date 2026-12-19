@@ -54,9 +54,9 @@ header{position:sticky;top:0;z-index:20;background:rgba(11,8,5,.92);backdrop-fil
     <button class="btn ghost sm gear" id="setB" aria-label="الإعدادات: الواجهة والخط" aria-expanded="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/><circle cx="12" cy="12" r="6.6"/></svg></button>
     <a class="btn ghost sm" href="./" target="_blank" rel="noopener">المتجر</a><button class="btn ghost sm" id="outB" hidden>خروج</button></div>
   <div class="wrap aset" id="aset" hidden>
-    <div class="sr"><span>الواجهة</span><div class="md lk"></div></div>
-    <div class="sr"><span>الخط</span><div class="md fnt"></div></div>
-    <div class="sr"><span>حجم الخط</span><div class="fzb"><button type="button" id="fsD" aria-label="تصغير الخط">أ−</button><b id="fsV"></b><button type="button" id="fsU" aria-label="تكبير الخط">أ+</button></div></div>
+    <div class="sr"><div class="md lk" role="group" aria-label="الواجهة"></div></div>
+    <div class="sr"><div class="md fnt" role="group" aria-label="الخط"></div></div>
+    <div class="sr"><div class="fzb" role="group" aria-label="حجم الخط"><button type="button" id="fsD" aria-label="تصغير الخط">أ−</button><b id="fsV"></b><button type="button" id="fsU" aria-label="تكبير الخط">أ+</button></div></div>
     <p class="hint">هذه الإعدادات للوحة وحدها، ومنفصلة عن ترس المتجر.</p>
   </div>
   <nav class="wrap tabs" id="tabs" role="tablist" hidden>
@@ -510,9 +510,9 @@ html[data-font=naskh] body{font-family:"KB Naskh",Tajawal,serif}
 html[data-font=markazi] body{font-family:"KB Markazi",Tajawal,serif}
 /* لوحة الإعدادات */
 .gear svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
-.aset{display:grid;gap:10px;padding-block:4px 12px;animation:pop .25s var(--ease)}
-.aset .sr{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-weight:800}
-.aset .md{display:flex;flex-wrap:wrap;gap:4px;padding:4px;border-radius:12px;border:1px solid var(--line);background:var(--fld)}
+.aset{display:grid;gap:8px;padding-block:0 10px;animation:pop .25s var(--ease)}
+.aset .sr{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;font-weight:800}
+.aset .md{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;padding:4px;border-radius:12px;border:1px solid var(--line);background:var(--fld)}
 .aset .md button{min-height:40px;padding:0 12px;border-radius:9px;font-weight:800;color:var(--ink)}
 .aset .md button[aria-pressed=true]{background:var(--gold);color:var(--bg2,#fff)}
 [data-skin=gold] .aset .md button[aria-pressed=true]{color:#1a120b}
@@ -520,6 +520,10 @@ html[data-font=markazi] body{font-family:"KB Markazi",Tajawal,serif}
 .aset .fzb{display:flex;align-items:center;gap:6px}.aset .fzb button{width:46px;height:42px;border-radius:10px;border:1px solid var(--line);background:var(--fld);font-weight:800;color:var(--ink)}
 [data-skin=maktabi] .aset .fzb button{color:#2A1F16}
 .aset .fzb b{min-width:30px;text-align:center}
+.aset .hint{text-align:center}
+/* رأس اللوحة مضغوط: العنوان في سطر واحد، والأزرار لا تنكسر حروفها */
+.hd{gap:8px;padding-block:8px}.hd h1{font-size:clamp(1.02rem,4.6vw,1.5rem);white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.hd .btn{white-space:nowrap;flex-shrink:0}.hd .btn.sm{padding:0 10px}.hd .gear{width:40px;padding:0}
 [data-skin=tasweeq] .aset .sr>span,[data-skin=tasweeq] .aset .fzb b,[data-skin=tasweeq] .aset .hint{color:#fff}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.45s}
 </style>

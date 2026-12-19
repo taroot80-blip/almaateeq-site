@@ -49,6 +49,28 @@ main,header,footer,.ann{position:relative;z-index:1}
 [data-skin=tasweeq] .logo{background:#fff;box-shadow:0 0 0 4px rgba(255,255,255,.25)}
 [data-skin=tasweeq] .slide .im i{display:none}
 [data-skin=tasweeq] footer{background:#173a2b;color:#dcebe2}
+[data-skin=abyad]{color-scheme:light;--bg:#fff;--bg2:#fff;--card:#fff;--ink:#111;--mute:#555;--gold:#111;--gold2:#111;--red:#1e73be;--line:#dcdcdc;--btnbg:#fff;--btnink:#111;--btnsh:transparent;--sheet:#fff;--imbg:#f2f2f2;--hdbg:#fff;--hdink:#111;--annbg:#9a9a9a;--annink:#fff;--rad:.2;--hf:Tajawal,sans-serif;--fld:#fff}
+[data-skin=abyad] body{background:#fff}
+[data-skin=abyad] body::before,[data-skin=abyad] .lasers,[data-skin=abyad] .slide .im i,[data-skin=abyad] .btn::after,[data-skin=abyad] .logo::before{display:none}
+[data-skin=abyad] h1,[data-skin=abyad] h2,[data-skin=abyad] h3{font-weight:800}
+[data-skin=abyad] .btn{animation:none;border:1px solid #bdbdbd;box-shadow:none;border-radius:6px}
+[data-skin=abyad] .btn:active{box-shadow:none;background:#f2f2f2}
+[data-skin=abyad] .btn.wa{background:#22C55E;color:#fff;border:0}
+[data-skin=abyad] .card,[data-skin=abyad] .slide,[data-skin=abyad] .about{box-shadow:none}
+[data-skin=abyad] .card:hover{box-shadow:0 6px 18px rgba(0,0,0,.08)}
+[data-skin=abyad] .sec h2.t{color:#111}
+[data-skin=abyad] .about h2{color:#111}
+[data-skin=abyad] .chip{background:#fff;color:#333;box-shadow:inset 0 0 0 1px #dcdcdc;border-radius:6px}
+[data-skin=abyad] .chip[aria-pressed=true]{background:#111;color:#fff;box-shadow:none}
+[data-skin=abyad] .pill{color:#1e73be;border-color:#1e73be}
+[data-skin=abyad] .logo{background:#fff;box-shadow:0 0 0 1px #dcdcdc}
+[data-skin=abyad] header{border-bottom-color:#e6e6e6}
+[data-skin=abyad] .contact a{background:#f6f6f6;border-color:#e6e6e6}
+[data-skin=abyad] .card .st{background:#fff;color:#111;border-color:#dcdcdc}
+[data-skin=abyad] footer{background:#f6f6f6;color:#555}
+[data-skin=abyad] footer b{color:#111}
+[data-skin=abyad] .ann b{color:#fff}
+[data-skin=abyad] .dots button{background:#d0d0d0}[data-skin=abyad] .dots button[aria-current=true]{background:#111}
 [data-skin=maktabi]{--bg:#191209;--bg2:#F1E6CF;--card:#F1E6CF;--ink:#F4EAD6;--mute:#CBB99C;--cink:#2A1F16;--cmute:#54432F;--gold:#8A6A2E;--gold2:#E6D5B3;--red:#8C2F1E;--line:#CDB58C;--btnbg:linear-gradient(180deg,#2F5A46,#1F4032);--btnink:#F8F1E1;--btnsh:#142a20;--sheet:#F8F1E1;--imbg:#E6D5B3;--hdbg:rgba(25,18,9,.94);--hdink:#F4EAD6;--annbg:#2a1d12;--annink:#CBB99C;--rad:.2;--fld:#F8F1E1}
 [data-skin=maktabi] body{background:radial-gradient(700px 420px at 90% 0%,rgba(255,196,110,.16),transparent 60%),repeating-linear-gradient(180deg,#191209 0 210px,#2b1d10 210px 222px,#120c06 222px 226px)}
 [data-skin=maktabi] body::before{opacity:.04}
@@ -409,7 +431,7 @@ setInterval(()=>{const h=$("#hero");if(Date.now()-lastTouch<20000||!heroSeen||do
 const FS=[13,14,15,16,17,18,20];let fs=+(localStorage.getItem("mm-fs")||15);
 function setFs(v){fs=Math.max(FS[0],Math.min(FS[FS.length-1],v));document.documentElement.style.setProperty("--fs",fs+"px");$("#fsDown").disabled=fs<=FS[0];$("#fsUp").disabled=fs>=FS[FS.length-1];try{localStorage.setItem("mm-fs",fs)}catch(e){}}
 $("#fsUp").onclick=()=>setFs(FS[FS.indexOf(fs)+1]??fs+1);$("#fsDown").onclick=()=>setFs(FS[FS.indexOf(fs)-1]??fs-1);setFs(fs);
-const SK=[["","الذهبية","داكنة دافئة بلمسات ذهبية وحركة حيّة","linear-gradient(135deg,#0b0805,#2a1d12 60%,#F2B632)"],["tasweeq","تسويق","فاتحة خفيفة، أخضر وذهبي وبطاقات بيضاء","linear-gradient(135deg,#173a2b,#24553f 50%,#f6f7f5 51%,#c8963e)"],["maktabi","مكتبية","ورق بردي على رفوف مكتبة من خشب الجوز","linear-gradient(135deg,#191209,#4A2F1D 50%,#F1E6CF 51%,#2F5A46)"]];
+const SK=[["","الذهبية","داكنة دافئة بلمسات ذهبية وحركة حيّة","linear-gradient(135deg,#0b0805,#2a1d12 60%,#F2B632)"],["tasweeq","تسويق","فاتحة خفيفة، أخضر وذهبي وبطاقات بيضاء","linear-gradient(135deg,#173a2b,#24553f 50%,#f6f7f5 51%,#c8963e)"],["maktabi","مكتبية","ورق بردي على رفوف مكتبة من خشب الجوز","linear-gradient(135deg,#191209,#4A2F1D 50%,#F1E6CF 51%,#2F5A46)"],["abyad","البيضاء","بيضاء بسيطة كمتجر مريم الأصلي","linear-gradient(135deg,#9a9a9a,#9a9a9a 50%,#fff 51%,#f2f2f2)"]];
 function showSkins(){const cur=document.documentElement.dataset.skin||"";open(`<h2 id="shT">اختاري الواجهة</h2><p class="note">تُحفظ على هذا الجهاز.</p><div class="skins">${SK.map(([k,n,d,g])=>`<button class="skin" data-sk="${k}" aria-pressed="${k===cur}"><i style="background:${g}"></i><span><b>${n}</b><small>${d}</small></span></button>`).join("")}</div>`);
  $("#shBody").onclick=e=>{const b=e.target.closest("[data-sk]");if(!b)return;const k=b.dataset.sk;if(k)document.documentElement.dataset.skin=k;else delete document.documentElement.dataset.skin;try{localStorage.setItem("mm-skin",k)}catch(x){}showSkins()}}
 $("#skinBtn").onclick=showSkins;

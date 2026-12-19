@@ -1041,5 +1041,20 @@ html[data-font=markazi]{font-size:108%}
 footer{margin-top:16px;padding-top:16px}
 footer .dev{margin-top:10px;padding-top:10px}
 </style>
+<script>
+/* شريط الأقسام ينساب يمينًا وشمالًا ببطء، ويرتد حين يضرب طرفه ثم يسرع قليلًا ويهدأ */
+(()=>{const sc=document.getElementById("cats");if(!sc)return;
+  const BASE=16,BOOST=34;let dir=-1,acc=0,last=0,hold=performance.now()+3000,kick=0,bouncing=false;
+  const stop=ms=>{hold=Math.max(hold,performance.now()+ms)};
+  ["pointerdown","touchstart","wheel","keydown"].forEach(ev=>sc.addEventListener(ev,()=>{stop(7000);kick=0},{passive:true}));
+  const bounce=()=>{bouncing=true;const m=-dir;
+    const a=sc.animate([{transform:"translateX(0)"},{transform:`translateX(${m*14}px)`,offset:.32},{transform:`translateX(${-m*6}px)`,offset:.68},{transform:"translateX(0)"}],{duration:820,easing:"cubic-bezier(.33,1,.68,1)"});
+    a.onfinish=a.oncancel=()=>{bouncing=false;dir=-dir;acc=0;kick=performance.now();hold=performance.now()+260}};
+  const step=now=>{const dt=Math.min(.05,(now-(last||now))/1000);last=now;
+    if(!bouncing&&!document.hidden&&now>hold&&sc.scrollWidth-sc.clientWidth>8){
+      const sp=BASE+(kick?BOOST*Math.exp(-(now-kick)/900):0);acc+=dir*sp*dt;const k=acc|0;
+      if(k){acc-=k;const b=sc.scrollLeft;sc.scrollLeft=b+k;if(Math.abs(sc.scrollLeft-b)<.5)bounce()}}
+    requestAnimationFrame(step)};requestAnimationFrame(step)})();
+</script>
 </body>
 </html>

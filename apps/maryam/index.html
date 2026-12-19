@@ -12,7 +12,7 @@
 :root{color-scheme:dark;--bg:#0b0805;--bg2:#1a120b;--card:rgba(28,19,12,.86);--ink:#f6ead8;--mute:#c9b79c;--gold:#F2B632;--gold2:#ffd77a;--red:#B3263A;--ok:#22C55E;--bad:#EF4444;--line:rgba(242,182,50,.28);--cink:var(--ink);--cmute:var(--mute);--btnbg:linear-gradient(180deg,var(--gold2),var(--gold));--btnink:#1a120b;--btnsh:#a9761a;--sheet:linear-gradient(180deg,#22170e,#140e08);--imbg:#2a1d12;--hdbg:rgba(11,8,5,.9);--hdink:var(--ink);--annbg:linear-gradient(90deg,#2a1a0e,#4a2e14,#2a1a0e);--annink:var(--mute);--rad:1;--hf:Amiri,serif;--fld:rgba(255,255,255,.05);--ease:cubic-bezier(.23,1,.32,1)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
-html{font-size:var(--fs,15px);scroll-behavior:smooth;scroll-padding-top:100px}
+html{font-size:var(--fs,clamp(15px,13.6px + .35vw,18px));scroll-behavior:smooth;scroll-padding-top:100px}
 body{margin:0;color:var(--ink);font:1rem/1.65 Tajawal,system-ui,sans-serif;overflow-x:clip;background:radial-gradient(1000px 520px at 50% -8%,rgba(242,182,50,.14),transparent 60%),radial-gradient(800px 500px at 0% 55%,rgba(179,38,58,.12),transparent 60%),linear-gradient(180deg,#0b0805,#2a1d12 50%,#1a120b);min-height:100dvh}
 body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.06;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Cg fill='none' stroke='%23F2B632'%3E%3Cpath d='M40 4l10 26 26 10-26 10-10 26-10-26L4 40l26-10z'/%3E%3Ccircle cx='40' cy='40' r='9'/%3E%3C/g%3E%3C/svg%3E")}
 h1,h2,h3{font-family:var(--hf);line-height:1.2;margin:0;text-wrap:balance}
@@ -84,6 +84,7 @@ main,header,footer,.ann{position:relative;z-index:1}
 [data-skin=maktabi] .pill{color:#8C2F1E;border-color:#CDB58C}
 [data-skin=maktabi] .card .st{background:#F8F1E1;color:#8C2F1E}
 [data-skin=maktabi] .about h2{color:#4A2F1D}
+
 </style>
 <script>try{const d=document.documentElement,s=localStorage.getItem('mm-skin'),f=localStorage.getItem('mm-fs');d.dataset.skin=s||'abyad';if(f)d.style.setProperty('--fs',f+'px')}catch(e){}</script>
 </head>
@@ -155,6 +156,9 @@ header{position:sticky;top:0;z-index:20;background:var(--hdbg);backdrop-filter:b
 .chip:active{transform:scale(.95)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:16px}
 @media(max-width:520px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}}
+@media(min-width:521px) and (max-width:820px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:821px) and (max-width:1100px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(min-width:1101px){.grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:20px}}
 .card{padding:0;font:inherit;position:relative;background:var(--card);color:var(--cink);border:1px solid var(--line);border-radius:calc(20px*var(--rad));overflow:hidden;display:flex;flex-direction:column;animation:pop .5s var(--ease) both;transition:transform .25s var(--ease),box-shadow .25s;text-align:start}
 @media(hover:hover) and (pointer:fine){.card:hover{transform:translateY(-4px);box-shadow:0 14px 34px rgba(0,0,0,.5),0 0 0 1px var(--gold)}}
 .card:active{transform:scale(.98)}
@@ -345,7 +349,7 @@ function renderGrid(){
   $("#gridT").textContent=q?`نتائج «${q}»`:(cat==="الكل"?"كل المنتجات":cat);
   $("#grid").innerHTML=L.length?L.map((p,i)=>`<button class="card" data-p="${esc(p.id)}" style="animation-delay:${Math.min(i,10)*50}ms">
     <div class="im">${img(p.images&&p.images[0],p.name)}</div>${p.stock?`<span class="st">متبقٍ ${ar(p.stock).split("٫")[0]}</span>`:""}
-    <div class="b"><h3>${nm(p.name)}</h3><span class="pr">${priceLabel(p)}</span></div></button>`).join("")
+    <div class="b"><h3>${nm(p.name)}</h3><span class="pr">${priceLabel(p)}</span>${rvOn&&(SET.show_ratings||SET.show_likes)?(()=>{const t=stat(String(p.id)),l=LK[String(p.id)]||0;return `<span class="mini">${SET.show_ratings?(t.n?`<i class="g">★</i> ${a1(t.avg)} (${ar(t.n).split("٫")[0]})`:`<i>★</i> جديد`):""}${SET.show_likes?`<i class="h">♥</i> ${ar(l).split("٫")[0]}`:""}</span>`})():""}</div></button>`).join("")
     :`<div class="empty">لا يوجد منتج بهذا الاسم. جرّبي كلمة أخرى مثل: لوحة أو دبوس.</div>`;
 }
 const cartCount=()=>cart.reduce((a,c)=>a+c.qty,0);
@@ -363,7 +367,8 @@ function showProduct(id){
       ${p.description?`<p class="note">${esc(p.description)}</p>`:""}
       ${p.options&&p.options.length?`<div class="fld" id="optF"><label>اختاري التصميم</label><div class="opts">${p.options.map((o,i)=>`<button class="opt" data-o="${i}" aria-pressed="${i===opt}">${esc(o.name)}<small>${kd((+p.price||0)+(+o.price||0))}</small></button>`).join("")}</div><span class="err">اختاري تصميمًا أولًا</span></div>`:""}
       <div class="fld"><label>الكمية</label><div class="qty"><button data-q="1" aria-label="زيادة">+</button><b>${ar(qty).split("٫")[0]}</b><button data-q="-1" aria-label="إنقاص">−</button></div></div>
-      <button class="btn" id="addB">أضيفي إلى السلة · ${kd(unit*qty)}</button>`);
+      <button class="btn" id="addB">أضيفي إلى السلة · ${kd(unit*qty)}</button>${reviewsHTML(p)}`);
+    bindReviews(p);
     $("#shBody").onclick=e=>{
       const o=e.target.closest("[data-o]"),qb=e.target.closest("[data-q]");
       if(o){opt=+o.dataset.o;draw()}
@@ -472,17 +477,100 @@ setInterval(()=>{const h=$("#hero");if(Date.now()-lastTouch<20000||!heroSeen||do
 
 
 /* ===== حجم الخط والواجهات ===== */
-const FS=[13,14,15,16,17,18,20];let fs=+(localStorage.getItem("mm-fs")||15);
-function setFs(v){fs=Math.max(FS[0],Math.min(FS[FS.length-1],v));document.documentElement.style.setProperty("--fs",fs+"px");$("#fsDown").disabled=fs<=FS[0];$("#fsUp").disabled=fs>=FS[FS.length-1];try{localStorage.setItem("mm-fs",fs)}catch(e){}}
-$("#fsUp").onclick=()=>setFs(FS[FS.indexOf(fs)+1]??fs+1);$("#fsDown").onclick=()=>setFs(FS[FS.indexOf(fs)-1]??fs-1);setFs(fs);
+const FS=[13,14,15,16,17,18,20,22];let fs=null;try{fs=+localStorage.getItem("mm-fs")||null}catch(e){}
+const curFs=()=>fs||Math.round(parseFloat(getComputedStyle(document.documentElement).fontSize));
+function setFs(v){if(v==null){$("#fsDown").disabled=false;$("#fsUp").disabled=false;return}fs=Math.max(FS[0],Math.min(FS[FS.length-1],v));document.documentElement.style.setProperty("--fs",fs+"px");$("#fsDown").disabled=fs<=FS[0];$("#fsUp").disabled=fs>=FS[FS.length-1];try{localStorage.setItem("mm-fs",fs)}catch(e){}}
+$("#fsUp").onclick=()=>{const c=curFs();setFs(FS.find(x=>x>c)??c+1)};$("#fsDown").onclick=()=>{const c=curFs();setFs([...FS].reverse().find(x=>x<c)??c-1)};setFs(fs);
 const SK=[["abyad","البيضاء","بيضاء بسيطة كمتجر مريم الأصلي","linear-gradient(135deg,#9a9a9a,#9a9a9a 50%,#fff 51%,#f2f2f2)"],["gold","الذهبية","داكنة دافئة بلمسات ذهبية وحركة حيّة","linear-gradient(135deg,#0b0805,#2a1d12 60%,#F2B632)"],["tasweeq","تسويق","فاتحة خفيفة، أخضر وذهبي وبطاقات بيضاء","linear-gradient(135deg,#173a2b,#24553f 50%,#f6f7f5 51%,#c8963e)"],["maktabi","مكتبية","ورق بردي على رفوف مكتبة من خشب الجوز","linear-gradient(135deg,#191209,#4A2F1D 50%,#F1E6CF 51%,#2F5A46)"]];
 function showSkins(){const cur=document.documentElement.dataset.skin||"abyad";open(`<h2 id="shT">اختاري الواجهة</h2><p class="note">تُحفظ على هذا الجهاز.</p><div class="skins">${SK.map(([k,n,d,g])=>`<button class="skin" data-sk="${k}" aria-pressed="${k===cur}"><i style="background:${g}"></i><span><b>${n}</b><small>${d}</small></span></button>`).join("")}</div>`);
  $("#shBody").onclick=e=>{const b=e.target.closest("[data-sk]");if(!b)return;const k=b.dataset.sk;document.documentElement.dataset.skin=k;try{localStorage.setItem("mm-skin",k)}catch(x){}showSkins()}}
 $("#skinBtn").onclick=showSkins;
+
+/* ===== التقييم والإعجاب والتعليق ===== */
+let RV={},LK={},SOLD={},rvOn=false,SET={show_likes:true,show_ratings:true,show_comments:true,show_sales:true};const DEV=(()=>{try{let d=localStorage.getItem("mm-dev");if(!d){d=(crypto.randomUUID?crypto.randomUUID():Date.now()+"-"+Math.random().toString(36).slice(2));localStorage.setItem("mm-dev",d)}return d}catch(e){return "x-"+Date.now()}})();
+let MYL={};try{MYL=JSON.parse(localStorage.getItem("mm-likes")||"{}")}catch(e){}
+const a1=n=>new Intl.NumberFormat("ar-KW",{maximumFractionDigits:1}).format(n),ai=n=>new Intl.NumberFormat("ar-KW").format(n);
+const stat=id=>{const L=RV[id]||[];return{n:L.length,avg:L.length?L.reduce((a,r)=>a+r.rating,0)/L.length:0}};
+const stars=(v,cls="")=>`<span class="stars ${cls}" aria-label="${v.toFixed(1)} من 5">${[1,2,3,4,5].map(i=>`<i class="${v>=i-.25?"on":v>=i-.75?"half":""}">★</i>`).join("")}</span>`;
+async function loadReviews(){if(!db)return;try{const[a,b,c,d]=await Promise.all([db.from("product_reviews").select("product_id,rating,comment,name,device,created_at").order("created_at",{ascending:false}).limit(2000),db.from("product_likes").select("*"),db.from("store_settings").select("*"),db.rpc("product_sales")]);if(a.error||b.error)return;if(!c.error)c.data.forEach(r=>SET[r.key]=r.value!==false&&r.value!=="false");SOLD={};if(!d.error)(d.data||[]).forEach(r=>SOLD[r.product_id]=+r.sold);RV={};a.data.forEach(r=>(RV[r.product_id]=RV[r.product_id]||[]).push(r));LK={};b.data.forEach(r=>LK[r.product_id]=r.likes);rvOn=true;renderGrid()}catch(e){}}
+function reviewsHTML(p){
+  if(!rvOn||!(SET.show_likes||SET.show_ratings||SET.show_comments||SET.show_sales))return"";const id=String(p.id),s=stat(id),L=RV[id]||[],mine=L.find(r=>r.device===DEV),liked=!!MYL[id];
+  return `<div class="rv" id="rv">
+   <div class="rvtop">${SET.show_likes?`<button type="button" class="like ${liked?"on":""}" id="likeB" aria-pressed="${liked}" aria-label="إعجاب"><svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.1C.9 8.6 3 5 6.6 5c2 0 3.6 1.1 5.4 3 1.8-1.9 3.4-3 5.4-3C21 5 23.1 8.6 21.6 11.9 19.5 16.4 12 21 12 21z"/></svg><b>${ar(LK[id]||0).split("٫")[0]}</b></button>`:""}
+   ${SET.show_sales&&SOLD[id]?`<span class="sold">عدد الشراء: ${ar(SOLD[id]).split("٫")[0]}</span>`:""}
+   ${SET.show_ratings?`<div class="avg">${stars(s.avg)}<span>${s.n?a1(s.avg)+" · "+ar(s.n).split("٫")[0]+" تقييم":"لا تقييم بعد"}</span></div>`:""}</div>
+   ${SET.show_ratings||SET.show_comments?`<div class="rate" id="rateBox">${SET.show_ratings?`<label>قيّمي المنتج</label><div class="pick" role="radiogroup" aria-label="عدد النجوم">${[1,2,3,4,5].map(i=>`<button type="button" data-star="${i}" aria-label="${i} من 5" class="${mine&&mine.rating>=i?"on":""}">★</button>`).join("")}</div>`:""}
+   <div class="cline"><input id="rvC" maxlength="140" ${SET.show_comments?"":"hidden"} placeholder="سطر تعليق (اختياري)" value="${esc(mine&&mine.comment)}"><button type="button" class="btn sm" id="rvSend">${mine?"تعديل":"إرسال"}</button></div><span class="rvmsg" id="rvMsg"></span></div>`:""}
+   ${!SET.show_comments?"":L.filter(r=>r.comment).slice(0,6).map(r=>`<p class="cm">${stars(r.rating,"sm")}<span>${esc(r.comment)}</span><small>${esc(r.name||"زبونة")}</small></p>`).join("")}
+  </div>`}
+function bindReviews(p){
+  if(!rvOn)return;const id=String(p.id),L=RV[id]||[],mine=L.find(r=>r.device===DEV);let pick=mine?mine.rating:0;
+  const paint=()=>document.querySelectorAll("[data-star]").forEach(b=>b.classList.toggle("on",+b.dataset.star<=pick));
+  document.querySelectorAll("[data-star]").forEach(b=>b.onclick=e=>{e.stopPropagation();pick=+b.dataset.star;paint();b.animate([{transform:"scale(1.5)"},{transform:"scale(1)"}],{duration:260,easing:"cubic-bezier(.34,1.56,.64,1)"})});
+  if($("#likeB"))$("#likeB").onclick=async e=>{e.stopPropagation();const on=!MYL[id],btn=$("#likeB");btn.classList.toggle("on",on);btn.animate([{transform:"scale(1)"},{transform:"scale(1.35)"},{transform:"scale(1)"}],{duration:320});
+    if(on)MYL[id]=1;else delete MYL[id];try{localStorage.setItem("mm-likes",JSON.stringify(MYL))}catch(x){}
+    LK[id]=Math.max(0,(LK[id]||0)+(on?1:-1));btn.querySelector("b").textContent=ar(LK[id]).split("٫")[0];renderGrid();
+    try{const{data}=await db.rpc("like_product",{p:id,d:on?1:-1});if(typeof data==="number"){LK[id]=data;btn.querySelector("b").textContent=ar(data).split("٫")[0]}}catch(x){}};
+  if(!$("#rvSend"))return;
+  if(!SET.show_ratings)pick=pick||5;
+  $("#rvSend").onclick=async e=>{e.stopPropagation();const m=$("#rvMsg");if(!pick){m.textContent="اختاري عدد النجوم أولًا";m.className="rvmsg bad";return}
+    const c=$("#rvC").value.trim(),n=(me.name||"").split(" ")[0];$("#rvSend").disabled=true;
+    const{error}=await db.rpc("add_review",{p:id,r:pick,c,n,dev:DEV});$("#rvSend").disabled=false;
+    if(error){m.textContent="لم يُرسل التقييم، حاولي مرة أخرى";m.className="rvmsg bad";return}
+    const row={product_id:id,rating:pick,comment:c||null,name:n||null,device:DEV};RV[id]=[row,...(RV[id]||[]).filter(r=>r.device!==DEV)];
+    const box=$("#rv");box.outerHTML=reviewsHTML(p);bindReviews(p);renderGrid();$("#rvMsg").textContent="شكرًا لكِ، حُفظ تقييمكِ";$("#rvMsg").className="rvmsg ok"};
+  $("#rvC").onclick=e=>e.stopPropagation();
+}
 function renderAll(){renderHero();renderCats();renderGrid();badge()}
 renderAll();
-if(db){db.from("products").select("*").eq("active",true).order("sort").then(({data,error})=>{if(!error&&data&&data.length){P=data;renderAll()}})}
+if(db){db.from("products").select("*").eq("active",true).order("sort").then(({data,error})=>{if(!error&&data&&data.length){P=data;renderAll()}loadReviews()})}
 }
 </script>
+<style>
+/* ===== تكيّف الأحجام مع الأجهزة ===== */
+@media(min-width:900px){
+ .slide{flex:0 0 100%;flex-direction:row;min-height:420px}
+ .slide .im{flex:1.25;aspect-ratio:auto}
+ .slide .im::after{inset:0 auto 0 0;width:40%;height:auto;background:linear-gradient(270deg,transparent,var(--card))}
+ .slide .tx{flex:1;justify-content:center;padding:36px 40px}
+ .slide .btn{margin-top:18px}
+ .logo{width:88px;height:88px}
+ .sheet{bottom:auto;top:50%;border-radius:24px;border:1px solid var(--gold);transform:translateY(-40%) scale(.96);opacity:0;pointer-events:none;transition:transform .3s cubic-bezier(.23,1,.32,1),opacity .25s;max-height:88dvh}
+ .sheet.on{transform:translateY(-50%);opacity:1;pointer-events:auto}
+ .sheet .grab{display:none}
+}
+@media(min-width:1400px){.wrap,.hero{max-width:1320px}.slide{min-height:480px}}
+@media(orientation:landscape) and (max-height:520px){
+ .slide{flex:0 0 100%;flex-direction:row;min-height:0}
+ .slide .im{flex:1;aspect-ratio:auto;max-height:78dvh}
+ .slide .tx{flex:1;padding:16px 20px}
+ .sheet{max-height:96dvh}
+ .grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(max-width:359px){.hd .end{gap:0}.ib{width:36px}.ib.fz{width:30px}.logo{width:54px;height:54px}.grid{gap:8px}}
+</style>
+<style>
+.mini{display:flex;gap:6px;align-items:center;justify-content:center;font-size:.72rem;color:var(--cmute);font-variant-numeric:tabular-nums}
+.mini i{font-style:normal;color:#c9c9c9}.mini .g{color:#F2B632}.mini .h{color:#e2557a;margin-inline-start:6px}
+.rv{margin-top:18px;border-top:1px solid var(--line);padding-top:14px;display:grid;gap:12px}
+.rvtop{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.like{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--fld);color:var(--cink);font-weight:800}
+.like svg{width:22px;height:22px;fill:none;stroke:#e2557a;stroke-width:2;transition:fill .2s}
+.like.on svg{fill:#e2557a}.like.on{border-color:#e2557a}
+.avg{display:flex;align-items:center;gap:8px;font-size:.85rem;color:var(--cmute)}
+.stars{display:inline-flex;direction:ltr;letter-spacing:1px}.stars i{font-style:normal;color:#d6d0c6;font-size:1.15rem}.stars i.on{color:#F2B632}
+.stars i.half{background:linear-gradient(90deg,#F2B632 50%,#d6d0c6 50%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.stars.sm i{font-size:.85rem}
+.rate label{font-weight:700;font-size:.93rem;display:block;margin-bottom:4px}
+.pick{display:flex;direction:ltr;justify-content:flex-end;gap:4px;margin-bottom:8px}
+.pick button{font-size:2rem;line-height:1;width:44px;height:44px;color:#d6d0c6;transition:color .15s}
+.pick button.on{color:#F2B632;text-shadow:0 0 10px rgba(242,182,50,.5)}
+.cline{display:flex;gap:8px}.cline input{flex:1;min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--fld);color:var(--cink);font-size:16px;padding:0 12px}
+.cline .btn{width:auto;min-height:46px;font-size:.95rem;padding:0 16px;animation:none}
+.sold{font-size:.85rem;font-weight:700;color:#16a34a}
+.rvmsg{font-size:.85rem}.rvmsg.ok{color:#16a34a}.rvmsg.bad{color:var(--bad)}
+.cm{margin:0;padding:10px 12px;border-radius:12px;background:var(--fld);border:1px solid var(--line);display:grid;gap:2px;font-size:.92rem}
+.cm small{color:var(--cmute);font-size:.75rem}
+</style>
 </body>
 </html>

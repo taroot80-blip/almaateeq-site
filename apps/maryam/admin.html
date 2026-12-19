@@ -12,12 +12,12 @@
 :root{color-scheme:dark;--bg:#0b0805;--bg2:#1a120b;--card:rgba(28,19,12,.9);--ink:#f6ead8;--mute:#c9b79c;--gold:#F2B632;--gold2:#ffd77a;--ok:#22C55E;--bad:#EF4444;--sky:#38BDF8;--line:rgba(242,182,50,.28);--fld:rgba(255,255,255,.05);--ease:cubic-bezier(.23,1,.32,1)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
-html{font-size:var(--fs,15px)}
+html{font-size:var(--fs,clamp(15px,13.6px + .35vw,18px))}
 body{margin:0;color:var(--ink);font:1rem/1.6 Tajawal,system-ui,sans-serif;background:linear-gradient(180deg,#0b0805,#2a1d12 60%,#1a120b) fixed;min-height:100dvh;overflow-x:clip}
 h1,h2,h3{font-family:Amiri,serif;margin:0;line-height:1.25}
 button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none}
 :focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:8px}
-.wrap{max-width:1100px;margin-inline:auto;padding-inline:max(3vw,14px)}
+.wrap{max-width:min(1320px,100%);margin-inline:auto;padding-inline:max(3vw,14px)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 18px;border-radius:14px;font-weight:800;background:linear-gradient(180deg,var(--gold2),var(--gold));color:#1a120b;box-shadow:0 3px 0 #a9761a;transition:transform .14s var(--ease)}
 .btn:active{transform:translateY(2px) scale(.97)}.btn:disabled{opacity:.5}
 .btn.ghost{background:rgba(242,182,50,.08);color:var(--gold2);box-shadow:inset 0 0 0 1px var(--line)}
@@ -56,6 +56,7 @@ header{position:sticky;top:0;z-index:20;background:rgba(11,8,5,.92);backdrop-fil
     <button class="tab" role="tab" data-t="orders" aria-selected="true">الطلبات<b id="newN"></b></button>
     <button class="tab" role="tab" data-t="customers">الزبائن</button>
     <button class="tab" role="tab" data-t="products">المنتجات</button>
+    <button class="tab" role="tab" data-t="engage">التفاعل</button>
     <button class="tab" role="tab" data-t="import">استيراد ملف</button>
   </nav>
 </header>
@@ -85,6 +86,15 @@ th{color:var(--gold2);font-weight:800;white-space:nowrap}
 .drop.on{border-color:var(--gold);background:rgba(242,182,50,.06)}
 .map td select{min-height:44px}
 .pill{display:inline-flex;gap:6px;align-items:center}
+.sw{display:grid;gap:10px;margin-top:10px}
+.swi{display:flex;align-items:center;justify-content:space-between;min-height:54px;padding:0 16px;border:1px solid #e3e3e3;border-radius:12px;background:#fafafa;font-weight:700;cursor:pointer}
+.swi input{position:absolute;opacity:0;pointer-events:none}
+.swi i{width:52px;height:30px;border-radius:15px;background:#cfcfcf;position:relative;transition:background .2s}
+.swi i::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .25s cubic-bezier(.34,1.56,.64,1)}
+.swi input:checked+i{background:#22C55E}.swi input:checked+i::after{transform:translateX(-22px)}
+.swi input:focus-visible+i{outline:2px solid #1e73be;outline-offset:2px}
+@media(min-width:700px){.sw{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
 .fgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:6px}
 .fgrid .btn{justify-content:space-between;min-height:52px;padding:0 16px;width:100%}
 .fgrid .btn:first-child{grid-column:1/-1}
@@ -122,8 +132,8 @@ function sheet(h){$("#sheet").innerHTML=h;$("#sheet").classList.add("on");$("#sc
 function close(){$("#sheet").classList.remove("on");$("#scrim").classList.remove("on")}
 $("#scrim").onclick=close;addEventListener("keydown",e=>{if(e.key==="Escape")close()});
 /* حجم الخط */
-let fs=+(localStorage.getItem("mm-afs")||15);const setFs=v=>{fs=Math.max(13,Math.min(20,v));document.documentElement.style.setProperty("--fs",fs+"px");try{localStorage.setItem("mm-afs",fs)}catch(e){}};
-$("#fsU").onclick=()=>setFs(fs+1);$("#fsD").onclick=()=>setFs(fs-1);setFs(fs);
+let fs=null;try{fs=+localStorage.getItem("mm-afs")||null}catch(e){}const curFs=()=>fs||Math.round(parseFloat(getComputedStyle(document.documentElement).fontSize));const setFs=v=>{if(v==null)return;fs=Math.max(13,Math.min(20,v));document.documentElement.style.setProperty("--fs",fs+"px");try{localStorage.setItem("mm-afs",fs)}catch(e){}};
+$("#fsU").onclick=()=>setFs(curFs()+1);$("#fsD").onclick=()=>setFs(curFs()-1);setFs(fs);
 /* تنزيل ملف (يعمل على الموقع نفسه) */
 function download(name,text){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+text],{type:"text/csv;charset=utf-8"}));a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
 const csv=(rows,cols)=>[cols.map(c=>c[1]).join(","),...rows.map(r=>cols.map(c=>'"'+String(r[c[0]]??"").replace(/"/g,'""')+'"').join(","))].join("\n");
@@ -159,7 +169,7 @@ $("#outB").onclick=out;
 db.auth.onAuthStateChange(ev=>{if(ev==="PASSWORD_RECOVERY")sheet(`<h2>كلمة مرور جديدة</h2><form id="np"><div class="fld"><label for="p1">كلمة المرور الجديدة</label><input id="p1" type="password" dir="ltr" autocomplete="new-password" minlength="8" required></div><button class="btn">حفظ</button></form>`)||($("#np").onsubmit=async e=>{e.preventDefault();const{error}=await db.auth.updateUser({password:$("#p1").value});toast(error?"لم تُحفظ: "+error.message:"حُفظت كلمة المرور");if(!error){close();boot()}})});
 
 document.addEventListener("click",e=>{const t=e.target.closest("[data-t]");if(t){show(t.dataset.t)}});
-function show(t){tab=t;document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));({orders,customers,products,importer}[t==="import"?"importer":t])()}
+function show(t){tab=t;document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));({orders,customers,products,importer,engage}[t==="import"?"importer":t])()}
 const loading=()=>app.innerHTML=`<div class="panel"><p class="hint">جارٍ التحميل…</p></div>`;
 const fail=e=>app.innerHTML=`<div class="panel"><div class="msg bad">تعذّر الاتصال بالقاعدة: ${esc(e.message||e)}</div><button class="btn ghost" onclick="location.reload()">أعيدي المحاولة</button></div>`;
 
@@ -251,6 +261,28 @@ function editP(p){
   if(p.id)$("#pdel").onclick=()=>{const b=$("#pdel");if(b.dataset.sure){db.from("products").delete().eq("id",p.id).then(({error})=>{toast(error?"لم يُحذف":"حُذف المنتج");close();products()})}else{b.dataset.sure=1;b.textContent="اضغطي مرة أخرى لتأكيد الحذف"}};
 }
 
+
+/* ===== التفاعل: إعدادات الظهور والتعليقات ===== */
+const SW=[["show_likes","الإعجاب ♥"],["show_ratings","التقييم بالنجوم ★"],["show_comments","التعليقات"],["show_sales","عدد الشراء"]];
+async function engage(){
+  loading();
+  const[a,b]=await Promise.all([db.from("store_settings").select("*"),db.from("product_reviews").select("*").order("created_at",{ascending:false}).limit(500)]);
+  if(a.error)return app.innerHTML=`<div class="panel"><div class="msg info">ميزة التفاعل تحتاج تشغيل ملف <b>maryam-reviews.sql</b> مرة واحدة في Supabase.</div></div>`;
+  const S={};SW.forEach(([k])=>S[k]=true);a.data.forEach(r=>S[r.key]=r.value!==false&&r.value!=="false");
+  if(!cache.products.length){const{data}=await db.from("products").select("id,name");cache.products=data||[]}
+  const pn=id=>(cache.products.find(p=>String(p.id)===String(id))||{}).name||"منتج";
+  const R=b.data||[];
+  app.innerHTML=`<div class="panel"><h2>ما يظهر للزبونات</h2><p class="hint">اضغطي المفتاح لإظهار العنصر في المتجر أو إخفائه.</p>
+  <div class="sw">${SW.map(([k,l])=>`<label class="swi"><span>${l}</span><input type="checkbox" data-sw="${k}" ${S[k]?"checked":""}><i></i></label>`).join("")}</div></div>
+  <div class="panel" style="margin-top:14px"><h2>التقييمات والتعليقات (${R.length})</h2>
+  <div class="list">${R.length?R.map(r=>`<article class="item" style="${r.hidden?"opacity:.55":""}"><div class="top"><h3>${esc(pn(r.product_id))}</h3><span class="num" style="color:#d89c18">${"★".repeat(r.rating)}<span style="color:#ccc">${"★".repeat(5-r.rating)}</span></span></div>
+   ${r.comment?`<p style="margin:6px 0">${esc(r.comment)}</p>`:`<p class="hint">بلا تعليق</p>`}<small>${esc(r.name||"زبونة")} · ${when(r.created_at)}${r.hidden?" · <b>مخفي</b>":""}</small>
+   <div class="row" style="margin-top:8px"><button class="btn ghost sm" data-hide="${r.id}" data-v="${r.hidden?0:1}">${r.hidden?"إظهار":"إخفاء"}</button><button class="btn red sm" data-del="${r.id}">حذف</button></div></article>`).join(""):`<p class="hint">لا تقييمات بعد.</p>`}</div></div>`;
+  app.onchange=async e=>{const c=e.target.closest("[data-sw]");if(!c)return;const{error}=await db.from("store_settings").upsert({key:c.dataset.sw,value:c.checked});toast(error?"لم يُحفظ: "+error.message:(c.checked?"صار ظاهرًا في المتجر":"صار مخفيًا من المتجر"))};
+  app.onclick=async e=>{const h=e.target.closest("[data-hide]"),d=e.target.closest("[data-del]");
+    if(h){const{error}=await db.from("product_reviews").update({hidden:h.dataset.v==="1"}).eq("id",h.dataset.hide);toast(error?"لم يُحفظ":"تم");engage()}
+    if(d){if(d.dataset.sure){const{error}=await db.from("product_reviews").delete().eq("id",d.dataset.del);toast(error?"لم يُحذف":"حُذف");engage()}else{d.dataset.sure=1;d.textContent="اضغطي مرة أخرى للتأكيد"}}};
+}
 /* ===== الاستيراد ===== */
 /* كلمات يُتعرّف بها على الأعمدة تلقائيًا (Ecwid / company.site وغيرها، عربي وإنجليزي). وما لا يُعرف تختاره مريم بنفسها */
 const GUESS={

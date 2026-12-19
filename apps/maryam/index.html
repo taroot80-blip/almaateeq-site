@@ -1142,5 +1142,13 @@ html{scroll-padding-top:10px}</style>
     if(acc>24)h.classList.add("hide");else if(acc<-16)h.classList.remove("hide")};
   addEventListener("scroll",()=>{if(!tick){tick=true;requestAnimationFrame(run)}},{passive:true})})();
 </script>
+<style>
+/* أزرار الواجهة لا تخرج من مربعها مهما كبر الخط */
+.setp .sr:has(.md){flex-direction:column;align-items:stretch;gap:6px}
+.setp .md{grid-template-columns:repeat(4,minmax(0,1fr))!important;width:100%}
+.setp .md button{min-width:0;padding:0 4px;font-size:clamp(13px,3.6vw,16px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.setp .fzb button,.setp .fdb{font-size:clamp(14px,4vw,18px)}
+.setp .fdd{min-width:0;flex:0 1 180px}
+</style>
 </body>
 </html>

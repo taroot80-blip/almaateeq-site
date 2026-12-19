@@ -1097,7 +1097,7 @@ footer .dev{margin-top:10px;padding-top:10px}
   /* انزلاق واحد ناعم بعد أن تستقر لوحة المفاتيح، دون ارتداد */
   const box=el=>{for(let p=el.parentElement;p;p=p.parentElement){const o=getComputedStyle(p).overflowY;if((o==="auto"||o==="scroll")&&p.scrollHeight>p.clientHeight)return p}return null};
   const glide=(sc,dy)=>{const from=sc?sc.scrollTop:scrollY,t0=performance.now(),D=420;
-    const f=now=>{const p=Math.min(1,(now-t0)/D),e=1-Math.pow(1-p,3),y=from+dy*e;if(sc)sc.scrollTop=y;else window.scrollTo(0,y);if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)};
+    const f=now=>{const p=Math.min(1,(now-t0)/D),e=1-Math.pow(1-p,3),y=from+dy*e;if(sc)sc.scrollTo({top:y,behavior:"instant"});else window.scrollTo({top:y,behavior:"instant"});if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)};
   function reveal(){const el=target;if(!el||document.activeElement!==el)return;target=null;
     const sc=box(el),R=el.getBoundingClientRect(),top=vv?vv.offsetTop:0,h=vv?vv.height:innerHeight,lo=sc?Math.max(top,sc.getBoundingClientRect().top):top,hi=top+h;
     const want=lo+(hi-lo)*.38,dy=Math.round(R.top+R.height/2-want);

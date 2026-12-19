@@ -1,11 +1,6 @@
 name: متجر مريم المعاتيق — بناء APK
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'apps/maryam/**'
-      - 'android/maryam/**'
-      - '.github/workflows/maryam-apk.yml'
+  # البناء عند الطلب فقط (Run workflow)، لا مع كل رفع
   workflow_dispatch:
 permissions:
   contents: write

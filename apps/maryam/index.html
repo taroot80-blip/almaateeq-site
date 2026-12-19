@@ -256,6 +256,7 @@ footer b{color:var(--gold)}
 .opt small{display:block;font-weight:400;color:var(--cmute)}
 .opt[aria-pressed=true]{background:var(--btnbg);color:var(--btnink)}.opt[aria-pressed=true] small{color:inherit;opacity:.8}
 .opt:active{transform:scale(.95)}
+.opt.off{opacity:.45;cursor:not-allowed;filter:grayscale(1)}.opt.off:active{transform:none}.opt.off small{display:block;font-size:.72rem;font-weight:400}
 .qty{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .qty button{width:48px;height:48px;font-size:1.375rem;color:var(--gold)}.qty b{min-width:40px;text-align:center;font-variant-numeric:tabular-nums}
 .ci{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid rgba(242,182,50,.14)}
@@ -391,13 +392,13 @@ function showCart(){
 }
 const GOV=["العاصمة","حولي","الفروانية","الأحمدي","الجهراء","مبارك الكبير"];
 function checkout(){
-  const m=me,del=m.delivery||"توصيل";
+  const m=me,del="توصيل"; /* الاستلام متوقف حاليًا */
   open(`<h2 id="shT">بيانات الطلب</h2><p class="note">تُحفظ بياناتكِ على هذا الجهاز لتسريع الطلب القادم.</p>
   <form id="cf" novalidate>
    <div class="fld"><label for="cName">الاسم</label><input id="cName" autocomplete="name" value="${esc(m.name)}" required><span class="err">اكتبي الاسم</span></div>
    <div class="fld"><label for="cPhone">رقم الهاتف</label><input id="cPhone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" value="${esc(m.phone)}" placeholder="9XXXXXXX" required><span class="err">اكتبي رقمًا صحيحًا من ٨ أرقام</span></div>
    <div class="fld"><label for="cEmail">البريد الإلكتروني (اختياري)</label><input id="cEmail" type="email" autocomplete="email" dir="ltr" value="${esc(m.email)}"><span class="err">صيغة البريد غير صحيحة</span></div>
-   <div class="seg" role="radiogroup" aria-label="طريقة الاستلام">${["توصيل","استلام"].map(d=>`<button type="button" class="opt" data-del="${d}" aria-pressed="${d===del}">${d}</button>`).join("")}</div>
+   <div class="seg" role="radiogroup" aria-label="طريقة الاستلام"><button type="button" class="opt" data-del="توصيل" aria-pressed="true">توصيل</button><button type="button" class="opt off" disabled aria-disabled="true">استلام<small>(متوقف حاليًا)</small></button></div>
    <div id="addr" ${del==="استلام"?"hidden":""}>
     <div class="fld"><label for="cGov">المحافظة</label><select id="cGov">${GOV.map(g=>`<option ${g===m.gov?"selected":""}>${g}</option>`).join("")}</select></div>
     <div class="row2"><div class="fld"><label for="cArea">المنطقة</label><input id="cArea" value="${esc(m.area)}"><span class="err">اكتبي المنطقة</span></div><div class="fld"><label for="cBlock">القطعة</label><input id="cBlock" inputmode="numeric" value="${esc(m.block)}"></div></div>

@@ -755,17 +755,22 @@ function showEntry(){open(`<div class="entry"><h2 id="shT">أهلًا بك في 
   $("#shBody").onclick=e=>{if(e.target.closest("[data-go]"))showAccount()};}
 function showAccount(){
   if(!db){open(`<h2 id="shT">حسابي</h2><p class="note">الحسابات غير متاحة الآن.</p>`);return}
-  if(!user){let email="";const step1=()=>{open(`<h2 id="shT">تسجيل الدخول</h2><p class="note">يصلك على بريدك رابط دخول أو كود. وإن لم يكن لك حساب يُنشأ لك.</p>
+  if(!user){let email="",HID=null;const step1=()=>{open(`<h2 id="shT">تسجيل الدخول</h2><p class="note">يصلك على بريدك رابط دخول أو كود. وإن لم يكن لك حساب يُنشأ لك.</p>
      <div class="seg"><button type="button" class="opt" aria-pressed="true">بالإيميل</button><button type="button" class="opt off" disabled>بالهاتف<small>(قريبًا: SMS أو واتساب)</small></button></div>
      <form id="lf" novalidate><div class="fld"><label for="lEm">البريد الإلكتروني</label><input id="lEm" type="email" dir="ltr" autocomplete="email" value="${esc(email||me.email)}"><span class="err">اكتب بريدًا صحيحًا</span></div>
      <button class="btn" id="lBtn">أرسل الرابط أو الكود</button><p class="rvmsg" id="lMsg"></p></form><button class="btn ghost" data-close style="margin-top:10px" data-guest>متابعة كضيف</button>`);
      $("#lf").onsubmit=async e=>{e.preventDefault();email=$("#lEm").value.trim();const ok=/^\S+@\S+\.\S+$/.test(email);$("#lEm").closest(".fld").classList.toggle("bad",!ok);if(!ok)return;
-       $("#lBtn").disabled=true;$("#lBtn").textContent="جارٍ الإرسال…";const{error}=await db.auth.signInWithOtp({email,options:{shouldCreateUser:true,emailRedirectTo:"https://www.almaateeq.com/apps/maryam/"}});
+       $("#lBtn").disabled=true;$("#lBtn").textContent="جارٍ الإرسال…";const{error}=await db.auth.signInWithOtp({email,options:{shouldCreateUser:true,emailRedirectTo:"https://www.almaateeq.com/apps/maryam/confirm.html?h="+(HID=(crypto.randomUUID?crypto.randomUUID():"10000000-1000-4000-8000-100000000000".replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16))))}});
        if(error){$("#lBtn").disabled=false;$("#lBtn").textContent="أرسل الرابط أو الكود";$("#lMsg").textContent=/rate|seconds/i.test(error.message)?"انتظر دقيقة ثم أعد المحاولة":"لم يُرسل الكود، تأكد من البريد";$("#lMsg").className="rvmsg bad";return}step2()}};
-    const step2=()=>{open(`<h2 id="shT">افتح بريدك</h2><p class="note">أرسلنا رسالة إلى <b dir="ltr">${esc(email)}</b> (وانظر في الرسائل غير المرغوبة أيضًا).</p><ul class="lsteps"><li><b>اضغط الرابط</b> الذي وصلك على الإيميل، فيفتح المتجر وأنت داخل في حسابك.</li><li><b>أو اكتب الكود</b> هنا إن وصلك كود من 6 أرقام.</li></ul>
+    const step2=()=>{open(`<h2 id="shT">افتح بريدك</h2><p class="note">أرسلنا رسالة إلى <b dir="ltr">${esc(email)}</b> (وانظر في الرسائل غير المرغوبة أيضًا).</p><ul class="lsteps"><li><b>اضغط رابط الموافقة</b> في الإيميل (Confirm أو Sign in)، ثم ارجع إلى هذه الصفحة، فتدخل حسابك وحدها.</li><li><b>أو اكتب الكود</b> هنا إن وصلك كود من 6 أرقام.</li></ul><p class="waitm" id="waitM"><i></i>ننتظر موافقتك من الإيميل…</p>
      <form id="cf2" novalidate><div class="fld"><input id="lCode" inputmode="numeric" autocomplete="one-time-code" dir="ltr" maxlength="8" placeholder="••••••" style="text-align:center;font-size:1.6rem;letter-spacing:.4em"></div>
      <button class="btn" id="vBtn">دخول</button><p class="rvmsg" id="vMsg"></p></form><button class="btn ghost" id="back" style="margin-top:10px">تغيير البريد</button>`);
-     $("#back").onclick=step1;$("#lCode").focus();
+     $("#back").onclick=()=>{clearInterval(poll);step1()};
+     const done=async()=>{clearInterval(poll);await loadMe();renderHello();toast("تمت الموافقة، أهلًا وسهلًا");if(!prof||!prof.name||!prof.phone)profile(true);else showAccount();renderGrid()};
+     const poll=setInterval(async()=>{if(!HID||!$("#waitM")){clearInterval(poll);return}if(document.hidden)return;
+       try{const{data}=await db.rpc("take_handoff",{p_id:HID});if(data&&data.at){const{error}=await db.auth.setSession({access_token:data.at,refresh_token:data.rt});if(!error)done()}}catch(x){}},2500);
+     setTimeout(()=>clearInterval(poll),15*60e3);
+     document.addEventListener("visibilitychange",function v(){if(!document.hidden&&$("#waitM"))db.rpc("take_handoff",{p_id:HID}).then(({data})=>{if(data&&data.at)db.auth.setSession({access_token:data.at,refresh_token:data.rt}).then(({error})=>{if(!error)done()})});else if(!$("#waitM"))document.removeEventListener("visibilitychange",v)});
      $("#cf2").onsubmit=async e=>{e.preventDefault();const token=$("#lCode").value.replace(/[٠-٩]/g,c=>"٠١٢٣٤٥٦٧٨٩".indexOf(c)).replace(/\D/g,"");if(token.length<6)return;
        $("#vBtn").disabled=true;const{error}=await db.auth.verifyOtp({email,token,type:"email"});$("#vBtn").disabled=false;
        if(error){$("#vMsg").textContent="الكود غير صحيح أو انتهت مدته";$("#vMsg").className="rvmsg bad";return}
@@ -1092,5 +1097,6 @@ footer .dev{margin-top:10px;padding-top:10px}
     [250,600].forEach(t=>setTimeout(()=>{if(document.activeElement===el)el.scrollIntoView({block:"center",behavior:"smooth"})},t))});
 })();
 </script>
+<style>.waitm{display:flex;align-items:center;gap:10px;justify-content:center;font-size:.88rem;color:var(--cmute);margin:4px 0 10px}.waitm i{width:16px;height:16px;border-radius:50%;border:2px solid var(--line);border-top-color:var(--gold);animation:wsp 1s linear infinite}@keyframes wsp{to{transform:rotate(360deg)}}</style>
 </body>
 </html>

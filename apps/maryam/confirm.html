@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>تأكيد الدخول · متجر مريم المعاتيق</title>
+<meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Tajawal:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0805;--ink:#f6ead8;--mute:#c9b79c;--gold:#F2B632;--line:rgba(242,182,50,.3)}
+@media(prefers-color-scheme:light){:root{--bg:#fbf5e9;--ink:#2a1d12;--mute:#6f5a3e;--gold:#a8791a;--line:rgba(168,121,26,.3)}}
+*{box-sizing:border-box}
+body{margin:0;min-height:100dvh;display:grid;place-items:center;background:radial-gradient(800px 500px at 50% 0%,rgba(242,182,50,.18),transparent 60%),var(--bg);color:var(--ink);font:1rem/1.7 Tajawal,system-ui,sans-serif;padding:24px}
+.card{width:100%;max-width:420px;text-align:center;border:1px solid var(--line);border-radius:24px;padding:28px 22px;background:rgba(255,255,255,.03);animation:in .5s cubic-bezier(.23,1,.32,1)}
+@keyframes in{from{opacity:0;transform:translateY(14px) scale(.97)}}
+h1{font:700 2rem/1.3 Amiri,serif;color:var(--gold);margin:6px 0 10px}
+.ic{width:84px;height:84px;margin:0 auto;border-radius:50%;display:grid;place-items:center;border:2px solid var(--gold);box-shadow:0 0 30px rgba(242,182,50,.35)}
+.ic svg{width:44px;height:44px;stroke:var(--gold);stroke-width:2.4;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.ic.spin{border-color:transparent;border-top-color:var(--gold);animation:sp 1s linear infinite;box-shadow:none}
+@keyframes sp{to{transform:rotate(360deg)}}
+p{margin:6px 0;color:var(--mute)}
+b{color:var(--ink)}
+a.btn{display:block;margin-top:18px;min-height:52px;line-height:52px;border-radius:14px;background:linear-gradient(180deg,#ffd77a,#F2B632);color:#1a120b;font-weight:800;text-decoration:none}
+</style>
+</head>
+<body>
+<main class="card" id="c"><div class="ic spin"></div><h1>لحظة…</h1><p>نؤكد دخولك إلى متجر مريم المعاتيق</p></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script>
+(async()=>{
+  const c=document.getElementById("c"),h=new URLSearchParams(location.search).get("h");
+  const ok='<div class="ic"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></div>';
+  const show=(html)=>{c.innerHTML=html};
+  const store='<a class="btn" href="https://www.almaateeq.com/apps/maryam/">افتح المتجر</a>';
+  try{
+    const S=window.STORE||{};
+    const db=window.supabase.createClient(S.supabaseUrl,S.supabaseKey,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:true}});
+    let s=null;for(let i=0;i<10&&!s;i++){const{data}=await db.auth.getSession();s=data.session;if(!s)await new Promise(r=>setTimeout(r,300))}
+    const err=new URLSearchParams(location.hash.slice(1)).get("error_description");
+    if(!s){show(`<div class="ic"><svg viewBox="0 0 24 24"><path d="M12 7v6M12 17h.01"/></svg></div><h1>انتهت صلاحية الرابط</h1><p>${err?"الرابط استُعمل من قبل أو انتهت مدته.":"لم نستطع تأكيد الدخول."} اطلب رابطًا جديدًا من المتجر.</p>${store}`);return}
+    if(h){const{error}=await db.rpc("put_handoff",{p_id:h,p_at:s.access_token,p_rt:s.refresh_token});if(error)throw error;
+      show(`${ok}<h1>تمت الموافقة</h1><p>أهلًا وسهلًا <b dir="ltr">${(s.user.email||"").replace(/[<>&"]/g,"")}</b></p><p>ارجع إلى صفحة المتجر المفتوحة عندك، وستجد نفسك داخلًا في حسابك.</p><p style="font-size:.85rem">يمكنك إغلاق هذه الصفحة.</p>`)}
+    else show(`${ok}<h1>تمت الموافقة</h1><p>ارجع إلى المتجر وادخل بحسابك.</p>${store}`);
+  }catch(e){show(`<div class="ic"><svg viewBox="0 0 24 24"><path d="M12 7v6M12 17h.01"/></svg></div><h1>تعذّر التأكيد</h1><p>حاول مرة أخرى من المتجر.</p>${store}`)}
+})();
+</script>
+</body>
+</html>

@@ -736,14 +736,14 @@ function showEntry(){open(`<div class="entry"><h2 id="shT">أهلًا بكِ ف�
   $("#shBody").onclick=e=>{if(e.target.closest("[data-go]"))showAccount()};}
 function showAccount(){
   if(!db){open(`<h2 id="shT">حسابي</h2><p class="note">الحسابات غير متاحة الآن.</p>`);return}
-  if(!user){let email="";const step1=()=>{open(`<h2 id="shT">تسجيل الدخول</h2><p class="note">يصلكِ كود من 6 أرقام. وإن لم يكن لكِ حساب يُنشأ لكِ.</p>
+  if(!user){let email="";const step1=()=>{open(`<h2 id="shT">تسجيل الدخول</h2><p class="note">يصلكِ على بريدكِ رابط دخول أو كود. وإن لم يكن لكِ حساب يُنشأ لكِ.</p>
      <div class="seg"><button type="button" class="opt" aria-pressed="true">بالإيميل</button><button type="button" class="opt off" disabled>بالهاتف<small>(قريبًا: SMS أو واتساب)</small></button></div>
      <form id="lf" novalidate><div class="fld"><label for="lEm">البريد الإلكتروني</label><input id="lEm" type="email" dir="ltr" autocomplete="email" value="${esc(email||me.email)}"><span class="err">اكتبي بريدًا صحيحًا</span></div>
-     <button class="btn" id="lBtn">أرسلي الكود</button><p class="rvmsg" id="lMsg"></p></form><button class="btn ghost" data-close style="margin-top:10px" data-guest>متابعة كضيفة</button>`);
+     <button class="btn" id="lBtn">أرسلي الرابط أو الكود</button><p class="rvmsg" id="lMsg"></p></form><button class="btn ghost" data-close style="margin-top:10px" data-guest>متابعة كضيفة</button>`);
      $("#lf").onsubmit=async e=>{e.preventDefault();email=$("#lEm").value.trim();const ok=/^\S+@\S+\.\S+$/.test(email);$("#lEm").closest(".fld").classList.toggle("bad",!ok);if(!ok)return;
        $("#lBtn").disabled=true;$("#lBtn").textContent="جارٍ الإرسال…";const{error}=await db.auth.signInWithOtp({email,options:{shouldCreateUser:true,emailRedirectTo:"https://www.almaateeq.com/apps/maryam/"}});
-       if(error){$("#lBtn").disabled=false;$("#lBtn").textContent="أرسلي الكود";$("#lMsg").textContent=/rate|seconds/i.test(error.message)?"انتظري دقيقة ثم أعيدي المحاولة":"لم يُرسل الكود، تأكدي من البريد";$("#lMsg").className="rvmsg bad";return}step2()}};
-    const step2=()=>{open(`<h2 id="shT">اكتبي الكود</h2><p class="note">أرسلنا كودًا إلى <b dir="ltr">${esc(email)}</b>. افتحي بريدكِ (وانظري في الرسائل غير المرغوبة).<br>إن وصلكِ <b>رابط</b> بدل الكود فاضغطيه (مكتوب عليه Sign in أو Log In)، فيفتح المتجر وأنتِ داخلة في حسابكِ.</p>
+       if(error){$("#lBtn").disabled=false;$("#lBtn").textContent="أرسلي الرابط أو الكود";$("#lMsg").textContent=/rate|seconds/i.test(error.message)?"انتظري دقيقة ثم أعيدي المحاولة":"لم يُرسل الكود، تأكدي من البريد";$("#lMsg").className="rvmsg bad";return}step2()}};
+    const step2=()=>{open(`<h2 id="shT">افتحي بريدكِ</h2><p class="note">أرسلنا رسالة إلى <b dir="ltr">${esc(email)}</b> (وانظري في الرسائل غير المرغوبة أيضًا).</p><ul class="lsteps"><li><b>اضغطي الرابط</b> الذي وصلكِ على الإيميل، فيفتح المتجر وأنتِ داخلة في حسابكِ.</li><li><b>أو اكتبي الكود</b> هنا إن وصلكِ كود من 6 أرقام.</li></ul>
      <form id="cf2" novalidate><div class="fld"><input id="lCode" inputmode="numeric" autocomplete="one-time-code" dir="ltr" maxlength="8" placeholder="••••••" style="text-align:center;font-size:1.6rem;letter-spacing:.4em"></div>
      <button class="btn" id="vBtn">دخول</button><p class="rvmsg" id="vMsg"></p></form><button class="btn ghost" id="back" style="margin-top:10px">تغيير البريد</button>`);
      $("#back").onclick=step1;$("#lCode").focus();
@@ -998,5 +998,6 @@ function confirm3(btn,action){const L=btn.textContent;let n=0,t;
     else{btn.classList.remove("c3a","c3b");btn.textContent="جارٍ الخروج…";action();return}
     t=setTimeout(()=>{n=0;btn.textContent=L;btn.classList.remove("c3a","c3b")},5000)}}
 </script>
+<style>.lsteps{margin:4px 0 12px;padding-inline-start:20px;display:grid;gap:6px;font-size:.92rem;line-height:1.7}.lsteps b{color:var(--gold)}</style>
 </body>
 </html>

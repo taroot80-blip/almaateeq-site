@@ -666,10 +666,13 @@ function showMenu(){
    <div class="sr"><span>الخط</span><div class="fdd" id="fdd"><button type="button" class="fdb" id="fdb" aria-haspopup="listbox" aria-expanded="false"><b></b><i>▾</i></button><div class="fdl" role="listbox" id="fdl">${FONTS.map(([k,n])=>`<button type="button" role="option" data-fn="${k}" style="font-family:${FFAM[k]}">${n}</button>`).join("")}</div></div></div>
    <div class="sr col"><span>الواجهة</span><div class="md" role="radiogroup" aria-label="الإضاءة">${[["auto","التلقائي"],["dark","الذهبي"],["light","الفاتح"],["bardi","البردي"]].map(([k,t])=>`<button type="button" data-md="${k}" aria-pressed="${k===MODE}">${t}</button>`).join("")}</div></div>
    <p class="mdn">${MODE==="auto"?"التلقائي: الذهبي في الليل والمكان المظلم، والفاتح في النهار والمكان المضيء.":MODE==="light"?"الفاتح: أبيض بلمسات خضراء وذهبية.":MODE==="bardi"?"البردي: ورق بردي على رفوف المكتبة.":"الذهبي: داكن دافئ بلمسات ذهبية."}</p></div>
-   <div class="mwrap"><div class="rail" aria-hidden="true"><div class="rt"><i></i></div></div><div class="mscroll" id="mscroll"><nav class="menu" id="pmenu">${L.map(([h,c,t],i)=>`<a href="${h}" ${c?`data-mc="${esc(c)}"`:at[h]||"data-close"} style="animation-delay:${i*45}ms">${esc(t)}${h==="#account"?`<small class="mst">${user?esc((prof&&prof.name)||user.email||""):GUEST()?"ضيف":"تسجيل الدخول"}</small>`:""}</a>`).join("")}</nav></div>
+   <div class="mwrap"><div class="rail" aria-hidden="true"><div class="rt"><i></i></div></div><div class="mscroll" id="mscroll"><nav class="menu" id="pmenu">${L.map(([h,c,t],i)=>`<a href="${h}" ${c?`data-mc="${esc(c)}"`:at[h]||"data-close"} style="animation-delay:${i*45}ms">${esc(t)}${h==="#account"?(user?`<span class="mout" data-uout role="button" tabindex="0">خروج بضغطتين</span>`:`<small class="mst">${GUEST()?"ضيف":"تسجيل الدخول"}</small>`):""}</a>`).join("")}</nav></div>
    <div class="rail" aria-hidden="true"><div class="rt"><i></i></div></div></div>`);
   bindFs();bindFont();bindRail();
-  $("#shBody").onclick=e=>{const md=e.target.closest("[data-md]");if(md){setMode(md.dataset.md);document.querySelectorAll("[data-md]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.md===MODE));const n=$(".mdn");if(n)n.textContent=MODE==="auto"?"التلقائي: الذهبي في الليل والمكان المظلم، والفاتح في النهار والمكان المضيء.":MODE==="light"?"الفاتح: أبيض بلمسات خضراء وذهبية.":MODE==="bardi"?"البردي: ورق بردي على رفوف المكتبة.":"الذهبي: داكن دافئ بلمسات ذهبية.";return}
+  $("#shBody").onclick=e=>{const uo=e.target.closest("[data-uout]");if(uo){e.preventDefault();e.stopPropagation();
+      if(!uo.dataset.sure){uo.dataset.sure=1;uo.textContent="ستخرج من حسابك · اضغط للتأكيد";uo.classList.add("warn");clearTimeout(uo._t);uo._t=setTimeout(()=>{delete uo.dataset.sure;uo.textContent="خروج بضغطتين";uo.classList.remove("warn")},5000);return}
+      (async()=>{try{await db.auth.signOut()}catch(x){}user=null;prof=null;$("#accDot").hidden=true;close();toast("خرجتَ من الحساب");renderGrid();renderHello()})();return}
+    const md=e.target.closest("[data-md]");if(md){setMode(md.dataset.md);document.querySelectorAll("[data-md]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.md===MODE));const n=$(".mdn");if(n)n.textContent=MODE==="auto"?"التلقائي: الذهبي في الليل والمكان المظلم، والفاتح في النهار والمكان المضيء.":MODE==="light"?"الفاتح: أبيض بلمسات خضراء وذهبية.":MODE==="bardi"?"البردي: ورق بردي على رفوف المكتبة.":"الذهبي: داكن دافئ بلمسات ذهبية.";return}
     const a=e.target.closest("[data-mc]");if(a){cat=a.dataset.mc;renderCats();renderGrid();close()}if(e.target.closest("[data-acc]")){e.preventDefault();showAccount()}if(e.target.closest("[data-skins]")){e.preventDefault();showSkins()}};
   /* البيانو */
   const nav=$("#pmenu"),items=[...nav.children];let down=false;
@@ -677,7 +680,7 @@ function showMenu(){
   const rest=()=>{down=false;nav.classList.remove("live");items.forEach(el=>{el.style.transform="";el.classList.remove("hot")})};
   nav.addEventListener("pointerdown",e=>{down=true;play(e.clientY)});
   nav.addEventListener("pointermove",e=>{if(down||e.pointerType==="mouse")play(e.clientY)});
-  nav.addEventListener("pointerup",e=>{const el=document.elementFromPoint(e.clientX,e.clientY)?.closest(".menu a");rest();if(el&&e.pointerType!=="mouse")el.click()});
+  nav.addEventListener("pointerup",e=>{const hit=document.elementFromPoint(e.clientX,e.clientY),uo=hit&&hit.closest("[data-uout]"),el=hit&&hit.closest(".menu a");rest();if(e.pointerType!=="mouse"){if(uo)uo.click();else if(el)el.click()}});
   nav.addEventListener("pointerleave",rest);nav.addEventListener("pointercancel",rest);
   nav.addEventListener("click",e=>{if(e.pointerType&&e.pointerType!=="mouse"&&e.isTrusted)e.preventDefault()},true);
 }
@@ -1224,5 +1227,6 @@ input,select,textarea{font-size:max(16px,min(1rem,18px))!important;min-width:0;m
 .menu a{font-size:17px!important}
 </style>
 <style>.menu a .mst{margin-inline-start:auto;max-width:55%;font-size:12.5px!important;font-weight:700;color:var(--gold);direction:ltr;unicode-bidi:plaintext;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:3px 10px;border-radius:999px;border:1px solid var(--line)}.menu a.hot .mst{color:inherit;border-color:currentColor}</style>
+<style>.menu a .mout{margin-inline-start:auto;flex:none;font-size:13px!important;font-weight:800;padding:6px 14px;border-radius:999px;border:1px solid var(--line);color:var(--cmute);background:var(--sheet);transition:background .2s,color .2s}.menu a .mout.warn{background:#EF4444;color:#fff;border-color:#EF4444;animation:c3s .35s}</style>
 </body>
 </html>

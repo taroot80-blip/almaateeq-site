@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>لوحة مريم المعاتيق</title>
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#1a120b">
+<script>try{const d=document.documentElement,g=k=>localStorage.getItem('mm-a-'+k)||localStorage.getItem('mm-'+k);const m=g('look')||'dark',h=new Date().getHours(),dk=m==='auto'?(matchMedia('(prefers-color-scheme: dark)').matches||h<6||h>=18):m!=='light';d.dataset.skin=m==='bardi'?'maktabi':dk?'gold':'tasweeq';d.dataset.font=g('font')||'tajawal';const f=g('fs');if(f)d.style.setProperty('--fs',f+'px')}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -50,8 +51,14 @@ header{position:sticky;top:0;z-index:20;background:rgba(11,8,5,.92);backdrop-fil
 </style>
 <header>
   <div class="wrap hd"><h1>لوحة مريم المعاتيق</h1>
-    <button class="btn ghost sm" id="fsD" aria-label="تصغير الخط">أ−</button><button class="btn ghost sm" id="fsU" aria-label="تكبير الخط">أ+</button>
+    <button class="btn ghost sm gear" id="setB" aria-label="الإعدادات: الواجهة والخط" aria-expanded="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/><circle cx="12" cy="12" r="6.6"/></svg></button>
     <a class="btn ghost sm" href="./" target="_blank" rel="noopener">المتجر</a><button class="btn ghost sm" id="outB" hidden>خروج</button></div>
+  <div class="wrap aset" id="aset" hidden>
+    <div class="sr"><span>الواجهة</span><div class="md lk"></div></div>
+    <div class="sr"><span>الخط</span><div class="md fnt"></div></div>
+    <div class="sr"><span>حجم الخط</span><div class="fzb"><button type="button" id="fsD" aria-label="تصغير الخط">أ−</button><b id="fsV"></b><button type="button" id="fsU" aria-label="تكبير الخط">أ+</button></div></div>
+    <p class="hint">هذا الاختيار للوحة وحدها. والترس في المتجر يغيّر المتجر واللوحة معًا.</p>
+  </div>
   <nav class="wrap tabs" id="tabs" role="tablist" hidden>
     <button class="tab" role="tab" data-t="orders" aria-selected="true">الطلبات<b id="newN"></b></button>
     <button class="tab" role="tab" data-t="customers">الزبائن</button>
@@ -134,8 +141,22 @@ function sheet(h){$("#sheet").innerHTML=h;$("#sheet").classList.add("on");$("#sc
 function close(){$("#sheet").classList.remove("on");$("#scrim").classList.remove("on")}
 $("#scrim").onclick=close;addEventListener("keydown",e=>{if(e.key==="Escape")close()});
 /* حجم الخط */
-let fs=null;try{fs=+localStorage.getItem("mm-afs")||null}catch(e){}const curFs=()=>fs||Math.round(parseFloat(getComputedStyle(document.documentElement).fontSize));const setFs=v=>{if(v==null)return;fs=Math.max(13,Math.min(20,v));document.documentElement.style.setProperty("--fs",fs+"px");try{localStorage.setItem("mm-afs",fs)}catch(e){}};
-$("#fsU").onclick=()=>setFs(curFs()+1);$("#fsD").onclick=()=>setFs(curFs()-1);setFs(fs);
+let fs=null;try{fs=+(localStorage.getItem("mm-a-fs")||localStorage.getItem("mm-fs"))||null}catch(e){}const curFs=()=>fs||Math.round(parseFloat(getComputedStyle(document.documentElement).fontSize));const setFs=v=>{if(v==null)return;fs=Math.max(13,Math.min(20,v));document.documentElement.style.setProperty("--fs",fs+"px");try{localStorage.setItem("mm-a-fs",fs)}catch(e){}const fv=document.getElementById("fsV");if(fv)fv.textContent=fs};
+$("#fsU").onclick=()=>setFs(curFs()+1);$("#fsD").onclick=()=>setFs(curFs()-1);setFs(fs);$("#fsV").textContent=curFs();
+/* إعدادات اللوحة: الواجهة والخط وحجم الخط (للوحة وحدها) */
+{const LK=[["auto","التلقائي"],["dark","الذهبي"],["light","الفاتح"],["bardi","البردي"]],FN=[["tajawal","الخط ١"],["cairo","الخط ٢"],["naskh","الخط ٣"],["markazi","الخط ٤"]];
+ const FF={tajawal:"Tajawal",cairo:"'KB Cairo'",naskh:"'KB Naskh'",markazi:"'KB Markazi'"};const d=document.documentElement;
+ const g=k=>{try{return localStorage.getItem("mm-a-"+k)||localStorage.getItem("mm-"+k)}catch(e){return null}};
+ const look=()=>g("look")||"dark";
+ const apply=()=>{const m=look(),h=new Date().getHours(),dk=m==="auto"?(matchMedia("(prefers-color-scheme: dark)").matches||h<6||h>=18):m!=="light",sk=m==="bardi"?"maktabi":dk?"gold":"tasweeq";
+   const go=()=>{d.dataset.skin=sk;d.dataset.font=g("font")||"tajawal"};if(d.dataset.skin!==sk&&document.startViewTransition)document.startViewTransition(go);else go();draw()};
+ const draw=()=>{$(".lk").innerHTML=LK.map(([k,t])=>`<button type="button" data-lk="${k}" aria-pressed="${k===look()}">${t}</button>`).join("");
+   $(".fnt").innerHTML=FN.map(([k,t])=>`<button type="button" data-fn="${k}" style="font-family:${FF[k]}" aria-pressed="${k===(g("font")||"tajawal")}">${t}</button>`).join("")};
+ $("#aset").addEventListener("click",e=>{const a=e.target.closest("[data-lk]"),b=e.target.closest("[data-fn]");
+   if(a){try{localStorage.setItem("mm-a-look",a.dataset.lk)}catch(x){}apply()}if(b){try{localStorage.setItem("mm-a-font",b.dataset.fn)}catch(x){}apply()}});
+ $("#setB").onclick=()=>{const p=$("#aset"),on=p.hidden;p.hidden=!on;$("#setB").setAttribute("aria-expanded",on)};
+ addEventListener("storage",e=>{if(e.key&&/^mm-/.test(e.key)){fs=+(localStorage.getItem("mm-a-fs")||localStorage.getItem("mm-fs"))||fs;if(fs)d.style.setProperty("--fs",fs+"px");apply()}});
+ setInterval(()=>{if(look()==="auto")apply()},6e4);draw()}
 /* تنزيل ملف (يعمل على الموقع نفسه) */
 function download(name,text){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+text],{type:"text/csv;charset=utf-8"}));a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
 const csv=(rows,cols)=>[cols.map(c=>c[1]).join(","),...rows.map(r=>cols.map(c=>'"'+String(r[c[0]]??"").replace(/"/g,'""')+'"').join(","))].join("\n");
@@ -435,32 +456,72 @@ boot().catch(fail);
 })();
 </script>
 <style>
-/* الواجهة البيضاء للوحة مريم (مثل متجرها الأصلي) */
-:root{color-scheme:light;--bg:#fff;--bg2:#fff;--card:#fff;--ink:#111;--mute:#5f5f5f;--gold:#111;--gold2:#111;--line:#dcdcdc;--fld:#fff;--sky:#1e73be}
-body{background:#f6f6f6}
-header{background:#fff!important;border-bottom-color:#e6e6e6!important}
-.hd h1,.panel h2,.sheet h2,th{color:#111!important}
-.btn{background:#111;color:#fff;box-shadow:none;border-radius:8px}
-.btn:active{background:#333}
-.btn.ghost{background:#fff;color:#111;box-shadow:inset 0 0 0 1px #bdbdbd}
-.btn.red{box-shadow:none}.btn.green{background:#22C55E;color:#fff;box-shadow:none}
-.tab{background:#fff;color:#333;box-shadow:inset 0 0 0 1px #dcdcdc;border-radius:8px}
-.tab[aria-selected=true]{background:#111;color:#fff;box-shadow:none}
-.panel{background:#fff;border-color:#e3e3e3;box-shadow:0 2px 10px rgba(0,0,0,.04)}
-.item{background:#fafafa;border-color:#e6e6e6}
-.lines li{border-bottom-color:#eee}th,td{border-bottom-color:#eee}
-.fld select option,.in option{background:#fff;color:#111}
-.fld input:focus,.fld select:focus,.fld textarea:focus,.in:focus{border-color:#1e73be;box-shadow:0 0 0 3px rgba(30,115,190,.15)}
-:focus-visible{outline-color:#1e73be}
-.sheet{background:#fff;color:#111;border-top-color:#dcdcdc;box-shadow:0 -10px 40px rgba(0,0,0,.15)}
-.toast{background:#111;color:#fff;border-color:#111}
-.pimg{background:#f2f2f2}
-.st-جديد{background:#F2B632;color:#111;border-color:#d89c18}.st-قيد{background:#1e73be;color:#fff;border-color:#1e73be}.st-تم{background:#22C55E;color:#06210f;border-color:#16a34a}.st-ملغي{background:#EF4444;color:#fff;border-color:#dc2626}
+/* ===== واجهات اللوحة مثل المتجر: الذهبي (الأساس)، الفاتح، البردي ===== */
+/* الفاتح (تسويق): أبيض بلمسات خضراء وذهبية */
+[data-skin=tasweeq]{color-scheme:light;--bg:#f6f7f5;--bg2:#fff;--card:#fff;--ink:#1d2622;--mute:#66736c;--gold:#24553f;--gold2:#24553f;--line:#e3e8e5;--fld:#fff;--sky:#24553f}
+[data-skin=tasweeq] body{background:#f6f7f5}
+[data-skin=tasweeq] header{background:linear-gradient(90deg,#173a2b,#24553f)!important;border-bottom-color:#173a2b!important}
+[data-skin=tasweeq] .hd h1{color:#fff!important}
+[data-skin=tasweeq] header .btn.ghost{background:rgba(255,255,255,.1);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.3)}
+[data-skin=tasweeq] .panel h2,[data-skin=tasweeq] .sheet h2,[data-skin=tasweeq] th{color:#173a2b!important}
+[data-skin=tasweeq] .btn{background:#c8963e;color:#fff;box-shadow:0 3px 0 #9c7228}
+[data-skin=tasweeq] .btn.ghost{background:#e9f1ec;color:#24553f;box-shadow:none}
+[data-skin=tasweeq] .btn.red{background:#EF4444;box-shadow:none}[data-skin=tasweeq] .btn.green{background:#22C55E;color:#fff;box-shadow:none}
+[data-skin=tasweeq] .tab{background:#fff;color:#24553f;box-shadow:inset 0 0 0 1px #cfe0d6}
+[data-skin=tasweeq] .tab[aria-selected=true]{background:#24553f;color:#fff;box-shadow:none}
+[data-skin=tasweeq] header .tab{background:rgba(255,255,255,.1);color:#e6f1ea;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
+[data-skin=tasweeq] header .tab[aria-selected=true]{background:#c8963e;color:#fff}
+[data-skin=tasweeq] .panel{background:#fff;border-color:#e3e8e5;box-shadow:0 4px 18px rgba(23,58,43,.06)}
+[data-skin=tasweeq] .item{background:#fbfcfb;border-color:#e3e8e5}
+[data-skin=tasweeq] .fld select option,[data-skin=tasweeq] .in option{background:#fff;color:#1d2622}
+[data-skin=tasweeq] .sheet{background:#fff;color:#1d2622;border-top-color:#24553f}
+[data-skin=tasweeq] .toast{background:#173a2b;color:#fff;border-color:#173a2b}
+[data-skin=tasweeq] .pimg{background:#eef5f0}
+[data-skin=tasweeq] .msg.info{background:#eef5f0;border-color:#24553f}
+/* البردي (المكتبية): رفوف داكنة وأوراق بردي */
+[data-skin=maktabi]{--bg:#191209;--card:#F1E6CF;--ink:#2A1F16;--mute:#54432F;--gold:#8A6A2E;--gold2:#8A6A2E;--line:#CDB58C;--fld:#F8F1E1}
+[data-skin=maktabi] body{color:#2A1F16;background:radial-gradient(700px 420px at 90% 0%,rgba(255,196,110,.16),transparent 60%),repeating-linear-gradient(180deg,#191209 0 210px,#2b1d10 210px 222px,#120c06 222px 226px) fixed}
+[data-skin=maktabi] header{background:rgba(25,18,9,.95)!important}
+[data-skin=maktabi] .hd h1{color:#F4EAD6!important}
+[data-skin=maktabi] header .btn.ghost{background:rgba(241,230,207,.08);color:#F4EAD6;box-shadow:inset 0 0 0 1px rgba(205,181,140,.4)}
+[data-skin=maktabi] header .tab{background:rgba(241,230,207,.08);color:#F4EAD6;box-shadow:inset 0 0 0 1px rgba(205,181,140,.35)}
+[data-skin=maktabi] .tab[aria-selected=true]{background:#E6D5B3;color:#2A1F16}
+[data-skin=maktabi] .panel,[data-skin=maktabi] .sheet{background-image:linear-gradient(180deg,#F8F1E1,#F1E6CF 60%,#E6D5B3);color:#2A1F16;box-shadow:0 2px 0 #CDB58C,0 10px 24px rgba(0,0,0,.35)}
+[data-skin=maktabi] .panel h2,[data-skin=maktabi] .sheet h2,[data-skin=maktabi] th{color:#4A2F1D!important}
+[data-skin=maktabi] .btn{background:linear-gradient(180deg,#2F5A46,#1F4032);color:#F8F1E1;box-shadow:0 3px 0 #142a20;border-radius:6px}
+[data-skin=maktabi] .btn.ghost{background:rgba(74,47,29,.06);color:#4A2F1D;box-shadow:inset 0 0 0 1px #CDB58C}
+[data-skin=maktabi] .item{background:rgba(255,255,255,.35);border-color:#CDB58C}
+[data-skin=maktabi] .fld select option,[data-skin=maktabi] .in option{background:#F8F1E1;color:#2A1F16}
+[data-skin=maktabi] .toast{background:#2A1F16;color:#F8F1E1}
+[data-skin=maktabi] .hint{color:#54432F}
+[data-skin=maktabi] .aset .hint,[data-skin=maktabi] .aset .sr>span,[data-skin=maktabi] .aset .fzb b{color:#F4EAD6}
+/* ألوان حالات الطلب ثابتة واضحة في كل الواجهات */
+.st-جديد{background:#F2B632!important;color:#111!important;border-color:#d89c18!important}.st-قيد{background:#1e73be!important;color:#fff!important;border-color:#1e73be!important}.st-تم{background:#22C55E!important;color:#06210f!important;border-color:#16a34a!important}.st-ملغي{background:#EF4444!important;color:#fff!important;border-color:#EF4444!important}
 .tab b{color:#fff}
-.item{background:#fafafa}
-.drop{border-color:#cfcfcf}.drop.on{border-color:#1e73be;background:#f2f7fc}
-.msg.info{background:#f2f7fc;border-color:#1e73be}
-.scrim{background:rgba(0,0,0,.35)}
+/* الخطوط الأربعة */
+@font-face{font-family:"KB Cairo";src:url(/assets/fonts/kb/cairo-500.ttf) format("truetype");font-weight:400 600;font-display:swap}
+@font-face{font-family:"KB Cairo";src:url(/assets/fonts/kb/cairo-700.ttf) format("truetype");font-weight:700 900;font-display:swap}
+@font-face{font-family:"KB Naskh";src:url(/assets/fonts/kb/naskh-500.ttf) format("truetype");font-weight:400 600;font-display:swap}
+@font-face{font-family:"KB Naskh";src:url(/assets/fonts/kb/naskh-700.ttf) format("truetype");font-weight:700 900;font-display:swap}
+@font-face{font-family:"KB Markazi";src:url(/assets/fonts/kb/markazi-500.ttf) format("truetype");font-weight:400 600;font-display:swap}
+@font-face{font-family:"KB Markazi";src:url(/assets/fonts/kb/markazi-700.ttf) format("truetype");font-weight:700 900;font-display:swap}
+html[data-font=cairo] body{font-family:"KB Cairo",Tajawal,sans-serif}
+html[data-font=naskh] body{font-family:"KB Naskh",Tajawal,serif}
+html[data-font=markazi] body{font-family:"KB Markazi",Tajawal,serif}
+/* لوحة الإعدادات */
+.gear svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.aset{display:grid;gap:10px;padding-block:4px 12px;animation:pop .25s var(--ease)}
+.aset .sr{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-weight:800}
+.aset .md{display:flex;flex-wrap:wrap;gap:4px;padding:4px;border-radius:12px;border:1px solid var(--line);background:var(--fld)}
+.aset .md button{min-height:40px;padding:0 12px;border-radius:9px;font-weight:800;color:var(--ink)}
+.aset .md button[aria-pressed=true]{background:var(--gold);color:var(--bg2,#fff)}
+[data-skin=gold] .aset .md button[aria-pressed=true]{color:#1a120b}
+[data-skin=maktabi] .aset .md button{color:#2A1F16}[data-skin=maktabi] .aset .md button[aria-pressed=true]{color:#F8F1E1}
+.aset .fzb{display:flex;align-items:center;gap:6px}.aset .fzb button{width:46px;height:42px;border-radius:10px;border:1px solid var(--line);background:var(--fld);font-weight:800;color:var(--ink)}
+[data-skin=maktabi] .aset .fzb button{color:#2A1F16}
+.aset .fzb b{min-width:30px;text-align:center}
+[data-skin=tasweeq] .aset .sr>span,[data-skin=tasweeq] .aset .fzb b,[data-skin=tasweeq] .aset .hint{color:#fff}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.45s}
 </style>
 <style>
 .urgt{margin:6px 0;padding:6px 12px;border-radius:10px;background:#fde8ea;color:#9b1c2c;font-weight:800;font-size:.9rem;display:inline-block}

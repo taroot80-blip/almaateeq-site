@@ -598,7 +598,7 @@ function applyMode(){const d=document.documentElement,h=new Date().getHours();le
   if(MODE!=="auto")dk=MODE!=="light";else if(LUX!=null)dk=LUX<25?true:LUX>70?false:d.dataset.mode==="dark";else dk=MQ.matches||h<6||h>=18;
   d.dataset.pref=MODE;const sk=MODE==="bardi"?"maktabi":dk?"gold":"tasweeq",v=dk?"dark":"light";
   if(d.dataset.mode!==v||d.dataset.skin!==sk)swapTheme(()=>{d.dataset.mode=v;d.dataset.skin=sk})}
-function setMode(k){MODE=k;try{localStorage.setItem("mm-look",k)}catch(e){}applyMode()}
+function setMode(k){MODE=k;try{localStorage.setItem("mm-look",k);localStorage.removeItem("mm-a-look")}catch(e){}applyMode()}
 try{MQ.addEventListener("change",applyMode)}catch(e){try{MQ.addListener(applyMode)}catch(x){}}
 setInterval(applyMode,6e4);document.addEventListener("visibilitychange",()=>{if(!document.hidden)applyMode()});
 try{if("AmbientLightSensor" in window){const ls=new AmbientLightSensor({frequency:.5});ls.addEventListener("reading",()=>{LUX=ls.illuminance;applyMode()});ls.addEventListener("error",()=>{});ls.start()}}catch(e){}
@@ -613,7 +613,7 @@ function bindFont(){const dd=$("#fdd"),b=$("#fdb");if(!dd)return;
   const draw=(k=cur())=>{b.querySelector("b").textContent=(FONTS.find(x=>x[0]===k)||FONTS[0])[1];b.querySelector("b").style.fontFamily=FFAM[k];dd.querySelectorAll("[data-fn]").forEach(o=>o.setAttribute("aria-selected",o.dataset.fn===k))};
   const tog=on=>{dd.classList.toggle("on",on);b.setAttribute("aria-expanded",on)};
   b.onclick=e=>{e.stopPropagation();tog(!dd.classList.contains("on"))};
-  dd.querySelectorAll("[data-fn]").forEach(o=>o.onclick=e=>{e.stopPropagation();const k=o.dataset.fn;swapTheme(()=>{document.documentElement.dataset.font=k});try{localStorage.setItem("mm-font",k)}catch(x){}draw(k);setTimeout(()=>tog(false),180)});
+  dd.querySelectorAll("[data-fn]").forEach(o=>o.onclick=e=>{e.stopPropagation();const k=o.dataset.fn;swapTheme(()=>{document.documentElement.dataset.font=k});try{localStorage.setItem("mm-font",k);localStorage.removeItem("mm-a-font")}catch(x){}draw(k);setTimeout(()=>tog(false),180)});
   draw()}
 /* شريط طولي بجانب القائمة: للتمرير أعلى وأسفل، فتبقى أزرار البيانو للمس وحده */
 function bindRail(){
@@ -705,7 +705,7 @@ setInterval(()=>{const h=$("#hero");if(Date.now()-lastTouch<20000||!heroSeen||do
 /* ===== حجم الخط والواجهات ===== */
 const FS=[13,14,15,16,17,18,20,22];let fs=null;try{fs=+localStorage.getItem("mm-fs")||null}catch(e){}
 const curFs=()=>fs||Math.round(parseFloat(getComputedStyle(document.documentElement).fontSize));
-function setFs(v){if(v!=null){fs=Math.max(FS[0],Math.min(FS[FS.length-1],v));document.documentElement.style.setProperty("--fs",fs+"px");try{localStorage.setItem("mm-fs",fs)}catch(e){}}
+function setFs(v){if(v!=null){fs=Math.max(FS[0],Math.min(FS[FS.length-1],v));document.documentElement.style.setProperty("--fs",fs+"px");try{localStorage.setItem("mm-fs",fs);localStorage.removeItem("mm-a-fs")}catch(e){}}
   const c=curFs(),d=$("#fsDown"),u=$("#fsUp"),t=$("#fsV");if(d)d.disabled=c<=FS[0];if(u)u.disabled=c>=FS[FS.length-1];if(t)t.textContent=ar(c).split("٫")[0]}
 function bindFs(){$("#fsUp").onclick=()=>{const c=curFs();setFs(FS.find(x=>x>c)??c+1)};$("#fsDown").onclick=()=>{const c=curFs();setFs([...FS].reverse().find(x=>x<c)??c-1)};setFs(null)}
 if(fs)setFs(fs);

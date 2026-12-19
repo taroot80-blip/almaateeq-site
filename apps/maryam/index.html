@@ -120,9 +120,9 @@ header{position:sticky;top:0;z-index:20;background:var(--hdbg);backdrop-filter:b
       <button class="ib" id="cartBtn" aria-label="السلة"><svg viewBox="0 0 24 24"><path d="M6 8h12l-1 12H7z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg><span class="badge" id="cartN"></span></button>
     </div>
   </div>
+  <div class="wrap hello" id="hello" aria-live="polite"></div>
   <div class="wrap searchbar" id="sb"><input id="q" type="search" placeholder="ابحث عن لوحة أو ملصق أو دبوس…" autocomplete="off"></div>
 </header>
-<div class="wrap hello" id="hello" aria-live="polite"></div>
 
 <main id="top">
 <style>
@@ -1125,7 +1125,21 @@ footer .dev{margin-top:10px;padding-top:10px}
 .hello .hb.u .nm{text-align:center!important;font-size:.92rem;line-height:1.35}
 .hello .hb.u .hbs button{min-height:36px;font-size:.85rem}
 </style>
-<style>.hello{padding-top:10px;padding-bottom:0}</style>
-<style>/* الترويسة تصعد وتختفي مع التمرير كبقية المحتوى */ header{position:relative!important;top:auto!important} html{scroll-padding-top:10px}</style>
+<style>.hello{padding-top:0;padding-bottom:10px}</style>
+<style>/* البرواز العلوي يختفي حين تنزل في الصفحة، ويعود حين تسحبها للأعلى */
+header{position:sticky!important;top:0!important;transition:transform .38s cubic-bezier(.23,1,.32,1),box-shadow .3s}
+header.hide{transform:translateY(-105%)}
+header.float{box-shadow:0 8px 24px rgba(0,0,0,.18)}
+html{scroll-padding-top:10px}</style>
+<script>
+(()=>{const h=document.querySelector("header");if(!h)return;let y0=scrollY,acc=0,tick=false;
+  const run=()=>{tick=false;const y=scrollY,d=y-y0;y0=y;
+    if(y<h.offsetHeight+40){h.classList.remove("hide");h.classList.toggle("float",y>4);acc=0;return}
+    h.classList.add("float");
+    if(document.activeElement&&document.activeElement.id==="q")return;
+    acc=(Math.sign(d)===Math.sign(acc)?acc:0)+d;
+    if(acc>24)h.classList.add("hide");else if(acc<-16)h.classList.remove("hide")};
+  addEventListener("scroll",()=>{if(!tick){tick=true;requestAnimationFrame(run)}},{passive:true})})();
+</script>
 </body>
 </html>

@@ -304,7 +304,7 @@ async function deals(){
   const today=new Date(Date.now()+3*36e5).toISOString().slice(0,10);
   app.innerHTML=`<div class="panel"><h2>التوصيل والدفع</h2>
    <div class="fld"><label for="dfee">سعر التوصيل الموحّد (د.ك)</label><input id="dfee" inputmode="decimal" dir="ltr" value="${esc(S.delivery_fee??1.5)}"></div>
-   <div class="fld"><label for="dpay">نص «الدفع أونلاين» في صفحة الشكر والفاتورة</label><textarea id="dpay" rows="3">${esc(S.payment_info||"بعد أن تؤكد مريم طلبكِ يصلكِ رابط الدفع الإلكتروني (كي نت أو بطاقة) على واتساب، ويبدأ تجهيز طلبكِ بعد الدفع.")}</textarea></div>
+   <div class="fld"><label for="dpay">نص «الدفع أونلاين» في صفحة الشكر والفاتورة</label><textarea id="dpay" rows="3">${esc(S.payment_info||"بعد أن تؤكد مريم طلبك يصلك رابط الدفع الإلكتروني (كي نت أو بطاقة) على واتساب، ويبدأ تجهيز طلبك بعد الدفع.")}</textarea></div>
    <div class="fld"><label for="dship">معلومات الشحن الدولي (تظهر في تبويب «الشحن الدولي»)</label><textarea id="dship" rows="6">${esc(S.shipping_info||"")}</textarea></div>
    <button class="btn" id="dsave">حفظ</button></div>
   <div class="panel" style="margin-top:14px"><h2>أكواد الخصم</h2>
@@ -318,7 +318,7 @@ async function deals(){
     <div id="cmsg" class="span2"></div><button class="btn span2">أضيفي الكود</button></form>
    <div class="list" style="margin-top:12px">${C.length?C.map(c=>`<article class="item" style="${c.active?"":"opacity:.55"}"><div class="top"><h3 dir="ltr" class="num">${esc(c.code)}</h3><span class="tag">${c.kind==="percent"?esc(+c.value)+"٪":kd(c.value)}</span></div>
      <small>${+c.min_total?"لطلب "+kd(c.min_total)+" فأكثر · ":""}استُعمل ${c.used}${c.max_uses?" من "+c.max_uses:""} مرة${c.expires?" · ينتهي "+esc(c.expires):""}${c.active?"":" · <b>موقوف</b>"}</small>
-     <div class="row" style="margin-top:8px"><button class="btn ghost sm" data-cact="${esc(c.code)}" data-v="${c.active?0:1}">${c.active?"إيقاف":"تفعيل"}</button><button class="btn red sm" data-cdel="${esc(c.code)}">حذف</button></div></article>`).join(""):`<p class="hint">لا أكواد بعد. أضيفي كودًا ليكتبه الزبونات في خانة «كود الخصم» قبل إرسال الطلب.</p>`}</div></div>`;
+     <div class="row" style="margin-top:8px"><button class="btn ghost sm" data-cact="${esc(c.code)}" data-v="${c.active?0:1}">${c.active?"إيقاف":"تفعيل"}</button><button class="btn red sm" data-cdel="${esc(c.code)}">حذف</button></div></article>`).join(""):`<p class="hint">لا أكواد بعد. أضيفي كودًا ليكتبه الزبائن في خانة «كود الخصم» قبل إرسال الطلب.</p>`}</div></div>`;
   const num=v=>parseFloat(digits(String(v)).replace(/[^\d.]/g,""));
   $("#dsave").onclick=async()=>{const f=num($("#dfee").value);if(!(f>=0)){toast("اكتبي سعر توصيل صحيحًا");return}
     const{error}=await db.from("store_settings").upsert([{key:"delivery_fee",value:f},{key:"payment_info",value:$("#dpay").value.trim()},{key:"shipping_info",value:$("#dship").value.trim()}]);toast(error?"لم يُحفظ: "+error.message:"حُفظ")};

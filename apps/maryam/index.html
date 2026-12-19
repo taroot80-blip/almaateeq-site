@@ -120,7 +120,7 @@ header{position:sticky;top:0;z-index:20;background:var(--hdbg);backdrop-filter:b
       <button class="ib" id="cartBtn" aria-label="السلة"><svg viewBox="0 0 24 24"><path d="M6 8h12l-1 12H7z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg><span class="badge" id="cartN"></span></button>
     </div>
   </div>
-  <div class="wrap searchbar" id="sb"><input id="q" type="search" placeholder="ابحثي عن لوحة أو ملصق أو دبوس…" autocomplete="off"></div>
+  <div class="wrap searchbar" id="sb"><input id="q" type="search" placeholder="ابحث عن لوحة أو ملصق أو دبوس…" autocomplete="off"></div>
 </header>
 
 <main id="top">
@@ -224,11 +224,11 @@ footer b{color:var(--gold)}
     <a href="https://almaateeq.com/maryam"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><bdi>almaateeq.com/maryam</bdi></a>
   </div>
   <button class="btn ghost shipb" type="button" data-ship>الشحن الدولي: التكلفة والمدة</button>
-  <h3>تجدينني في</h3>
+  <h3>تجدني في</h3>
   <div class="links">
     <a href="https://instagram.com/almaateeq.maryam" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg><span>إنستغرام</span><bdi>@almaateeq.maryam</bdi></a>
   </div>
-  <h3>شاركي المتجر</h3>
+  <h3>شارك المتجر</h3>
   <div class="share">
     <a href="https://wa.me/?text=%D9%85%D8%AA%D8%AC%D8%B1%20%D9%85%D8%B1%D9%8A%D9%85%20%D8%A7%D9%84%D9%85%D8%B9%D8%A7%D8%AA%D9%8A%D9%82%20https%3A%2F%2Falmaateeq.com%2Fmaryam" target="_blank" rel="noopener">واتساب</a>
     <a href="https://x.com/intent/post?url=https%3A%2F%2Falmaateeq.com%2Fmaryam&amp;text=%D9%85%D8%AA%D8%AC%D8%B1%20%D9%85%D8%B1%D9%8A%D9%85%20%D8%A7%D9%84%D9%85%D8%B9%D8%A7%D8%AA%D9%8A%D9%82" target="_blank" rel="noopener">X</a>
@@ -342,7 +342,7 @@ function renderHero(){
   $("#hero").innerHTML=list.map((p,i)=>`<article class="slide" style="animation-delay:${i*80}ms">
     <div class="im">${img(p.images&&p.images[0],p.name)}<i></i></div>
     <div class="tx"><span class="pill">${esc(p.category)}</span><h2>${nm(p.name)}</h2><p>${esc(blurb(p))} · <b style="color:var(--gold)">${priceLabel(p)}</b></p>
-    <button class="btn" data-p="${esc(p.id)}">اطلبي الآن</button></div></article>`).join("");
+    <button class="btn" data-p="${esc(p.id)}">اطلب الآن</button></div></article>`).join("");
   $("#dots").innerHTML=list.map((_,i)=>`<button aria-label="الشريحة ${i+1}" data-d="${i}" aria-current="${i===0}"></button>`).join("");
 }
 function renderCats(){
@@ -356,7 +356,7 @@ function renderGrid(){
   $("#grid").innerHTML=L.length?L.map((p,i)=>`<button class="card" data-p="${esc(p.id)}" style="animation-delay:${Math.min(i,10)*50}ms">
     <div class="im">${img(p.images&&p.images[0],p.name)}</div>${stockOf(p.id)===0?`<span class="st out">نفدت الكمية</span>`:p.stock?`<span class="st">متبقٍ ${ar(p.stock).split("٫")[0]}</span>`:""}<span class="fv" data-fav="${esc(p.id)}" role="button" aria-label="المفضلة" aria-pressed="${isFav(p.id)}">♥</span>
     <div class="b"><h3>${nm(p.name)}</h3><span class="pr">${priceLabel(p)}</span>${rvOn&&(SET.show_ratings||SET.show_likes)?(()=>{const t=stat(String(p.id)),l=LK[String(p.id)]||0;return `<span class="mini">${SET.show_ratings?(t.n?`<i class="g">★</i> ${a1(t.avg)} (${ar(t.n).split("٫")[0]})`:`<i>★</i> جديد`):""}${SET.show_likes?`<i class="h">♥</i> ${ar(l).split("٫")[0]}`:""}</span>`})():""}</div></button>`).join("")
-    :`<div class="empty">لا يوجد منتج بهذا الاسم. جرّبي كلمة أخرى مثل: لوحة أو دبوس.</div>`;
+    :`<div class="empty">لا يوجد منتج بهذا الاسم. جرّب كلمة أخرى مثل: لوحة أو دبوس.</div>`;
 }
 const cartCount=()=>cart.reduce((a,c)=>a+c.qty,0);
 const cartTotal=()=>cart.reduce((a,c)=>a+c.qty*c.unit,0);
@@ -371,9 +371,9 @@ function showProduct(id){
     open(`${img(p.images&&p.images[0],p.name,"pimg")}
       <div class="pth"><h2 id="shT">${nm(p.name)}</h2><button class="fv big" data-fav="${esc(p.id)}" aria-label="المفضلة" aria-pressed="${isFav(p.id)}">♥</button></div><div class="price">${opt>=0||!(p.options&&p.options.length)?kd(unit):priceLabel(p)}</div>
       ${p.description?`<p class="note">${esc(p.description)}</p>`:""}
-      ${p.options&&p.options.length?`<div class="fld" id="optF"><label>اختاري التصميم</label><div class="opts">${p.options.map((o,i)=>`<button class="opt" data-o="${i}" aria-pressed="${i===opt}">${esc(o.name)}<small>${kd((+p.price||0)+(+o.price||0))}</small></button>`).join("")}</div><span class="err">اختاري تصميمًا أولًا</span></div>`:""}
+      ${p.options&&p.options.length?`<div class="fld" id="optF"><label>اختر التصميم</label><div class="opts">${p.options.map((o,i)=>`<button class="opt" data-o="${i}" aria-pressed="${i===opt}">${esc(o.name)}<small>${kd((+p.price||0)+(+o.price||0))}</small></button>`).join("")}</div><span class="err">اختر تصميمًا أولًا</span></div>`:""}
       <div class="fld"><label>الكمية</label><div class="qty"><button data-q="1" aria-label="زيادة">+</button><b>${ar(qty).split("٫")[0]}</b><button data-q="-1" aria-label="إنقاص">−</button></div></div>
-      ${left===0&&inCart(p.id)?`<button class="btn" id="addB" disabled>كل الكمية المتوفرة في سلّتكِ</button>`:left===0?`<button class="btn" id="addB" disabled>نفدت الكمية</button><p class="sold0">نفدت الكمية حاليًا. أضيفيه إلى المفضلة لتجديه حين يتوفر.</p>`:`<button class="btn" id="addB">أضيفي إلى السلة · ${kd(unit*qty)}</button>${left!=null&&left<=5?`<p class="note">المتوفر الآن ${ar(left).split("٫")[0]}${inCart(p.id)?" (بعد ما في سلّتكِ)":""}</p>`:""}`}${reviewsHTML(p)}`);
+      ${left===0&&inCart(p.id)?`<button class="btn" id="addB" disabled>كل الكمية المتوفرة في سلّتك</button>`:left===0?`<button class="btn" id="addB" disabled>نفدت الكمية</button><p class="sold0">نفدت الكمية حاليًا. أضفه إلى المفضلة لتجده حين يتوفر.</p>`:`<button class="btn" id="addB">أضف إلى السلة · ${kd(unit*qty)}</button>${left!=null&&left<=5?`<p class="note">المتوفر الآن ${ar(left).split("٫")[0]}${inCart(p.id)?" (بعد ما في سلّتك)":""}</p>`:""}`}${reviewsHTML(p)}`);
     bindReviews(p);
     $("#shBody").onclick=e=>{
       const o=e.target.closest("[data-o]"),qb=e.target.closest("[data-q]");
@@ -397,13 +397,13 @@ const inCart=(id,skip)=>cart.reduce((a,c,i)=>a+(String(c.id)===String(id)&&i!==s
 async function refreshStock(){if(!db||!cart.length)return;try{const{data,error}=await db.from("products").select("id,stock").in("id",[...new Set(cart.map(c=>String(c.id)))]);if(error||!data)return;data.forEach(r=>{const p=P.find(x=>String(x.id)===String(r.id));if(p)p.stock=r.stock});renderGrid()}catch(e){}}
 const soldOut=()=>{const ids=[...new Set(cart.map(c=>String(c.id)))];return ids.filter(id=>{const s=stockOf(id);return s!=null&&inCart(id)>s})};
 function showCart(fresh){
-  if(!cart.length){open(`<h2 id="shT">السلة</h2><div class="empty">سلتكِ فارغة. اختاري من المنتجات وأضيفيها هنا.</div><button class="btn ghost" data-close>تصفّحي المنتجات</button>`);return}
+  if(!cart.length){open(`<h2 id="shT">السلة</h2><div class="empty">سلتك فارغة. اختر من المنتجات وأضفها هنا.</div><button class="btn ghost" data-close>تصفّح المنتجات</button>`);return}
   const sub=cartTotal(),F=fee(),bad=soldOut();
   open(`<h2 id="shT">السلة</h2>${cart.map((c,i)=>{const s=stockOf(c.id),out=s!=null&&s<=0,short=!out&&s!=null&&inCart(c.id)>s;
     return `<div class="ci${out?" out":""}">${img(c.img,c.name)}<div><h3>${esc(c.name)}</h3>${c.option?`<small>${esc(c.option)}</small>`:""}<small>${kd(c.unit*c.qty)}</small>${out?`<small class="sold0">نفدت الكمية</small>`:short?`<small class="sold0">المتوفر ${ar(s).split("٫")[0]} فقط</small>`:""}</div>
     <div class="qty"><button data-cq="${i}|1" aria-label="زيادة" ${s!=null&&inCart(c.id)>=s?"disabled":""}>+</button><b>${ar(c.qty).split("٫")[0]}</b><button data-cq="${i}|-1" aria-label="إنقاص">−</button></div></div>`}).join("")}
     <div class="sum"><div><span>المنتجات</span><b>${kd(sub)}</b></div><div><span>التوصيل (سعر موحّد)</span><b>${kd(F)}</b></div><div class="tot"><span>المجموع</span><b>${kd(sub+F)}</b></div></div>
-    ${bad.length?`<p class="sold0 big">بعض المنتجات نفدت أو قلّت كميتها. احذفيها أو أنقصي الكمية لتكملي الطلب.</p>`:""}
+    ${bad.length?`<p class="sold0 big">بعض المنتجات نفدت أو قلّت كميتها. احذفها أو أنقص الكمية لتكمل الطلب.</p>`:""}
     <button class="btn" id="goCheck" ${bad.length?"disabled":""}>إتمام الطلب</button>`);
   $("#shBody").onclick=e=>{
     const b=e.target.closest("[data-cq]");
@@ -429,7 +429,7 @@ const addrTxt=a=>[a.area,a.block&&"ق"+a.block,a.street&&"ش"+a.street,a.avenue&
 const AD=n=>Number(n).toLocaleString("ar-EG");
 function clockSVG(){let t="";for(let i=0;i<60;i++){const a=i*6*Math.PI/180,r1=i%5?88:84;t+=`<line class="${i%5?"tk":"tk b"}" x1="${100+r1*Math.sin(a)}" y1="${100-r1*Math.cos(a)}" x2="${100+92*Math.sin(a)}" y2="${100-92*Math.cos(a)}"/>`}
   for(let i=1;i<=12;i++){const a=i*30*Math.PI/180;t+=`<text x="${(100+71*Math.sin(a)).toFixed(1)}" y="${(100-71*Math.cos(a)+6).toFixed(1)}">${AD(i)}</text>`}
-  return `<svg id="clk" viewBox="0 0 200 200" role="img" aria-label="ساعة لاختيار الوقت: اسحبي العقرب القصير للساعة والطويل للدقائق"><circle class="cf" cx="100" cy="100" r="97"/>${t}<line id="hh" class="hh" x1="100" y1="100" x2="100" y2="55"/><line id="mh" class="mh" x1="100" y1="100" x2="100" y2="28"/><circle id="hk" class="kn" r="10" cx="100" cy="55"/><circle id="mk" class="kn m" r="9" cx="100" cy="28"/><circle cx="100" cy="100" r="6" class="cc"/></svg>`}
+  return `<svg id="clk" viewBox="0 0 200 200" role="img" aria-label="ساعة لاختيار الوقت: اسحب العقرب القصير للساعة والطويل للدقائق"><circle class="cf" cx="100" cy="100" r="97"/>${t}<line id="hh" class="hh" x1="100" y1="100" x2="100" y2="55"/><line id="mh" class="mh" x1="100" y1="100" x2="100" y2="28"/><circle id="hk" class="kn" r="10" cx="100" cy="55"/><circle id="mk" class="kn m" r="9" cx="100" cy="28"/><circle cx="100" cy="100" r="6" class="cc"/></svg>`}
 function bindClock(CL){
   const svg=$("#clk"),pos=(a,r)=>[100+r*Math.sin(a*Math.PI/180),100-r*Math.cos(a*Math.PI/180)];
   const draw=()=>{const ha=(CL.H%12)*30+CL.M*.5,ma=CL.M*6,[hx,hy]=pos(ha,45),[mx,my]=pos(ma,72);
@@ -452,29 +452,29 @@ function checkout(){
   if(!ADDR.length&&m.area){ADDR=[{gov:m.gov||govOf(m.area),area:m.area,block:m.block||"",street:m.street||"",avenue:m.avenue||"",house:m.house||""}];saveAddr()}
   let sel=ADDR.length?0:-1,code="",off=0;const CL={H:4,M:0,AP:"pm"},sub=cartTotal(),F=fee();
   const kt=new Date(Date.now()+3*36e5).toISOString().slice(0,10); /* اليوم بتوقيت الكويت */
-  open(`<h2 id="shT">بيانات الطلب</h2><p class="note">${user?"تُحفظ بياناتكِ في حسابكِ.":"تُحفظ بياناتكِ على هذا الجهاز. سجّلي حسابًا لتحفظيها وتتابعي طلباتكِ."}</p>
+  open(`<h2 id="shT">بيانات الطلب</h2><p class="note">${user?"تُحفظ بياناتك في حسابك.":"تُحفظ بياناتك على هذا الجهاز. سجّل حسابًا لتحفظها وتتابع طلباتك."}</p>
   <form id="cf" novalidate>
-   <div class="fld"><label for="cName">الاسم</label><input id="cName" autocomplete="name" value="${esc(m.name)}" required><span class="err">اكتبي الاسم</span></div>
-   <div class="fld"><label for="cPhone">رقم الهاتف</label><input id="cPhone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" value="${esc(m.phone)}" placeholder="9XXXXXXX" required><span class="err">اكتبي رقمًا صحيحًا من ٨ أرقام</span></div>
+   <div class="fld"><label for="cName">الاسم</label><input id="cName" autocomplete="name" value="${esc(m.name)}" required><span class="err">اكتب الاسم</span></div>
+   <div class="fld"><label for="cPhone">رقم الهاتف</label><input id="cPhone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" value="${esc(m.phone)}" placeholder="9XXXXXXX" required><span class="err">اكتب رقمًا صحيحًا من ٨ أرقام</span></div>
    <div class="fld"><label for="cEmail">البريد الإلكتروني (اختياري)</label><input id="cEmail" type="email" autocomplete="email" dir="ltr" value="${esc(m.email)}"><span class="err">صيغة البريد غير صحيحة</span></div>
    <div class="seg" role="radiogroup" aria-label="طريقة الاستلام"><button type="button" class="opt" data-del="توصيل" aria-pressed="true">توصيل</button><button type="button" class="opt off" disabled aria-disabled="true">استلام<small>(متوقف حاليًا)</small></button></div>
-   <div class="fld" id="adrF"><label>عنوان التوصيل</label><div class="adrs" id="adrs"></div><span class="err">اختاري عنوانًا أو أضيفي عنوانًا جديدًا</span></div>
+   <div class="fld" id="adrF"><label>عنوان التوصيل</label><div class="adrs" id="adrs"></div><span class="err">اختر عنوانًا أو أضف عنوانًا جديدًا</span></div>
    <div id="addr" class="newaddr" hidden>
-    <div class="fld"><label for="cArea">المنطقة</label><select id="cArea"><option value="">اختاري منطقتكِ</option>${Object.entries(KW).map(([g,L])=>`<optgroup label="محافظة ${g}">${L.map(a=>`<option>${a}</option>`).join("")}</optgroup>`).join("")}<option value="__">منطقتي غير موجودة، سأكتبها بيدي</option></select><span class="err">اختاري المنطقة</span></div>
-    <div class="fld" id="areaF" hidden><label for="cAreaT">اكتبي المنطقة والمحافظة</label><input id="cAreaT"><span class="err">اكتبي المنطقة</span></div>
+    <div class="fld"><label for="cArea">المنطقة</label><select id="cArea"><option value="">اختر منطقتك</option>${Object.entries(KW).map(([g,L])=>`<optgroup label="محافظة ${g}">${L.map(a=>`<option>${a}</option>`).join("")}</optgroup>`).join("")}<option value="__">منطقتي غير موجودة، سأكتبها بيدي</option></select><span class="err">اختر المنطقة</span></div>
+    <div class="fld" id="areaF" hidden><label for="cAreaT">اكتب المنطقة والمحافظة</label><input id="cAreaT"><span class="err">اكتب المنطقة</span></div>
     <div class="row2"><div class="fld"><label for="cBlock">القطعة</label><input id="cBlock" inputmode="numeric"></div><div class="fld"><label for="cStreet">الشارع</label><input id="cStreet"></div></div>
     <div class="row2"><div class="fld"><label for="cAve">الجادة</label><input id="cAve"></div><div class="fld"><label for="cHouse">المنزل</label><input id="cHouse"></div></div>
-    <label class="chk"><input type="checkbox" id="cSaveA" checked><span>احفظي هذا العنوان ليظهر في عناوينكِ عند الشراء القادم</span></label>
+    <label class="chk"><input type="checkbox" id="cSaveA" checked><span>احفظ هذا العنوان ليظهر في عناوينك عند الشراء القادم</span></label>
    </div>
-   <div class="urg"><label class="chk big"><input type="checkbox" id="cUrg"><span>تحتاجين المنتج قبل تاريخ معين؟</span></label>
+   <div class="urg"><label class="chk big"><input type="checkbox" id="cUrg"><span>تحتاج المنتج قبل تاريخ معين؟</span></label>
     <div id="urgB" hidden><p class="urgn">⏱ هذا للطلبات المستعجلة.</p>
-     <div class="fld"><label for="cDate">التاريخ</label><input id="cDate" type="date" min="${kt}" value="${kt}"><span class="err">اختاري تاريخًا من اليوم فصاعدًا</span></div>
-     <div class="fld"><label>الوقت: حرّكي العقربين بإصبعكِ (القصير للساعة، والطويل للدقائق)</label><div class="clockw">${clockSVG()}<div class="clkc"><b id="clkT"></b><div class="seg"><button type="button" class="opt" data-ap="am">صباحًا</button><button type="button" class="opt" data-ap="pm">مساءً</button></div></div></div></div>
+     <div class="fld"><label for="cDate">التاريخ</label><input id="cDate" type="date" min="${kt}" value="${kt}"><span class="err">اختر تاريخًا من اليوم فصاعدًا</span></div>
+     <div class="fld"><label>الوقت: حرّك العقربين بإصبعك (القصير للساعة، والطويل للدقائق)</label><div class="clockw">${clockSVG()}<div class="clkc"><b id="clkT"></b><div class="seg"><button type="button" class="opt" data-ap="am">صباحًا</button><button type="button" class="opt" data-ap="pm">مساءً</button></div></div></div></div>
     </div></div>
    <div class="fld"><label for="cNotes">ملاحظات (اختياري)</label><textarea id="cNotes" placeholder="مثال: اسم التصميم، أو وقت مناسب للتوصيل"></textarea></div>
-   <div class="fld" id="codeF"><label for="cCode">كود الخصم</label><div class="codew"><input id="cCode" dir="ltr" autocomplete="off" autocapitalize="characters" placeholder="اكتبي الكود إن وُجد"><button type="button" class="btn ghost" id="codeB">تطبيق</button></div><span class="cmsg" id="codeM"></span></div>
+   <div class="fld" id="codeF"><label for="cCode">كود الخصم</label><div class="codew"><input id="cCode" dir="ltr" autocomplete="off" autocapitalize="characters" placeholder="اكتب الكود إن وُجد"><button type="button" class="btn ghost" id="codeB">تطبيق</button></div><span class="cmsg" id="codeM"></span></div>
    <div class="sum" id="sum"></div>
-   <button class="btn" id="sendB">أرسلي الطلب</button>
+   <button class="btn" id="sendB">أرسل الطلب</button>
   </form>`);
   const drawAdr=()=>{$("#adrs").innerHTML=ADDR.map((a,i)=>`<button type="button" class="adr" data-ad="${i}" aria-pressed="${i===sel}"><span>${esc(addrTxt(a))}</span><i data-adx="${i}" role="button" aria-label="حذف هذا العنوان">×</i></button>`).join("")+`<button type="button" class="adr add" data-ad="-1" aria-pressed="${sel===-1}">+ عنوان جديد</button>`;$("#addr").hidden=sel!==-1};
   const drawSum=()=>{$("#sum").innerHTML=`<div><span>المنتجات</span><b>${kd(sub)}</b></div><div><span>التوصيل (سعر موحّد)</span><b>${kd(F)}</b></div>${off?`<div class="dis"><span>الخصم (${esc(code)})</span><b>− ${kd(off)}</b></div>`:""}<div class="tot"><span>المجموع</span><b>${kd(Math.max(sub-off,0)+F)}</b></div>`};
@@ -517,7 +517,7 @@ function checkout(){
     const btn=$("#sendB");btn.disabled=true;btn.textContent="جارٍ حفظ الطلب…";
     let no=null;
     if(db){try{const{data,error}=await db.rpc("place_order",{payload:{customer:c,items,total,notes,code,need_by:need}});if(error)throw error;no=data}
-      catch(x){const t=String(x.message||"");if(/نفدت|المتوفر/.test(t)){btn.disabled=false;btn.textContent="أرسلي الطلب";
+      catch(x){const t=String(x.message||"");if(/نفدت|المتوفر/.test(t)){btn.disabled=false;btn.textContent="أرسل الطلب";
         const nm0=(t.match(/«(.+?)»|: (.+)$/)||[]).slice(1).find(Boolean);
         P.forEach(p=>{if(nm0&&p.name===nm0&&/نفدت/.test(t))p.stock=0});await refreshStock();toast(t);showCart(1);return}
         console.warn(x)}}
@@ -527,11 +527,11 @@ function checkout(){
     const INV={no,date:new Date(),name:c.name,phone:c.phone,addr,items,sub,fee:F,off,code,total,need:needTxt};
     cart.forEach(i=>{const p=P.find(x=>String(x.id)===String(i.id));if(p&&p.stock!=null&&p.stock!=="")p.stock=Math.max(0,+p.stock-i.qty)});
     cart=[];save();badge();renderGrid();
-    open(`<div class="done"><div class="ok"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></div><h2 id="shT">شكرًا لكِ يا ${esc(c.name.split(" ")[0])} 🌸</h2>
-      <p class="note">${no?`وصل طلبكِ رقم <b>${esc(no)}</b> إلى مريم.`:"طلبكِ جاهز للإرسال إلى مريم."}${need?`<br>⏱ طلب مستعجل: قبل ${esc(needTxt)}`:""}</p>
-      <div class="pay"><b>الدفع أونلاين</b><p>${esc(SET.payment_info||"بعد أن تؤكد مريم طلبكِ يصلكِ رابط الدفع الإلكتروني (كي نت أو بطاقة) على واتساب، ويبدأ تجهيز طلبكِ بعد الدفع.")}</p></div>
+    open(`<div class="done"><div class="ok"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></div><h2 id="shT">شكرًا لك يا ${esc(c.name.split(" ")[0])} 🌸</h2>
+      <p class="note">${no?`وصل طلبك رقم <b>${esc(no)}</b> إلى مريم.`:"طلبك جاهز للإرسال إلى مريم."}${need?`<br>⏱ طلب مستعجل: قبل ${esc(needTxt)}`:""}</p>
+      <div class="pay"><b>الدفع أونلاين</b><p>${esc(SET.payment_info||"بعد أن تؤكد مريم طلبك يصلك رابط الدفع الإلكتروني (كي نت أو بطاقة) على واتساب، ويبدأ تجهيز طلبك بعد الدفع.")}</p></div>
       <div class="sum">${items.map(i=>`<div><span>${esc(i.name)}${i.option?" ("+esc(i.option)+")":""} × ${ar(i.qty).split("٫")[0]}</span><b>${kd(i.unit*i.qty)}</b></div>`).join("")}<div><span>التوصيل</span><b>${kd(F)}</b></div>${off?`<div class="dis"><span>الخصم</span><b>− ${kd(off)}</b></div>`:""}<div class="tot"><span>المجموع</span><b>${kd(total)}</b></div></div>
-      <a class="btn wa" href="${esc(url)}" target="_blank" rel="noopener">أرسلي الطلب لمريم على واتساب</a>
+      <a class="btn wa" href="${esc(url)}" target="_blank" rel="noopener">أرسل الطلب لمريم على واتساب</a>
       <button class="btn ghost" id="invB">تحميل الفاتورة</button><button class="btn ghost" data-close>العودة إلى المتجر</button></div>`);
     $("#invB").onclick=()=>saveInvoice(INV);
   };
@@ -564,7 +564,7 @@ async function invoiceCanvas(o){
   y+=10;line("المنتجات",ar(o.sub)+" د.ك");line("التوصيل",ar(o.fee)+" د.ك");if(o.off)line("الخصم"+(o.code?" ("+o.code+")":""),"− "+ar(o.off)+" د.ك",0,"#16803c");
   x.fillStyle="#F2B632";x.fillRect(P0,y-40,W-2*P0,62);line("المجموع",ar(o.total)+" د.ك",1,"#1a120b");
   y+=20;x.strokeStyle="#e2cfa3";x.setLineDash([8,8]);x.strokeRect(P0,y,W-2*P0,110);x.setLineDash([]);
-  R("الدفع أونلاين",y+44,"800 27px Tajawal","#7a5a22",W-P0-24);wrap(SET.payment_info||"يصلكِ رابط الدفع الإلكتروني على واتساب بعد تأكيد الطلب.",W-2*P0-48,"500 23px Tajawal").slice(0,2).forEach((l,i)=>R(l,y+80+i*30,"500 23px Tajawal","#54432F",W-P0-24));
+  R("الدفع أونلاين",y+44,"800 27px Tajawal","#7a5a22",W-P0-24);wrap(SET.payment_info||"يصلك رابط الدفع الإلكتروني على واتساب بعد تأكيد الطلب.",W-2*P0-48,"500 23px Tajawal").slice(0,2).forEach((l,i)=>R(l,y+80+i*30,"500 23px Tajawal","#54432F",W-P0-24));
   x.textAlign="center";x.font="500 23px Tajawal";x.fillStyle="#8a7558";x.fillText("almaateeq.com/maryam · واتساب "+AD(WA.replace(/^965/,"")).replace(/٬/g,""),W/2,H-40);
   return c;
 }
@@ -581,12 +581,12 @@ function favBadge(){$("#favN").textContent=FAV.filter(id=>P.some(p=>String(p.id)
 function togFav(id){id=String(id);const on=!isFav(id);FAV=on?[...FAV,id]:FAV.filter(x=>x!==id);try{localStorage.setItem("mm-fav",JSON.stringify(FAV))}catch(e){}
   document.querySelectorAll(`[data-fav="${CSS.escape(id)}"]`).forEach(b=>{b.setAttribute("aria-pressed",on);b.classList.remove("beat");void b.offsetWidth;b.classList.add("beat")});favBadge();toast(on?"أُضيف إلى المفضلة ♥":"حُذف من المفضلة")}
 function showFavs(){const L=P.filter(p=>isFav(p.id));
-  open(`<h2 id="shT">المفضلة</h2>${L.length?L.map(p=>`<div class="ci" data-p="${esc(p.id)}" role="button" tabindex="0">${img(p.images&&p.images[0],p.name)}<div><h3>${nm(p.name)}</h3><small>${priceLabel(p)}</small>${stockOf(p.id)===0?`<small class="sold0">نفدت الكمية</small>`:""}</div><span class="fv in" data-fav="${esc(p.id)}" role="button" aria-label="إزالة من المفضلة" aria-pressed="true">♥</span></div>`).join(""):`<div class="empty">لم تضيفي منتجات إلى المفضلة بعد. اضغطي ♡ على أي منتج ليُحفظ هنا.</div>`}<button class="btn ghost" data-close>رجوع</button>`);
+  open(`<h2 id="shT">المفضلة</h2>${L.length?L.map(p=>`<div class="ci" data-p="${esc(p.id)}" role="button" tabindex="0">${img(p.images&&p.images[0],p.name)}<div><h3>${nm(p.name)}</h3><small>${priceLabel(p)}</small>${stockOf(p.id)===0?`<small class="sold0">نفدت الكمية</small>`:""}</div><span class="fv in" data-fav="${esc(p.id)}" role="button" aria-label="إزالة من المفضلة" aria-pressed="true">♥</span></div>`).join(""):`<div class="empty">لم تضيف منتجات إلى المفضلة بعد. اضغط ♡ على أي منتج ليُحفظ هنا.</div>`}<button class="btn ghost" data-close>رجوع</button>`);
   $("#shBody").onclick=e=>{if(e.target.closest("[data-fav]"))return;const r=e.target.closest("[data-p]");if(r)showProduct(r.dataset.p)}}
 
 /* ===== الشحن الدولي ===== */
-function showShip(){const t=String(SET.shipping_info||"نشحن منتجاتنا إلى دول الخليج والعالم.\n• تُحسب تكلفة الشحن حسب البلد ووزن الطلب.\n• مدة الوصول عادةً من 5 إلى 10 أيام عمل.\n• راسلينا على واتساب مع اسم البلد والمدينة، ونرسل لكِ التكلفة قبل التأكيد.");
-  open(`<h2 id="shT">الشحن الدولي</h2><div class="shipt">${esc(t).replace(/\n/g,"<br>")}</div><a class="btn wa" href="https://wa.me/${WA}?text=${encodeURIComponent("السلام عليكم، أريد الاستفسار عن الشحن الدولي إلى: ")}" target="_blank" rel="noopener">اسألي عن الشحن إلى بلدكِ</a><button class="btn ghost" data-close>رجوع</button>`)}
+function showShip(){const t=String(SET.shipping_info||"نشحن منتجاتنا إلى دول الخليج والعالم.\n• تُحسب تكلفة الشحن حسب البلد ووزن الطلب.\n• مدة الوصول عادةً من 5 إلى 10 أيام عمل.\n• راسلينا على واتساب مع اسم البلد والمدينة، ونرسل لك التكلفة قبل التأكيد.");
+  open(`<h2 id="shT">الشحن الدولي</h2><div class="shipt">${esc(t).replace(/\n/g,"<br>")}</div><a class="btn wa" href="https://wa.me/${WA}?text=${encodeURIComponent("السلام عليكم، أريد الاستفسار عن الشحن الدولي إلى: ")}" target="_blank" rel="noopener">اسأل عن الشحن إلى بلدك</a><button class="btn ghost" data-close>رجوع</button>`)}
 
 /* تبديل الألوان دفعة واحدة بتلاشٍ ناعم للصفحة كلها، بلا ارتجاف */
 function swapTheme(fn){try{if(document.startViewTransition&&!document.hidden){document.startViewTransition(fn);return}}catch(e){}fn()}
@@ -627,11 +627,11 @@ function showMenu(){
   open(`<h2 id="shT">الإعدادات والقائمة</h2>
    <div class="setp"><div class="sr"><span>حجم الخط</span><div class="fzb"><button type="button" id="fsDown" aria-label="تصغير الخط">أ−</button><b id="fsV"></b><button type="button" id="fsUp" aria-label="تكبير الخط">أ+</button></div></div>
    <div class="sr"><span>الإضاءة</span><div class="md" role="radiogroup" aria-label="الإضاءة">${[["auto","تلقائي"],["light","فاتح"],["dark","داكن"]].map(([k,t])=>`<button type="button" data-md="${k}" aria-pressed="${k===MODE}">${t}</button>`).join("")}</div></div>
-   <p class="mdn">${MODE==="auto"?"تلقائي: تتبع إضاءة المكان ووضع هاتفكِ (نهاري أو ليلي) ووقت اليوم.":MODE==="light"?"فاتح دائمًا.":"داكن دائمًا."}</p></div>
+   <p class="mdn">${MODE==="auto"?"تلقائي: تتبع إضاءة المكان ووضع هاتفك (نهاري أو ليلي) ووقت اليوم.":MODE==="light"?"فاتح دائمًا.":"داكن دائمًا."}</p></div>
    <div class="mwrap"><div class="mscroll" id="mscroll"><nav class="menu" id="pmenu">${L.map(([h,c,t],i)=>`<a href="${h}" ${c?`data-mc="${esc(c)}"`:at[h]||"data-close"} style="animation-delay:${i*45}ms">${esc(t)}</a>`).join("")}</nav></div>
    <div class="rail" id="rail" aria-hidden="true"><button type="button" class="ra" data-rs="-1" tabindex="-1">▲</button><div class="rt" id="rt"><i id="rth"></i></div><button type="button" class="ra" data-rs="1" tabindex="-1">▼</button></div></div>`);
   bindFs();bindRail();
-  $("#shBody").onclick=e=>{const md=e.target.closest("[data-md]");if(md){setMode(md.dataset.md);document.querySelectorAll("[data-md]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.md===MODE));const n=$(".mdn");if(n)n.textContent=MODE==="auto"?"تلقائي: تتبع إضاءة المكان ووضع هاتفكِ (نهاري أو ليلي) ووقت اليوم.":MODE==="light"?"فاتح دائمًا.":"داكن دائمًا.";return}
+  $("#shBody").onclick=e=>{const md=e.target.closest("[data-md]");if(md){setMode(md.dataset.md);document.querySelectorAll("[data-md]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.md===MODE));const n=$(".mdn");if(n)n.textContent=MODE==="auto"?"تلقائي: تتبع إضاءة المكان ووضع هاتفك (نهاري أو ليلي) ووقت اليوم.":MODE==="light"?"فاتح دائمًا.":"داكن دائمًا.";return}
     const a=e.target.closest("[data-mc]");if(a){cat=a.dataset.mc;renderCats();renderGrid();close()}if(e.target.closest("[data-acc]")){e.preventDefault();showAccount()}if(e.target.closest("[data-skins]")){e.preventDefault();showSkins()}};
   /* البيانو */
   const nav=$("#pmenu"),items=[...nav.children];let down=false;
@@ -682,7 +682,7 @@ function setFs(v){if(v!=null){fs=Math.max(FS[0],Math.min(FS[FS.length-1],v));doc
 function bindFs(){$("#fsUp").onclick=()=>{const c=curFs();setFs(FS.find(x=>x>c)??c+1)};$("#fsDown").onclick=()=>{const c=curFs();setFs([...FS].reverse().find(x=>x<c)??c-1)};setFs(null)}
 if(fs)setFs(fs);
 const SK=[["gold","الذهبية","دافئة بلمسات ذهبية وحركة حيّة (الأساسية)","linear-gradient(135deg,#0b0805,#2a1d12 60%,#F2B632)"],["abyad","البيضاء","بيضاء بسيطة كمتجر مريم الأصلي","linear-gradient(135deg,#9a9a9a,#9a9a9a 50%,#fff 51%,#f2f2f2)"],["tasweeq","تسويق","فاتحة خفيفة، أخضر وذهبي وبطاقات بيضاء","linear-gradient(135deg,#173a2b,#24553f 50%,#f6f7f5 51%,#c8963e)"],["maktabi","مكتبية","ورق بردي على رفوف مكتبة من خشب الجوز","linear-gradient(135deg,#191209,#4A2F1D 50%,#F1E6CF 51%,#2F5A46)"]];
-function showSkins(){const cur=document.documentElement.dataset.skin||"gold";open(`<h2 id="shT">اختاري الواجهة</h2><p class="note">تُحفظ على هذا الجهاز. ولكل واجهة نسخة فاتحة وداكنة تتبع «الإضاءة» في الإعدادات.</p><div class="skins">${SK.map(([k,n,d,g])=>`<button class="skin" data-sk="${k}" aria-pressed="${k===cur}"><i style="background:${g}"></i><span><b>${n}</b><small>${d}</small></span></button>`).join("")}</div>`);
+function showSkins(){const cur=document.documentElement.dataset.skin||"gold";open(`<h2 id="shT">اختر الواجهة</h2><p class="note">تُحفظ على هذا الجهاز. ولكل واجهة نسخة فاتحة وداكنة تتبع «الإضاءة» في الإعدادات.</p><div class="skins">${SK.map(([k,n,d,g])=>`<button class="skin" data-sk="${k}" aria-pressed="${k===cur}"><i style="background:${g}"></i><span><b>${n}</b><small>${d}</small></span></button>`).join("")}</div>`);
  $("#shBody").onclick=e=>{const b=e.target.closest("[data-sk]");if(!b)return;const k=b.dataset.sk;if(document.documentElement.dataset.skin===k)return;swapTheme(()=>{document.documentElement.dataset.skin=k});try{localStorage.setItem("mm-skin",k)}catch(x){}document.querySelectorAll("[data-sk]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.sk===k))}}
 
 
@@ -700,10 +700,10 @@ function reviewsHTML(p){
    <div class="rvtop">${SET.show_likes?`<button type="button" class="like ${liked?"on":""}" id="likeB" aria-pressed="${liked}" aria-label="إعجاب"><svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.1C.9 8.6 3 5 6.6 5c2 0 3.6 1.1 5.4 3 1.8-1.9 3.4-3 5.4-3C21 5 23.1 8.6 21.6 11.9 19.5 16.4 12 21 12 21z"/></svg><b>${ar(LK[id]||0).split("٫")[0]}</b></button>`:""}
    ${SET.show_sales&&SOLD[id]?`<span class="sold">عدد الشراء: ${ar(SOLD[id]).split("٫")[0]}</span>`:""}
    ${SET.show_ratings?`<div class="avg">${stars(s.avg)}<span>${s.n?a1(s.avg)+" · "+ar(s.n).split("٫")[0]+" تقييم":"لا تقييم بعد"}</span></div>`:""}</div>
-   ${(SET.show_ratings||SET.show_comments)&&!user&&db?`<button type="button" class="btn ghost" id="rvLogin">سجّلي الدخول لتقييم المنتج والتعليق</button>`:""}
-   ${(SET.show_ratings||SET.show_comments)&&user?`<div class="rate" id="rateBox">${SET.show_ratings?`<label>قيّمي المنتج</label><div class="pick" role="radiogroup" aria-label="عدد النجوم">${[1,2,3,4,5].map(i=>`<button type="button" data-star="${i}" aria-label="${i} من 5" class="${mine&&mine.rating>=i?"on":""}">★</button>`).join("")}</div>`:""}
+   ${(SET.show_ratings||SET.show_comments)&&!user&&db?`<button type="button" class="btn ghost" id="rvLogin">سجّل الدخول لتقييم المنتج والتعليق</button>`:""}
+   ${(SET.show_ratings||SET.show_comments)&&user?`<div class="rate" id="rateBox">${SET.show_ratings?`<label>قيّم المنتج</label><div class="pick" role="radiogroup" aria-label="عدد النجوم">${[1,2,3,4,5].map(i=>`<button type="button" data-star="${i}" aria-label="${i} من 5" class="${mine&&mine.rating>=i?"on":""}">★</button>`).join("")}</div>`:""}
    <div class="cline"><input id="rvC" maxlength="140" ${SET.show_comments?"":"hidden"} placeholder="سطر تعليق (اختياري)" value="${esc(mine&&mine.comment)}"><button type="button" class="btn sm" id="rvSend">${mine?"تعديل":"إرسال"}</button></div><span class="rvmsg" id="rvMsg"></span></div>`:""}
-   ${!SET.show_comments?"":L.filter(r=>r.comment).slice(0,6).map(r=>`<p class="cm">${stars(r.rating,"sm")}<span>${esc(r.comment)}</span><small>${esc(r.name||"زبونة")}</small></p>`).join("")}
+   ${!SET.show_comments?"":L.filter(r=>r.comment).slice(0,6).map(r=>`<p class="cm">${stars(r.rating,"sm")}<span>${esc(r.comment)}</span><small>${esc(r.name||"زبون")}</small></p>`).join("")}
   </div>`}
 function bindReviews(p){
   if(!rvOn)return;const id=String(p.id),L=RV[id]||[],mine=L.find(r=>user&&r.device===user.id);let pick=mine?mine.rating:0;
@@ -716,51 +716,51 @@ function bindReviews(p){
   if($("#rvLogin"))$("#rvLogin").onclick=e=>{e.stopPropagation();showAccount()};
   if(!$("#rvSend"))return;
   if(!SET.show_ratings)pick=pick||5;
-  $("#rvSend").onclick=async e=>{e.stopPropagation();const m=$("#rvMsg");if(!pick){m.textContent="اختاري عدد النجوم أولًا";m.className="rvmsg bad";return}
+  $("#rvSend").onclick=async e=>{e.stopPropagation();const m=$("#rvMsg");if(!pick){m.textContent="اختر عدد النجوم أولًا";m.className="rvmsg bad";return}
     const c=$("#rvC").value.trim(),n=(me.name||"").split(" ")[0];$("#rvSend").disabled=true;
     const{error}=await db.rpc("add_review",{p:id,r:pick,c,n,dev:user.id});$("#rvSend").disabled=false;
-    if(error){m.textContent="لم يُرسل التقييم، حاولي مرة أخرى";m.className="rvmsg bad";return}
+    if(error){m.textContent="لم يُرسل التقييم، حاول مرة أخرى";m.className="rvmsg bad";return}
     const row={product_id:id,rating:pick,comment:c||null,name:(prof&&prof.name||n||"").split(" ")[0]||null,device:user.id};RV[id]=[row,...(RV[id]||[]).filter(r=>r.device!==user.id)];
-    const box=$("#rv");box.outerHTML=reviewsHTML(p);bindReviews(p);renderGrid();$("#rvMsg").textContent="شكرًا لكِ، حُفظ تقييمكِ";$("#rvMsg").className="rvmsg ok"};
+    const box=$("#rv");box.outerHTML=reviewsHTML(p);bindReviews(p);renderGrid();$("#rvMsg").textContent="شكرًا لك، حُفظ تقييمك";$("#rvMsg").className="rvmsg ok"};
   $("#rvC").onclick=e=>e.stopPropagation();
 }
 
-/* ===== الحساب: ضيفة أو مسجّلة (كود على الإيميل) ===== */
+/* ===== الحساب: ضيف أو مسجّل (كود على الإيميل) ===== */
 const GOVS=["العاصمة","حولي","الفروانية","الأحمدي","الجهراء","مبارك الكبير"];
 async function loadMe(){if(!db)return;try{const{data:{session}}=await db.auth.getSession();user=session?session.user:null;$("#accDot").hidden=!user;
   if(user){const{data}=await db.from("customers").select("*").eq("user_id",user.id).maybeSingle();prof=data||null;
     if(cart.length)save();else{const{data:c}=await db.from("carts").select("items,updated_at").eq("user_id",user.id).maybeSingle();if(c&&c.items&&c.items.length&&Date.now()-new Date(c.updated_at)<3*DAY){cart=c.items.map(i=>({...i,at:+new Date(c.updated_at)}));try{localStorage.setItem("mm-cart",JSON.stringify(cart))}catch(e){}badge()}}}}catch(e){}}
-function showEntry(){open(`<div class="entry"><h2 id="shT">أهلًا بكِ في متجر مريم المعاتيق</h2><p class="note">كيف تحبين الدخول؟</p>
-  <button class="btn" data-go="login">تسجيل الدخول أو حساب جديد</button><p class="note" style="text-align:center;margin:6px 0 12px">تُحفظ بياناتكِ وعنوانكِ، وتتابعين طلباتكِ، وتقيّمين المنتجات</p>
-  <button class="btn ghost" data-close data-guest>تصفّحي كضيفة</button></div>`);
+function showEntry(){open(`<div class="entry"><h2 id="shT">أهلًا بك في متجر مريم المعاتيق</h2><p class="note">كيف تحب الدخول؟</p>
+  <button class="btn" data-go="login">تسجيل الدخول أو حساب جديد</button><p class="note" style="text-align:center;margin:6px 0 12px">تُحفظ بياناتك وعنوانك، وتتابع طلباتك، وتقيّم المنتجات</p>
+  <button class="btn ghost" data-close data-guest>تصفّح كضيف</button></div>`);
   $("#shBody").onclick=e=>{if(e.target.closest("[data-go]"))showAccount()};}
 function showAccount(){
   if(!db){open(`<h2 id="shT">حسابي</h2><p class="note">الحسابات غير متاحة الآن.</p>`);return}
-  if(!user){let email="";const step1=()=>{open(`<h2 id="shT">تسجيل الدخول</h2><p class="note">يصلكِ على بريدكِ رابط دخول أو كود. وإن لم يكن لكِ حساب يُنشأ لكِ.</p>
+  if(!user){let email="";const step1=()=>{open(`<h2 id="shT">تسجيل الدخول</h2><p class="note">يصلك على بريدك رابط دخول أو كود. وإن لم يكن لك حساب يُنشأ لك.</p>
      <div class="seg"><button type="button" class="opt" aria-pressed="true">بالإيميل</button><button type="button" class="opt off" disabled>بالهاتف<small>(قريبًا: SMS أو واتساب)</small></button></div>
-     <form id="lf" novalidate><div class="fld"><label for="lEm">البريد الإلكتروني</label><input id="lEm" type="email" dir="ltr" autocomplete="email" value="${esc(email||me.email)}"><span class="err">اكتبي بريدًا صحيحًا</span></div>
-     <button class="btn" id="lBtn">أرسلي الرابط أو الكود</button><p class="rvmsg" id="lMsg"></p></form><button class="btn ghost" data-close style="margin-top:10px" data-guest>متابعة كضيفة</button>`);
+     <form id="lf" novalidate><div class="fld"><label for="lEm">البريد الإلكتروني</label><input id="lEm" type="email" dir="ltr" autocomplete="email" value="${esc(email||me.email)}"><span class="err">اكتب بريدًا صحيحًا</span></div>
+     <button class="btn" id="lBtn">أرسل الرابط أو الكود</button><p class="rvmsg" id="lMsg"></p></form><button class="btn ghost" data-close style="margin-top:10px" data-guest>متابعة كضيف</button>`);
      $("#lf").onsubmit=async e=>{e.preventDefault();email=$("#lEm").value.trim();const ok=/^\S+@\S+\.\S+$/.test(email);$("#lEm").closest(".fld").classList.toggle("bad",!ok);if(!ok)return;
        $("#lBtn").disabled=true;$("#lBtn").textContent="جارٍ الإرسال…";const{error}=await db.auth.signInWithOtp({email,options:{shouldCreateUser:true,emailRedirectTo:"https://www.almaateeq.com/apps/maryam/"}});
-       if(error){$("#lBtn").disabled=false;$("#lBtn").textContent="أرسلي الرابط أو الكود";$("#lMsg").textContent=/rate|seconds/i.test(error.message)?"انتظري دقيقة ثم أعيدي المحاولة":"لم يُرسل الكود، تأكدي من البريد";$("#lMsg").className="rvmsg bad";return}step2()}};
-    const step2=()=>{open(`<h2 id="shT">افتحي بريدكِ</h2><p class="note">أرسلنا رسالة إلى <b dir="ltr">${esc(email)}</b> (وانظري في الرسائل غير المرغوبة أيضًا).</p><ul class="lsteps"><li><b>اضغطي الرابط</b> الذي وصلكِ على الإيميل، فيفتح المتجر وأنتِ داخلة في حسابكِ.</li><li><b>أو اكتبي الكود</b> هنا إن وصلكِ كود من 6 أرقام.</li></ul>
+       if(error){$("#lBtn").disabled=false;$("#lBtn").textContent="أرسل الرابط أو الكود";$("#lMsg").textContent=/rate|seconds/i.test(error.message)?"انتظر دقيقة ثم أعد المحاولة":"لم يُرسل الكود، تأكد من البريد";$("#lMsg").className="rvmsg bad";return}step2()}};
+    const step2=()=>{open(`<h2 id="shT">افتح بريدك</h2><p class="note">أرسلنا رسالة إلى <b dir="ltr">${esc(email)}</b> (وانظر في الرسائل غير المرغوبة أيضًا).</p><ul class="lsteps"><li><b>اضغط الرابط</b> الذي وصلك على الإيميل، فيفتح المتجر وأنت داخل في حسابك.</li><li><b>أو اكتب الكود</b> هنا إن وصلك كود من 6 أرقام.</li></ul>
      <form id="cf2" novalidate><div class="fld"><input id="lCode" inputmode="numeric" autocomplete="one-time-code" dir="ltr" maxlength="8" placeholder="••••••" style="text-align:center;font-size:1.6rem;letter-spacing:.4em"></div>
      <button class="btn" id="vBtn">دخول</button><p class="rvmsg" id="vMsg"></p></form><button class="btn ghost" id="back" style="margin-top:10px">تغيير البريد</button>`);
      $("#back").onclick=step1;$("#lCode").focus();
      $("#cf2").onsubmit=async e=>{e.preventDefault();const token=$("#lCode").value.replace(/[٠-٩]/g,c=>"٠١٢٣٤٥٦٧٨٩".indexOf(c)).replace(/\D/g,"");if(token.length<6)return;
        $("#vBtn").disabled=true;const{error}=await db.auth.verifyOtp({email,token,type:"email"});$("#vBtn").disabled=false;
        if(error){$("#vMsg").textContent="الكود غير صحيح أو انتهت مدته";$("#vMsg").className="rvmsg bad";return}
-       await loadMe();toast("أهلًا بكِ، دخلتِ إلى حسابكِ");if(!prof||!prof.name||!prof.phone)profile(true);else showAccount();renderGrid()}};
+       await loadMe();toast("أهلًا بك، دخلتَ إلى حسابك");if(!prof||!prof.name||!prof.phone)profile(true);else showAccount();renderGrid()}};
     step1();return}
   open(`<h2 id="shT">حسابي</h2><p class="note" dir="ltr" style="text-align:right">${esc(user.email||"")}</p>
    <div class="acct"><button class="btn ghost" id="aProf">بياناتي وعنواني</button><button class="btn ghost" id="aOrd">طلباتي</button><button class="btn ghost" id="aOut">تسجيل الخروج</button></div><div id="aBody"></div>`);
   $("#aProf").onclick=()=>profile(false);$("#aOrd").onclick=myOrders;
-  confirm3($("#aOut"),async()=>{await db.auth.signOut();user=null;prof=null;$("#accDot").hidden=true;close();toast("خرجتِ من الحساب");renderGrid()});
+  confirm3($("#aOut"),async()=>{await db.auth.signOut();user=null;prof=null;$("#accDot").hidden=true;close();toast("خرجتَ من الحساب");renderGrid()});
   myOrders();
 }
 function profile(first){const m=Object.assign({},me,prof||{});
-  open(`<h2 id="shT">${first?"أكملي بياناتكِ":"بياناتي وعنواني"}</h2><form id="pf" novalidate>
-   <div class="fld"><label for="pN">الاسم</label><input id="pN" value="${esc(m.name)}"><span class="err">اكتبي الاسم</span></div>
+  open(`<h2 id="shT">${first?"أكمل بياناتك":"بياناتي وعنواني"}</h2><form id="pf" novalidate>
+   <div class="fld"><label for="pN">الاسم</label><input id="pN" value="${esc(m.name)}"><span class="err">اكتب الاسم</span></div>
    <div class="fld"><label for="pP">رقم الهاتف</label><input id="pP" type="tel" dir="ltr" inputmode="tel" value="${esc(m.phone)}" placeholder="9XXXXXXX"><span class="err">رقم من 8 أرقام</span></div>
    <div class="fld"><label for="pG">المحافظة</label><select id="pG">${GOVS.map(g=>`<option ${g===m.gov?"selected":""}>${g}</option>`).join("")}</select></div>
    <div class="row2"><div class="fld"><label for="pA">المنطقة</label><input id="pA" value="${esc(m.area)}"></div><div class="fld"><label for="pB">القطعة</label><input id="pB" inputmode="numeric" value="${esc(m.block)}"></div></div>
@@ -770,12 +770,12 @@ function profile(first){const m=Object.assign({},me,prof||{});
   $("#pf").onsubmit=async e=>{e.preventDefault();const v=id=>$("#"+id).value.trim(),ph=v("pP").replace(/[٠-٩]/g,c=>"٠١٢٣٤٥٦٧٨٩".indexOf(c)).replace(/\D/g,"").replace(/^(00)?965/,"");
     const bn=!v("pN"),bp=ph.length!==8;$("#pN").closest(".fld").classList.toggle("bad",bn);$("#pP").closest(".fld").classList.toggle("bad",bp);if(bn||bp)return;
     const c={name:v("pN"),phone:ph,email:user.email,gov:v("pG"),area:v("pA"),block:v("pB"),street:v("pS"),avenue:v("pV"),house:v("pH")};
-    const{error}=await db.rpc("save_profile",{c});if(error){$("#pMsg").textContent="لم تُحفظ، حاولي مرة أخرى";$("#pMsg").className="rvmsg bad";return}
-    prof=Object.assign(prof||{},c);me=Object.assign(me,c);try{localStorage.setItem("mm-me",JSON.stringify(me))}catch(x){}toast("حُفظت بياناتكِ");showAccount()}}
-async function myOrders(){const b=$("#aBody");if(!b)return;b.innerHTML=`<p class="note">جارٍ تحميل طلباتكِ…</p>`;
+    const{error}=await db.rpc("save_profile",{c});if(error){$("#pMsg").textContent="لم تُحفظ، حاول مرة أخرى";$("#pMsg").className="rvmsg bad";return}
+    prof=Object.assign(prof||{},c);me=Object.assign(me,c);try{localStorage.setItem("mm-me",JSON.stringify(me))}catch(x){}toast("حُفظت بياناتك");showAccount()}}
+async function myOrders(){const b=$("#aBody");if(!b)return;b.innerHTML=`<p class="note">جارٍ تحميل طلباتك…</p>`;
   const{data,error}=await db.from("orders").select("*").order("created_at",{ascending:false}).limit(50);
   if(error){b.innerHTML=`<p class="note">تعذّر تحميل الطلبات.</p>`;return}
-  b.innerHTML=data.length?`<h3 style="margin:14px 0 6px;font-family:Tajawal">طلباتي</h3>`+data.map(o=>`<div class="myo"><div><b>طلب رقم ${esc(o.id)}</b><small>${new Date(o.created_at).toLocaleDateString("ar-KW")} · ${(o.items||[]).length} منتج · ${kd(o.total)}</small></div><span class="myr"><span class="tag st-${esc(String(o.status).split(" ")[0])}">${esc(o.status)}</span><button class="inv" data-inv="${esc(o.id)}">الفاتورة</button></span></div>`).join(""):`<p class="note">لا طلبات بعد في حسابكِ.</p>`;
+  b.innerHTML=data.length?`<h3 style="margin:14px 0 6px;font-family:Tajawal">طلباتي</h3>`+data.map(o=>`<div class="myo"><div><b>طلب رقم ${esc(o.id)}</b><small>${new Date(o.created_at).toLocaleDateString("ar-KW")} · ${(o.items||[]).length} منتج · ${kd(o.total)}</small></div><span class="myr"><span class="tag st-${esc(String(o.status).split(" ")[0])}">${esc(o.status)}</span><button class="inv" data-inv="${esc(o.id)}">الفاتورة</button></span></div>`).join(""):`<p class="note">لا طلبات بعد في حسابك.</p>`;
   b.onclick=e=>{const k=e.target.closest("[data-inv]");if(!k)return;const o=data.find(x=>String(x.id)===k.dataset.inv);if(!o)return;const a=o.address||{},it=o.items||[],sub=o.subtotal!=null?+o.subtotal:it.reduce((s,i)=>s+(+i.unit||0)*(+i.qty||1),0);
     saveInvoice({no:o.id,date:new Date(o.created_at),name:(prof&&prof.name)||"",phone:(prof&&prof.phone)||"",addr:addrTxt(a),items:it,sub,fee:+o.delivery_fee||0,off:+o.discount||0,code:o.discount_code,total:+o.total,need:o.need_by?new Date(o.need_by).toLocaleString("ar-KW",{dateStyle:"long",timeStyle:"short",timeZone:"Asia/Kuwait"}):""})}}
 
@@ -784,7 +784,7 @@ renderAll();
 if(db){loadSettings();db.from("products").select("*").eq("active",true).order("sort").then(({data,error})=>{if(!error&&data&&data.length){P=data;renderAll()}loadReviews()});
   loadMe().then(()=>{let seen=null;try{seen=localStorage.getItem("mm-entry")}catch(e){}
     if(!user&&!seen){try{localStorage.setItem("mm-entry","1")}catch(e){}setTimeout(showEntry,900)}
-    else{const old=cart.filter(i=>i.at&&Date.now()-i.at>DAY);if(old.length)setTimeout(()=>toast("في سلّتكِ منتجات تنتظركِ، وتُفرَّغ بعد 3 أيام من إضافتها"),1200)}})}
+    else{const old=cart.filter(i=>i.at&&Date.now()-i.at>DAY);if(old.length)setTimeout(()=>toast("في سلّتك منتجات تنتظرك، وتُفرَّغ بعد 3 أيام من إضافتها"),1200)}})}
 }
 </script>
 <style>
@@ -993,8 +993,8 @@ footer{padding-bottom:calc(22px + env(safe-area-inset-bottom))!important}
 /* الخروج بثلاث ضغطات: الأولى تنبّه، والثانية تحذّر، والثالثة تُخرج */
 function confirm3(btn,action){const L=btn.textContent;let n=0,t;
   btn.onclick=e=>{e.preventDefault();clearTimeout(t);n++;
-    if(n===1){btn.textContent="اضغطي مرة أخرى للخروج";btn.classList.add("c3a")}
-    else if(n===2){btn.textContent="انتبهي! ستخرجين من الحساب · اضغطي للتأكيد";btn.classList.add("c3b")}
+    if(n===1){btn.textContent="اضغط مرة أخرى للخروج";btn.classList.add("c3a")}
+    else if(n===2){btn.textContent="انتبه! ستخرج من الحساب · اضغط للتأكيد";btn.classList.add("c3b")}
     else{btn.classList.remove("c3a","c3b");btn.textContent="جارٍ الخروج…";action();return}
     t=setTimeout(()=>{n=0;btn.textContent=L;btn.classList.remove("c3a","c3b")},5000)}}
 </script>

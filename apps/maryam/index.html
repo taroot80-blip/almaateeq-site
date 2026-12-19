@@ -1127,8 +1127,9 @@ footer .dev{margin-top:10px;padding-top:10px}
 </style>
 <style>.hello{padding-top:0;padding-bottom:10px}</style>
 <style>/* البرواز العلوي يختفي حين تنزل في الصفحة، ويعود حين تسحبها للأعلى */
-header{position:sticky!important;top:0!important;transition:transform .38s cubic-bezier(.23,1,.32,1),box-shadow .3s}
-header.hide{transform:translateY(-105%)}
+header{position:sticky!important;top:0!important;transition:transform .75s cubic-bezier(.45,0,.2,1),box-shadow .6s ease;will-change:transform;backface-visibility:hidden;transform:translate3d(0,0,0)}
+header.hide,header.float{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+header.hide{transform:translate3d(0,-105%,0)}
 header.float{box-shadow:0 8px 24px rgba(0,0,0,.18)}
 html{scroll-padding-top:10px}</style>
 <script>

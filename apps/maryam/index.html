@@ -659,14 +659,14 @@ function bindRail(){
 /* ===== الترس: الإعدادات والقائمة ===== */
 function showMenu(){
   const cs=[...new Set(P.map(p=>p.category).filter(Boolean))];
-  const L=[["#account","",user?"حسابي":"حسابي · تسجيل الدخول"],["#shop","الكل","كل المنتجات"],...cs.map(c=>["#shop",c,c]),["#fav","","المفضلة"],["#ship","","الشحن الدولي"],...(STANDALONE()?[]:[["#install","","ثبّت المتجر على هاتفك"]]),["#about","","من هي مريم"],["#contact","","التواصل"]];
+  const L=[["#account","","حسابي"],["#shop","الكل","كل المنتجات"],...cs.map(c=>["#shop",c,c]),["#fav","","المفضلة"],["#ship","","الشحن الدولي"],...(STANDALONE()?[]:[["#install","","ثبّت المتجر على هاتفك"]]),["#about","","من هي مريم"],["#contact","","التواصل"]];
   const at={"#account":"data-acc","#skins":"data-skins","#fav":"data-favs","#ship":"data-ship","#install":"data-install"};
   open(`<h2 id="shT">الإعدادات والقائمة</h2>
    <div class="setp"><div class="sr"><span>حجم الخط</span><div class="fzb"><button type="button" id="fsDown" aria-label="تصغير الخط">أ−</button><b id="fsV"></b><button type="button" id="fsUp" aria-label="تكبير الخط">أ+</button></div></div>
    <div class="sr"><span>الخط</span><div class="fdd" id="fdd"><button type="button" class="fdb" id="fdb" aria-haspopup="listbox" aria-expanded="false"><b></b><i>▾</i></button><div class="fdl" role="listbox" id="fdl">${FONTS.map(([k,n])=>`<button type="button" role="option" data-fn="${k}" style="font-family:${FFAM[k]}">${n}</button>`).join("")}</div></div></div>
    <div class="sr col"><span>الواجهة</span><div class="md" role="radiogroup" aria-label="الإضاءة">${[["auto","التلقائي"],["dark","الذهبي"],["light","الفاتح"],["bardi","البردي"]].map(([k,t])=>`<button type="button" data-md="${k}" aria-pressed="${k===MODE}">${t}</button>`).join("")}</div></div>
    <p class="mdn">${MODE==="auto"?"التلقائي: الذهبي في الليل والمكان المظلم، والفاتح في النهار والمكان المضيء.":MODE==="light"?"الفاتح: أبيض بلمسات خضراء وذهبية.":MODE==="bardi"?"البردي: ورق بردي على رفوف المكتبة.":"الذهبي: داكن دافئ بلمسات ذهبية."}</p></div>
-   <div class="mwrap"><div class="rail" aria-hidden="true"><div class="rt"><i></i></div></div><div class="mscroll" id="mscroll"><nav class="menu" id="pmenu">${L.map(([h,c,t],i)=>`<a href="${h}" ${c?`data-mc="${esc(c)}"`:at[h]||"data-close"} style="animation-delay:${i*45}ms">${esc(t)}</a>`).join("")}</nav></div>
+   <div class="mwrap"><div class="rail" aria-hidden="true"><div class="rt"><i></i></div></div><div class="mscroll" id="mscroll"><nav class="menu" id="pmenu">${L.map(([h,c,t],i)=>`<a href="${h}" ${c?`data-mc="${esc(c)}"`:at[h]||"data-close"} style="animation-delay:${i*45}ms">${esc(t)}${h==="#account"?`<small class="mst">${user?esc((prof&&prof.name)||user.email||""):GUEST()?"ضيف":"تسجيل الدخول"}</small>`:""}</a>`).join("")}</nav></div>
    <div class="rail" aria-hidden="true"><div class="rt"><i></i></div></div></div>`);
   bindFs();bindFont();bindRail();
   $("#shBody").onclick=e=>{const md=e.target.closest("[data-md]");if(md){setMode(md.dataset.md);document.querySelectorAll("[data-md]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.md===MODE));const n=$(".mdn");if(n)n.textContent=MODE==="auto"?"التلقائي: الذهبي في الليل والمكان المظلم، والفاتح في النهار والمكان المضيء.":MODE==="light"?"الفاتح: أبيض بلمسات خضراء وذهبية.":MODE==="bardi"?"البردي: ورق بردي على رفوف المكتبة.":"الذهبي: داكن دافئ بلمسات ذهبية.";return}
@@ -1223,5 +1223,6 @@ input,select,textarea{font-size:max(16px,min(1rem,18px))!important;min-width:0;m
 #shBody h2#shT{font-size:clamp(22px,6.4vw,28px)}
 .menu a{font-size:17px!important}
 </style>
+<style>.menu a .mst{margin-inline-start:auto;max-width:55%;font-size:12.5px!important;font-weight:700;color:var(--gold);direction:ltr;unicode-bidi:plaintext;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:3px 10px;border-radius:999px;border:1px solid var(--line)}.menu a.hot .mst{color:inherit;border-color:currentColor}</style>
 </body>
 </html>

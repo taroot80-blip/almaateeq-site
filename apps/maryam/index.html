@@ -605,31 +605,30 @@ applyMode();
 
 /* شريط طولي بجانب القائمة: للتمرير أعلى وأسفل، فتبقى أزرار البيانو للمس وحده */
 function bindRail(){
-  const sc=$("#mscroll"),rail=$("#rail"),tr=$("#rt"),th=$("#rth");
-  const fit=()=>{const sh=$("#sheet");if(!sh||!sc.isConnected)return;const off=sc.getBoundingClientRect().top-sh.getBoundingClientRect().top+sh.scrollTop,big=innerWidth>=900,h=Math.max(200,Math.min(sc.scrollHeight,innerHeight*(big?.86:.92)-off-34));sc.style.maxHeight=h+"px";rail.style.height=Math.min(h,sc.scrollHeight)+"px";
-    const over=sc.scrollHeight-sc.clientHeight>4;rail.hidden=!over;sync()};
-  const sync=()=>{const H=tr.clientHeight,r=sc.clientHeight/sc.scrollHeight,t=Math.max(36,H*r),m=sc.scrollHeight-sc.clientHeight;th.style.height=t+"px";th.style.transform=`translateY(${m>0?(H-t)*sc.scrollTop/m:0}px)`};
+  const sc=$("#mscroll"),rails=[...document.querySelectorAll("#shBody .rail")];if(!sc||!rails.length)return;
+  const fit=()=>{const sh=$("#sheet");if(!sh||!sc.isConnected)return;const off=sc.getBoundingClientRect().top-sh.getBoundingClientRect().top+sh.scrollTop,big=innerWidth>=900,h=Math.max(200,Math.min(sc.scrollHeight,innerHeight*(big?.86:.92)-off-34));sc.style.maxHeight=h+"px";
+    const over=sc.scrollHeight-sc.clientHeight>4;rails.forEach(r=>{r.style.height=Math.min(h,sc.scrollHeight)+"px";r.style.visibility=over?"visible":"hidden"});sync()};
+  const sync=()=>{const m=sc.scrollHeight-sc.clientHeight;rails.forEach(r=>{const tr=r.querySelector(".rt"),th=r.querySelector("i"),H=tr.clientHeight,t=Math.max(30,H*sc.clientHeight/sc.scrollHeight);th.style.height=t+"px";th.style.transform=`translateY(${m>0?(H-t)*sc.scrollTop/m:0}px)`})};
   sc.addEventListener("scroll",sync,{passive:true});
-  const toY=y=>{const r=tr.getBoundingClientRect(),t=th.offsetHeight,p=Math.min(1,Math.max(0,(y-r.top-t/2)/(r.height-t)));sc.scrollTop=p*(sc.scrollHeight-sc.clientHeight)};
-  let drag=false;
-  tr.addEventListener("pointerdown",e=>{drag=true;tr.setPointerCapture(e.pointerId);rail.classList.add("on");toY(e.clientY)});
-  tr.addEventListener("pointermove",e=>{if(drag)toY(e.clientY)});
-  const up=()=>{drag=false;rail.classList.remove("on")};tr.addEventListener("pointerup",up);tr.addEventListener("pointercancel",up);
-  rail.addEventListener("click",e=>{const b=e.target.closest("[data-rs]");if(b)sc.scrollBy({top:+b.dataset.rs*sc.clientHeight*.6,behavior:"smooth"})});
+  rails.forEach(r=>{const tr=r.querySelector(".rt"),th=r.querySelector("i");let drag=false;
+    const toY=y=>{const b=tr.getBoundingClientRect(),t=th.offsetHeight,p=Math.min(1,Math.max(0,(y-b.top-t/2)/(b.height-t)));sc.scrollTop=p*(sc.scrollHeight-sc.clientHeight)};
+    tr.addEventListener("pointerdown",e=>{drag=true;tr.setPointerCapture(e.pointerId);rails.forEach(x=>x.classList.add("on"));toY(e.clientY)});
+    tr.addEventListener("pointermove",e=>{if(drag)toY(e.clientY)});
+    const up=()=>{drag=false;rails.forEach(x=>x.classList.remove("on"))};tr.addEventListener("pointerup",up);tr.addEventListener("pointercancel",up)});
   requestAnimationFrame(fit);setTimeout(fit,400);addEventListener("resize",fit);
 }
 
 /* ===== الترس: الإعدادات والقائمة ===== */
 function showMenu(){
   const cs=[...new Set(P.map(p=>p.category).filter(Boolean))];
-  const L=[["#shop","الكل","كل المنتجات"],...cs.map(c=>["#shop",c,c]),["#fav","","المفضلة"],["#account","",user?"حسابي":"حسابي · تسجيل الدخول"],["#ship","","الشحن الدولي"],["#skins","","الواجهة والألوان"],["#about","","من هي مريم"],["#contact","","التواصل"]];
+  const L=[["#account","",user?"حسابي":"حسابي · تسجيل الدخول"],["#shop","الكل","كل المنتجات"],...cs.map(c=>["#shop",c,c]),["#fav","","المفضلة"],["#ship","","الشحن الدولي"],["#skins","","الواجهة والألوان"],["#about","","من هي مريم"],["#contact","","التواصل"]];
   const at={"#account":"data-acc","#skins":"data-skins","#fav":"data-favs","#ship":"data-ship"};
   open(`<h2 id="shT">الإعدادات والقائمة</h2>
    <div class="setp"><div class="sr"><span>حجم الخط</span><div class="fzb"><button type="button" id="fsDown" aria-label="تصغير الخط">أ−</button><b id="fsV"></b><button type="button" id="fsUp" aria-label="تكبير الخط">أ+</button></div></div>
    <div class="sr"><span>الإضاءة</span><div class="md" role="radiogroup" aria-label="الإضاءة">${[["auto","تلقائي"],["light","فاتح"],["dark","داكن"]].map(([k,t])=>`<button type="button" data-md="${k}" aria-pressed="${k===MODE}">${t}</button>`).join("")}</div></div>
    <p class="mdn">${MODE==="auto"?"تلقائي: تتبع إضاءة المكان ووضع هاتفك (نهاري أو ليلي) ووقت اليوم.":MODE==="light"?"فاتح دائمًا.":"داكن دائمًا."}</p></div>
-   <div class="mwrap"><div class="mscroll" id="mscroll"><nav class="menu" id="pmenu">${L.map(([h,c,t],i)=>`<a href="${h}" ${c?`data-mc="${esc(c)}"`:at[h]||"data-close"} style="animation-delay:${i*45}ms">${esc(t)}</a>`).join("")}</nav></div>
-   <div class="rail" id="rail" aria-hidden="true"><button type="button" class="ra" data-rs="-1" tabindex="-1">▲</button><div class="rt" id="rt"><i id="rth"></i></div><button type="button" class="ra" data-rs="1" tabindex="-1">▼</button></div></div>`);
+   <div class="mwrap"><div class="rail" aria-hidden="true"><div class="rt"><i></i></div></div><div class="mscroll" id="mscroll"><nav class="menu" id="pmenu">${L.map(([h,c,t],i)=>`<a href="${h}" ${c?`data-mc="${esc(c)}"`:at[h]||"data-close"} style="animation-delay:${i*45}ms">${esc(t)}</a>`).join("")}</nav></div>
+   <div class="rail" aria-hidden="true"><div class="rt"><i></i></div></div></div>`);
   bindFs();bindRail();
   $("#shBody").onclick=e=>{const md=e.target.closest("[data-md]");if(md){setMode(md.dataset.md);document.querySelectorAll("[data-md]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.md===MODE));const n=$(".mdn");if(n)n.textContent=MODE==="auto"?"تلقائي: تتبع إضاءة المكان ووضع هاتفك (نهاري أو ليلي) ووقت اليوم.":MODE==="light"?"فاتح دائمًا.":"داكن دائمًا.";return}
     const a=e.target.closest("[data-mc]");if(a){cat=a.dataset.mc;renderCats();renderGrid();close()}if(e.target.closest("[data-acc]")){e.preventDefault();showAccount()}if(e.target.closest("[data-skins]")){e.preventDefault();showSkins()}};
@@ -973,15 +972,14 @@ footer{padding-bottom:calc(22px + env(safe-area-inset-bottom))!important}
 .toast.on{transform:none;opacity:1;visibility:visible;transition:transform .35s var(--ease),opacity .2s,visibility 0s}
 </style>
 <style>
-.mwrap{display:grid;grid-template-columns:minmax(0,1fr) 34px;gap:8px;align-items:start}
+.mwrap{display:grid;grid-template-columns:16px minmax(0,1fr) 16px;gap:6px;align-items:start}
 .mscroll{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;padding-inline-end:2px;mask-image:linear-gradient(180deg,transparent,#000 10px,#000 calc(100% - 14px),transparent)}
 .mscroll::-webkit-scrollbar{display:none}
-.rail{display:grid;grid-template-rows:34px minmax(0,1fr) 34px;gap:4px;touch-action:none;user-select:none;position:sticky;top:0}
-.rail[hidden]{display:none}
-.ra{border-radius:10px;border:1px solid var(--line);background:var(--fld);color:var(--gold);font-size:.8rem;transition:transform .12s}.ra:active{transform:scale(.88)}
-.rt{position:relative;border-radius:17px;background:var(--fld);border:1px solid var(--line);cursor:grab;touch-action:none}
-.rt i{position:absolute;inset-inline:4px;top:0;border-radius:12px;background:linear-gradient(180deg,var(--gold2),var(--gold));box-shadow:0 0 10px var(--ring2);transition:box-shadow .2s}
-.rail.on .rt i{box-shadow:0 0 0 3px var(--ring2),0 0 16px var(--ring)}
+.rail{position:sticky;top:0;touch-action:none;user-select:none;opacity:.35;transition:opacity .25s}
+.rail.on,.rail:hover{opacity:.75}
+.rt{position:relative;height:100%;width:8px;margin-inline:auto;border-radius:6px;background:var(--line);cursor:grab;touch-action:none}
+.rt::before{content:"";position:absolute;inset:0 -8px}
+.rt i{position:absolute;inset-inline:0;top:0;border-radius:6px;background:var(--gold)}
 .rail.on .rt{cursor:grabbing}
 </style>
 <style>

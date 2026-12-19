@@ -1086,15 +1086,24 @@ footer .dev{margin-top:10px;padding-top:10px}
 </style>
 <style>
 /* حين تظهر لوحة مفاتيح الجهاز ترتفع النافذة فوقها ولا يختفي شيء وراءها */
-.sheet{bottom:var(--kb,0px)!important;max-height:calc((var(--vvh,100dvh) - var(--kb,0px)) * .94)!important;transition:transform .35s cubic-bezier(.23,1,.32,1),bottom .2s ease,max-height .2s ease}
+.sheet{bottom:var(--kb,0px)!important;max-height:calc((var(--vvh,100dvh) - var(--kb,0px)) * .94)!important}
 @media(min-width:900px){.sheet{bottom:auto!important}}
 </style>
 <script>
-(()=>{const vv=window.visualViewport,r=document.documentElement;
-  const upd=()=>{if(!vv)return;const kb=Math.max(0,innerHeight-vv.height-vv.offsetTop);r.style.setProperty("--kb",(kb>60?kb:0)+"px");r.style.setProperty("--vvh",innerHeight+"px")};
+(()=>{const vv=window.visualViewport,r=document.documentElement;let last=-1,settle,target=null;
+  const upd=()=>{if(!vv)return;const k=Math.max(0,innerHeight-vv.height-vv.offsetTop),kb=k>60?Math.round(k):0;
+    if(kb!==last){last=kb;r.style.setProperty("--kb",kb+"px");r.style.setProperty("--vvh",innerHeight+"px")}
+    clearTimeout(settle);settle=setTimeout(reveal,180)};
+  /* انزلاق واحد ناعم بعد أن تستقر لوحة المفاتيح، دون ارتداد */
+  const box=el=>{for(let p=el.parentElement;p;p=p.parentElement){const o=getComputedStyle(p).overflowY;if((o==="auto"||o==="scroll")&&p.scrollHeight>p.clientHeight)return p}return null};
+  const glide=(sc,dy)=>{const from=sc?sc.scrollTop:scrollY,t0=performance.now(),D=420;
+    const f=now=>{const p=Math.min(1,(now-t0)/D),e=1-Math.pow(1-p,3),y=from+dy*e;if(sc)sc.scrollTop=y;else window.scrollTo(0,y);if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)};
+  function reveal(){const el=target;if(!el||document.activeElement!==el)return;target=null;
+    const sc=box(el),R=el.getBoundingClientRect(),top=vv?vv.offsetTop:0,h=vv?vv.height:innerHeight,lo=sc?Math.max(top,sc.getBoundingClientRect().top):top,hi=top+h;
+    const want=lo+(hi-lo)*.38,dy=Math.round(R.top+R.height/2-want);
+    if(R.top<lo+12||R.bottom>hi-16)glide(sc,dy)}
   if(vv){vv.addEventListener("resize",upd);vv.addEventListener("scroll",upd)}upd();
-  document.addEventListener("focusin",e=>{const el=e.target;if(!el.matches||!el.matches("input,textarea,select"))return;
-    [250,600].forEach(t=>setTimeout(()=>{if(document.activeElement===el)el.scrollIntoView({block:"center",behavior:"smooth"})},t))});
+  document.addEventListener("focusin",e=>{const el=e.target;if(!el.matches||!el.matches("input,textarea,select"))return;target=el;clearTimeout(settle);settle=setTimeout(reveal,450)});
 })();
 </script>
 <style>.waitm{display:flex;align-items:center;gap:10px;justify-content:center;font-size:.88rem;color:var(--cmute);margin:4px 0 10px}.waitm i{width:16px;height:16px;border-radius:50%;border:2px solid var(--line);border-top-color:var(--gold);animation:wsp 1s linear infinite}@keyframes wsp{to{transform:rotate(360deg)}}</style>

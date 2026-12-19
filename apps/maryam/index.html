@@ -86,7 +86,7 @@ main,header,footer,.ann{position:relative;z-index:1}
 [data-skin=maktabi] .about h2{color:#4A2F1D}
 
 </style>
-<script>try{const d=document.documentElement,s=localStorage.getItem('mm-skin'),f=localStorage.getItem('mm-fs');d.dataset.skin=s||'gold';d.dataset.font=localStorage.getItem('mm-font')||'tajawal';const m=localStorage.getItem('mm-mode')||'auto',h=new Date().getHours();d.dataset.pref=m;d.dataset.mode=(m==='dark'||(m==='auto'&&(matchMedia('(prefers-color-scheme: dark)').matches||h<6||h>=18)))?'dark':'light';if(f)d.style.setProperty('--fs',f+'px')}catch(e){}</script>
+<script>try{const d=document.documentElement,s=localStorage.getItem('mm-skin'),f=localStorage.getItem('mm-fs');d.dataset.font=localStorage.getItem('mm-font')||'tajawal';const m=localStorage.getItem('mm-look')||'dark',h=new Date().getHours(),dk=m==='auto'&&(matchMedia('(prefers-color-scheme: dark)').matches||h<6||h>=18);d.dataset.pref=m;d.dataset.skin=m==='light'?'tasweeq':m==='bardi'?'maktabi':m==='auto'&&!dk?'tasweeq':'gold';d.dataset.mode=m==='light'||(m==='auto'&&!dk)?'light':'dark';if(f)d.style.setProperty('--fs',f+'px')}catch(e){}</script>
 </head>
 <body>
 <div class="lasers" aria-hidden="true"><i style="top:14%"></i><i></i><i></i></div>
@@ -591,12 +591,13 @@ function showShip(){const t=String(SET.shipping_info||"نشحن منتجاتنا
 /* تبديل الألوان دفعة واحدة بتلاشٍ ناعم للصفحة كلها، بلا ارتجاف */
 function swapTheme(fn){try{if(document.startViewTransition&&!document.hidden){document.startViewTransition(fn);return}}catch(e){}fn()}
 /* ===== الإضاءة: تلقائي (إضاءة المكان ووضع الهاتف والوقت) أو فاتح أو داكن ===== */
-let MODE="auto",LUX=null;try{MODE=localStorage.getItem("mm-mode")||"auto"}catch(e){}
+let MODE="dark",LUX=null;try{MODE=localStorage.getItem("mm-look")||"dark"}catch(e){}
 const MQ=matchMedia("(prefers-color-scheme: dark)");
 function applyMode(){const d=document.documentElement,h=new Date().getHours();let dk;
-  if(MODE!=="auto")dk=MODE==="dark";else if(LUX!=null)dk=LUX<25?true:LUX>70?false:d.dataset.mode==="dark";else dk=MQ.matches||h<6||h>=18;
-  d.dataset.pref=MODE;const v=dk?"dark":"light";if(d.dataset.mode!==v)swapTheme(()=>{d.dataset.mode=v})}
-function setMode(k){MODE=k;try{localStorage.setItem("mm-mode",k)}catch(e){}applyMode()}
+  if(MODE!=="auto")dk=MODE!=="light";else if(LUX!=null)dk=LUX<25?true:LUX>70?false:d.dataset.mode==="dark";else dk=MQ.matches||h<6||h>=18;
+  d.dataset.pref=MODE;const sk=MODE==="bardi"?"maktabi":dk?"gold":"tasweeq",v=dk?"dark":"light";
+  if(d.dataset.mode!==v||d.dataset.skin!==sk)swapTheme(()=>{d.dataset.mode=v;d.dataset.skin=sk})}
+function setMode(k){MODE=k;try{localStorage.setItem("mm-look",k)}catch(e){}applyMode()}
 try{MQ.addEventListener("change",applyMode)}catch(e){try{MQ.addListener(applyMode)}catch(x){}}
 setInterval(applyMode,6e4);document.addEventListener("visibilitychange",()=>{if(!document.hidden)applyMode()});
 try{if("AmbientLightSensor" in window){const ls=new AmbientLightSensor({frequency:.5});ls.addEventListener("reading",()=>{LUX=ls.illuminance;applyMode()});ls.addEventListener("error",()=>{});ls.start()}}catch(e){}
@@ -631,17 +632,17 @@ function bindRail(){
 /* ===== الترس: الإعدادات والقائمة ===== */
 function showMenu(){
   const cs=[...new Set(P.map(p=>p.category).filter(Boolean))];
-  const L=[["#account","",user?"حسابي":"حسابي · تسجيل الدخول"],["#shop","الكل","كل المنتجات"],...cs.map(c=>["#shop",c,c]),["#fav","","المفضلة"],["#ship","","الشحن الدولي"],["#skins","","الواجهة والألوان"],["#about","","من هي مريم"],["#contact","","التواصل"]];
+  const L=[["#account","",user?"حسابي":"حسابي · تسجيل الدخول"],["#shop","الكل","كل المنتجات"],...cs.map(c=>["#shop",c,c]),["#fav","","المفضلة"],["#ship","","الشحن الدولي"],["#about","","من هي مريم"],["#contact","","التواصل"]];
   const at={"#account":"data-acc","#skins":"data-skins","#fav":"data-favs","#ship":"data-ship"};
   open(`<h2 id="shT">الإعدادات والقائمة</h2>
    <div class="setp"><div class="sr"><span>حجم الخط</span><div class="fzb"><button type="button" id="fsDown" aria-label="تصغير الخط">أ−</button><b id="fsV"></b><button type="button" id="fsUp" aria-label="تكبير الخط">أ+</button></div></div>
    <div class="sr"><span>الخط</span><div class="fdd" id="fdd"><button type="button" class="fdb" id="fdb" aria-haspopup="listbox" aria-expanded="false"><b></b><i>▾</i></button><div class="fdl" role="listbox" id="fdl">${FONTS.map(([k,n])=>`<button type="button" role="option" data-fn="${k}" style="font-family:${FFAM[k]}">${n}</button>`).join("")}</div></div></div>
-   <div class="sr"><span>الإضاءة</span><div class="md" role="radiogroup" aria-label="الإضاءة">${[["auto","تلقائي"],["light","فاتح"],["dark","داكن"]].map(([k,t])=>`<button type="button" data-md="${k}" aria-pressed="${k===MODE}">${t}</button>`).join("")}</div></div>
-   <p class="mdn">${MODE==="auto"?"تلقائي: تتبع إضاءة المكان ووضع هاتفك (نهاري أو ليلي) ووقت اليوم.":MODE==="light"?"فاتح دائمًا.":"داكن دائمًا."}</p></div>
+   <div class="sr"><span>الواجهة</span><div class="md" role="radiogroup" aria-label="الإضاءة">${[["auto","التلقائي"],["dark","الداكن"],["light","الفاتح"],["bardi","البردي"]].map(([k,t])=>`<button type="button" data-md="${k}" aria-pressed="${k===MODE}">${t}</button>`).join("")}</div></div>
+   <p class="mdn">${MODE==="auto"?"التلقائي: داكن في الليل والمكان المظلم، وفاتح في النهار والمكان المضيء.":MODE==="light"?"الفاتح: أبيض بلمسات خضراء وذهبية.":MODE==="bardi"?"البردي: ورق بردي على رفوف المكتبة.":"الداكن: دافئ بلمسات ذهبية."}</p></div>
    <div class="mwrap"><div class="rail" aria-hidden="true"><div class="rt"><i></i></div></div><div class="mscroll" id="mscroll"><nav class="menu" id="pmenu">${L.map(([h,c,t],i)=>`<a href="${h}" ${c?`data-mc="${esc(c)}"`:at[h]||"data-close"} style="animation-delay:${i*45}ms">${esc(t)}</a>`).join("")}</nav></div>
    <div class="rail" aria-hidden="true"><div class="rt"><i></i></div></div></div>`);
   bindFs();bindFont();bindRail();
-  $("#shBody").onclick=e=>{const md=e.target.closest("[data-md]");if(md){setMode(md.dataset.md);document.querySelectorAll("[data-md]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.md===MODE));const n=$(".mdn");if(n)n.textContent=MODE==="auto"?"تلقائي: تتبع إضاءة المكان ووضع هاتفك (نهاري أو ليلي) ووقت اليوم.":MODE==="light"?"فاتح دائمًا.":"داكن دائمًا.";return}
+  $("#shBody").onclick=e=>{const md=e.target.closest("[data-md]");if(md){setMode(md.dataset.md);document.querySelectorAll("[data-md]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.md===MODE));const n=$(".mdn");if(n)n.textContent=MODE==="auto"?"التلقائي: داكن في الليل والمكان المظلم، وفاتح في النهار والمكان المضيء.":MODE==="light"?"الفاتح: أبيض بلمسات خضراء وذهبية.":MODE==="bardi"?"البردي: ورق بردي على رفوف المكتبة.":"الداكن: دافئ بلمسات ذهبية.";return}
     const a=e.target.closest("[data-mc]");if(a){cat=a.dataset.mc;renderCats();renderGrid();close()}if(e.target.closest("[data-acc]")){e.preventDefault();showAccount()}if(e.target.closest("[data-skins]")){e.preventDefault();showSkins()}};
   /* البيانو */
   const nav=$("#pmenu"),items=[...nav.children];let down=false;
@@ -916,7 +917,7 @@ html .logo img,html .logo span{background:#fff!important;border:0!important;box-
 .setp{display:grid;gap:10px;padding:12px;border:1px solid var(--line);border-radius:16px;background:var(--fld);margin-bottom:14px}
 .sr{display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:800}
 .fzb{display:flex;align-items:center;gap:6px}.fzb button{width:48px;height:44px;border-radius:12px;border:1px solid var(--line);font-weight:800;font-size:1.05rem;color:var(--cink);background:var(--sheet)}.fzb button:disabled{opacity:.35}.fzb b{min-width:34px;text-align:center;font-variant-numeric:tabular-nums}
-.md{display:grid;grid-template-columns:repeat(3,auto);gap:4px;padding:4px;border-radius:12px;border:1px solid var(--line)}
+.md{display:grid;grid-template-columns:repeat(4,auto);gap:4px;padding:4px;border-radius:12px;border:1px solid var(--line)}
 .md button{min-height:40px;padding:0 12px;border-radius:9px;font-weight:800;color:var(--cink);transition:background .2s,transform .14s}.md button:active{transform:scale(.95)}
 .md button[aria-pressed=true]{background:var(--gold);color:var(--bg2)}
 [data-skin=maktabi] .md button[aria-pressed=true]{color:#F8F1E1}

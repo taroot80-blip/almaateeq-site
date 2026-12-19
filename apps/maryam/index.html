@@ -236,7 +236,8 @@ footer b{color:var(--gold)}
     <a href="https://pinterest.com/pin/create/button/?url=https%3A%2F%2Falmaateeq.com%2Fmaryam&amp;description=%D9%85%D8%AA%D8%AC%D8%B1%20%D9%85%D8%B1%D9%8A%D9%85%20%D8%A7%D9%84%D9%85%D8%B9%D8%A7%D8%AA%D9%8A%D9%82" target="_blank" rel="noopener">بنترست</a>
   </div>
 </section>
-<footer>© <b>مريم المعاتيق</b> · صُنع في الكويت</footer>
+<footer>© <b>مريم المعاتيق</b> · صُنع في الكويت
+  <div class="dev"><span>إشراف وتصميم وإعداد</span><span>المطوّر: <a href="mailto:taroot80@gmail.com" dir="ltr">taroot80@gmail.com</a></span><small>تصميم مواقع ومنصات وتطبيقات</small></div></footer>
 
 <style>
 .scrim{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:40;opacity:0;pointer-events:none;transition:opacity .25s}
@@ -940,6 +941,15 @@ html .logo img,html .logo span{background:#fff!important;border:0!important;box-
 .shipb{margin:16px auto 4px;max-width:420px}
 .myr{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
 .inv{font-size:.78rem;font-weight:800;color:var(--gold);text-decoration:underline;min-height:32px}
+</style>
+<style>
+footer .dev{display:grid;gap:2px;justify-items:center;margin:14px auto 0;padding:12px 16px 4px;max-width:420px;border-top:1px dashed var(--line);font-size:.82rem}
+footer .dev span{font-weight:700}footer .dev a{color:var(--gold);font-weight:800;text-decoration:none;unicode-bidi:isolate}
+footer .dev small{font-size:.76rem;opacity:.85}
+footer{padding-bottom:calc(22px + env(safe-area-inset-bottom))!important}
+/* الرسالة المنبثقة تختفي كليًا حين لا تظهر (كان طرفها باقيًا أسفل الشاشة) */
+.toast{transform:translateY(calc(100% + 60px + env(safe-area-inset-bottom)));opacity:0;visibility:hidden;transition:transform .35s var(--ease),opacity .25s,visibility 0s .35s}
+.toast.on{transform:none;opacity:1;visibility:visible;transition:transform .35s var(--ease),opacity .2s,visibility 0s}
 </style>
 </body>
 </html>

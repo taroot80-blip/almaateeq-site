@@ -723,7 +723,8 @@ function renderHello(){const h=document.getElementById("hello");if(!h)return;
   const go=document.getElementById("gOut");if(go)confirm3(go,()=>{try{localStorage.removeItem("mm-guest")}catch(x){}renderHello();toast("خرجتَ من وضع الضيف")},"انتبه! ستخرج من وضع الضيف · اضغط للتأكيد");
   h.onclick=e=>{if(e.target.closest("#gOut,#uOut"))return;if(e.target.closest("[data-acc2]"))showAccount();else if(e.target.closest("[data-guest2]")){try{localStorage.setItem("mm-guest","1")}catch(x){}renderHello();toast("أهلًا وسهلًا بضيفنا العزيز 🌸")}}}
 document.addEventListener("click",e=>{if(e.target.closest("[data-guest]"))setTimeout(renderHello,0)});
-{let taps=[];document.querySelector(".logo").addEventListener("click",e=>{if(user||GUEST()){taps=[];return}const t=Date.now();taps=taps.filter(x=>t-x<3000);taps.push(t);
+{let taps=[];const lg0=document.querySelector(".logo");["pointerdown","touchstart"].forEach(ev=>lg0.addEventListener(ev,()=>{window.__hdrLock=Date.now()+4000},{passive:true}));
+lg0.addEventListener("click",e=>{e.preventDefault();window.__hdrLock=Date.now()+4000;if(user||GUEST()){taps=[];return}const t=Date.now();taps=taps.filter(x=>t-x<3000);taps.push(t);
   if(taps.length>=2)e.preventDefault();
   const lg=e.currentTarget;lg.animate([{transform:"scale(1)"},{transform:`scale(${1+taps.length*.05})`},{transform:"scale(1)"}],{duration:220});
   if(taps.length>=5){taps=[];location.href="admin.html"}})}
@@ -1180,7 +1181,7 @@ header.float{box-shadow:0 8px 24px rgba(0,0,0,.18)}
 html{scroll-padding-top:10px}</style>
 <script>
 (()=>{const h=document.querySelector("header");if(!h)return;let y0=scrollY,acc=0,tick=false;
-  const run=()=>{tick=false;const y=scrollY,d=y-y0;y0=y;
+  const run=()=>{tick=false;const y=scrollY,d=y-y0;y0=y;if(Date.now()<(window.__hdrLock||0)){h.classList.remove("hide");acc=0;return}
     if(y<h.offsetHeight+40){h.classList.remove("hide");h.classList.toggle("float",y>4);acc=0;return}
     h.classList.add("float");
     if(document.activeElement&&document.activeElement.id==="q")return;
@@ -1228,5 +1229,6 @@ input,select,textarea{font-size:max(16px,min(1rem,18px))!important;min-width:0;m
 </style>
 <style>.menu a .mst{margin-inline-start:auto;max-width:55%;font-size:12.5px!important;font-weight:700;color:var(--gold);direction:ltr;unicode-bidi:plaintext;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:3px 10px;border-radius:999px;border:1px solid var(--line)}.menu a.hot .mst{color:inherit;border-color:currentColor}</style>
 <style>.menu a .mout{margin-inline-start:auto;flex:none;font-size:13px!important;font-weight:800;padding:6px 14px;border-radius:999px;border:1px solid var(--line);color:var(--cmute);background:var(--sheet);transition:background .2s,color .2s}.menu a .mout.warn{background:#EF4444;color:#fff;border-color:#EF4444;animation:c3s .35s}</style>
+<style>.logo{touch-action:manipulation;-webkit-user-select:none;user-select:none}</style>
 </body>
 </html>

@@ -463,6 +463,11 @@ document.addEventListener("click",e=>{
   const c=t.closest("[data-c]");if(c){cat=c.dataset.c;renderCats();renderGrid();return}
   const d=t.closest("[data-d]");if(d){slideTo(+d.dataset.d);return}
 });
+/* لوحة مريم: خمس ضغطات متتالية على الشعار خلال ثلاث ثوانٍ */
+{let taps=[];document.querySelector(".logo").addEventListener("click",e=>{const t=Date.now();taps=taps.filter(x=>t-x<3000);taps.push(t);
+  if(taps.length>=2)e.preventDefault();
+  const lg=e.currentTarget;lg.animate([{transform:"scale(1)"},{transform:`scale(${1+taps.length*.05})`},{transform:"scale(1)"}],{duration:220});
+  if(taps.length>=5){taps=[];location.href="admin.html"}})}
 $("#cartBtn").onclick=showCart;$("#menuBtn").onclick=showMenu;
 $("#searchBtn").onclick=()=>{const s=$("#sb");s.classList.toggle("on");if(s.classList.contains("on"))$("#q").focus()};
 $("#q").oninput=e=>{q=e.target.value.trim();renderGrid();if(q)$("#shop").scrollIntoView({behavior:"smooth"})};

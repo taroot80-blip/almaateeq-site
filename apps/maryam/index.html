@@ -5,7 +5,33 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <title>مريم المعاتيق | صُنِعَ بِحُبِّ الحسين</title>
 <meta name="description" content="متجر مريم المعاتيق: لوحات وملصقات ودبابيس بتصاميم فريدة صُنعت في الكويت بحب الإمام الحسين عليه السلام.">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#1a120b">
+<link rel="canonical" href="https://www.almaateeq.com/apps/maryam/">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/favicon-64.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="مريم المعاتيق">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="robots" content="index,follow">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ar_KW">
+<meta property="og:site_name" content="مريم المعاتيق">
+<meta property="og:title" content="مريم المعاتيق | صُنِعَ بِحُبِّ الحسين">
+<meta property="og:description" content="لوحات وملصقات ودبابيس بتصاميم فريدة صُنعت في الكويت بحب الإمام الحسين عليه السلام.">
+<meta property="og:url" content="https://www.almaateeq.com/apps/maryam/">
+<meta property="og:image" content="https://www.almaateeq.com/apps/maryam/icons/og.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="مريم المعاتيق: صُنِعَ بِحُبِّ الحسين عليه السلام">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="مريم المعاتيق | صُنِعَ بِحُبِّ الحسين">
+<meta name="twitter:description" content="لوحات وملصقات ودبابيس بتصاميم فريدة صُنعت في الكويت.">
+<meta name="twitter:image" content="https://www.almaateeq.com/apps/maryam/icons/og.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Store","name":"مريم المعاتيق","description":"لوحات وملصقات ودبابيس بتصاميم فريدة صُنعت في الكويت بحب الإمام الحسين عليه السلام.","url":"https://www.almaateeq.com/apps/maryam/","image":"https://www.almaateeq.com/apps/maryam/icons/og.jpg","logo":"https://www.almaateeq.com/apps/maryam/icons/icon-512.png","telephone":"+96597702992","email":"maryamamaateeq@gmail.com","address":{"@type":"PostalAddress","addressCountry":"KW"},"areaServed":"KW","currenciesAccepted":"KWD","sameAs":["https://www.instagram.com/almaateeq.maryam/"]}</script>
+<link rel="preconnect" href="https://d2j6dbq0eux0bg.cloudfront.net" crossorigin>
+<link rel="preconnect" href="https://ittpzfwwdfxnghslnkkj.supabase.co" crossorigin>
+<link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -311,7 +337,7 @@ const ar=n=>new Intl.NumberFormat("ar-KW",{minimumFractionDigits:3,maximumFracti
 const kd=n=>ar(n)+" د.ك";
 const nm=t=>esc(String(t||"").replace(/ ([|\-–]) /g,"\u00a0$1 "));
 const norm=s=>String(s||"").replace(/[ًٌٍَُِّْ]/g,"").replace(/[أإآ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").toLowerCase();
-const img=(src,alt,cls="")=>src?`<img class="${cls}" src="${esc(src)}" alt="${esc(alt)}" loading="lazy" onerror="this.outerHTML='<div class=noimg>م</div>'">`:`<div class="noimg">م</div>`;
+const img=(src,alt,cls="")=>src?`<img class="${cls}" src="${esc(src)}" alt="${esc(alt)}" loading="lazy" decoding="async" onerror="this.outerHTML='<div class=noimg>م</div>'">`:`<div class="noimg">م</div>`;
 const db=(S.supabaseUrl&&S.supabaseKey&&window.supabase)?window.supabase.createClient(S.supabaseUrl,S.supabaseKey):null;
 const WA=S.whatsapp||"96597702992";
 let P=(window.SEED_PRODUCTS||[]).slice(),cat="الكل",q="",cart=[],me={};
@@ -329,8 +355,8 @@ if(IMG.owner){const o=$("#ownerImg");o.src=IMG.owner;o.hidden=false;o.onerror=()
 $("#waLink").href="https://wa.me/"+WA;
 
 function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),2400)}
-function open(html){$("#shBody").innerHTML=html;$("#sheet").classList.add("on");$("#scrim").classList.add("on");$("#sheet").scrollTop=0;document.body.style.overflow="hidden"}
-function close(){$("#sheet").classList.remove("on");$("#scrim").classList.remove("on");document.body.style.overflow=""}
+function open(html){if(!$("#sheet").classList.contains("on"))open.back=document.activeElement;$("#shBody").innerHTML=html;$("#sheet").classList.add("on");$("#scrim").classList.add("on");$("#sheet").scrollTop=0;document.body.style.overflow="hidden";setTimeout(()=>{const h=$("#shT"),ae=document.activeElement;if(h&&!(ae&&$("#sheet").contains(ae)&&ae.matches("input,textarea,select"))){h.tabIndex=-1;h.focus({preventScroll:true})}},60)}
+function close(){$("#sheet").classList.remove("on");$("#scrim").classList.remove("on");document.body.style.overflow="";const b=open.back;open.back=null;if(b&&b.focus&&document.contains(b))try{b.focus({preventScroll:true})}catch(e){}}
 
 function blurb(p){
   if(p.description)return p.description.split("\n")[0];
@@ -341,7 +367,7 @@ function blurb(p){
 function renderHero(){
   const F=P.filter(p=>p.featured);const list=F.length?F:P.slice(0,4);
   $("#hero").innerHTML=list.map((p,i)=>`<article class="slide" style="animation-delay:${i*80}ms">
-    <div class="im">${img(p.images&&p.images[0],p.name)}<i></i></div>
+    <div class="im">${i===0?img(p.images&&p.images[0],p.name).replace('loading="lazy"','loading="eager" fetchpriority="high"'):img(p.images&&p.images[0],p.name)}<i></i></div>
     <div class="tx"><span class="pill">${esc(p.category)}</span><h2>${nm(p.name)}</h2><p>${esc(blurb(p))} · <b style="color:var(--gold)">${priceLabel(p)}</b></p>
     <button class="btn" data-p="${esc(p.id)}">اطلب الآن</button></div></article>`).join("");
   $("#dots").innerHTML=list.map((_,i)=>`<button aria-label="الشريحة ${i+1}" data-d="${i}" aria-current="${i===0}"></button>`).join("");
@@ -597,7 +623,7 @@ const MQ=matchMedia("(prefers-color-scheme: dark)");
 function applyMode(){const d=document.documentElement,h=new Date().getHours();let dk;
   if(MODE!=="auto")dk=MODE!=="light";else if(LUX!=null)dk=LUX<25?true:LUX>70?false:d.dataset.mode==="dark";else dk=MQ.matches||h<6||h>=18;
   d.dataset.pref=MODE;const sk=MODE==="bardi"?"maktabi":dk?"gold":"tasweeq",v=dk?"dark":"light";
-  if(d.dataset.mode!==v||d.dataset.skin!==sk)swapTheme(()=>{d.dataset.mode=v;d.dataset.skin=sk})}
+  if(d.dataset.mode!==v||d.dataset.skin!==sk)swapTheme(()=>{d.dataset.mode=v;d.dataset.skin=sk});const tc=document.querySelector('meta[name="theme-color"]');if(tc)tc.content=sk==="tasweeq"?"#173a2b":sk==="maktabi"?"#191209":"#1a120b"}
 function setMode(k){MODE=k;try{localStorage.setItem("mm-look",k)}catch(e){}applyMode()}
 try{MQ.addEventListener("change",applyMode)}catch(e){try{MQ.addListener(applyMode)}catch(x){}}
 setInterval(applyMode,6e4);document.addEventListener("visibilitychange",()=>{if(!document.hidden)applyMode()});
@@ -633,8 +659,8 @@ function bindRail(){
 /* ===== الترس: الإعدادات والقائمة ===== */
 function showMenu(){
   const cs=[...new Set(P.map(p=>p.category).filter(Boolean))];
-  const L=[["#account","",user?"حسابي":"حسابي · تسجيل الدخول"],["#shop","الكل","كل المنتجات"],...cs.map(c=>["#shop",c,c]),["#fav","","المفضلة"],["#ship","","الشحن الدولي"],["#about","","من هي مريم"],["#contact","","التواصل"]];
-  const at={"#account":"data-acc","#skins":"data-skins","#fav":"data-favs","#ship":"data-ship"};
+  const L=[["#account","",user?"حسابي":"حسابي · تسجيل الدخول"],["#shop","الكل","كل المنتجات"],...cs.map(c=>["#shop",c,c]),["#fav","","المفضلة"],["#ship","","الشحن الدولي"],...(STANDALONE()?[]:[["#install","","ثبّت المتجر على هاتفك"]]),["#about","","من هي مريم"],["#contact","","التواصل"]];
+  const at={"#account":"data-acc","#skins":"data-skins","#fav":"data-favs","#ship":"data-ship","#install":"data-install"};
   open(`<h2 id="shT">الإعدادات والقائمة</h2>
    <div class="setp"><div class="sr"><span>حجم الخط</span><div class="fzb"><button type="button" id="fsDown" aria-label="تصغير الخط">أ−</button><b id="fsV"></b><button type="button" id="fsUp" aria-label="تكبير الخط">أ+</button></div></div>
    <div class="sr"><span>الخط</span><div class="fdd" id="fdd"><button type="button" class="fdb" id="fdb" aria-haspopup="listbox" aria-expanded="false"><b></b><i>▾</i></button><div class="fdl" role="listbox" id="fdl">${FONTS.map(([k,n])=>`<button type="button" role="option" data-fn="${k}" style="font-family:${FFAM[k]}">${n}</button>`).join("")}</div></div></div>
@@ -663,6 +689,7 @@ document.addEventListener("click",e=>{
   const fv=t.closest("[data-fav]");if(fv){e.preventDefault();togFav(fv.dataset.fav);if(fv.classList.contains("in"))showFavs();return}
   if(t.closest("[data-favs]")){e.preventDefault();showFavs();return}
   if(t.closest("[data-ship]")){e.preventDefault();showShip();return}
+  if(t.closest("[data-install]")){e.preventDefault();showInstall();return}
   const p=t.closest("[data-p]");if(p&&!t.closest("#sheet")){showProduct(p.dataset.p);return}
   const c=t.closest("[data-c]");if(c){cat=c.dataset.c;renderCats();renderGrid();return}
   const d=t.closest("[data-d]");if(d){slideTo(+d.dataset.d);return}
@@ -675,6 +702,14 @@ function confirm3(btn,action,warn){const L=btn.textContent;let n=0,t;
     else if(n===2){btn.textContent=warn||"انتبه! ستخرج من الحساب · اضغط للتأكيد";btn.classList.add("c3b")}
     else{btn.classList.remove("c3a","c3b");btn.textContent="جارٍ الخروج…";action();return}
     t=setTimeout(()=>{n=0;btn.textContent=L;btn.classList.remove("c3a","c3b")},5000)}}
+const STANDALONE=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+function showInstall(){
+  if(window.__ip){const ip=window.__ip;window.__ip=null;ip.prompt();ip.userChoice.then(c=>{if(c.outcome==="accepted")toast("جارٍ تثبيت المتجر…")}).catch(()=>{});return}
+  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+  open(`<h2 id="shT">ثبّت المتجر على هاتفك</h2><p class="note">يصير المتجر أيقونة على شاشتك، ويفتح كالتطبيق، ويعمل حتى دون إنترنت بآخر نسخة.</p>
+   <ol class="lsteps">${ios?`<li>افتح المتجر في متصفح <b>Safari</b>.</li><li>اضغط زر المشاركة <b>⬆︎</b> في أسفل الشاشة.</li><li>اختر <b>Add to Home Screen</b> (إضافة إلى الشاشة الرئيسية).</li><li>اضغط <b>Add</b> (إضافة).</li>`
+    :`<li>افتح المتجر في متصفح <b>Chrome</b>.</li><li>اضغط النقاط الثلاث <b>⋮</b> في أعلى المتصفح.</li><li>اختر <b>Install app</b> (تثبيت التطبيق) أو <b>Add to Home screen</b> (إضافة إلى الشاشة الرئيسية).</li><li>اضغط <b>Install</b> (تثبيت).</li>`}</ol>
+   <button class="btn ghost" data-close>حسنًا</button>`)}
 const GUEST=()=>{try{return localStorage.getItem("mm-guest")==="1"}catch(e){return false}};
 /* الترحيب: حسابي أو ضيف، ثم «أهلًا وسهلًا» بالاسم أو البريد أو بضيفنا العزيز */
 function renderHello(){const h=document.getElementById("hello");if(!h)return;
@@ -814,6 +849,14 @@ async function myOrders(){const b=$("#aBody");if(!b)return;b.innerHTML=`<p class
 
 function renderAll(){renderHero();renderCats();renderGrid();badge();favBadge()}
 renderAll();renderHello();
+/* ===== التطبيق على الهاتف، والعمل دون إنترنت، وسهولة الوصول ===== */
+if("serviceWorker" in navigator&&location.protocol==="https:")addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();window.__ip=e});
+addEventListener("appinstalled",()=>{window.__ip=null;toast("ثُبّت المتجر على هاتفك ✓")});
+addEventListener("offline",()=>toast("لا يوجد اتصال بالإنترنت، وتعرض الصفحة آخر نسخة محفوظة"));
+addEventListener("online",()=>toast("عاد الاتصال بالإنترنت ✓"));
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("#sheet").classList.contains("on"))close()});
+{const q=new URLSearchParams(location.search).get("open");if(q==="cart")setTimeout(()=>showCart(),400);else if(q==="fav")setTimeout(showFavs,400)}
 if(db){loadSettings();db.from("products").select("*").eq("active",true).order("sort").then(({data,error})=>{if(!error&&data&&data.length){P=data;renderAll()}loadReviews()});
   loadMe().then(()=>{renderHello();let seen=null;try{seen=localStorage.getItem("mm-entry")}catch(e){}
     if(!user&&!seen){try{localStorage.setItem("mm-entry","1")}catch(e){}setTimeout(showEntry,900)}
@@ -1167,5 +1210,6 @@ input,select,textarea{font-size:max(16px,min(1rem,18px))!important;min-width:0;m
 .badge{font-size:11px!important}
 .toast{font-size:min(.95rem,17px)}
 </style>
+<style>#shT:focus{outline:none}ol.lsteps{padding-inline-start:22px}</style>
 </body>
 </html>

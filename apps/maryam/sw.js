@@ -1,0 +1,35 @@
+/* متجر مريم المعاتيق: يعمل دون إنترنت بآخر نسخة محفوظة، ويجلب الجديد دائمًا حين يتوفر الاتصال */
+const V = "mm-v1";
+const SHELL = ["./", "index.html", "config.js", "products.js", "manifest.webmanifest",
+  "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png", "icons/favicon-64.png"];
+
+self.addEventListener("install", e => {
+  e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
+});
+self.addEventListener("activate", e => {
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V && k.startsWith("mm-")).map(k => caches.delete(k))))
+    .then(() => self.clients.claim()));
+});
+
+const put = (req, res) => { if (res && (res.ok || res.type === "opaque")) caches.open(V).then(c => c.put(req, res)); };
+
+self.addEventListener("fetch", e => {
+  const r = e.request;
+  if (r.method !== "GET") return;
+  const u = new URL(r.url);
+  // قاعدة البيانات والدخول: من الشبكة دائمًا، ولا تُحفظ
+  if (/supabase\.co$/.test(u.hostname) || u.pathname.endsWith("confirm.html") || u.pathname.endsWith("admin.html")) return;
+  // الصفحة: الشبكة أولًا، وإن انقطعت فآخر نسخة محفوظة
+  if (r.mode === "navigate" || (u.origin === location.origin && /\.(html|js|webmanifest)$/.test(u.pathname))) {
+    e.respondWith(fetch(r).then(res => { put(r, res.clone()); return res; })
+      .catch(() => caches.match(r).then(m => m || caches.match("index.html"))));
+    return;
+  }
+  // الخطوط والأيقونات وصور المنتجات: المحفوظ فورًا، ويُحدَّث في الخلفية
+  if (u.origin === location.origin || /cloudfront\.net$|fonts\.(gstatic|googleapis)\.com$|jsdelivr\.net$|cdnjs\.cloudflare\.com$/.test(u.hostname)) {
+    e.respondWith(caches.match(r).then(m => {
+      const net = fetch(r).then(res => { put(r, res.clone()); return res; }).catch(() => m);
+      return m || net;
+    }));
+  }
+});

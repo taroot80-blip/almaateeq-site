@@ -678,7 +678,7 @@ function confirm3(btn,action,warn){const L=btn.textContent;let n=0,t;
 const GUEST=()=>{try{return localStorage.getItem("mm-guest")==="1"}catch(e){return false}};
 /* الترحيب: حسابي أو ضيف، ثم «أهلًا وسهلًا» بالاسم أو البريد أو بضيفنا العزيز */
 function renderHello(){const h=document.getElementById("hello");if(!h)return;
-  if(user){const n=(prof&&prof.name)||user.email||"";h.innerHTML=`<div class="hb"><span><b>أهلًا وسهلًا يا ${esc(n)} 🌸</b><small>أنت داخل حسابك</small></span><span class="hbs"><button type="button" data-acc2>حسابي</button><button type="button" id="uOut">خروج</button></span></div>`}
+  if(user){const n=(prof&&prof.name)||user.email||"";h.innerHTML=`<div class="hb u"><span><b>أهلًا وسهلًا يا 🌸</b><bdi class="nm" dir="auto">${esc(n)}</bdi><small>أنت داخل حسابك</small></span><span class="hbs"><button type="button" data-acc2>حسابي</button><button type="button" id="uOut">خروج</button></span></div>`}
   else if(GUEST())h.innerHTML=`<div class="hb"><span><b>أهلًا وسهلًا بضيفنا العزيز 🌸</b><small>تتصفّح كضيف</small></span><button type="button" id="gOut">خروج</button></div>`;
   else h.innerHTML=`<div class="two"><button type="button" data-acc2>حسابي · تسجيل الدخول</button><button type="button" data-guest2>تصفّح كضيف</button></div>`;
   const uo=document.getElementById("uOut");if(uo){let n=0,t;uo.onclick=()=>{clearTimeout(t);n++;if(n===1){uo.textContent="اضغط مرة أخرى";uo.classList.add("c3a")}if(n>=2){uo.textContent="اخرج من الإعدادات ⚙";uo.classList.add("c3a");toast("الخروج من حسابك من الداخل: الترس ⚙ ← حسابي ← تسجيل الخروج")}t=setTimeout(()=>{n=0;uo.textContent="خروج";uo.classList.remove("c3a")},5000)}}
@@ -1108,5 +1108,15 @@ footer .dev{margin-top:10px;padding-top:10px}
 </script>
 <style>.waitm{display:flex;align-items:center;gap:10px;justify-content:center;font-size:.88rem;color:var(--cmute);margin:4px 0 10px}.waitm i{width:16px;height:16px;border-radius:50%;border:2px solid var(--line);border-top-color:var(--gold);animation:wsp 1s linear infinite}@keyframes wsp{to{transform:rotate(360deg)}}</style>
 <style>.hello .hbs{display:flex;gap:6px;flex:none}.hello #uOut{border-color:var(--line);color:var(--cmute)}</style>
+<style>
+/* الترحيب بصاحب الحساب: الاسم أو البريد الطويل في سطره، والأزرار تحته */
+.hello .hb.u{flex-direction:column;align-items:stretch;gap:8px;padding:10px 12px}
+.hello .hb.u>span{min-width:0}
+.hello .hb.u .nm{display:block;font-weight:800;font-size:.95rem;color:var(--gold);overflow-wrap:anywhere;word-break:break-word;line-height:1.4;text-align:right}
+.hello .hb.u b{white-space:normal}
+.hello .hb.u .hbs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.hello .hb.u .hbs button{min-height:42px;width:100%}
+.hello .hb>span{min-width:0;flex:1}
+</style>
 </body>
 </html>

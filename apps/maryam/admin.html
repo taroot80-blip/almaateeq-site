@@ -110,6 +110,12 @@ th{color:var(--gold2);font-weight:800;white-space:nowrap}
 .drop.on{border-color:var(--gold);background:rgba(242,182,50,.06)}
 .map td select{min-height:44px}
 .pill{display:inline-flex;gap:6px;align-items:center}
+.fgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:6px}
+.fgrid .btn{justify-content:space-between;min-height:52px;padding:0 16px;width:100%}
+.fgrid .btn:first-child{grid-column:1/-1}
+.fgrid b{min-width:28px;height:28px;border-radius:14px;display:grid;place-items:center;font-size:.9rem;background:rgba(0,0,0,.08)}
+.fgrid .btn:not(.ghost) b{background:rgba(255,255,255,.2)}
+@media(min-width:700px){.fgrid{grid-template-columns:repeat(5,minmax(0,1fr))}.fgrid .btn:first-child{grid-column:auto}}
 </style>
 <main class="wrap" id="app"></main>
 
@@ -190,7 +196,7 @@ async function orders(){
   if(error)return fail(error);cache.orders=data;
   $("#newN").textContent=data.filter(o=>o.status==="جديد").length||"";
   const L=filter==="الكل"?data:data.filter(o=>o.status===filter);
-  app.innerHTML=`<div class="panel"><h2>الطلبات</h2><div class="row">${["الكل",...STS].map(s=>`<button class="btn ${s===filter?"":"ghost"} sm" data-f="${s}">${s} (${s==="الكل"?data.length:data.filter(o=>o.status===s).length})</button>`).join("")}</div>
+  app.innerHTML=`<div class="panel"><h2>الطلبات</h2><div class="fgrid">${["الكل",...STS].map(s=>`<button class="btn ${s===filter?"":"ghost"}" data-f="${s}"><span>${s}</span><b class="num">${s==="الكل"?data.length:data.filter(o=>o.status===s).length}</b></button>`).join("")}</div>
   <div class="list">${L.length?L.map(o=>{const c=o.customers||{},a=o.address||{};const ad=o.delivery==="توصيل"?[a.gov,a.area,a.block&&"ق"+a.block,a.street&&"ش"+a.street,a.avenue&&"ج"+a.avenue,a.house&&"م"+a.house].filter(Boolean).join("، "):"استلام";
    return `<article class="item"><div class="top"><h3>طلب رقم <span class="num">${o.id}</span> · ${esc(c.name||"")}</h3><span class="tag st-${esc(o.status.split(" ")[0])}">${esc(o.status)}</span></div>
    <small>${when(o.created_at)} · <span dir="ltr">${esc(c.phone||"")}</span>${c.email?" · "+esc(c.email):""}</small>

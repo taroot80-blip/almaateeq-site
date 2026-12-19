@@ -52,7 +52,7 @@ main,header,footer,.ann{position:relative;z-index:1}
 [data-skin=tasweeq] footer{background:#173a2b;color:#dcebe2}
 [data-skin=abyad]{color-scheme:light;--bg:#fff;--bg2:#fff;--card:#fff;--ink:#111;--mute:#555;--gold:#111;--gold2:#111;--red:#1e73be;--line:#dcdcdc;--btnbg:#fff;--btnink:#111;--btnsh:transparent;--sheet:#fff;--imbg:#f2f2f2;--hdbg:#fff;--hdink:#111;--annbg:#9a9a9a;--annink:#fff;--rad:.2;--hf:Tajawal,sans-serif;--fld:#fff}
 [data-skin=abyad] body{background:#fff}
-[data-skin=abyad] body::before,[data-skin=abyad] .lasers,[data-skin=abyad] .slide .im i,[data-skin=abyad] .btn::after,[data-skin=abyad] .logo::before{display:none}
+[data-skin=abyad] body::before,[data-skin=abyad] .lasers,[data-skin=abyad] .slide .im i,[data-skin=abyad] .btn::after{display:none}
 [data-skin=abyad] h1,[data-skin=abyad] h2,[data-skin=abyad] h3{font-weight:800}
 [data-skin=abyad] .btn{animation:none;border:1px solid #bdbdbd;box-shadow:none;border-radius:6px}
 [data-skin=abyad] .btn:active{box-shadow:none;background:#f2f2f2}
@@ -81,7 +81,6 @@ main,header,footer,.ann{position:relative;z-index:1}
 [data-skin=maktabi] .sec h2.t,[data-skin=maktabi] .reach h2{color:#F4EAD6}
 [data-skin=maktabi] .chip{border-radius:5px;background:rgba(241,230,207,.08);color:#F4EAD6}
 [data-skin=maktabi] .logo{background:#8A6A2E;box-shadow:0 0 22px rgba(255,196,110,.3)}
-[data-skin=maktabi] .logo::before{display:none}
 [data-skin=maktabi] .pill{color:#8C2F1E;border-color:#CDB58C}
 [data-skin=maktabi] .card .st{background:#F8F1E1;color:#8C2F1E}
 [data-skin=maktabi] .about h2{color:#4A2F1D}
@@ -104,8 +103,8 @@ header{position:sticky;top:0;z-index:20;background:var(--hdbg);backdrop-filter:b
 .badge{position:absolute;top:2px;inset-inline-end:0;min-width:20px;height:20px;border-radius:10px;background:var(--red);color:#fff;font-size:0.75rem;font-weight:800;display:grid;place-items:center;padding:0 5px;font-variant-numeric:tabular-nums}
 .badge:empty{display:none}.badge.bump{animation:pop .35s var(--ease)}
 .logo{position:relative;width:76px;height:76px;border-radius:50%;padding:4px;background:var(--gold);box-shadow:0 0 0 6px rgba(242,182,50,.12),0 0 28px rgba(242,182,50,.45);display:block}
-.logo::before{content:"";position:absolute;inset:-7px;border-radius:50%;background:conic-gradient(transparent 0 75%,var(--gold2) 88%,transparent);animation:ring 4s linear infinite;-webkit-mask:radial-gradient(circle,transparent 62%,#000 64%);mask:radial-gradient(circle,transparent 62%,#000 64%)}
-.logo img,.logo span{width:100%;height:100%;border-radius:50%;object-fit:contain;display:grid;place-items:center;background:#fff!important;padding:6px;font:700 1.5rem Amiri;color:var(--gold2)}
+.logo::before{content:"";position:absolute;inset:-6px;border-radius:50%;background:conic-gradient(from 0deg,transparent 0 62%,rgba(242,182,50,.15) 74%,#F2B632 92%,#fff6d6 97%,transparent 100%);animation:ring 3.2s linear infinite;-webkit-mask:radial-gradient(circle,transparent 63%,#000 65%,#000 72%,transparent 74%);mask:radial-gradient(circle,transparent 63%,#000 65%,#000 72%,transparent 74%);filter:drop-shadow(0 0 6px rgba(242,182,50,.8));pointer-events:none}
+.logo img,.logo span{width:100%;height:100%;border-radius:50%;object-fit:contain;display:grid;place-items:center;background:#fff!important;padding:15%;font:700 1.5rem Amiri;color:var(--gold2)}
 .searchbar{display:none;padding-bottom:12px}.searchbar.on{display:block;animation:pop .25s var(--ease)}
 .searchbar input{width:100%;height:50px;border-radius:14px;border:1px solid var(--line);background:var(--fld);color:var(--ink);font-size:1rem;padding:0 16px}
 .searchbar input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 4px rgba(242,182,50,.15)}
@@ -270,7 +269,12 @@ footer b{color:var(--gold)}
 .done .ok svg{width:44px;stroke:var(--ok);fill:none;stroke-width:3}
 .toast{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom));inset-inline:16px;max-width:420px;margin-inline:auto;z-index:60;background:var(--bg2);border:1px solid var(--gold);color:var(--cink);border-radius:14px;padding:14px 16px;font-weight:700;text-align:center;transform:translateY(160%);transition:transform .35s var(--ease)}
 .toast.on{transform:none}
-.menu a{display:flex;align-items:center;min-height:54px;padding:0 6px;border-bottom:1px solid rgba(242,182,50,.14);color:var(--cink);text-decoration:none;font-size:1.125rem;font-weight:700}
+.menu{touch-action:none;position:relative;padding-block:4px}
+.menu a{display:flex;align-items:center;min-height:54px;padding:0 14px;margin-block:4px;border-radius:12px;border:1px solid var(--line);background:var(--fld);color:var(--cink);text-decoration:none;font-size:1.125rem;font-weight:700;transform-origin:right center;will-change:transform;transition:transform .32s cubic-bezier(.34,1.56,.64,1),background .2s,box-shadow .2s;opacity:0;animation:stair .42s cubic-bezier(.23,1,.32,1) both}
+.menu a.hot{background:var(--gold);color:var(--bg);border-color:var(--gold);box-shadow:0 8px 22px rgba(0,0,0,.18)}
+[data-skin=maktabi] .menu a.hot{color:#F8F1E1}
+.menu.live a{transition:transform .12s cubic-bezier(.23,1,.32,1),background .15s,box-shadow .15s}
+@keyframes stair{from{opacity:0;transform:translateX(-28px) scale(.92)}to{opacity:1;transform:none}}
 </style>
 <div class="scrim" id="scrim"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shT"><div class="grab"></div><button class="x" data-close aria-label="إغلاق">✕</button><div id="shBody"></div></div>
@@ -432,8 +436,18 @@ function checkout(){
 /* ===== القائمة ===== */
 function showMenu(){
   const cs=[...new Set(P.map(p=>p.category).filter(Boolean))];
-  open(`<h2 id="shT">مريم المعاتيق</h2><nav class="menu"><a href="#shop" data-mc="الكل">كل المنتجات</a>${cs.map(c=>`<a href="#shop" data-mc="${esc(c)}">${esc(c)}</a>`).join("")}<a href="#about" data-close>من هي مريم</a><a href="#contact" data-close>التواصل</a></nav>`);
+  const L=[["#shop","الكل","كل المنتجات"],...cs.map(c=>["#shop",c,c]),["#about","","من هي مريم"],["#contact","","التواصل"]];
+  open(`<h2 id="shT">مريم المعاتيق</h2><nav class="menu" id="pmenu">${L.map(([h,c,t],i)=>`<a href="${h}" ${c?`data-mc="${esc(c)}"`:"data-close"} style="animation-delay:${i*55}ms">${esc(t)}</a>`).join("")}</nav>`);
   $("#shBody").onclick=e=>{const a=e.target.closest("[data-mc]");if(a){cat=a.dataset.mc;renderCats();renderGrid();close()}};
+  /* البيانو: الزر تحت الإصبع يكبر، وجيرانه يكبرون أقل فأقل كدرجات سلّم، ثم يعودون بنابض عند رفع اليد */
+  const nav=$("#pmenu"),items=[...nav.children];let down=false;
+  const play=y=>{nav.classList.add("live");let best=null,bd=1e9;items.forEach(el=>{const r=el.getBoundingClientRect(),d=Math.abs(y-(r.top+r.height/2)),f=Math.exp(-((d/58)**2));el.style.animation="none";el.style.opacity=1;el.style.transform=`translateX(${-8*f}px) scale(${1+.07*f})`;if(d<bd){bd=d;best=el}});items.forEach(el=>el.classList.toggle("hot",el===best&&bd<40))};
+  const rest=()=>{down=false;nav.classList.remove("live");items.forEach(el=>{el.style.transform="";el.classList.remove("hot")})};
+  nav.addEventListener("pointerdown",e=>{down=true;play(e.clientY)});
+  nav.addEventListener("pointermove",e=>{if(down||e.pointerType==="mouse")play(e.clientY)});
+  nav.addEventListener("pointerup",e=>{const el=document.elementFromPoint(e.clientX,e.clientY)?.closest(".menu a");rest();if(el&&e.pointerType!=="mouse")el.click()});
+  nav.addEventListener("pointerleave",rest);nav.addEventListener("pointercancel",rest);
+  nav.addEventListener("click",e=>{if(e.pointerType&&e.pointerType!=="mouse"&&e.isTrusted)e.preventDefault()},true);
 }
 
 document.addEventListener("click",e=>{

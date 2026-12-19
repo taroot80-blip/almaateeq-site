@@ -664,7 +664,7 @@ function showMenu(){
   open(`<h2 id="shT">الإعدادات والقائمة</h2>
    <div class="setp"><div class="sr"><span>حجم الخط</span><div class="fzb"><button type="button" id="fsDown" aria-label="تصغير الخط">أ−</button><b id="fsV"></b><button type="button" id="fsUp" aria-label="تكبير الخط">أ+</button></div></div>
    <div class="sr"><span>الخط</span><div class="fdd" id="fdd"><button type="button" class="fdb" id="fdb" aria-haspopup="listbox" aria-expanded="false"><b></b><i>▾</i></button><div class="fdl" role="listbox" id="fdl">${FONTS.map(([k,n])=>`<button type="button" role="option" data-fn="${k}" style="font-family:${FFAM[k]}">${n}</button>`).join("")}</div></div></div>
-   <div class="sr"><span>الواجهة</span><div class="md" role="radiogroup" aria-label="الإضاءة">${[["auto","التلقائي"],["dark","الذهبي"],["light","الفاتح"],["bardi","البردي"]].map(([k,t])=>`<button type="button" data-md="${k}" aria-pressed="${k===MODE}">${t}</button>`).join("")}</div></div>
+   <div class="sr col"><span>الواجهة</span><div class="md" role="radiogroup" aria-label="الإضاءة">${[["auto","التلقائي"],["dark","الذهبي"],["light","الفاتح"],["bardi","البردي"]].map(([k,t])=>`<button type="button" data-md="${k}" aria-pressed="${k===MODE}">${t}</button>`).join("")}</div></div>
    <p class="mdn">${MODE==="auto"?"التلقائي: الذهبي في الليل والمكان المظلم، والفاتح في النهار والمكان المضيء.":MODE==="light"?"الفاتح: أبيض بلمسات خضراء وذهبية.":MODE==="bardi"?"البردي: ورق بردي على رفوف المكتبة.":"الذهبي: داكن دافئ بلمسات ذهبية."}</p></div>
    <div class="mwrap"><div class="rail" aria-hidden="true"><div class="rt"><i></i></div></div><div class="mscroll" id="mscroll"><nav class="menu" id="pmenu">${L.map(([h,c,t],i)=>`<a href="${h}" ${c?`data-mc="${esc(c)}"`:at[h]||"data-close"} style="animation-delay:${i*45}ms">${esc(t)}</a>`).join("")}</nav></div>
    <div class="rail" aria-hidden="true"><div class="rt"><i></i></div></div></div>`);
@@ -1216,7 +1216,7 @@ input,select,textarea{font-size:max(16px,min(1rem,18px))!important;min-width:0;m
 .setp,.setp *{font-size:15px!important;line-height:1.35!important}
 .setp .sr>span{font-size:16px!important;font-weight:800}
 .setp .md{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;width:100%}
-.setp .sr:has(.md){flex-direction:column!important;align-items:stretch!important;gap:6px}
+.setp .sr.col{flex-direction:column!important;align-items:stretch!important;gap:6px}
 .setp .md button{font-size:14px!important;padding:0 2px!important;white-space:nowrap}
 .setp .mdn{font-size:12.5px!important;line-height:1.6!important}
 .setp .fdl button{font-size:17px!important}

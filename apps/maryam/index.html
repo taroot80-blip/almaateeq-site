@@ -1211,5 +1211,17 @@ input,select,textarea{font-size:max(16px,min(1rem,18px))!important;min-width:0;m
 .toast{font-size:min(.95rem,17px)}
 </style>
 <style>#shT:focus{outline:none}ol.lsteps{padding-inline-start:22px}</style>
+<style>
+/* لوحة الترس بحجم خط ثابت لا يتأثر بأ+ وأ− */
+.setp,.setp *{font-size:15px!important;line-height:1.35!important}
+.setp .sr>span{font-size:16px!important;font-weight:800}
+.setp .md{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;width:100%}
+.setp .sr:has(.md){flex-direction:column!important;align-items:stretch!important;gap:6px}
+.setp .md button{font-size:14px!important;padding:0 2px!important;white-space:nowrap}
+.setp .mdn{font-size:12.5px!important;line-height:1.6!important}
+.setp .fdl button{font-size:17px!important}
+#shBody h2#shT{font-size:clamp(22px,6.4vw,28px)}
+.menu a{font-size:17px!important}
+</style>
 </body>
 </html>

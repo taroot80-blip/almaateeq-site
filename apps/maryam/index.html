@@ -671,7 +671,7 @@ function showMenu(){
   bindFs();bindFont();bindRail();
   $("#shBody").onclick=e=>{const uo=e.target.closest("[data-uout]");if(uo){e.preventDefault();e.stopPropagation();
       if(!uo.dataset.sure){uo.dataset.sure=1;uo.textContent="ستخرج من حسابك · اضغط للتأكيد";uo.classList.add("warn");clearTimeout(uo._t);uo._t=setTimeout(()=>{delete uo.dataset.sure;uo.textContent="خروج بضغطتين";uo.classList.remove("warn")},5000);return}
-      (async()=>{try{await db.auth.signOut()}catch(x){}user=null;prof=null;$("#accDot").hidden=true;close();toast("خرجتَ من الحساب");renderGrid();renderHello()})();return}
+      (async()=>{try{await db.auth.signOut()}catch(x){}user=null;prof=null;window.IS_ADMIN=false;$("#accDot").hidden=true;close();toast("خرجتَ من الحساب");renderGrid();renderHello()})();return}
     const md=e.target.closest("[data-md]");if(md){setMode(md.dataset.md);document.querySelectorAll("[data-md]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.md===MODE));const n=$(".mdn");if(n)n.textContent=MODE==="auto"?"التلقائي: الذهبي في الليل والمكان المظلم، والفاتح في النهار والمكان المضيء.":MODE==="light"?"الفاتح: أبيض بلمسات خضراء وذهبية.":MODE==="bardi"?"البردي: ورق بردي على رفوف المكتبة.":"الذهبي: داكن دافئ بلمسات ذهبية.";return}
     const a=e.target.closest("[data-mc]");if(a){cat=a.dataset.mc;renderCats();renderGrid();close()}if(e.target.closest("[data-acc]")){e.preventDefault();showAccount()}if(e.target.closest("[data-skins]")){e.preventDefault();showSkins()}};
   /* البيانو */
@@ -724,7 +724,7 @@ function renderHello(){const h=document.getElementById("hello");if(!h)return;
   h.onclick=e=>{if(e.target.closest("#gOut,#uOut"))return;if(e.target.closest("[data-acc2]"))showAccount();else if(e.target.closest("[data-guest2]")){try{localStorage.setItem("mm-guest","1")}catch(x){}renderHello();toast("أهلًا وسهلًا بضيفنا العزيز 🌸")}}}
 document.addEventListener("click",e=>{if(e.target.closest("[data-guest]"))setTimeout(renderHello,0)});
 {let taps=[];const lg0=document.querySelector(".logo");["pointerdown","touchstart"].forEach(ev=>lg0.addEventListener(ev,()=>{window.__hdrLock=Date.now()+4000},{passive:true}));
-lg0.addEventListener("click",e=>{e.preventDefault();window.__hdrLock=Date.now()+4000;if(user||GUEST()){taps=[];return}const t=Date.now();taps=taps.filter(x=>t-x<3000);taps.push(t);
+lg0.addEventListener("click",e=>{e.preventDefault();window.__hdrLock=Date.now()+4000;if(user?!window.IS_ADMIN:GUEST()){taps=[];return}const t=Date.now();taps=taps.filter(x=>t-x<3000);taps.push(t);
   if(taps.length>=2)e.preventDefault();
   const lg=e.currentTarget;lg.animate([{transform:"scale(1)"},{transform:`scale(${1+taps.length*.05})`},{transform:"scale(1)"}],{duration:220});
   if(taps.length>=5){taps=[];location.href="admin.html"}})}
@@ -794,7 +794,7 @@ function bindReviews(p){
 
 /* ===== الحساب: ضيف أو مسجّل (كود على الإيميل) ===== */
 const GOVS=["العاصمة","حولي","الفروانية","الأحمدي","الجهراء","مبارك الكبير"];
-async function loadMe(){if(!db)return;try{const{data:{session}}=await db.auth.getSession();user=session?session.user:null;$("#accDot").hidden=!user;
+async function loadMe(){if(!db)return;try{const{data:{session}}=await db.auth.getSession();user=session?session.user:null;window.IS_ADMIN=false;if(user){try{const{data:ia}=await db.rpc("is_admin");window.IS_ADMIN=!!ia}catch(x){}}$("#accDot").hidden=!user;
   if(user){const{data}=await db.from("customers").select("*").eq("user_id",user.id).maybeSingle();prof=data||null;
     if(cart.length)save();else{const{data:c}=await db.from("carts").select("items,updated_at").eq("user_id",user.id).maybeSingle();if(c&&c.items&&c.items.length&&Date.now()-new Date(c.updated_at)<3*DAY){cart=c.items.map(i=>({...i,at:+new Date(c.updated_at)}));try{localStorage.setItem("mm-cart",JSON.stringify(cart))}catch(e){}badge()}}}}catch(e){}}
 function showEntry(){open(`<div class="entry"><h2 id="shT">أهلًا بك في متجر مريم المعاتيق</h2><p class="note">كيف تحب الدخول؟</p>
@@ -827,7 +827,7 @@ function showAccount(){
   open(`<h2 id="shT">حسابي</h2><p class="note" dir="ltr" style="text-align:right">${esc(user.email||"")}</p>
    <div class="acct"><button class="btn ghost" id="aProf">بياناتي وعنواني</button><button class="btn ghost" id="aOrd">طلباتي</button><button class="btn ghost" id="aOut">تسجيل الخروج</button></div><div id="aBody"></div>`);
   $("#aProf").onclick=()=>profile(false);$("#aOrd").onclick=myOrders;
-  confirm3($("#aOut"),async()=>{await db.auth.signOut();user=null;prof=null;$("#accDot").hidden=true;close();toast("خرجتَ من الحساب");renderGrid();renderHello()});
+  confirm3($("#aOut"),async()=>{await db.auth.signOut();user=null;prof=null;window.IS_ADMIN=false;$("#accDot").hidden=true;close();toast("خرجتَ من الحساب");renderGrid();renderHello()});
   myOrders();
 }
 function profile(first){const m=Object.assign({},me,prof||{});

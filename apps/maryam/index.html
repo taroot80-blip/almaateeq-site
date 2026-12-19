@@ -1150,5 +1150,22 @@ html{scroll-padding-top:10px}</style>
 .setp .fzb button,.setp .fdb{font-size:clamp(14px,4vw,18px)}
 .setp .fdd{min-width:0;flex:0 1 180px}
 </style>
+<style>
+/* كل الأزرار والخانات والحوارات: يكبر خطها إلى حد ثم يقف، ولا يخرج نصها من إطاره */
+button,.btn,a.btn,.chip,.opt,.adr,.tab,.share a,.pill,.tag{min-width:0;max-width:100%;overflow-wrap:anywhere;line-height:1.3}
+.btn,a.btn{font-size:min(1rem,18px)}
+.chip,.opt,.seg .opt,.share a,.adr,.pill,.qty button,.fzb button,.md button,.inv,.hello button{font-size:min(.95rem,16px)}
+.opt small,.adr small,.pill small{font-size:min(.75rem,12.5px)}
+input,select,textarea{font-size:max(16px,min(1rem,18px))!important;min-width:0;max-width:100%}
+.fld label,.chk{font-size:min(.95rem,17px)}
+.seg{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr))}
+.row2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.sum>div span{min-width:0;overflow-wrap:anywhere}
+.ci>div{min-width:0}.ci h3{overflow-wrap:anywhere}
+.card h3,.card .p{overflow-wrap:anywhere}
+.sheet h2{font-size:min(1.7rem,30px);overflow-wrap:anywhere}
+.badge{font-size:11px!important}
+.toast{font-size:min(.95rem,17px)}
+</style>
 </body>
 </html>

@@ -151,7 +151,7 @@ $("#scrim").onclick=close;addEventListener("keydown",e=>{if(e.key==="Escape")clo
 let fs=null;try{fs=+localStorage.getItem("mm-a-fs")||null}catch(e){}const curFs=()=>fs||Math.round(parseFloat(getComputedStyle(document.documentElement).fontSize));const setFs=v=>{if(v==null)return;fs=Math.max(13,Math.min(20,v));document.documentElement.style.setProperty("--fs",fs+"px");try{localStorage.setItem("mm-a-fs",fs)}catch(e){}const fv=document.getElementById("fsV");if(fv)fv.textContent=fs};
 $("#fsU").onclick=()=>setFs(curFs()+1);$("#fsD").onclick=()=>setFs(curFs()-1);setFs(fs);$("#fsV").textContent=curFs();
 /* إعدادات اللوحة: الواجهة والخط وحجم الخط (للوحة وحدها) */
-{const LK=[["auto","التلقائي"],["dark","الذهبي"],["beige","البيجي"],["bardi","البردي"],["light","التسويق"]],FN=[["tajawal","الخط ١"],["cairo","الخط ٢"],["naskh","الخط ٣"],["markazi","الخط ٤"]];
+{const LK=[["auto","التلقائي"],["dark","واجهة ١"],["light","واجهة ٢"],["bardi","واجهة ٣"],["beige","واجهة ٤"]],FN=[["tajawal","الخط ١"],["cairo","الخط ٢"],["naskh","الخط ٣"],["markazi","الخط ٤"]];
  const FF={tajawal:"Tajawal",cairo:"'KB Cairo'",naskh:"'KB Naskh'",markazi:"'KB Markazi'"};const d=document.documentElement;
  const g=k=>{try{return localStorage.getItem("mm-a-"+k)}catch(e){return null}};
  const look=()=>g("look")||"dark";

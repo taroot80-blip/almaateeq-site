@@ -322,7 +322,9 @@ footer b{color:var(--gold)}
 .toast{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom));inset-inline:16px;max-width:420px;margin-inline:auto;z-index:60;background:var(--bg2);border:1px solid var(--gold);color:var(--cink);border-radius:14px;padding:14px 16px;font-weight:700;text-align:center;transform:translateY(160%);transition:transform .35s var(--ease)}
 .toast.on{transform:none}
 .menu{touch-action:none;position:relative;padding-block:4px}
-.mstrip{position:absolute;inset-inline-end:0;bottom:0;width:40%;z-index:3;touch-action:pan-y;-webkit-tap-highlight-color:transparent}
+#pmenu a{width:64%;max-width:64%;margin-inline-end:auto;gap:8px}
+#pmenu a .mst,#pmenu a .mout{max-width:58%}
+.mstrip{position:absolute;inset-inline-end:0;top:0;bottom:0;width:34%;z-index:3;touch-action:pan-y;-webkit-tap-highlight-color:transparent}
 .mstrip i{position:absolute;inset-block:12px;inset-inline-end:14px;width:4px;border-radius:4px;background:repeating-linear-gradient(180deg,var(--gold) 0 6px,transparent 6px 14px);opacity:.22}
 .menu a{display:flex;align-items:center;min-height:54px;padding:0 14px;margin-block:4px;border-radius:12px;border:1px solid var(--line);background:var(--fld);color:var(--cink);text-decoration:none;font-size:1.125rem;font-weight:700;transform-origin:right center;will-change:transform;transition:transform .32s cubic-bezier(.34,1.56,.64,1),background .2s,box-shadow .2s;opacity:0;animation:stair .42s cubic-bezier(.23,1,.32,1) both}
 .menu a.hot{background:var(--gold);color:var(--bg);border-color:var(--gold);box-shadow:0 8px 22px rgba(0,0,0,.18)}
@@ -684,7 +686,7 @@ function showMenu(){
   /* البيانو: يتبع الإصبع، وإذا وقف الإصبع على زر 0.6 ث أضاء، فإذا رُفع الإصبع عنه فُتح */
   const nav=$("#pmenu"),items=[...nav.children],sh=$("#sheet"),DW=600;
   /* شريط تمرير شفاف على الجانب الفارغ من الأزرار: السحب فيه يصعد بالقائمة وينزل بها، والجانب الذي فيه الكتابة للبيانو */
-  {const st=document.createElement("div");st.className="mstrip";st.setAttribute("aria-hidden","true");st.innerHTML="<i></i>";nav.appendChild(st);const fit=()=>{const f=items[0];if(f)st.style.top=(f.offsetTop+f.offsetHeight+4)+"px"};fit();setTimeout(fit,500)}let down=false,best=null,lock=null,dt=0,ly=0,ar=0,sx=0,sy=0,moved=false;
+  {const st=document.createElement("div");st.className="mstrip";st.setAttribute("aria-hidden","true");st.innerHTML="<i></i>";nav.appendChild(st);}let down=false,best=null,lock=null,dt=0,ly=0,ar=0,sx=0,sy=0,moved=false;
   const glow=y=>{let bd=1e9,b=null;items.forEach(el=>{const r=el.getBoundingClientRect(),d=Math.abs(y-(r.top+r.height/2)),f=Math.exp(-((d/58)**2));el.style.animation="none";el.style.opacity=1;if(el!==lock)el.style.transform=`translateX(${(document.dir==="ltr"?8:-8)*f}px) scale(${1+.07*f})`;if(d<bd){bd=d;b=el}});return bd<40?b:null};
   const unlock=()=>{if(lock){lock.classList.remove("sel");lock.style.transform="";lock=null}};
   const play=y=>{nav.classList.add("live");const b=glow(y);if(b!==best){if(lock&&b!==lock)unlock();if(best)best.classList.remove("hot","dw");best=b;clearTimeout(dt);

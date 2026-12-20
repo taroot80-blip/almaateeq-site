@@ -6,7 +6,7 @@
 <title>لوحة مريم المعاتيق</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#1a120b">
-<script>try{const d=document.documentElement,g=k=>localStorage.getItem('mm-a-'+k);const m=g('look')||'dark',h=new Date().getHours(),dk=m==='auto'?(matchMedia('(prefers-color-scheme: dark)').matches||h<6||h>=18):m!=='light';d.dataset.skin=m==='bardi'?'maktabi':dk?'gold':'tasweeq';d.dataset.font=g('font')||'tajawal';const f=g('fs');if(f)d.style.setProperty('--fs',f+'px')}catch(e){}</script>
+<script>try{const d=document.documentElement,g=k=>localStorage.getItem('mm-a-'+k);const m=g('look')||'dark',h=new Date().getHours(),dk=m==='auto'?(matchMedia('(prefers-color-scheme: dark)').matches||h<6||h>=18):m!=='light'&&m!=='beige';d.dataset.skin=m==='bardi'?'maktabi':m==='light'?'tasweeq':dk?'gold':'beige';d.dataset.font=g('font')||'tajawal';const f=g('fs');if(f)d.style.setProperty('--fs',f+'px')}catch(e){}</script>
 <script src="i18n-admin.js"></script>
 <script src="i18n.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -151,11 +151,11 @@ $("#scrim").onclick=close;addEventListener("keydown",e=>{if(e.key==="Escape")clo
 let fs=null;try{fs=+localStorage.getItem("mm-a-fs")||null}catch(e){}const curFs=()=>fs||Math.round(parseFloat(getComputedStyle(document.documentElement).fontSize));const setFs=v=>{if(v==null)return;fs=Math.max(13,Math.min(20,v));document.documentElement.style.setProperty("--fs",fs+"px");try{localStorage.setItem("mm-a-fs",fs)}catch(e){}const fv=document.getElementById("fsV");if(fv)fv.textContent=fs};
 $("#fsU").onclick=()=>setFs(curFs()+1);$("#fsD").onclick=()=>setFs(curFs()-1);setFs(fs);$("#fsV").textContent=curFs();
 /* إعدادات اللوحة: الواجهة والخط وحجم الخط (للوحة وحدها) */
-{const LK=[["auto","التلقائي"],["dark","الذهبي"],["light","الفاتح"],["bardi","البردي"]],FN=[["tajawal","الخط ١"],["cairo","الخط ٢"],["naskh","الخط ٣"],["markazi","الخط ٤"]];
+{const LK=[["auto","التلقائي"],["dark","الذهبي"],["beige","البيجي"],["bardi","البردي"],["light","التسويق"]],FN=[["tajawal","الخط ١"],["cairo","الخط ٢"],["naskh","الخط ٣"],["markazi","الخط ٤"]];
  const FF={tajawal:"Tajawal",cairo:"'KB Cairo'",naskh:"'KB Naskh'",markazi:"'KB Markazi'"};const d=document.documentElement;
  const g=k=>{try{return localStorage.getItem("mm-a-"+k)}catch(e){return null}};
  const look=()=>g("look")||"dark";
- const apply=()=>{const m=look(),h=new Date().getHours(),dk=m==="auto"?(matchMedia("(prefers-color-scheme: dark)").matches||h<6||h>=18):m!=="light",sk=m==="bardi"?"maktabi":dk?"gold":"tasweeq";
+ const apply=()=>{const m=look(),h=new Date().getHours(),dk=m==="auto"?(matchMedia("(prefers-color-scheme: dark)").matches||h<6||h>=18):m!=="light"&&m!=="beige",sk=m==="bardi"?"maktabi":m==="light"?"tasweeq":dk?"gold":"beige";
    const go=()=>{d.dataset.skin=sk;d.dataset.font=g("font")||"tajawal"};if(d.dataset.skin!==sk&&document.startViewTransition)document.startViewTransition(go);else go();draw()};
  const draw=()=>{$(".lk").innerHTML=LK.map(([k,t])=>`<button type="button" data-lk="${k}" aria-pressed="${k===look()}">${t}</button>`).join("");
    $(".fnt").innerHTML=FN.map(([k,t])=>`<button type="button" data-fn="${k}" style="font-family:${FF[k]}" aria-pressed="${k===(g("font")||"tajawal")}">${t}</button>`).join("")};
@@ -699,6 +699,28 @@ th,td{font-size:min(.9rem,16px)}
 @keyframes grow2{from{transform:scaleX(0)}}.hr em{font-style:normal;min-width:2.5em;text-align:end}
 .facts{margin:0 0 8px;padding-inline-start:18px;line-height:2}
 [data-skin=tasweeq] .ind h3,[data-skin=tasweeq] .kpi b{color:#1f6f50}
+[data-skin=beige]{color-scheme:light;--bg:#fbf5e9;--bg2:#fff;--card:#fff;--ink:#2a1d12;--mute:#6f5a3e;--gold:#a8791a;--gold2:#a8791a;--line:#ecdcbc;--fld:#fff;--sky:#a8791a}
+[data-skin=beige] body{background:#fbf5e9}
+[data-skin=beige] header{background:linear-gradient(90deg,#3a2810,#7a5514)!important;border-bottom-color:#5a3d12!important}
+[data-skin=beige] .hd h1{color:#fff!important}
+[data-skin=beige] header .btn.ghost{background:rgba(255,255,255,.1);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.3)}
+[data-skin=beige] .panel h2,[data-skin=beige] .sheet h2,[data-skin=beige] th{color:#5a3d12!important}
+[data-skin=beige] .btn{background:#c8932a;color:#fff;box-shadow:0 3px 0 #8a6212}
+[data-skin=beige] .btn.ghost{background:#f6ead0;color:#a8791a;box-shadow:none}
+[data-skin=beige] .btn.red{background:#EF4444;box-shadow:none}[data-skin=beige] .btn.green{background:#22C55E;color:#fff;box-shadow:none}
+[data-skin=beige] .tab{background:#fff;color:#a8791a;box-shadow:inset 0 0 0 1px #e6cf9f}
+[data-skin=beige] .tab[aria-selected=true]{background:#a8791a;color:#fff;box-shadow:none}
+[data-skin=beige] header .tab{background:rgba(255,255,255,.1);color:#fff6e2;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
+[data-skin=beige] header .tab[aria-selected=true]{background:#c8932a;color:#fff}
+[data-skin=beige] .panel{background:#fff;border-color:#ecdcbc;box-shadow:0 4px 18px rgba(90,61,18,.07)}
+[data-skin=beige] .item{background:#fffaf0;border-color:#ecdcbc}
+[data-skin=beige] .fld select option,[data-skin=beige] .in option{background:#fff;color:#2a1d12}
+[data-skin=beige] .sheet{background:#fff;color:#2a1d12;border-top-color:#a8791a}
+[data-skin=beige] .toast{background:#5a3d12;color:#fff;border-color:#5a3d12}
+[data-skin=beige] .pimg{background:#eef5f0}
+[data-skin=beige] .msg.info{background:#eef5f0;border-color:#a8791a}
+[data-skin=beige] .aset .sr>span,[data-skin=beige] .aset .fzb b,[data-skin=beige] .aset .hint{color:#fff}
+[data-skin=beige] .ind h3,[data-skin=beige] .kpi b{color:#1f6f50}
 </style>
 </body>
 </html>

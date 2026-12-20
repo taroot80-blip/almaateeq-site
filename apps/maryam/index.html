@@ -114,7 +114,7 @@ main,header,footer,.ann{position:relative;z-index:1}
 [data-skin=maktabi] .about h2{color:#4A2F1D}
 
 </style>
-<script>try{const d=document.documentElement,s=localStorage.getItem('mm-skin'),f=localStorage.getItem('mm-fs');d.dataset.font=localStorage.getItem('mm-font')||'tajawal';const m=localStorage.getItem('mm-look')||'dark',h=new Date().getHours(),dk=m==='auto'&&(matchMedia('(prefers-color-scheme: dark)').matches||h<6||h>=18);d.dataset.pref=m;d.dataset.skin=m==='light'?'tasweeq':m==='bardi'?'maktabi':m==='auto'&&!dk?'tasweeq':'gold';d.dataset.mode=m==='light'||(m==='auto'&&!dk)?'light':'dark';if(f)d.style.setProperty('--fs',f+'px')}catch(e){}</script>
+<script>try{const d=document.documentElement,s=localStorage.getItem('mm-skin'),f=localStorage.getItem('mm-fs');d.dataset.font=localStorage.getItem('mm-font')||'tajawal';const m=localStorage.getItem('mm-look')||'dark',h=new Date().getHours(),dk=m==='auto'&&(matchMedia('(prefers-color-scheme: dark)').matches||h<6||h>=18);d.dataset.pref=m;d.dataset.skin=m==='light'?'tasweeq':m==='bardi'?'maktabi':'gold';d.dataset.mode=m==='light'||m==='beige'||(m==='auto'&&!dk)?'light':'dark';if(f)d.style.setProperty('--fs',f+'px')}catch(e){}</script>
 <script src="i18n.js"></script>
 <script src="sfx.js" defer></script>
 <style>
@@ -640,9 +640,9 @@ function swapTheme(fn){window.SFX&&SFX.glass();try{if(document.startViewTransiti
 let MODE="dark",LUX=null;try{MODE=localStorage.getItem("mm-look")||"dark"}catch(e){}
 const MQ=matchMedia("(prefers-color-scheme: dark)");
 function applyMode(){const d=document.documentElement,h=new Date().getHours();let dk;
-  if(MODE!=="auto")dk=MODE!=="light";else if(LUX!=null)dk=LUX<25?true:LUX>70?false:d.dataset.mode==="dark";else dk=MQ.matches||h<6||h>=18;
-  d.dataset.pref=MODE;const sk=MODE==="bardi"?"maktabi":dk?"gold":"tasweeq",v=dk?"dark":"light";
-  if(d.dataset.mode!==v||d.dataset.skin!==sk)swapTheme(()=>{d.dataset.mode=v;d.dataset.skin=sk});const tc=document.querySelector('meta[name="theme-color"]');if(tc)tc.content=sk==="tasweeq"?"#173a2b":sk==="maktabi"?"#191209":"#1a120b"}
+  if(MODE!=="auto")dk=MODE!=="light"&&MODE!=="beige";else if(LUX!=null)dk=LUX<25?true:LUX>70?false:d.dataset.mode==="dark";else dk=MQ.matches||h<6||h>=18;
+  d.dataset.pref=MODE;const sk=MODE==="bardi"?"maktabi":MODE==="light"?"tasweeq":"gold",v=dk?"dark":"light";
+  if(d.dataset.mode!==v||d.dataset.skin!==sk)swapTheme(()=>{d.dataset.mode=v;d.dataset.skin=sk});const tc=document.querySelector('meta[name="theme-color"]');if(tc)tc.content=sk==="tasweeq"?"#173a2b":sk==="maktabi"?"#191209":v==="light"?"#fbf5e9":"#1a120b"}
 function setMode(k){MODE=k;try{localStorage.setItem("mm-look",k)}catch(e){}applyMode()}
 try{MQ.addEventListener("change",applyMode)}catch(e){try{MQ.addListener(applyMode)}catch(x){}}
 setInterval(applyMode,6e4);document.addEventListener("visibilitychange",()=>{if(!document.hidden)applyMode()});
@@ -668,8 +668,8 @@ function showMenu(){
   open(`<h2 id="shT">الإعدادات والقائمة</h2>
    <div class="setp"><div class="sr lsr"><div class="lng" role="group" aria-label="اللغة"><button type="button" data-lang="ar" data-ntr lang="ar" aria-pressed="${window.LANG!=="en"}">العربية</button><button type="button" data-lang="en" aria-pressed="${window.LANG==="en"}" lang="en">English</button></div><button type="button" id="sndB" class="bell${window.SFX&&!SFX.on?" off":""}" aria-pressed="${!(window.SFX&&!SFX.on)}" aria-label="${window.SFX&&!SFX.on?"تشغيل الأصوات":"كتم الأصوات"}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/><path class="x" d="M4 4l16 16"/></svg></button></div><div class="sr"><span>حجم الخط</span><div class="fzb"><button type="button" id="fsDown" aria-label="تصغير الخط">أ−</button><b id="fsV"></b><button type="button" id="fsUp" aria-label="تكبير الخط">أ+</button></div></div>
    <div class="sr"><span>الخط</span><div class="fdd" id="fdd"><button type="button" class="fdb" id="fdb" aria-haspopup="listbox" aria-expanded="false"><b></b><i>▾</i></button><div class="fdl" role="listbox" id="fdl">${FONTS.map(([k,n])=>`<button type="button" role="option" data-fn="${k}" style="font-family:${FFAM[k]}">${n}</button>`).join("")}</div></div></div>
-   <div class="sr col"><span>الواجهة</span><div class="md" role="radiogroup" aria-label="الإضاءة">${[["auto","التلقائي"],["dark","الذهبي"],["light","الفاتح"],["bardi","البردي"]].map(([k,t])=>`<button type="button" data-md="${k}" aria-pressed="${k===MODE}">${t}</button>`).join("")}</div></div>
-   <p class="mdn">${MODE==="auto"?"التلقائي: الذهبي في الليل والمكان المظلم، والفاتح في النهار والمكان المضيء.":MODE==="light"?"الفاتح: أبيض بلمسات خضراء وذهبية.":MODE==="bardi"?"البردي: ورق بردي على رفوف المكتبة.":"الذهبي: داكن دافئ بلمسات ذهبية."}</p></div>
+   <div class="sr col"><span>الواجهة</span><div class="md" role="radiogroup" aria-label="الإضاءة">${[["auto","التلقائي"],["dark","الذهبي"],["beige","البيجي"],["bardi","البردي"],["light","التسويق"]].map(([k,t])=>`<button type="button" data-md="${k}" aria-pressed="${k===MODE}">${t}</button>`).join("")}</div></div>
+   <p class="mdn">${MODE==="auto"?"التلقائي: ذهبي مع البيجي في النهار والمكان المضيء، وأسود مع الذهبي في الليل والمكان المظلم.":MODE==="light"?"التسويق: أبيض بلمسات خضراء وذهبية.":MODE==="beige"?"البيجي: ذهبي على أرضية بيجية فاتحة.":MODE==="bardi"?"البردي: ورق بردي على رفوف المكتبة.":"الذهبي: داكن دافئ بلمسات ذهبية."}</p></div>
    <div class="mwrap"><div class="mscroll" id="mscroll"><nav class="menu" id="pmenu">${L.map(([h,c,t],i)=>`<a href="${h}" ${c?`data-mc="${esc(c)}"`:at[h]||"data-close"} style="animation-delay:${i*45}ms">${esc(t)}${h==="#account"?(user?`<span class="mout" data-uout role="button" tabindex="0">خروج بضغطتين</span>`:`<small class="mst">${GUEST()?"ضيف":"تسجيل الدخول"}</small>`):""}</a>`).join("")}</nav></div></div>`);
   bindFs();bindFont();
   $("#shBody").onclick=e=>{const lg=e.target.closest("[data-lang]");if(lg){if((lg.dataset.lang==="en")!==(window.LANG==="en")){window.SFX&&SFX.glass();setLang(lg.dataset.lang)}return}
@@ -677,7 +677,7 @@ function showMenu(){
     const uo=e.target.closest("[data-uout]");if(uo){e.preventDefault();e.stopPropagation();
       if(!uo.dataset.sure){uo.dataset.sure=1;uo.textContent="ستخرج من حسابك · اضغط للتأكيد";uo.classList.add("warn");clearTimeout(uo._t);uo._t=setTimeout(()=>{delete uo.dataset.sure;uo.textContent="خروج بضغطتين";uo.classList.remove("warn")},5000);return}
       (async()=>{try{await db.auth.signOut()}catch(x){}user=null;prof=null;window.IS_ADMIN=false;$("#accDot").hidden=true;close();toast("خرجتَ من الحساب");renderGrid();renderHello()})();return}
-    const md=e.target.closest("[data-md]");if(md){setMode(md.dataset.md);document.querySelectorAll("[data-md]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.md===MODE));const n=$(".mdn");if(n)n.textContent=MODE==="auto"?"التلقائي: الذهبي في الليل والمكان المظلم، والفاتح في النهار والمكان المضيء.":MODE==="light"?"الفاتح: أبيض بلمسات خضراء وذهبية.":MODE==="bardi"?"البردي: ورق بردي على رفوف المكتبة.":"الذهبي: داكن دافئ بلمسات ذهبية.";return}
+    const md=e.target.closest("[data-md]");if(md){setMode(md.dataset.md);document.querySelectorAll("[data-md]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.md===MODE));const n=$(".mdn");if(n)n.textContent=MODE==="auto"?"التلقائي: ذهبي مع البيجي في النهار والمكان المضيء، وأسود مع الذهبي في الليل والمكان المظلم.":MODE==="light"?"التسويق: أبيض بلمسات خضراء وذهبية.":MODE==="beige"?"البيجي: ذهبي على أرضية بيجية فاتحة.":MODE==="bardi"?"البردي: ورق بردي على رفوف المكتبة.":"الذهبي: داكن دافئ بلمسات ذهبية.";return}
     const a=e.target.closest("[data-mc]");if(a){cat=a.dataset.mc;renderCats();renderGrid();close()}if(e.target.closest("[data-acc]")){e.preventDefault();showAccount()}if(e.target.closest("[data-skins]")){e.preventDefault();showSkins()}};
   /* البيانو: يتبع الإصبع، وإذا وقف الإصبع على زر 0.6 ث أضاء، فإذا رُفع الإصبع عنه فُتح */
   const nav=$("#pmenu"),items=[...nav.children],sh=$("#sheet"),DW=600;let down=false,best=null,lock=null,dt=0,ly=0,ar=0,sx=0,sy=0,moved=false;
@@ -1250,6 +1250,7 @@ input,select,textarea{font-size:max(16px,min(1rem,18px))!important;min-width:0;m
 .setp,.setp *{font-size:15px!important;line-height:1.35!important}
 .setp .sr>span{font-size:16px!important;font-weight:800}
 .setp .md{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;width:100%}
+.setp .md [data-md=auto]{grid-column:1/-1}
 .setp .sr.col{flex-direction:column!important;align-items:stretch!important;gap:6px}
 .setp .md button{font-size:14px!important;padding:0 2px!important;white-space:nowrap}
 .setp .mdn{font-size:12.5px!important;line-height:1.6!important}

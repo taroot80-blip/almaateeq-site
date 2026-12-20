@@ -322,6 +322,8 @@ footer b{color:var(--gold)}
 .toast{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom));inset-inline:16px;max-width:420px;margin-inline:auto;z-index:60;background:var(--bg2);border:1px solid var(--gold);color:var(--cink);border-radius:14px;padding:14px 16px;font-weight:700;text-align:center;transform:translateY(160%);transition:transform .35s var(--ease)}
 .toast.on{transform:none}
 .menu{touch-action:none;position:relative;padding-block:4px}
+.mstrip{position:absolute;inset-inline-end:0;bottom:0;width:40%;z-index:3;touch-action:pan-y;-webkit-tap-highlight-color:transparent}
+.mstrip i{position:absolute;inset-block:12px;inset-inline-end:14px;width:4px;border-radius:4px;background:repeating-linear-gradient(180deg,var(--gold) 0 6px,transparent 6px 14px);opacity:.22}
 .menu a{display:flex;align-items:center;min-height:54px;padding:0 14px;margin-block:4px;border-radius:12px;border:1px solid var(--line);background:var(--fld);color:var(--cink);text-decoration:none;font-size:1.125rem;font-weight:700;transform-origin:right center;will-change:transform;transition:transform .32s cubic-bezier(.34,1.56,.64,1),background .2s,box-shadow .2s;opacity:0;animation:stair .42s cubic-bezier(.23,1,.32,1) both}
 .menu a.hot{background:var(--gold);color:var(--bg);border-color:var(--gold);box-shadow:0 8px 22px rgba(0,0,0,.18)}
 [data-skin=maktabi] .menu a.hot{color:#F8F1E1}
@@ -680,7 +682,9 @@ function showMenu(){
     const md=e.target.closest("[data-md]");if(md){setMode(md.dataset.md);document.querySelectorAll("[data-md]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.md===MODE));const n=$(".mdn");if(n)n.textContent=MODE==="auto"?"التلقائي: ذهبي مع البيجي في النهار والمكان المضيء، وأسود مع الذهبي في الليل والمكان المظلم.":MODE==="light"?"واجهة ٢: أبيض بلمسات خضراء وذهبية.":MODE==="beige"?"واجهة ٤: بيج هادئ بلمسات ذهبية.":MODE==="bardi"?"واجهة ٣: ورق بردي على رفوف المكتبة.":"واجهة ١: أسود دافئ بلمسات ذهبية.";return}
     const a=e.target.closest("[data-mc]");if(a){cat=a.dataset.mc;renderCats();renderGrid();close()}if(e.target.closest("[data-acc]")){e.preventDefault();showAccount()}if(e.target.closest("[data-skins]")){e.preventDefault();showSkins()}};
   /* البيانو: يتبع الإصبع، وإذا وقف الإصبع على زر 0.6 ث أضاء، فإذا رُفع الإصبع عنه فُتح */
-  const nav=$("#pmenu"),items=[...nav.children],sh=$("#sheet"),DW=600;let down=false,best=null,lock=null,dt=0,ly=0,ar=0,sx=0,sy=0,moved=false;
+  const nav=$("#pmenu"),items=[...nav.children],sh=$("#sheet"),DW=600;
+  /* شريط تمرير شفاف على الجانب الفارغ من الأزرار: السحب فيه يصعد بالقائمة وينزل بها، والجانب الذي فيه الكتابة للبيانو */
+  {const st=document.createElement("div");st.className="mstrip";st.setAttribute("aria-hidden","true");st.innerHTML="<i></i>";nav.appendChild(st);const fit=()=>{const f=items[0];if(f)st.style.top=(f.offsetTop+f.offsetHeight+4)+"px"};fit();setTimeout(fit,500)}let down=false,best=null,lock=null,dt=0,ly=0,ar=0,sx=0,sy=0,moved=false;
   const glow=y=>{let bd=1e9,b=null;items.forEach(el=>{const r=el.getBoundingClientRect(),d=Math.abs(y-(r.top+r.height/2)),f=Math.exp(-((d/58)**2));el.style.animation="none";el.style.opacity=1;if(el!==lock)el.style.transform=`translateX(${(document.dir==="ltr"?8:-8)*f}px) scale(${1+.07*f})`;if(d<bd){bd=d;b=el}});return bd<40?b:null};
   const unlock=()=>{if(lock){lock.classList.remove("sel");lock.style.transform="";lock=null}};
   const play=y=>{nav.classList.add("live");const b=glow(y);if(b!==best){if(lock&&b!==lock)unlock();if(best)best.classList.remove("hot","dw");best=b;clearTimeout(dt);
@@ -689,11 +693,11 @@ function showMenu(){
   /* السحب قرب حافة اللوحة يمرّر القائمة بلطف بدل الأشرطة */
   const edge=()=>{if(!down||!sh)return;const r=sh.getBoundingClientRect(),top=Math.max(r.top,0),bot=Math.min(r.bottom,innerHeight-(parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--kb"))||0)),z=70;let v=0;
     if(ly>bot-z)v=((ly-(bot-z))/z)*9;else if(ly<top+z+40)v=-((top+z+40-ly)/z)*9;if(v){sh.scrollTop+=v;play(ly)}ar=requestAnimationFrame(edge)};
-  nav.addEventListener("pointerdown",e=>{if(e.pointerType!=="mouse")nav._tt=Date.now();sx=e.clientX;sy=ly=e.clientY;moved=false;
+  nav.addEventListener("pointerdown",e=>{if(e.target.closest(".mstrip")){down=false;return}if(e.pointerType!=="mouse")nav._tt=Date.now();sx=e.clientX;sy=ly=e.clientY;moved=false;
     if(lock){const hit=document.elementFromPoint(e.clientX,e.clientY),el=hit&&hit.closest(".menu a");if(el===lock){nav._go=el;return}unlock()}
     nav._go=null;down=e.pointerType!=="mouse";play(e.clientY);cancelAnimationFrame(ar);ar=requestAnimationFrame(edge)});
   nav.addEventListener("pointermove",e=>{if(Math.hypot(e.clientX-sx,e.clientY-sy)>10)moved=true;ly=e.clientY;if(nav._go)return;if(down||(e.pointerType==="mouse"&&!lock))play(e.clientY)});
-  nav.addEventListener("pointerup",e=>{const hit=document.elementFromPoint(e.clientX,e.clientY),uo=hit&&hit.closest("[data-uout]");
+  nav.addEventListener("pointerup",e=>{if(e.target.closest&&e.target.closest(".mstrip")&&!down&&!nav._go)return;const hit=document.elementFromPoint(e.clientX,e.clientY),uo=hit&&hit.closest("[data-uout]");
     if(e.pointerType==="mouse"){rest();return}
     if(nav._go){const g=nav._go;nav._go=null;if(!moved){if(uo&&g.contains(uo))uo.click();else{unlock();window.SFX&&SFX.ok();g.click()}}return}
     if(lock&&down){const g=lock,hit2=hit&&hit.closest(".menu a");rest();if(hit2===g||!hit2){unlock();window.SFX&&SFX.ok();if(uo&&g.contains(uo))uo.click();else g.click()}else unlock();return}

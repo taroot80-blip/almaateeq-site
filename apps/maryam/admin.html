@@ -40,6 +40,8 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;bo
 
 <style>.lng{min-width:230px}.lng [data-lang]{flex:1;white-space:nowrap}html.lswap body{opacity:0;transition:opacity .2s}[dir=ltr] .tabs{direction:ltr}input,textarea,[data-ntr]{unicode-bidi:plaintext}</style>
 <script>addEventListener("DOMContentLoaded",()=>{document.querySelectorAll("#aset [data-lang]").forEach(b=>b.setAttribute("aria-pressed",(b.dataset.lang==="en")===(window.LANG==="en")))})</script>
+<style>.item.off{opacity:.6}.rr{align-items:center;gap:6px;margin-bottom:6px;flex-wrap:nowrap}.rr .in{width:5.5em;flex:none}.rr span{font-size:.85rem;color:var(--mute);white-space:nowrap}.sp .fld{margin-bottom:8px}</style>
+<style>.segw{display:flex;flex-wrap:wrap;gap:4px;padding:4px;border-radius:12px;border:1px solid var(--line)}.segw button{flex:1;min-width:0;min-height:40px;border-radius:9px;font-weight:800;color:var(--ink);white-space:nowrap}.segw button[aria-pressed=true]{background:var(--gold);color:var(--bg)}.secr{display:flex;align-items:center;gap:8px;flex-wrap:wrap}</style>
 </head>
 <body>
 
@@ -72,7 +74,8 @@ header{position:sticky;top:0;z-index:20;background:rgba(11,8,5,.92);backdrop-fil
     <button class="tab" role="tab" data-t="products">المنتجات</button>
     <button class="tab" role="tab" data-t="engage">التفاعل</button>
     <button class="tab" role="tab" data-t="carts">السلات المتروكة</button>
-    <button class="tab" role="tab" data-t="deals">التوصيل والخصم</button>
+    <button class="tab" role="tab" data-t="deals">الدفع والشحن والخصم</button>
+    <button class="tab" role="tab" data-t="site">تصميم الموقع</button>
     <button class="tab" role="tab" data-t="import">استيراد ملف</button>
   </nav>
 </header>
@@ -206,12 +209,12 @@ confirm3($("#outB"),out);
 db.auth.onAuthStateChange(ev=>{if(ev==="PASSWORD_RECOVERY")sheet(`<h2>كلمة مرور جديدة</h2><form id="np"><div class="fld"><label for="p1">كلمة المرور الجديدة</label><input id="p1" type="password" dir="ltr" autocomplete="new-password" minlength="8" required></div><button class="btn">حفظ</button></form>`)||($("#np").onsubmit=async e=>{e.preventDefault();const{error}=await db.auth.updateUser({password:$("#p1").value});toast(error?"لم تُحفظ: "+error.message:"حُفظت كلمة المرور");if(!error){close();boot()}})});
 
 document.addEventListener("click",e=>{const t=e.target.closest("[data-t]");if(t){show(t.dataset.t)}});
-function show(t){tab=t;document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));({orders,customers,members,indicators,products,importer,engage,carts,deals}[t==="import"?"importer":t])()}
+function show(t){tab=t;document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));({orders,customers,members,indicators,products,importer,engage,carts,deals,site}[t==="import"?"importer":t])()}
 const loading=()=>app.innerHTML=`<div class="panel"><p class="hint">جارٍ التحميل…</p></div>`;
 const fail=e=>app.innerHTML=`<div class="panel"><div class="msg bad">تعذّر الاتصال بالقاعدة: ${esc(e.message||e)}</div><button class="btn ghost" onclick="location.reload()">أعيدي المحاولة</button></div>`;
 
 /* ===== الطلبات ===== */
-const STS=["جديد","قيد التجهيز","تم التسليم","ملغي"];
+const STS=["جديد","قيد التجهيز","تم الشحن","خرج للتوصيل","تم التسليم","مُرجَع","ملغي"];
 async function orders(){
   loading();
   const{data,error}=await db.from("orders").select("*,customers(name,phone,email)").order("created_at",{ascending:false}).limit(500);
@@ -219,19 +222,20 @@ async function orders(){
   $("#newN").textContent=data.filter(o=>o.status==="جديد").length||"";
   const L=filter==="الكل"?data:data.filter(o=>o.status===filter);
   app.innerHTML=`<div class="panel"><h2>الطلبات</h2><div class="fgrid">${["الكل",...STS].map(s=>`<button class="btn ${s===filter?"":"ghost"}" data-f="${s}"><span>${s}</span><b class="num">${s==="الكل"?data.length:data.filter(o=>o.status===s).length}</b></button>`).join("")}</div>
-  <div class="list">${L.length?L.map(o=>{const c=o.customers||{},a=o.address||{};const ad=o.delivery==="توصيل"?[a.gov,a.area,a.block&&"ق"+a.block,a.street&&"ش"+a.street,a.avenue&&"ج"+a.avenue,a.house&&"م"+a.house].filter(Boolean).join("، "):"استلام";
+  <div class="list">${L.length?L.map(o=>{const c=o.customers||{},a=o.address||{};const ad=o.country&&o.country!=="الكويت"?[o.country,a.city,a.line,a.zip].filter(Boolean).join("، "):o.delivery==="توصيل"?[a.gov,a.area,a.block&&"ق"+a.block,a.street&&"ش"+a.street,a.avenue&&"ج"+a.avenue,a.house&&"م"+a.house].filter(Boolean).join("، "):"استلام";
    return `<article class="item"><div class="top"><h3>طلب رقم <span class="num">${o.id}</span> · ${esc(c.name||"")}</h3><span class="tag st-${esc(o.status.split(" ")[0])}">${esc(o.status)}</span></div>
    <small>${when(o.created_at)} · <span dir="ltr">${esc(c.phone||"")}</span>${c.email?" · "+esc(c.email):""}</small>
    <ul class="lines">${(o.items||[]).map(i=>`<li>${esc(i.name)}${i.option?" ("+esc(i.option)+")":""} × ${+i.qty||1} = <span class="num">${kd((+i.unit||0)*(+i.qty||1))}</span></li>`).join("")}</ul>
    ${o.need_by?`<div class="urgt">⏱ مستعجل: تحتاجه قبل ${esc(new Date(o.need_by).toLocaleString((window.LOC||"ar-KW"),{weekday:"long",day:"numeric",month:"long",hour:"numeric",minute:"2-digit",timeZone:"Asia/Kuwait"}))}</div>`:""}
    ${o.subtotal!=null?`<small>المنتجات <span class="num">${kd(o.subtotal)}</span> · التوصيل <span class="num">${kd(o.delivery_fee||0)}</span>${+o.discount?` · الخصم${o.discount_code?" ("+esc(o.discount_code)+")":""} <span class="num">−${kd(o.discount)}</span>`:""}</small><br>`:""}
-   <div><b>المجموع: <span class="num">${kd(o.total)}</span></b> · ${esc(ad)}${o.notes?`<br><span class="mute">ملاحظات: ${esc(o.notes)}</span>`:""}</div>
+   ${o.ship_method||o.pay_method?`<small>${o.ship_method?"🚚 "+esc(o.ship_method):""}${o.ship_method&&o.pay_method?" · ":""}${o.pay_method?"💳 "+esc(o.pay_method):""}</small><br>`:""}<div><b>المجموع: <span class="num">${kd(o.total)}</span></b> · ${esc(ad)}${o.notes?`<br><span class="mute">ملاحظات: ${esc(o.notes)}</span>`:""}</div>
    <div class="row" style="margin-top:10px"><select class="in" style="width:auto" data-os="${o.id}" aria-label="حالة الطلب">${STS.map(s=>`<option ${s===o.status?"selected":""}>${s}</option>`).join("")}</select>
    <button class="btn ${o.paid_at?"":"ghost"} sm" data-paid="${o.id}" data-v="${o.paid_at?1:0}">${o.paid_at?"مدفوع ✓":"تم الدفع؟"}</button>
-   ${c.phone?`<a class="btn green sm" href="https://wa.me/965${esc(c.phone)}" target="_blank" rel="noopener">واتساب الزبون</a>`:""}</div></article>`}).join(""):`<p class="hint">لا توجد طلبات ${filter==="الكل"?"بعد. ستظهر هنا فور إرسال أي زبون طلبًا من المتجر.":"بهذه الحالة."}</p>`}</div></div>`;
+   <input class="in" style="width:auto;flex:1;min-width:150px" dir="ltr" data-trk="${o.id}" value="${esc(o.tracking||"")}" placeholder="رقم التتبع" aria-label="رقم التتبع">
+   ${c.phone?`<a class="btn green sm" href="https://wa.me/${String(c.phone).length>8?esc(c.phone):"965"+esc(c.phone)}" target="_blank" rel="noopener">واتساب الزبون</a>`:""}</div></article>`}).join(""):`<p class="hint">لا توجد طلبات ${filter==="الكل"?"بعد. ستظهر هنا فور إرسال أي زبون طلبًا من المتجر.":"بهذه الحالة."}</p>`}</div></div>`;
   app.onclick=async e=>{const f=e.target.closest("[data-f]");if(f){filter=f.dataset.f;orders();return}
     const pd=e.target.closest("[data-paid]");if(pd){const on=pd.dataset.v!=="1";const{error}=await db.from("orders").update({paid_at:on?new Date().toISOString():null}).eq("id",pd.dataset.paid);toast(error?(/paid_at/.test(error.message)?"شغّلي ملف maryam-visitors.sql أولًا":"لم يُحفظ: "+error.message):on?"سُجّل الدفع":"أُلغي تسجيل الدفع");if(!error)orders()}};
-  app.onchange=async e=>{const s=e.target.closest("[data-os]");if(!s)return;const{error}=await db.from("orders").update({status:s.value}).eq("id",s.dataset.os);toast(error?"لم يُحفظ: "+error.message:"حُدّثت الحالة");if(!error)orders()};
+  app.onchange=async e=>{const tk=e.target.closest("[data-trk]");if(tk){const{error}=await db.from("orders").update({tracking:tk.value.trim()||null}).eq("id",tk.dataset.trk);toast(error?(/tracking/.test(error.message)?"شغّلي ملف maryam-shipping.sql أولًا":"لم يُحفظ: "+error.message):"حُفظ رقم التتبع");return}const s=e.target.closest("[data-os]");if(!s)return;const{error}=await db.from("orders").update({status:s.value}).eq("id",s.dataset.os);toast(error?"لم يُحفظ: "+error.message:"حُدّثت الحالة");if(!error)orders()};
 }
 
 /* ===== الزبائن ===== */
@@ -446,7 +450,7 @@ async function deals(){
   if(a.error||b.error)return app.innerHTML=`<div class="panel"><div class="msg info">هذه الميزة تحتاج تشغيل ملف <b>maryam-checkout.sql</b> مرة واحدة في Supabase.</div></div>`;
   const S={};a.data.forEach(r=>S[r.key]=r.value);const C=b.data||[];
   const today=new Date(Date.now()+3*36e5).toISOString().slice(0,10);
-  app.innerHTML=`<div class="panel"><h2>التوصيل والدفع</h2>
+  app.innerHTML=`<div id="spWrap"></div><div class="panel" style="margin-top:14px"><h2>نصوص الدفع والشحن</h2>
    <div class="fld"><label for="dfee">سعر التوصيل الموحّد (د.ك)</label><input id="dfee" inputmode="decimal" dir="ltr" value="${esc(S.delivery_fee??1.5)}"></div>
    <div class="fld"><label for="dpay">نص «الدفع أونلاين» في صفحة الشكر والفاتورة</label><textarea id="dpay" rows="3">${esc(S.payment_info||"بعد أن تؤكد مريم طلبك يصلك رابط الدفع الإلكتروني (كي نت أو بطاقة) على واتساب، ويبدأ تجهيز طلبك بعد الدفع.")}</textarea></div>
    <div class="fld"><label for="dship">معلومات الشحن الدولي (تظهر في تبويب «الشحن الدولي»)</label><textarea id="dship" rows="6">${esc(S.shipping_info||"")}</textarea></div>
@@ -474,6 +478,105 @@ async function deals(){
   app.onclick=async e=>{const t=e.target.closest("[data-cact]"),d=e.target.closest("[data-cdel]");
     if(t){const{error}=await db.from("discount_codes").update({active:t.dataset.v==="1"}).eq("code",t.dataset.cact);toast(error?"لم يُحفظ":"تم");deals()}
     if(d){if(d.dataset.sure){const{error}=await db.from("discount_codes").delete().eq("code",d.dataset.cdel);toast(error?"لم يُحذف":"حُذف");deals()}else{d.dataset.sure=1;d.textContent="اضغطي مرة أخرى للتأكيد"}}};
+  shipPay(S);
+}
+
+/* ===== تصميم الموقع: شكل المتجر ونصوصه وأقسامه (يحفظ في store_settings بمفاتيح site_*) ===== */
+async function site(){
+  loading();app.onclick=null;app.onchange=null;app.oninput=null;
+  const{data,error}=await db.from("store_settings").select("*");if(error)return fail(error);
+  const S={};data.forEach(r=>S[r.key]=r.value);const g=k=>S[k]??"";
+  const SEC={hero:"العرض العلوي (المختارات)",shop:"المنتجات",about:"من هي مريم",contact:"التواصل"};
+  let ord=g("site_order");if(typeof ord==="string")try{ord=JSON.parse(ord)}catch(e){ord=null}if(!Array.isArray(ord))ord=["hero","shop","about","contact"];
+  Object.keys(SEC).forEach(k=>{if(!ord.includes(k))ord.push(k)});
+  let hide=g("site_hide");if(typeof hide==="string")try{hide=JSON.parse(hide)}catch(e){hide=[]}if(!Array.isArray(hide))hide=[];
+  let aimg=g("site_about_img");
+  const opt=(k,L,def)=>L.map(([v,t])=>`<option value="${v}" ${(g(k)||def)===v?"selected":""}>${t}</option>`).join("");
+  const rad=(k,L,def)=>`<div class="md segw">${L.map(([v,t])=>`<button type="button" data-rk="${k}" data-rv="${v}" aria-pressed="${(g(k)||def)===v}">${t}</button>`).join("")}</div>`;
+  const drawSec=()=>$("#secs").innerHTML=ord.map((k,i)=>`<div class="item secr${hide.includes(k)?" off":""}"><b style="flex:1">${SEC[k]}</b><label class="pill"><input type="checkbox" data-shw="${k}" ${hide.includes(k)?"":"checked"}> ظاهر</label><button type="button" class="btn ghost sm" data-smv="${i}|-1" aria-label="أعلى">▲</button><button type="button" class="btn ghost sm" data-smv="${i}|1" aria-label="أسفل">▼</button></div>`).join("");
+  app.innerHTML=`<div class="panel"><h2>الشكل</h2><p class="hint">يراه كل زائر جديد. ومن غيّر الواجهة أو الخط من ترس المتجر يبقى على اختياره.</p>
+   <div class="g2"><div class="fld"><label for="sLook">الواجهة الأولى للزائر</label><select class="in" id="sLook">${opt("site_look",[["auto","التلقائي"],["dark","واجهة ١"],["light","واجهة ٢"],["bardi","واجهة ٣"],["beige","واجهة ٤"]],"dark")}</select></div>
+   <div class="fld"><label for="sFont">الخط الأول للزائر</label><select class="in" id="sFont">${opt("site_font",[["tajawal","الخط ١"],["cairo","الخط ٢"],["naskh","الخط ٣"],["markazi","الخط ٤"]],"tajawal")}</select></div></div>
+   <div class="fld"><label>حجم صور المنتجات في الهاتف</label>${rad("site_grid",[["s","صغير · ٣ في السطر"],["m","متوسط · ٢"],["l","كبير · ١"]],"m")}</div>
+   <div class="fld"><label>شكل صور المنتجات</label>${rad("site_ratio",[["square","مربع"],["tall","طولي"],["wide","عرضي"]],"square")}</div>
+   <div class="fld"><label>شكل صورة العرض العلوي</label>${rad("site_hero_ratio",[["wide","عرضي"],["square","مربع"],["tall","طولي"]],"wide")}</div></div>
+  <div class="panel" style="margin-top:14px"><h2>النصوص</h2><p class="hint">اتركي الخانة فارغة ليبقى النص الأصلي.</p>
+   <div class="fld"><label for="sAnn">الشريط العلوي</label><input class="in" id="sAnn" value="${esc(g("site_ann"))}" placeholder="صُنِعَ بِحُبِّ الحسين عليه السلام · صُنع في الكويت"></div>
+   <div class="fld"><label for="sShop">عنوان قسم المنتجات</label><input class="in" id="sShop" value="${esc(g("site_shop_title"))}" placeholder="كل المنتجات"></div>
+   <div class="fld"><label for="sAT">عنوان «من أنا»</label><input class="in" id="sAT" value="${esc(g("site_about_title"))}" placeholder="من هي مريم المعاتيق؟"></div>
+   <div class="fld"><label for="sAX">نص «من أنا» (كل سطر فقرة)</label><textarea class="in" id="sAX" rows="5" placeholder="هاوية لعدّة فنون…">${esc(g("site_about_text"))}</textarea></div>
+   <div class="fld"><label>صورة «من أنا»</label><div class="row" id="aimgB">${aimg?`<img src="${esc(aimg)}" alt="" style="width:84px;height:84px;object-fit:cover;border-radius:14px">`:""}</div>
+    <div class="row"><label class="btn ghost sm">رفع صورة<input type="file" id="sAU" accept="image/*" hidden></label>${aimg?`<button type="button" class="btn ghost sm" id="sAD">إزالة الصورة</button>`:""}</div><p class="hint" id="sAM"></p></div></div>
+  <div class="panel" style="margin-top:14px"><h2>التواصل</h2>
+   <div class="g2"><div class="fld"><label for="sPh">الهاتف</label><input class="in" id="sPh" dir="ltr" inputmode="tel" value="${esc(g("site_phone"))}" placeholder="97702992"></div>
+   <div class="fld"><label for="sWa">واتساب (تصله الطلبات)</label><input class="in" id="sWa" dir="ltr" inputmode="tel" value="${esc(g("site_whatsapp"))}" placeholder="97702992"></div>
+   <div class="fld"><label for="sEm">البريد</label><input class="in" id="sEm" dir="ltr" type="email" value="${esc(g("site_email"))}" placeholder="maryamamaateeq@gmail.com"></div>
+   <div class="fld"><label for="sIg">إنستغرام</label><input class="in" id="sIg" dir="ltr" value="${esc(g("site_instagram"))}" placeholder="@almaateeq.maryam"></div></div></div>
+  <div class="panel" style="margin-top:14px"><h2>أقسام الصفحة وترتيبها</h2><div class="list" id="secs"></div></div>
+  <div class="row" style="margin-top:14px;position:sticky;bottom:10px"><button class="btn" id="sSave">حفظ تصميم الموقع</button><a class="btn ghost" href="./" target="_blank" rel="noopener">اعرضي المتجر</a></div>`;
+  drawSec();
+  const R={};document.querySelectorAll("[data-rk][aria-pressed=true]").forEach(b=>R[b.dataset.rk]=b.dataset.rv);
+  app.onchange=async e=>{const c=e.target.closest("[data-shw]");if(c){hide=c.checked?hide.filter(x=>x!==c.dataset.shw):[...hide,c.dataset.shw];drawSec();return}
+    if(e.target.id==="sAU"){const f=e.target.files[0];if(!f)return;$("#sAM").textContent="جارٍ رفع "+f.name+"…";const path="site-"+Date.now()+"."+(f.name.split(".").pop()||"jpg");
+      const{error}=await db.storage.from("maryam-products").upload(path,f,{contentType:f.type});if(error){$("#sAM").textContent="تعذّر الرفع: "+error.message;return}
+      aimg=db.storage.from("maryam-products").getPublicUrl(path).data.publicUrl;$("#aimgB").innerHTML=`<img src="${esc(aimg)}" alt="" style="width:84px;height:84px;object-fit:cover;border-radius:14px">`;$("#sAM").textContent="رُفعت الصورة ✓ اضغطي «حفظ»"}};
+  app.onclick=async e=>{const t=e.target;let b;
+    if(b=t.closest("[data-rk]")){R[b.dataset.rk]=b.dataset.rv;b.parentNode.querySelectorAll("[data-rk]").forEach(x=>x.setAttribute("aria-pressed",x===b));return}
+    if(b=t.closest("[data-smv]")){const[i,d]=b.dataset.smv.split("|").map(Number),j=i+d;if(j<0||j>=ord.length)return;[ord[i],ord[j]]=[ord[j],ord[i]];drawSec();return}
+    if(t.closest("#sAD")){aimg="";$("#aimgB").innerHTML="";$("#sAM").textContent="أُزيلت الصورة، اضغطي «حفظ»";return}
+    if(t.closest("#sSave")){const v=id=>$("#"+id).value.trim();
+      const rows=[["site_look",v("sLook")],["site_font",v("sFont")],["site_grid",R.site_grid||"m"],["site_ratio",R.site_ratio||"square"],["site_hero_ratio",R.site_hero_ratio||"wide"],
+        ["site_ann",v("sAnn")],["site_shop_title",v("sShop")],["site_about_title",v("sAT")],["site_about_text",$("#sAX").value.trim()],["site_about_img",aimg||""],
+        ["site_phone",v("sPh")],["site_whatsapp",v("sWa")],["site_email",v("sEm")],["site_instagram",v("sIg")],["site_order",ord],["site_hide",hide]].map(([key,value])=>({key,value}));
+      const{error}=await db.from("store_settings").upsert(rows);toast(error?"لم يُحفظ: "+error.message:"حُفظ تصميم الموقع، ويظهر عند فتح المتجر من جديد")}};
+}
+
+/* ===== طرق الشحن والدفع (مثل Ecwid): البلد والمنطقة، سعر ثابت أو جدول حسب المجموع، الحد الأدنى، الوصف ومدة الوصول ===== */
+const SHIP0=[{id:"kw",name:"توصيل داخل الكويت",on:true,zone:"kw",countries:[],type:"flat",flat:1.5,rows:[],min:0,desc:"",eta:""},
+ {id:"gcc",name:"الشحن إلى دول الخليج",on:true,zone:"countries",countries:["السعودية","الإمارات","البحرين","قطر","عُمان"],type:"table",flat:0,rows:[{from:0,rate:6.5},{from:21,rate:0}],min:0,desc:"للشحن خارج دولة الكويت",eta:"3 – 5 أيام"},
+ {id:"arab",name:"الشحن إلى الأردن ولبنان ومصر",on:true,zone:"countries",countries:["الأردن","لبنان","مصر"],type:"table",flat:0,rows:[{from:0,rate:6.75},{from:30,rate:0}],min:0,desc:"للشحن خارج دولة الكويت",eta:""},
+ {id:"world",name:"الشحن الدولي",on:true,zone:"world",countries:[],type:"table",flat:0,rows:[{from:0,rate:12}],min:0,desc:"لبقية دول العالم",eta:""}];
+const PAY0=[{id:"link",name:"رابط دفع أونلاين (كي نت أو بطاقة)",on:true,kw:false,info:"بعد أن تؤكد مريم طلبك يصلك رابط الدفع الإلكتروني على واتساب، ويبدأ تجهيز طلبك بعد الدفع."},
+ {id:"cash",name:"الدفع نقدًا عند الاستلام",on:true,kw:true,info:"تدفع المبلغ للمندوب عند وصول طلبك."},
+ {id:"paypal",name:"PayPal",on:false,kw:false,info:"يصلك رابط الدفع عبر PayPal بعد تأكيد الطلب."}];
+function shipPay(S){
+  const ja=v=>{if(typeof v==="string")try{v=JSON.parse(v)}catch(e){v=null}return Array.isArray(v)?v:null};
+  let SH=JSON.parse(JSON.stringify(ja(S.ship_methods)||SHIP0)),PY=JSON.parse(JSON.stringify(ja(S.pay_methods)||PAY0));const box=$("#spWrap");
+  const nm=v=>{const x=parseFloat(digits(String(v??"")).replace(/[^\d.]/g,""));return isFinite(x)?x:0};
+  const draw=()=>{box.innerHTML=`<div class="panel"><h2>طرق التوصيل والشحن</h2><p class="hint">يرى الزبون عند إتمام الطلب الطرقَ المفعّلة المناسبة لبلده ولمجموع طلبه فقط، ويُحسب الشحن بعد الخصم.</p>
+   <div class="list">${SH.map((m,i)=>`<article class="item sp${m.on?"":" off"}">
+    <div class="row"><input class="in" style="flex:1;min-width:0;font-weight:800" data-sh="${i}" data-k="name" value="${esc(m.name)}" aria-label="اسم الطريقة"><label class="pill"><input type="checkbox" data-sh="${i}" data-k="on" ${m.on?"checked":""}> مفعّلة</label></div>
+    <div class="g2"><div class="fld"><label>تشمل</label><select class="in" data-sh="${i}" data-k="zone"><option value="kw" ${m.zone==="kw"?"selected":""}>داخل الكويت</option><option value="countries" ${m.zone==="countries"?"selected":""}>دولًا محددة</option><option value="world" ${m.zone==="world"?"selected":""}>كل الدول خارج الكويت</option></select></div>
+     <div class="fld"><label>طريقة حساب السعر</label><select class="in" data-sh="${i}" data-k="type"><option value="flat" ${m.type!=="table"?"selected":""}>سعر ثابت</option><option value="table" ${m.type==="table"?"selected":""}>حسب مجموع الطلب</option></select></div></div>
+    ${m.zone==="countries"?`<div class="fld"><label>الدول (افصلي بينها بفاصلة)</label><input class="in" data-sh="${i}" data-k="countries" value="${esc((m.countries||[]).join("، "))}"></div>`:""}
+    ${m.type==="table"?`<div class="fld"><label>جدول الأسعار حسب مجموع الطلب (بعد الخصم)</label>${(m.rows||[]).map((r,j)=>`<div class="row rr"><span>من</span><input class="in num" dir="ltr" inputmode="decimal" data-sh="${i}" data-r="${j}" data-k="from" value="${esc(r.from)}"><span>${(m.rows[j+1]?"إلى "+(+m.rows[j+1].from-0.001).toFixed(3):"فأكثر")} · السعر</span><input class="in num" dir="ltr" inputmode="decimal" data-sh="${i}" data-r="${j}" data-k="rate" value="${esc(r.rate)}"><button type="button" class="btn ghost sm" data-rdel="${i}|${j}" aria-label="حذف الصف">×</button></div>`).join("")}<button type="button" class="btn ghost sm" data-radd="${i}">+ صف</button></div>`
+      :`<div class="fld"><label>السعر (د.ك)</label><input class="in num" dir="ltr" inputmode="decimal" data-sh="${i}" data-k="flat" value="${esc(m.flat)}"></div>`}
+    <div class="g2"><div class="fld"><label>أقل مجموع لظهور الطريقة (د.ك)</label><input class="in num" dir="ltr" inputmode="decimal" data-sh="${i}" data-k="min" value="${esc(m.min||0)}"></div><div class="fld"><label>مدة الوصول (اختياري)</label><input class="in" data-sh="${i}" data-k="eta" value="${esc(m.eta||"")}" placeholder="3 – 5 أيام"></div></div>
+    <div class="fld"><label>وصف للزبون (يظهر عند اختيار الطريقة)</label><input class="in" data-sh="${i}" data-k="desc" value="${esc(m.desc||"")}"></div>
+    <div class="row"><button type="button" class="btn ghost sm" data-mv="${i}|-1" aria-label="أعلى">▲</button><button type="button" class="btn ghost sm" data-mv="${i}|1" aria-label="أسفل">▼</button><button type="button" class="btn red sm" data-shdel="${i}">حذف الطريقة</button></div></article>`).join("")}</div>
+   <div class="row" style="margin-top:10px"><button type="button" class="btn ghost" id="shAdd">+ طريقة شحن جديدة</button><button type="button" class="btn" id="spSave">حفظ طرق الشحن والدفع</button></div></div>
+  <div class="panel" style="margin-top:14px"><h2>طرق الدفع</h2><p class="hint">تظهر للزبون الطرق المفعّلة ليختار منها، وتصلكِ في الطلب ورسالة واتساب والفاتورة.</p>
+   <div class="list">${PY.map((p,i)=>`<article class="item${p.on?"":" off"}"><div class="row"><input class="in" style="flex:1;min-width:0;font-weight:800" data-py="${i}" data-k="name" value="${esc(p.name)}" aria-label="اسم طريقة الدفع"><label class="pill"><input type="checkbox" data-py="${i}" data-k="on" ${p.on?"checked":""}> مفعّلة</label></div>
+    <label class="pill" style="margin:6px 0"><input type="checkbox" data-py="${i}" data-k="kw" ${p.kw?"checked":""}> داخل الكويت فقط</label>
+    <div class="fld"><label>تعليمات للزبون (تظهر عند الاختيار وفي صفحة الشكر والفاتورة)</label><textarea class="in" rows="2" data-py="${i}" data-k="info">${esc(p.info||"")}</textarea></div>
+    <div class="row"><button type="button" class="btn red sm" data-pydel="${i}">حذف</button></div></article>`).join("")}</div>
+   <div class="row" style="margin-top:10px"><button type="button" class="btn ghost" id="pyAdd">+ طريقة دفع جديدة</button><button type="button" class="btn" id="spSave2">حفظ طرق الشحن والدفع</button></div></div>`};
+  draw();
+  const upd=e=>{const t=e.target,k=t.dataset.k;if(!k)return false;
+    if(t.dataset.sh!=null){const m=SH[+t.dataset.sh];if(t.dataset.r!=null){m.rows[+t.dataset.r][k]=nm(t.value);return false}
+      if(k==="on")m.on=t.checked;else if(k==="countries")m.countries=t.value.split(/[،,]/).map(x=>x.trim()).filter(Boolean);else if(["flat","min"].includes(k))m[k]=nm(t.value);else m[k]=t.value;return k==="zone"||k==="type"}
+    if(t.dataset.py!=null){const p=PY[+t.dataset.py];if(k==="on"||k==="kw")p[k]=t.checked;else p[k]=t.value}return false};
+  box.oninput=e=>upd(e);box.onchange=e=>{if(upd(e))draw()};
+  box.onclick=async e=>{const t=e.target;let b;
+    if(b=t.closest("[data-radd]")){const m=SH[+b.dataset.radd];const last=(m.rows||[]).slice(-1)[0];m.rows=[...(m.rows||[]),{from:last?(+last.from||0)+20:0,rate:0}];draw();return}
+    if(b=t.closest("[data-rdel]")){const[i,j]=b.dataset.rdel.split("|").map(Number);SH[i].rows.splice(j,1);draw();return}
+    if(b=t.closest("[data-mv]")){const[i,d]=b.dataset.mv.split("|").map(Number),j=i+d;if(j<0||j>=SH.length)return;[SH[i],SH[j]]=[SH[j],SH[i]];draw();return}
+    if(b=t.closest("[data-shdel]")){if(!b.dataset.sure){b.dataset.sure=1;b.textContent="اضغطي مرة أخرى للحذف";return}SH.splice(+b.dataset.shdel,1);draw();return}
+    if(b=t.closest("[data-pydel]")){if(!b.dataset.sure){b.dataset.sure=1;b.textContent="اضغطي مرة أخرى للحذف";return}PY.splice(+b.dataset.pydel,1);draw();return}
+    if(t.closest("#shAdd")){SH.push({id:"m"+Date.now().toString(36),name:"طريقة شحن جديدة",on:true,zone:"countries",countries:[],type:"flat",flat:0,rows:[],min:0,desc:"",eta:""});draw();return}
+    if(t.closest("#pyAdd")){PY.push({id:"p"+Date.now().toString(36),name:"طريقة دفع جديدة",on:true,kw:false,info:""});draw();return}
+    if(t.closest("#spSave,#spSave2")){SH.forEach(m=>{m.rows=(m.rows||[]).map(r=>({from:+r.from||0,rate:+r.rate||0})).sort((a,b)=>a.from-b.from)});
+      const{error}=await db.from("store_settings").upsert([{key:"ship_methods",value:SH},{key:"pay_methods",value:PY}]);toast(error?"لم يُحفظ: "+error.message:"حُفظت طرق الشحن والدفع");if(!error)draw()}};
 }
 
 /* ===== السلات المتروكة (للمسجّلات) ===== */

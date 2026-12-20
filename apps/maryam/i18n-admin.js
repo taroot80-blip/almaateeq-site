@@ -2,6 +2,21 @@
 window.I18N_KEY="mm-a-lang";
 window.I18N_TITLE="Maryam Almaateeq · Admin";
 window.I18N_EXTRA={
+"الدفع والشحن والخصم":"Payment, shipping & discounts","تصميم الموقع":"Site design","طرق التوصيل والشحن":"Delivery & shipping methods","طرق الدفع":"Payment methods","نصوص الدفع والشحن":"Payment & shipping texts",
+"مفعّلة":"Enabled","تشمل":"Covers","داخل الكويت":"Inside Kuwait","دولًا محددة":"Specific countries","كل الدول خارج الكويت":"All countries outside Kuwait","طريقة حساب السعر":"Rate calculation","سعر ثابت":"Flat rate","حسب مجموع الطلب":"By order subtotal",
+"الدول (افصلي بينها بفاصلة)":"Countries (comma separated)","جدول الأسعار حسب مجموع الطلب (بعد الخصم)":"Rates by order subtotal (after discounts)","فأكثر · السعر":"and up · rate","+ صف":"+ Row","السعر (د.ك)":"Rate (KWD)",
+"أقل مجموع لظهور الطريقة (د.ك)":"Minimum order subtotal (KWD)","مدة الوصول (اختياري)":"Delivery time (optional)","وصف للزبون (يظهر عند اختيار الطريقة)":"Description for customers","حذف الطريقة":"Delete method",
+"+ طريقة شحن جديدة":"+ New shipping method","حفظ طرق الشحن والدفع":"Save shipping & payment methods","+ طريقة دفع جديدة":"+ New payment method","داخل الكويت فقط":"Kuwait only",
+"تعليمات للزبون (تظهر عند الاختيار وفي صفحة الشكر والفاتورة)":"Customer instructions (shown at checkout, thank-you page and invoice)","حُفظت طرق الشحن والدفع":"Shipping & payment methods saved",
+"يرى الزبون عند إتمام الطلب الطرقَ المفعّلة المناسبة لبلده ولمجموع طلبه فقط، ويُحسب الشحن بعد الخصم.":"At checkout the customer sees only enabled methods that fit their country and order total; shipping is calculated after discounts.",
+"تظهر للزبون الطرق المفعّلة ليختار منها، وتصلكِ في الطلب ورسالة واتساب والفاتورة.":"Customers choose from enabled methods; the choice appears in the order, WhatsApp message and invoice.",
+"تم الشحن":"Shipped","خرج للتوصيل":"Out for delivery","مُرجَع":"Returned","رقم التتبع":"Tracking number","حُفظ رقم التتبع":"Tracking number saved","شغّلي ملف maryam-shipping.sql أولًا":"Run maryam-shipping.sql first",
+"الشكل":"Look","يراه كل زائر جديد. ومن غيّر الواجهة أو الخط من ترس المتجر يبقى على اختياره.":"Every new visitor sees this. Anyone who changes the look or font from the store's gear keeps their choice.",
+"الواجهة الأولى للزائر":"First look for visitors","الخط الأول للزائر":"First font for visitors","حجم صور المنتجات في الهاتف":"Product image size on phones","صغير · ٣ في السطر":"Small · 3 per row","متوسط · ٢":"Medium · 2","كبير · ١":"Large · 1",
+"شكل صور المنتجات":"Product image shape","مربع":"Square","طولي":"Portrait","عرضي":"Landscape","شكل صورة العرض العلوي":"Top banner image shape","النصوص":"Texts","اتركي الخانة فارغة ليبقى النص الأصلي.":"Leave a field empty to keep the original text.",
+"الشريط العلوي":"Top bar","عنوان قسم المنتجات":"Products section title","عنوان «من أنا»":"“About me” title","نص «من أنا» (كل سطر فقرة)":"“About me” text (each line is a paragraph)","صورة «من أنا»":"“About me” image",
+"التواصل":"Contact","واتساب (تصله الطلبات)":"WhatsApp (receives orders)","أقسام الصفحة وترتيبها":"Page sections and order","العرض العلوي (المختارات)":"Top banner (picks)","من هي مريم":"About Maryam","ظاهر":"Visible",
+"حفظ تصميم الموقع":"Save site design","اعرضي المتجر":"View the store","حُفظ تصميم الموقع، ويظهر عند فتح المتجر من جديد":"Site design saved; it shows when the store is reopened","رُفعت الصورة ✓ اضغطي «حفظ»":"Image uploaded ✓ tap “Save”","أُزيلت الصورة، اضغطي «حفظ»":"Image removed; tap “Save”",
 "لوحة مريم المعاتيق":"Maryam Almaateeq · Admin","الإعدادات: الواجهة والخط":"Settings: look and font","المتجر":"Store",
 "هذه الإعدادات للوحة وحدها، ومنفصلة عن ترس المتجر.":"These settings are for the panel only, separate from the store's gear.",
 "الطلبات":"Orders","الزبائن":"Customers","المسجّلون":"Members","المؤشرات":"Insights","التفاعل":"Engagement","السلات المتروكة":"Abandoned carts","التوصيل والخصم":"Delivery & discounts","استيراد ملف":"Import file",

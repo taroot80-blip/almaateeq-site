@@ -748,17 +748,25 @@ function showMenu(){
   /* السحب قرب حافة اللوحة يمرّر القائمة بلطف بدل الأشرطة */
   const edge=()=>{if(!down||!sh)return;const r=sh.getBoundingClientRect(),top=Math.max(r.top,0),bot=Math.min(r.bottom,innerHeight-(parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--kb"))||0)),z=70;let v=0;
     if(ly>bot-z)v=((ly-(bot-z))/z)*9;else if(ly<top+z+40)v=-((top+z+40-ly)/z)*9;if(v){sh.scrollTop+=v;play(ly)}ar=requestAnimationFrame(edge)};
-  nav.addEventListener("pointerdown",e=>{if(e.target.closest(".mstrip")){down=false;return}if(e.pointerType!=="mouse")nav._tt=Date.now();sx=e.clientX;sy=ly=e.clientY;moved=false;
-    if(lock){const hit=document.elementFromPoint(e.clientX,e.clientY),el=hit&&hit.closest(".menu a");if(el===lock){nav._go=el;return}unlock()}
-    nav._go=null;down=e.pointerType!=="mouse";play(e.clientY);cancelAnimationFrame(ar);ar=requestAnimationFrame(edge)});
-  nav.addEventListener("pointermove",e=>{if(Math.hypot(e.clientX-sx,e.clientY-sy)>10)moved=true;ly=e.clientY;if(nav._go)return;if(down||(e.pointerType==="mouse"&&!lock))play(e.clientY)});
-  nav.addEventListener("pointerup",e=>{if(e.target.closest&&e.target.closest(".mstrip")&&!down&&!nav._go)return;const hit=document.elementFromPoint(e.clientX,e.clientY),uo=hit&&hit.closest("[data-uout]");
-    if(e.pointerType==="mouse"){rest();return}
-    if(nav._go){const g=nav._go;nav._go=null;if(!moved){if(uo&&g.contains(uo))uo.click();else{unlock();window.SFX&&SFX.ok();g.click()}}return}
+  /* اللمس يُقرأ من أحداث touch مباشرة (لا يقطعه الضغط المطوّل ولا قائمة الروابط)، والفأرة من أحداث pointer */
+  const start=(x,y,touch)=>{nav._tt=Date.now();sx=x;sy=ly=y;moved=false;
+    if(lock){const hit=document.elementFromPoint(x,y),el=hit&&hit.closest(".menu a");if(el===lock){nav._go=el;return}unlock()}
+    nav._go=null;down=touch;play(y);cancelAnimationFrame(ar);if(touch)ar=requestAnimationFrame(edge)};
+  const move=(x,y)=>{if(Math.hypot(x-sx,y-sy)>10)moved=true;ly=y;if(nav._go)return;if(down)play(y)};
+  const end=(x,y)=>{const hit=document.elementFromPoint(x,y),uo=hit&&hit.closest("[data-uout]");
+    if(nav._go){const g=nav._go;nav._go=null;rest();if(!moved){if(uo&&g.contains(uo))uo.click();else{unlock();window.SFX&&SFX.ok();g.click()}}return}
     if(lock&&down){const g=lock,hit2=hit&&hit.closest(".menu a");rest();if(hit2===g||!hit2){unlock();window.SFX&&SFX.ok();if(uo&&g.contains(uo))uo.click();else g.click()}else unlock();return}
     if(uo&&!moved&&!lock){rest();uo.click();return}
-    rest()});
-  nav.addEventListener("pointerleave",e=>{if(e.pointerType==="mouse")rest()});nav.addEventListener("contextmenu",e=>e.preventDefault());nav.addEventListener("pointercancel",()=>rest());
+    rest()};
+  const T0=e=>e.changedTouches[0];
+  nav.addEventListener("touchstart",e=>{if(e.touches.length>1)return;e.preventDefault();const t=T0(e);start(t.clientX,t.clientY,true)},{passive:false});
+  nav.addEventListener("touchmove",e=>{if(e.touches.length>1)return;e.preventDefault();const t=T0(e);move(t.clientX,t.clientY)},{passive:false});
+  nav.addEventListener("touchend",e=>{e.preventDefault();const t=T0(e);end(t.clientX,t.clientY)},{passive:false});
+  nav.addEventListener("touchcancel",()=>rest());
+  /* الفأرة: البيانو يتبع المرور، والضغط يفتح مباشرة */
+  nav.addEventListener("pointermove",e=>{if(e.pointerType==="mouse"&&!lock)play(e.clientY)});
+  nav.addEventListener("pointerleave",e=>{if(e.pointerType==="mouse")rest()});
+  nav.addEventListener("contextmenu",e=>e.preventDefault());
   nav.addEventListener("click",e=>{if(e.isTrusted&&((e.pointerType&&e.pointerType!=="mouse")||Date.now()-(nav._tt||0)<1500)){e.preventDefault();e.stopPropagation()}},true);
 }
 

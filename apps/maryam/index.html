@@ -266,7 +266,7 @@ footer b{color:var(--gold)}
   </div>
 </section>
 <footer>© <b>مريم المعاتيق</b> · صُنع في الكويت
-  <div class="dev"><span>إشراف وتصميم وإعداد</span><span>المطوّر: <a href="mailto:taroot80@gmail.com" dir="ltr">taroot80@gmail.com</a></span><small>تصميم مواقع ومنصات وتطبيقات</small></div></footer>
+  <div class="dev"><span>إشراف وتصميم وإعداد</span><span>المطوّر: <a href="mailto:maateeq80@gmail.com" dir="ltr">maateeq80@gmail.com</a></span><small>تصميم مواقع ومنصات وتطبيقات</small></div></footer>
 
 <style>
 .scrim{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:40;opacity:0;pointer-events:none;transition:opacity .25s}
@@ -644,21 +644,6 @@ function bindFont(){const dd=$("#fdd"),b=$("#fdb");if(!dd)return;
   b.onclick=e=>{e.stopPropagation();tog(!dd.classList.contains("on"))};
   dd.querySelectorAll("[data-fn]").forEach(o=>o.onclick=e=>{e.stopPropagation();const k=o.dataset.fn;swapTheme(()=>{document.documentElement.dataset.font=k});try{localStorage.setItem("mm-font",k)}catch(x){}draw(k);setTimeout(()=>tog(false),180)});
   draw()}
-/* شريط طولي بجانب القائمة: للتمرير أعلى وأسفل، فتبقى أزرار البيانو للمس وحده */
-function bindRail(){
-  const sc=$("#mscroll"),rails=[...document.querySelectorAll("#shBody .rail")];if(!sc||!rails.length)return;
-  const fit=()=>{const sh=$("#sheet");if(!sh||!sc.isConnected)return;const off=sc.getBoundingClientRect().top-sh.getBoundingClientRect().top+sh.scrollTop,big=innerWidth>=900,h=Math.max(200,Math.min(sc.scrollHeight,innerHeight*(big?.86:.92)-off-34));sc.style.maxHeight=h+"px";
-    const over=sc.scrollHeight-sc.clientHeight>4;rails.forEach(r=>{r.style.height=Math.min(h,sc.scrollHeight)+"px";r.style.visibility=over?"visible":"hidden"});sync()};
-  const sync=()=>{const m=sc.scrollHeight-sc.clientHeight;rails.forEach(r=>{const tr=r.querySelector(".rt"),th=r.querySelector("i"),H=tr.clientHeight,t=Math.max(30,H*sc.clientHeight/sc.scrollHeight);th.style.height=t+"px";th.style.transform=`translateY(${m>0?(H-t)*sc.scrollTop/m:0}px)`})};
-  sc.addEventListener("scroll",sync,{passive:true});
-  rails.forEach(r=>{const tr=r.querySelector(".rt"),th=r.querySelector("i");let drag=false;
-    const toY=y=>{const b=tr.getBoundingClientRect(),t=th.offsetHeight,p=Math.min(1,Math.max(0,(y-b.top-t/2)/(b.height-t)));sc.scrollTop=p*(sc.scrollHeight-sc.clientHeight)};
-    tr.addEventListener("pointerdown",e=>{drag=true;tr.setPointerCapture(e.pointerId);rails.forEach(x=>x.classList.add("on"));toY(e.clientY)});
-    tr.addEventListener("pointermove",e=>{if(drag)toY(e.clientY)});
-    const up=()=>{drag=false;rails.forEach(x=>x.classList.remove("on"))};tr.addEventListener("pointerup",up);tr.addEventListener("pointercancel",up)});
-  requestAnimationFrame(fit);setTimeout(fit,400);addEventListener("resize",fit);
-}
-
 /* ===== الترس: الإعدادات والقائمة ===== */
 function showMenu(){
   const cs=[...new Set(P.map(p=>p.category).filter(Boolean))];
@@ -669,23 +654,34 @@ function showMenu(){
    <div class="sr"><span>الخط</span><div class="fdd" id="fdd"><button type="button" class="fdb" id="fdb" aria-haspopup="listbox" aria-expanded="false"><b></b><i>▾</i></button><div class="fdl" role="listbox" id="fdl">${FONTS.map(([k,n])=>`<button type="button" role="option" data-fn="${k}" style="font-family:${FFAM[k]}">${n}</button>`).join("")}</div></div></div>
    <div class="sr col"><span>الواجهة</span><div class="md" role="radiogroup" aria-label="الإضاءة">${[["auto","التلقائي"],["dark","الذهبي"],["light","الفاتح"],["bardi","البردي"]].map(([k,t])=>`<button type="button" data-md="${k}" aria-pressed="${k===MODE}">${t}</button>`).join("")}</div></div>
    <p class="mdn">${MODE==="auto"?"التلقائي: الذهبي في الليل والمكان المظلم، والفاتح في النهار والمكان المضيء.":MODE==="light"?"الفاتح: أبيض بلمسات خضراء وذهبية.":MODE==="bardi"?"البردي: ورق بردي على رفوف المكتبة.":"الذهبي: داكن دافئ بلمسات ذهبية."}</p></div>
-   <div class="mwrap"><div class="rail" aria-hidden="true"><div class="rt"><i></i></div></div><div class="mscroll" id="mscroll"><nav class="menu" id="pmenu">${L.map(([h,c,t],i)=>`<a href="${h}" ${c?`data-mc="${esc(c)}"`:at[h]||"data-close"} style="animation-delay:${i*45}ms">${esc(t)}${h==="#account"?(user?`<span class="mout" data-uout role="button" tabindex="0">خروج بضغطتين</span>`:`<small class="mst">${GUEST()?"ضيف":"تسجيل الدخول"}</small>`):""}</a>`).join("")}</nav></div>
-   <div class="rail" aria-hidden="true"><div class="rt"><i></i></div></div></div>`);
-  bindFs();bindFont();bindRail();
+   <div class="mwrap"><div class="mscroll" id="mscroll"><nav class="menu" id="pmenu">${L.map(([h,c,t],i)=>`<a href="${h}" ${c?`data-mc="${esc(c)}"`:at[h]||"data-close"} style="animation-delay:${i*45}ms">${esc(t)}${h==="#account"?(user?`<span class="mout" data-uout role="button" tabindex="0">خروج بضغطتين</span>`:`<small class="mst">${GUEST()?"ضيف":"تسجيل الدخول"}</small>`):""}</a>`).join("")}</nav></div></div>`);
+  bindFs();bindFont();
   $("#shBody").onclick=e=>{const uo=e.target.closest("[data-uout]");if(uo){e.preventDefault();e.stopPropagation();
       if(!uo.dataset.sure){uo.dataset.sure=1;uo.textContent="ستخرج من حسابك · اضغط للتأكيد";uo.classList.add("warn");clearTimeout(uo._t);uo._t=setTimeout(()=>{delete uo.dataset.sure;uo.textContent="خروج بضغطتين";uo.classList.remove("warn")},5000);return}
       (async()=>{try{await db.auth.signOut()}catch(x){}user=null;prof=null;window.IS_ADMIN=false;$("#accDot").hidden=true;close();toast("خرجتَ من الحساب");renderGrid();renderHello()})();return}
     const md=e.target.closest("[data-md]");if(md){setMode(md.dataset.md);document.querySelectorAll("[data-md]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.md===MODE));const n=$(".mdn");if(n)n.textContent=MODE==="auto"?"التلقائي: الذهبي في الليل والمكان المظلم، والفاتح في النهار والمكان المضيء.":MODE==="light"?"الفاتح: أبيض بلمسات خضراء وذهبية.":MODE==="bardi"?"البردي: ورق بردي على رفوف المكتبة.":"الذهبي: داكن دافئ بلمسات ذهبية.";return}
     const a=e.target.closest("[data-mc]");if(a){cat=a.dataset.mc;renderCats();renderGrid();close()}if(e.target.closest("[data-acc]")){e.preventDefault();showAccount()}if(e.target.closest("[data-skins]")){e.preventDefault();showSkins()}};
-  /* البيانو */
-  const nav=$("#pmenu"),items=[...nav.children];let down=false;
-  const play=y=>{nav.classList.add("live");let best=null,bd=1e9;items.forEach(el=>{const r=el.getBoundingClientRect(),d=Math.abs(y-(r.top+r.height/2)),f=Math.exp(-((d/58)**2));el.style.animation="none";el.style.opacity=1;el.style.transform=`translateX(${-8*f}px) scale(${1+.07*f})`;if(d<bd){bd=d;best=el}});items.forEach(el=>el.classList.toggle("hot",el===best&&bd<40))};
-  const rest=()=>{down=false;nav.classList.remove("live");items.forEach(el=>{el.style.transform="";el.classList.remove("hot")})};
-  nav.addEventListener("pointerdown",e=>{down=true;play(e.clientY)});
-  nav.addEventListener("pointermove",e=>{if(down||e.pointerType==="mouse")play(e.clientY)});
-  nav.addEventListener("pointerup",e=>{const hit=document.elementFromPoint(e.clientX,e.clientY),uo=hit&&hit.closest("[data-uout]"),el=hit&&hit.closest(".menu a");rest();if(e.pointerType!=="mouse"){if(uo)uo.click();else if(el)el.click()}});
-  nav.addEventListener("pointerleave",rest);nav.addEventListener("pointercancel",rest);
-  nav.addEventListener("click",e=>{if(e.pointerType&&e.pointerType!=="mouse"&&e.isTrusted)e.preventDefault()},true);
+  /* البيانو: يتبع الإصبع، والاختيار بالوقوف على الزر 0.65 ث فيثبت مضاءً، ثم ضغطة ثانية للدخول */
+  const nav=$("#pmenu"),items=[...nav.children],sh=$("#sheet"),DW=650;let down=false,best=null,lock=null,dt=0,ly=0,ar=0,sx=0,sy=0,moved=false;
+  const glow=y=>{let bd=1e9,b=null;items.forEach(el=>{const r=el.getBoundingClientRect(),d=Math.abs(y-(r.top+r.height/2)),f=Math.exp(-((d/58)**2));el.style.animation="none";el.style.opacity=1;if(el!==lock)el.style.transform=`translateX(${-8*f}px) scale(${1+.07*f})`;if(d<bd){bd=d;b=el}});return bd<40?b:null};
+  const unlock=()=>{if(lock){lock.classList.remove("sel");lock.style.transform="";lock=null}};
+  const play=y=>{nav.classList.add("live");const b=glow(y);if(b!==best){if(best)best.classList.remove("hot","dw");best=b;clearTimeout(dt);
+      if(b){b.classList.add("hot");void b.offsetWidth;b.classList.add("dw");dt=setTimeout(()=>{if(!down||best!==b)return;unlock();lock=b;b.classList.remove("dw");b.classList.add("sel");b.style.transform="translateX(-4px) scale(1.04)";try{navigator.vibrate&&navigator.vibrate(18)}catch(x){}rest(true)},DW)}}};
+  const rest=keep=>{down=false;cancelAnimationFrame(ar);clearTimeout(dt);nav.classList.remove("live");items.forEach(el=>{if(el!==lock)el.style.transform="";el.classList.remove("hot","dw")});best=null};
+  /* السحب قرب حافة اللوحة يمرّر القائمة بلطف بدل الأشرطة */
+  const edge=()=>{if(!down||!sh)return;const r=sh.getBoundingClientRect(),top=Math.max(r.top,0),bot=Math.min(r.bottom,innerHeight-(parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--kb"))||0)),z=70;let v=0;
+    if(ly>bot-z)v=((ly-(bot-z))/z)*9;else if(ly<top+z+40)v=-((top+z+40-ly)/z)*9;if(v){sh.scrollTop+=v;play(ly)}ar=requestAnimationFrame(edge)};
+  nav.addEventListener("pointerdown",e=>{if(e.pointerType!=="mouse")nav._tt=Date.now();sx=e.clientX;sy=ly=e.clientY;moved=false;
+    if(lock){const hit=document.elementFromPoint(e.clientX,e.clientY),el=hit&&hit.closest(".menu a");if(el===lock){nav._go=el;return}unlock()}
+    nav._go=null;down=e.pointerType!=="mouse";play(e.clientY);cancelAnimationFrame(ar);ar=requestAnimationFrame(edge)});
+  nav.addEventListener("pointermove",e=>{if(Math.hypot(e.clientX-sx,e.clientY-sy)>10)moved=true;ly=e.clientY;if(nav._go)return;if(down||(e.pointerType==="mouse"&&!lock))play(e.clientY)});
+  nav.addEventListener("pointerup",e=>{const hit=document.elementFromPoint(e.clientX,e.clientY),uo=hit&&hit.closest("[data-uout]");
+    if(e.pointerType==="mouse"){rest();return}
+    if(nav._go){const g=nav._go;nav._go=null;if(!moved){if(uo&&g.contains(uo))uo.click();else{unlock();g.click()}}return}
+    if(uo&&!moved&&!lock){rest();uo.click();return}
+    rest()});
+  nav.addEventListener("pointerleave",e=>{if(e.pointerType==="mouse")rest()});nav.addEventListener("pointercancel",()=>rest());
+  nav.addEventListener("click",e=>{if(e.isTrusted&&((e.pointerType&&e.pointerType!=="mouse")||Date.now()-(nav._tt||0)<1500)){e.preventDefault();e.stopPropagation()}},true);
 }
 
 document.addEventListener("click",e=>{
@@ -1067,15 +1063,16 @@ footer{padding-bottom:calc(22px + env(safe-area-inset-bottom))!important}
 .toast.on{transform:none;opacity:1;visibility:visible;transition:transform .35s var(--ease),opacity .2s,visibility 0s}
 </style>
 <style>
-.mwrap{display:grid;grid-template-columns:16px minmax(0,1fr) 16px;gap:6px;align-items:start}
-.mscroll{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;padding-inline-end:2px;mask-image:linear-gradient(180deg,transparent,#000 10px,#000 calc(100% - 14px),transparent)}
+.mwrap{display:block}
+.mscroll{overflow:visible}
 .mscroll::-webkit-scrollbar{display:none}
-.rail{position:sticky;top:0;touch-action:none;user-select:none;opacity:.35;transition:opacity .25s}
-.rail.on,.rail:hover{opacity:.75}
-.rt{position:relative;height:100%;width:8px;margin-inline:auto;border-radius:6px;background:var(--line);cursor:grab;touch-action:none}
-.rt::before{content:"";position:absolute;inset:0 -8px}
-.rt i{position:absolute;inset-inline:0;top:0;border-radius:6px;background:var(--gold)}
-.rail.on .rt{cursor:grabbing}
+.menu a{position:relative;overflow:hidden}
+.menu a.dw::after{content:"";position:absolute;inset-block-end:0;inset-inline-start:0;height:3px;width:100%;background:currentColor;opacity:.55;transform-origin:right;transform:scaleX(0);animation:dwf .65s linear forwards}
+@keyframes dwf{to{transform:scaleX(1)}}
+.menu a.sel{background:var(--gold);color:var(--bg);border-color:var(--gold);box-shadow:0 0 0 3px rgba(242,182,50,.35),0 10px 26px rgba(0,0,0,.25);z-index:2;animation:selp 1.4s ease-in-out infinite!important;opacity:1}
+[data-skin=maktabi] .menu a.sel{color:#F8F1E1}
+@keyframes selp{50%{box-shadow:0 0 0 6px rgba(242,182,50,.18),0 10px 26px rgba(0,0,0,.25)}}
+.menu a.sel .mst{color:inherit;border-color:currentColor}
 </style>
 <style>
 .c3a{outline:2px solid #F2B632!important;outline-offset:2px}

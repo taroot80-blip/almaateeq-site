@@ -736,7 +736,7 @@ function showMenu(){
       (async()=>{try{await db.auth.signOut()}catch(x){}user=null;prof=null;window.IS_ADMIN=false;$("#accDot").hidden=true;close();toast("خرجتَ من الحساب");renderGrid();renderHello()})();return}
     const md=e.target.closest("[data-md]");if(md){setMode(md.dataset.md);document.querySelectorAll("[data-md]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.md===MODE));const n=$(".mdn");if(n)n.textContent=MODE==="auto"?"التلقائي: ذهبي مع البيجي في النهار والمكان المضيء، وأسود مع الذهبي في الليل والمكان المظلم.":MODE==="light"?"واجهة ٢: أبيض بلمسات خضراء وذهبية.":MODE==="beige"?"واجهة ٤: بيج هادئ بلمسات ذهبية.":MODE==="bardi"?"واجهة ٣: ورق بردي على رفوف المكتبة.":"واجهة ١: أسود دافئ بلمسات ذهبية.";return}
     const a=e.target.closest("[data-mc]");if(a){cat=a.dataset.mc;renderCats();renderGrid();close()}if(e.target.closest("[data-acc]")){e.preventDefault();showAccount()}if(e.target.closest("[data-skins]")){e.preventDefault();showSkins()}};
-  /* البيانو: يتبع الإصبع، وإذا وقف الإصبع على زر 0.6 ث أضاء، فإذا رُفع الإصبع عنه فُتح */
+  /* البيانو: الضغطة المستقلة تفتح الزر مباشرة؛ والسحب يحرّك الأزرار، فإذا وقف الإصبع على زر 0.6 ث أضاء، وفُتح برفع الإصبع */
   const nav=$("#pmenu"),items=[...nav.children],sh=$("#sheet"),DW=600;
   /* شريط تمرير شفاف على الجانب الفارغ من الأزرار: السحب فيه يصعد بالقائمة وينزل بها، والجانب الذي فيه الكتابة للبيانو */
   {const st=document.createElement("div");st.className="mstrip";st.setAttribute("aria-hidden","true");st.innerHTML="<i></i>";const wr=nav.closest(".mwrap")||nav.parentNode;wr.style.position="relative";wr.appendChild(st);}let down=false,best=null,lock=null,dt=0,ly=0,ar=0,sx=0,sy=0,moved=false;
@@ -757,6 +757,8 @@ function showMenu(){
     if(nav._go){const g=nav._go;nav._go=null;rest();if(!moved){if(uo&&g.contains(uo))uo.click();else{unlock();window.SFX&&SFX.ok();g.click()}}return}
     if(lock&&down){const g=lock,hit2=hit&&hit.closest(".menu a");rest();if(hit2===g||!hit2){unlock();window.SFX&&SFX.ok();if(uo&&g.contains(uo))uo.click();else g.click()}else unlock();return}
     if(uo&&!moved&&!lock){rest();uo.click();return}
+    /* الضغطة المستقلة (دون سحب) تفتح الزر مباشرة */
+    if(!moved){const el=hit&&hit.closest(".menu a");rest();if(el&&nav.contains(el)){unlock();window.SFX&&SFX.ok();el.click()}return}
     rest()};
   const T0=e=>e.changedTouches[0];
   nav.addEventListener("touchstart",e=>{if(e.touches.length>1)return;e.preventDefault();const t=T0(e);start(t.clientX,t.clientY,true)},{passive:false});

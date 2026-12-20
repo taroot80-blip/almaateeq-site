@@ -428,7 +428,7 @@ function badge(){const b=$("#cartN");b.textContent=cartCount()||"";b.classList.r
 
 /* ===== المنتج ===== */
 function showProduct(id){
-  const p=P.find(x=>String(x.id)===String(id));if(!p)return;
+  const p=P.find(x=>String(x.id)===String(id));if(!p)return;trk("view",p.id);
   let opt=p.options&&p.options.length===1?0:-1,qty=1;
   const draw=()=>{
     const unit=(+p.price||0)+(opt>=0?+p.options[opt].price||0:0),st=stockOf(p.id),left=st==null?null:Math.max(0,st-inCart(p.id));if(left!=null&&left>0&&qty>left)qty=left;
@@ -449,7 +449,7 @@ function showProduct(id){
         {const st=stockOf(p.id);if(st!=null&&inCart(p.id)+qty>st){toast(st-inCart(p.id)<=0?"نفدت الكمية":"المتوفر "+ar(st-inCart(p.id)).split(/[٫.]/)[0]+" فقط");draw();return}}
         const key=p.id+"|"+opt,ex=cart.find(c=>c.key===key);
         if(ex)ex.qty+=qty;else cart.push({key,id:p.id,name:p.name,option:opt>=0?p.options[opt].name:"",unit,qty,img:p.images&&p.images[0]||"",at:Date.now()});
-        save();badge();close();toast("أُضيف إلى السلة ✓");
+        save();badge();close();toast("أُضيف إلى السلة ✓");trk("cart",p.id);
       }
     };
   };draw();
@@ -458,14 +458,16 @@ function showProduct(id){
 /* ===== السلة ===== */
 const fee=()=>{const k=SHIP().find(m=>m.on&&m.zone==="kw");if(k)return shipFee(k,"الكويت",cartTotal())??0;const v=parseFloat(SET.delivery_fee);return isFinite(v)&&v>=0?v:1.5};
 /* طرق الشحن والدفع من لوحة مريم (store_settings: ship_methods و pay_methods) */
+/* سجل الحركة للتقارير: زيارة، مشاهدة، سلة، صفحة الطلب */
+const trk=(k,p)=>{try{if(!db)return;const d=(typeof DEV!=="undefined"&&DEV)||localStorage.getItem("mm-dev")||"";if(!d)return;const key="mm-t-"+k+"-"+(p||"")+"-"+new Date().toISOString().slice(0,10);if(sessionStorage.getItem(key))return;sessionStorage.setItem(key,1);db.rpc("track",{p_kind:k,p_product:String(p||""),p_dev:String(d)}).then(()=>{},()=>{})}catch(e){}};
 const jarr=v=>{if(typeof v==="string")try{v=JSON.parse(v)}catch(e){v=null}return Array.isArray(v)?v:null};
 const SHIP=()=>jarr(SET.ship_methods)||[{id:"kw",name:"توصيل داخل الكويت",on:true,zone:"kw",type:"flat",flat:(()=>{const v=parseFloat(SET.delivery_fee);return isFinite(v)?v:1.5})(),min:0}];
 const PAY=()=>jarr(SET.pay_methods)||[{id:"link",name:"رابط دفع أونلاين (كي نت أو بطاقة)",on:true,info:SET.payment_info||"بعد أن تؤكد مريم طلبك يصلك رابط الدفع الإلكتروني على واتساب، ويبدأ تجهيز طلبك بعد الدفع."}];
 const COUNTRIES=["الكويت","السعودية","الإمارات","البحرين","قطر","عُمان","العراق","الأردن","لبنان","سوريا","مصر","اليمن","إيران","تركيا","المملكة المتحدة","الولايات المتحدة","كندا","ألمانيا","أستراليا"];
-function shipFee(m,ctry,base){if(!m||!m.on)return null;const kw=(ctry||"الكويت")==="الكويت";
+function shipFee(m,ctry,base,wt){if(!m||!m.on)return null;const kw=(ctry||"الكويت")==="الكويت";
   if(m.zone==="kw"&&!kw)return null;if(m.zone==="world"&&kw)return null;if(m.zone==="countries"&&!(m.countries||[]).includes(ctry))return null;
   if(base<(+m.min||0))return null;
-  if(m.type==="table"){const r=(m.rows||[]).filter(x=>base>=(+x.from||0)).sort((a,b)=>(+b.from||0)-(+a.from||0))[0];return r?(+r.rate||0):0}
+  if(m.type==="table"||m.type==="weight"){const v=m.type==="weight"?(wt||0):base,r=(m.rows||[]).filter(x=>v>=(+x.from||0)).sort((a,b)=>(+b.from||0)-(+a.from||0))[0];return r?(+r.rate||0):0}
   return +m.flat||0}
 const stockOf=id=>{const p=P.find(x=>String(x.id)===String(id));return p&&p.stock!=null&&p.stock!==""?+p.stock:null};
 const inCart=(id,skip)=>cart.reduce((a,c,i)=>a+(String(c.id)===String(id)&&i!==skip?c.qty:0),0);
@@ -523,9 +525,11 @@ function bindClock(CL){
 }
 
 function checkout(){
+  trk("checkout");
   const m=Object.assign({},me,prof||{},{email:(prof&&prof.email)||(user&&user.email)||me.email}),del="توصيل"; /* الاستلام متوقف حاليًا */
   if(!ADDR.length&&m.area){ADDR=[{gov:m.gov||govOf(m.area),area:m.area,block:m.block||"",street:m.street||"",avenue:m.avenue||"",house:m.house||""}];saveAddr()}
   let sel=ADDR.length?0:-1,code="",off=0,ctry=m.country||"الكويت",shipSel=null,paySel=null,F=0;const CL={H:4,M:0,AP:"pm"},sub=cartTotal();
+  const PR=id=>P.find(x=>String(x.id)===String(id))||{},WT=cart.reduce((a,c)=>a+(+PR(c.id).weight||0)*c.qty,0),NOSHIP=cart.length&&cart.every(c=>PR(c.id).needs_shipping===false);
   const kt=new Date(Date.now()+3*36e5).toISOString().slice(0,10); /* اليوم بتوقيت الكويت */
   open(`<h2 id="shT">بيانات الطلب</h2><p class="note">${user?"تُحفظ بياناتك في حسابك.":"تُحفظ بياناتك على هذا الجهاز. سجّل حسابًا لتحفظها وتتابع طلباتك."}</p>
   <form id="cf" novalidate>
@@ -562,10 +566,10 @@ function checkout(){
   </form>`);
   const drawAdr=()=>{$("#adrs").innerHTML=ADDR.map((a,i)=>`<button type="button" class="adr" data-ad="${i}" aria-pressed="${i===sel}"><span>${esc(addrTxt(a))}</span><i data-adx="${i}" role="button" aria-label="حذف هذا العنوان">×</i></button>`).join("")+`<button type="button" class="adr add" data-ad="-1" aria-pressed="${sel===-1}">+ عنوان جديد</button>`;$("#addr").hidden=sel!==-1};
   const kwC=()=>ctry==="الكويت";
-  const drawShip=()=>{const base=Math.max(sub-off,0),L=SHIP().map(m=>({m,f:shipFee(m,ctry,base)})).filter(x=>x.f!=null);
+  const drawShip=()=>{const base=Math.max(sub-off,0),L=NOSHIP?[]:SHIP().map(m=>({m,f:shipFee(m,ctry,base,WT)})).filter(x=>x.f!=null);
     if(!L.find(x=>x.m.id===shipSel))shipSel=L[0]?L[0].m.id:null;const cur=L.find(x=>x.m.id===shipSel);F=cur?cur.f:0;
     $("#ships").innerHTML=L.map(({m,f})=>`<button type="button" class="mth" data-ship="${esc(m.id)}" aria-pressed="${m.id===shipSel}"><b data-ntr>${esc(m.name)}</b><span>${f?kd(f):"مجانًا"}</span>${m.desc||m.eta?`<small data-ntr>${esc([m.desc,m.eta&&("مدة الوصول: "+m.eta)].filter(Boolean).join(" · "))}</small>`:""}</button>`).join("");
-    $("#shipF").classList.toggle("bad",!L.length);
+    $("#shipF").classList.toggle("bad",!L.length&&!NOSHIP);$("#shipF").hidden=NOSHIP;
     const P2=PAY().filter(p=>p.on&&(!p.kw||kwC()));if(!P2.find(p=>p.id===paySel))paySel=P2[0]?P2[0].id:null;
     $("#pays").innerHTML=P2.map(p=>`<button type="button" class="mth" data-pay="${esc(p.id)}" aria-pressed="${p.id===paySel}"><b data-ntr>${esc(p.name)}</b>${p.info?`<small data-ntr>${esc(p.info)}</small>`:""}</button>`).join("");$("#payF").hidden=!P2.length};
   const drawCtry=()=>{const k=kwC();$("#adrF").hidden=!k;$("#addr").hidden=!k||sel!==-1;$("#abroad").hidden=k;$("#segDel").hidden=!k;
@@ -595,7 +599,7 @@ function checkout(){
     const k=kwC(),raw=v("cPhone").replace(/[٠-٩]/g,c=>"٠١٢٣٤٥٦٧٨٩".indexOf(c)).replace(/\D/g,""),phone=k?raw.replace(/^(00)?965/,""):raw.replace(/^00/,"");
     let err=bad("cName",!v("cName"))|bad("cPhone",k?phone.length!==8:(phone.length<7||phone.length>15))|bad("cEmail",!!v("cEmail")&&!/^\S+@\S+\.\S+$/.test(v("cEmail")));
     if($("#cCtry").value==="__")err|=bad("cCtryT",!v("cCtryT"));
-    if(!shipSel){$("#shipF").classList.add("bad");err=1}
+    if(!shipSel&&!NOSHIP){$("#shipF").classList.add("bad");err=1}
     let A=null;
     if(!k){err|=bad("cCity",!v("cCity"))|bad("cLine",!v("cLine"));A={gov:"",area:v("cCity"),block:"",street:"",avenue:"",house:"",city:v("cCity"),line:v("cLine"),zip:v("cZip")}}
     else if(sel>=0)A=ADDR[sel];
@@ -972,7 +976,7 @@ addEventListener("offline",()=>toast("لا يوجد اتصال بالإنترن�
 addEventListener("online",()=>toast("عاد الاتصال بالإنترنت ✓"));
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("#sheet").classList.contains("on"))close()});
 {const q=new URLSearchParams(location.search).get("open");if(q==="cart")setTimeout(()=>showCart(),400);else if(q==="fav")setTimeout(showFavs,400)}
-if(db){loadSettings();db.from("products").select("*").eq("active",true).order("sort").then(({data,error})=>{if(!error&&data&&data.length){P=data;renderAll()}loadReviews()});
+if(db){loadSettings();setTimeout(()=>trk("visit"),1500);db.from("products").select("*").eq("active",true).order("sort").then(({data,error})=>{if(!error&&data&&data.length){P=data;renderAll()}loadReviews()});
   loadMe().then(()=>{renderHello();let seen=null;try{seen=localStorage.getItem("mm-entry")}catch(e){}
     if(!user&&!seen){try{localStorage.setItem("mm-entry","1")}catch(e){}setTimeout(showEntry,900)}
     else{const old=cart.filter(i=>i.at&&Date.now()-i.at>DAY);if(old.length)setTimeout(()=>toast("في سلّتك منتجات تنتظرك، وتُفرَّغ بعد 3 أيام من إضافتها"),1200)}})}

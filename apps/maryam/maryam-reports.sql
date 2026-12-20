@@ -32,7 +32,7 @@ create or replace function public.store_report() returns jsonb
 language plpgsql stable security definer set search_path = public as $$
 declare res jsonb;
 begin
-  if not public.is_admin() then raise exception 'للمديرة فقط'; end if;
+  if not public.is_admin() then raise exception 'للمدير فقط'; end if;
   select jsonb_build_object(
     'years', (select coalesce(jsonb_agg(y order by y->>'y'),'[]') from (
        select jsonb_build_object('y', extract(year from day)::int,
@@ -211,7 +211,7 @@ begin
       headers := jsonb_build_object('Authorization','Bearer '||k,'Content-Type','application/json'),
       body := jsonb_build_object('from','متجر مريم المعاتيق <store@almaateeq.com>','to',jsonb_build_array(owner),
         'subject','طلب جديد رقم '||new.id||' · '||new.total||' د.ك',
-        'html','<div dir="rtl" style="font-family:Tahoma,Arial;font-size:16px;line-height:1.8"><p>طلب جديد رقم <b>'||new.id||'</b>'||coalesce(' من '||nm,'')||'</p><ul>'||coalesce(lines,'')||'</ul><p>المجموع: <b>'||new.total||' د.ك</b>'||coalesce('<br>البلد: '||new.country,'')||'</p><p><a href="https://www.almaateeq.com/apps/maryam/admin.html">افتحي اللوحة</a></p></div>'));
+        'html','<div dir="rtl" style="font-family:Tahoma,Arial;font-size:16px;line-height:1.8"><p>طلب جديد رقم <b>'||new.id||'</b>'||coalesce(' من '||nm,'')||'</p><ul>'||coalesce(lines,'')||'</ul><p>المجموع: <b>'||new.total||' د.ك</b>'||coalesce('<br>البلد: '||new.country,'')||'</p><p><a href="https://www.almaateeq.com/apps/maryam/admin.html">افتح اللوحة</a></p></div>'));
   elsif new.status is distinct from old.status and em is not null and new.status <> 'جديد' then
     -- إلى الزبون: تغيّرت حالة طلبك
     perform net.http_post(url := 'https://api.resend.com/emails',

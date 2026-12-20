@@ -3,7 +3,7 @@
 -- Supabase ← SQL Editor ← New query ← الصق الملف كله ← Run
 -- =====================================================================
 
--- 1) من يدير المتجر (أضيفي أي بريد آخر بسطر insert مماثل)
+-- 1) من يدير المتجر (أضف أي بريد آخر بسطر insert مماثل)
 create table if not exists public.admins (email text primary key);
 insert into public.admins(email) values ('maryamamaateeq@gmail.com') on conflict do nothing;
 
@@ -128,9 +128,9 @@ insert into public.products(name,category,price,description,images,options,stock
 ($q$لوحة عيد الغدير - مضيئة$q$,$q$لوحات$q$,8.5,$q$$q$,array[$q$https://d2j6dbq0eux0bg.cloudfront.net/images/76525814/products/628657753/4121287120.png$q$],$q$[]$q$::jsonb,7,true,3),
 ($q$أحفاد الطُّهر$q$,$q$ملصقات$q$,0,$q$$q$,array[$q$https://d2j6dbq0eux0bg.cloudfront.net/images/76525814/products/724157726/4756500970.png$q$],$q$[{"name":"أحفاد الطُّهر ١","price":7},{"name":"أحفاد الطُّهر ٣","price":7},{"name":"أحفاد الطُّهر ٤","price":4.5}]$q$::jsonb,null,false,4),
 ($q$لوحة أنا وعلي من شجرةٍ واحدة$q$,$q$لوحات$q$,8,$q$$q$,array[$q$https://d2j6dbq0eux0bg.cloudfront.net/images/76525814/4726197118.png$q$],$q$[]$q$::jsonb,2,true,5),
-($q$حُزم الملصقات$q$,$q$ملصقات$q$,0,$q$إذا اخترتِ أكثر من تصميم، أضيفي كل تصميم إلى السلة على حدة.$q$,array[$q$https://d2j6dbq0eux0bg.cloudfront.net/images/76525814/4693662295.png$q$],$q$[{"name":"ضامن الغزال وجواد الآل","price":1.4},{"name":"سنا الزهراء","price":1.4},{"name":"وعد الله المضمون","price":1.4}]$q$::jsonb,null,false,6),
-($q$دبابيس$q$,$q$دبابيس$q$,0,$q$إذا اخترتِ أكثر من تصميم، أضيفي كل تصميم إلى السلة على حدة.$q$,array[$q$https://d2j6dbq0eux0bg.cloudfront.net/images/76525814/products/474541988/5619156239.jpg$q$],$q$[{"name":"الحُسين طفلاً","price":7},{"name":"جناح فطرس","price":7},{"name":"لا تبرد أبدًا","price":7},{"name":"هُوني","price":7},{"name":"خطوة الوصول","price":7},{"name":"الحسن طفلاً","price":7}]$q$::jsonb,null,false,7),
-($q$ملصقات$q$,$q$ملصقات$q$,0,$q$إذا اخترتِ أكثر من تصميم، أضيفي كل تصميم إلى السلة على حدة.$q$,array[$q$https://d2j6dbq0eux0bg.cloudfront.net/images/76525814/4089975181.jpg$q$],$q$[{"name":"تصميم ١","price":0.5},{"name":"تصميم ٢","price":0.5},{"name":"تصميم ٣","price":0.5},{"name":"تصميم ٤","price":0.5},{"name":"تصميم ٥","price":0.5},{"name":"تصميم ٦","price":0.5},{"name":"تصميم ٧","price":0.5},{"name":"تصميم ٨","price":0.5},{"name":"تصميم ٩","price":0.5}]$q$::jsonb,null,false,8),
+($q$حُزم الملصقات$q$,$q$ملصقات$q$,0,$q$إذا اخترتَ أكثر من تصميم، أضف كل تصميم إلى السلة على حدة.$q$,array[$q$https://d2j6dbq0eux0bg.cloudfront.net/images/76525814/4693662295.png$q$],$q$[{"name":"ضامن الغزال وجواد الآل","price":1.4},{"name":"سنا الزهراء","price":1.4},{"name":"وعد الله المضمون","price":1.4}]$q$::jsonb,null,false,6),
+($q$دبابيس$q$,$q$دبابيس$q$,0,$q$إذا اخترتَ أكثر من تصميم، أضف كل تصميم إلى السلة على حدة.$q$,array[$q$https://d2j6dbq0eux0bg.cloudfront.net/images/76525814/products/474541988/5619156239.jpg$q$],$q$[{"name":"الحُسين طفلاً","price":7},{"name":"جناح فطرس","price":7},{"name":"لا تبرد أبدًا","price":7},{"name":"هُوني","price":7},{"name":"خطوة الوصول","price":7},{"name":"الحسن طفلاً","price":7}]$q$::jsonb,null,false,7),
+($q$ملصقات$q$,$q$ملصقات$q$,0,$q$إذا اخترتَ أكثر من تصميم، أضف كل تصميم إلى السلة على حدة.$q$,array[$q$https://d2j6dbq0eux0bg.cloudfront.net/images/76525814/4089975181.jpg$q$],$q$[{"name":"تصميم ١","price":0.5},{"name":"تصميم ٢","price":0.5},{"name":"تصميم ٣","price":0.5},{"name":"تصميم ٤","price":0.5},{"name":"تصميم ٥","price":0.5},{"name":"تصميم ٦","price":0.5},{"name":"تصميم ٧","price":0.5},{"name":"تصميم ٨","price":0.5},{"name":"تصميم ٩","price":0.5}]$q$::jsonb,null,false,8),
 ($q$بطاقة هدايا$q$,$q$أخرى$q$,0,$q$بطاقة رقمية تُستعمل في شراء أي منتج من المتجر.$q$,array[$q$https://d2j6dbq0eux0bg.cloudfront.net/images/76525814/3128174453.jpg$q$],$q$[{"name":"٥ د.ك","price":5},{"name":"١٠ د.ك","price":10},{"name":"١٥ د.ك","price":15}]$q$::jsonb,null,false,9);
 end if;
 end $seed$;

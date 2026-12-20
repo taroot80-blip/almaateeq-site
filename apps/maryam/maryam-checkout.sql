@@ -82,7 +82,7 @@ begin
   end if;
   begin nb := nullif(payload->>'need_by','')::timestamptz; exception when others then nb := null; end;
 
-  -- الكمية المتوفرة: تُخصم عند الطلب، ويُرفض الطلب إن نفدت (مع قفل الصف حتى لا تشتري اثنتان آخر قطعة معًا)
+  -- الكمية المتوفرة: تُخصم عند الطلب، ويُرفض الطلب إن نفدت (مع قفل الصف حتى لا يشتري اثنان آخر قطعة معًا)
   for r in
     select p.id, p.name, p.stock, sum(greatest(coalesce((i->>'qty')::int,1),1))::int as q
     from jsonb_array_elements(payload->'items') i

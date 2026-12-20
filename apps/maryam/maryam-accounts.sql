@@ -1,13 +1,13 @@
 -- =====================================================================
--- متجر مريم المعاتيق — حسابات الزبونات (الدخول بكود الإيميل)، وحفظ السلة
+-- متجر مريم المعاتيق — حسابات الزبائن (الدخول بكود الإيميل)، وحفظ السلة
 -- يُشغَّل مرة واحدة بعد maryam-setup.sql وmaryam-reviews.sql
 -- Supabase ← SQL Editor ← Run
 -- =====================================================================
 
--- 1) ربط الزبونة بحسابها
+-- 1) ربط الزبون بحسابها
 alter table public.customers add column if not exists user_id uuid unique references auth.users(id) on delete set null;
 drop index if exists public.customers_phone_key;
--- رقم الهاتف لا يتكرر بين طلبات الضيفات، وحساب المسجّلة مستقل برقمه
+-- رقم الهاتف لا يتكرر بين طلبات الضيوف، وحساب المسجّل مستقل برقمه
 create unique index if not exists customers_phone_guest_key on public.customers(phone)
   where phone is not null and phone <> '' and user_id is null;
 
@@ -17,12 +17,12 @@ drop policy if exists "orders own read" on public.orders;
 create policy "orders own read" on public.orders for select to authenticated
   using (customer_id in (select id from public.customers where user_id = auth.uid()));
 
--- 2) حفظ بيانات المسجّلة وعنوانها
+-- 2) حفظ بيانات المسجّل وعنوانها
 create or replace function public.save_profile(c jsonb) returns void
 language plpgsql security definer set search_path = public as $$
 declare uid uuid := auth.uid(); em text := auth.jwt()->>'email';
 begin
-  if uid is null then raise exception 'سجّلي الدخول أولًا'; end if;
+  if uid is null then raise exception 'سجّل الدخول أولًا'; end if;
   insert into customers(user_id, name, phone, email, gov, area, block, street, avenue, house, source)
   values (uid, left(c->>'name',120), nullif(right(regexp_replace(coalesce(c->>'phone',''),'\D','','g'),8),''), coalesce(nullif(c->>'email',''), em),
           c->>'gov', left(c->>'area',80), left(c->>'block',20), left(c->>'street',80), left(c->>'avenue',40), left(c->>'house',40), 'حساب')
@@ -34,7 +34,7 @@ end $$;
 revoke all on function public.save_profile(jsonb) from public;
 grant execute on function public.save_profile(jsonb) to authenticated;
 
--- 3) استلام الطلب: المسجّلة تُربط بحسابها، والضيفة برقم هاتفها كما كان
+-- 3) استلام الطلب: المسجّل تُربط بحسابها، والضيف برقم هاتفها كما كان
 create or replace function public.place_order(payload jsonb) returns bigint
 language plpgsql security definer set search_path = public as $$
 declare
@@ -77,7 +77,7 @@ end $$;
 revoke all on function public.place_order(jsonb) from public;
 grant execute on function public.place_order(jsonb) to anon, authenticated;
 
--- 4) سلة المسجّلة محفوظة في القاعدة (للتذكير بعد يوم، وتُفرَّغ بعد 3 أيام)
+-- 4) سلة المسجّل محفوظة في القاعدة (للتذكير بعد يوم، وتُفرَّغ بعد 3 أيام)
 create table if not exists public.carts (
   user_id uuid primary key references auth.users(id) on delete cascade,
   items jsonb not null default '[]',
@@ -101,12 +101,12 @@ $$;
 revoke all on function public.abandoned_carts() from public;
 grant execute on function public.abandoned_carts() to authenticated;
 
--- 5) التقييم والتعليق للمسجّلات فقط (تقييم واحد لكل حساب على كل منتج)
+-- 5) التقييم والتعليق للمسجّلين فقط (تقييم واحد لكل حساب على كل منتج)
 create or replace function public.add_review(p text, r int, c text, n text, dev text) returns void
 language plpgsql security definer set search_path = public as $$
 declare uid uuid := auth.uid(); nm text;
 begin
-  if uid is null then raise exception 'التقييم للمسجّلات فقط'; end if;
+  if uid is null then raise exception 'التقييم للمسجّلين فقط'; end if;
   if p is null or r not between 1 and 5 then raise exception 'تقييم غير صالح'; end if;
   select split_part(name,' ',1) into nm from customers where user_id = uid;
   insert into product_reviews(product_id, rating, comment, name, device)

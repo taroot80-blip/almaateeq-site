@@ -679,12 +679,12 @@ function showMenu(){
       (async()=>{try{await db.auth.signOut()}catch(x){}user=null;prof=null;window.IS_ADMIN=false;$("#accDot").hidden=true;close();toast("خرجتَ من الحساب");renderGrid();renderHello()})();return}
     const md=e.target.closest("[data-md]");if(md){setMode(md.dataset.md);document.querySelectorAll("[data-md]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.md===MODE));const n=$(".mdn");if(n)n.textContent=MODE==="auto"?"التلقائي: الذهبي في الليل والمكان المظلم، والفاتح في النهار والمكان المضيء.":MODE==="light"?"الفاتح: أبيض بلمسات خضراء وذهبية.":MODE==="bardi"?"البردي: ورق بردي على رفوف المكتبة.":"الذهبي: داكن دافئ بلمسات ذهبية.";return}
     const a=e.target.closest("[data-mc]");if(a){cat=a.dataset.mc;renderCats();renderGrid();close()}if(e.target.closest("[data-acc]")){e.preventDefault();showAccount()}if(e.target.closest("[data-skins]")){e.preventDefault();showSkins()}};
-  /* البيانو: يتبع الإصبع، والاختيار بالوقوف على الزر 0.65 ث فيثبت مضاءً، ثم ضغطة ثانية للدخول */
-  const nav=$("#pmenu"),items=[...nav.children],sh=$("#sheet"),DW=650;let down=false,best=null,lock=null,dt=0,ly=0,ar=0,sx=0,sy=0,moved=false;
+  /* البيانو: يتبع الإصبع، وإذا وقف الإصبع على زر 0.6 ث أضاء، فإذا رُفع الإصبع عنه فُتح */
+  const nav=$("#pmenu"),items=[...nav.children],sh=$("#sheet"),DW=600;let down=false,best=null,lock=null,dt=0,ly=0,ar=0,sx=0,sy=0,moved=false;
   const glow=y=>{let bd=1e9,b=null;items.forEach(el=>{const r=el.getBoundingClientRect(),d=Math.abs(y-(r.top+r.height/2)),f=Math.exp(-((d/58)**2));el.style.animation="none";el.style.opacity=1;if(el!==lock)el.style.transform=`translateX(${(document.dir==="ltr"?8:-8)*f}px) scale(${1+.07*f})`;if(d<bd){bd=d;b=el}});return bd<40?b:null};
   const unlock=()=>{if(lock){lock.classList.remove("sel");lock.style.transform="";lock=null}};
-  const play=y=>{nav.classList.add("live");const b=glow(y);if(b!==best){if(best)best.classList.remove("hot","dw");best=b;clearTimeout(dt);
-      if(b){window.SFX&&SFX.piano(items.length-1-items.indexOf(b));b.classList.add("hot");void b.offsetWidth;b.classList.add("dw");dt=setTimeout(()=>{if(!down||best!==b)return;unlock();lock=b;b.classList.remove("dw");b.classList.add("sel");window.SFX&&SFX.lock();b.style.transform=`translateX(${document.dir==="ltr"?4:-4}px) scale(1.04)`;try{navigator.vibrate&&navigator.vibrate(18)}catch(x){}rest(true)},DW)}}};
+  const play=y=>{nav.classList.add("live");const b=glow(y);if(b!==best){if(lock&&b!==lock)unlock();if(best)best.classList.remove("hot","dw");best=b;clearTimeout(dt);
+      if(b){window.SFX&&SFX.piano(items.length-1-items.indexOf(b));b.classList.add("hot");void b.offsetWidth;b.classList.add("dw");dt=setTimeout(()=>{if(!down||best!==b)return;unlock();lock=b;b.classList.remove("dw");b.classList.add("sel");window.SFX&&SFX.lock();b.style.transform=`translateX(${document.dir==="ltr"?4:-4}px) scale(1.04)`;try{navigator.vibrate&&navigator.vibrate(18)}catch(x){}},DW)}}};
   const rest=keep=>{down=false;cancelAnimationFrame(ar);clearTimeout(dt);nav.classList.remove("live");items.forEach(el=>{if(el!==lock)el.style.transform="";el.classList.remove("hot","dw")});best=null};
   /* السحب قرب حافة اللوحة يمرّر القائمة بلطف بدل الأشرطة */
   const edge=()=>{if(!down||!sh)return;const r=sh.getBoundingClientRect(),top=Math.max(r.top,0),bot=Math.min(r.bottom,innerHeight-(parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--kb"))||0)),z=70;let v=0;
@@ -696,6 +696,7 @@ function showMenu(){
   nav.addEventListener("pointerup",e=>{const hit=document.elementFromPoint(e.clientX,e.clientY),uo=hit&&hit.closest("[data-uout]");
     if(e.pointerType==="mouse"){rest();return}
     if(nav._go){const g=nav._go;nav._go=null;if(!moved){if(uo&&g.contains(uo))uo.click();else{unlock();window.SFX&&SFX.ok();g.click()}}return}
+    if(lock&&down){const g=lock,hit2=hit&&hit.closest(".menu a");rest();if(hit2===g||!hit2){unlock();window.SFX&&SFX.ok();if(uo&&g.contains(uo))uo.click();else g.click()}else unlock();return}
     if(uo&&!moved&&!lock){rest();uo.click();return}
     rest()});
   nav.addEventListener("pointerleave",e=>{if(e.pointerType==="mouse")rest()});nav.addEventListener("pointercancel",()=>rest());

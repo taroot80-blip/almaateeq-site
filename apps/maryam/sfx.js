@@ -40,11 +40,13 @@ window.SFX={
   glass:function(){[1567.98,2093,2637.02].forEach(function(f,i){tone(f,i*.035,.5,.016)})}
 };
 /* نقرات عامة: كل ضغطة لها صوت بحسب نوعها (البيانو له أصواته الخاصة) */
-document.addEventListener("pointerdown",function(e){if(!on)return;var t=e.target;if(!t||!t.closest)return;
+document.addEventListener("pointerdown",function(e){if(!on)return;ctx();var t=e.target;if(!t||!t.closest)return;
   if(t.closest("#pmenu,.pv,#clk,[data-snd=no]"))return;
   if(t.closest("[data-fav]"))return SFX.fav();
   if(t.closest(".chip"))return SFX.chip();
   if(t.closest(".card,[data-p]"))return SFX.card();
   if(t.closest("[data-md],[data-fn],[data-lang],#sndB"))return;
   if(t.closest("button,a,[role=button],select,label,.opt"))SFX.tap()},{capture:true,passive:true});
+/* تهيئة الصوت مع أول لمسة في أي مكان، فلا تتأخر النغمة الأولى في البيانو */
+document.addEventListener("touchstart",function(){if(on)ctx()},{capture:true,passive:true});
 })();

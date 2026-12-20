@@ -153,7 +153,7 @@ input,textarea,[data-ntr]{unicode-bidi:plaintext}
 <style>
 .ann{background:var(--annbg);color:var(--annink);font-size:0.9375rem;text-align:center;padding:10px 14px;padding-top:max(10px,env(safe-area-inset-top));border-bottom:1px solid var(--line)}
 .ann b{color:var(--gold)}
-header{position:sticky;top:0;z-index:20;background:var(--hdbg);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+header{position:sticky;top:0;z-index:20;background:var(--hdbg);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
 .hd{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding-block:10px}
 .hd .end{display:flex;gap:2px;justify-content:flex-end}.hd .st{justify-content:flex-start}
 .ib.fz{width:40px;color:var(--hdink);font-weight:800;font-size:17px}.ib:disabled{opacity:.35}
@@ -300,9 +300,9 @@ footer b{color:var(--gold)}
   <div class="dev"><span>إشراف وتصميم وإعداد</span><span>المطوّر: <a href="mailto:maateeq80@gmail.com" dir="ltr">maateeq80@gmail.com</a></span><small>تصميم مواقع ومنصات وتطبيقات</small></div></footer>
 
 <style>
-.scrim{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:40;opacity:0;pointer-events:none;transition:opacity .25s}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:40;opacity:0;pointer-events:none;transition:opacity .16s}
 .scrim.on{opacity:1;pointer-events:auto}
-.sheet{position:fixed;inset-inline:0;bottom:0;z-index:50;max-height:92dvh;overflow:auto;background:var(--sheet);color:var(--cink);border-top:1px solid var(--gold);border-radius:26px 26px 0 0;padding:10px 18px calc(22px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .38s cubic-bezier(.32,.72,0,1);max-width:640px;margin-inline:auto;box-shadow:0 -20px 60px rgba(0,0,0,.6)}
+.sheet{position:fixed;inset-inline:0;bottom:0;z-index:50;max-height:92dvh;overflow:auto;background:var(--sheet);color:var(--cink);border-top:1px solid var(--gold);border-radius:26px 26px 0 0;padding:10px 18px calc(22px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .26s cubic-bezier(.2,.9,.2,1);max-width:640px;margin-inline:auto;box-shadow:0 -20px 60px rgba(0,0,0,.6)}
 .sheet.on{transform:none}
 .grab{width:44px;height:5px;border-radius:3px;background:var(--line);margin:4px auto 12px}
 .sheet h2{font-size:1.875rem;color:var(--cink)}
@@ -341,10 +341,10 @@ footer b{color:var(--gold)}
 #pmenu a .mst,#pmenu a .mout{max-width:62%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px!important;padding:3px 8px;flex-shrink:1}
 .mstrip{position:absolute;inset-inline-end:0;top:0;bottom:0;width:34%;z-index:3;touch-action:pan-y;-webkit-tap-highlight-color:transparent}
 .mstrip i{position:absolute;inset-block:12px;inset-inline-end:14px;width:4px;border-radius:4px;background:repeating-linear-gradient(180deg,var(--gold) 0 6px,transparent 6px 14px);opacity:.22}
-.menu a{display:flex;align-items:center;min-height:54px;padding:0 14px;margin-block:4px;border-radius:12px;border:1px solid var(--line);background:var(--fld);color:var(--cink);text-decoration:none;font-size:1.125rem;font-weight:700;transform-origin:right center;will-change:transform;transition:transform .32s cubic-bezier(.34,1.56,.64,1),background .2s,box-shadow .2s;opacity:0;animation:stair .42s cubic-bezier(.23,1,.32,1) both}
+.menu a{display:flex;align-items:center;min-height:54px;padding:0 14px;margin-block:4px;border-radius:12px;border:1px solid var(--line);background:var(--fld);color:var(--cink);text-decoration:none;font-size:1.125rem;font-weight:700;transform-origin:right center;will-change:transform;transition:transform .32s cubic-bezier(.34,1.56,.64,1),background .2s,box-shadow .2s;opacity:0;animation:stair .24s cubic-bezier(.23,1,.32,1) both}
 .menu a.hot{background:var(--gold);color:var(--bg);border-color:var(--gold);box-shadow:0 8px 22px rgba(0,0,0,.18)}
 [data-skin=maktabi] .menu a.hot{color:#F8F1E1}
-.menu.live a{transition:transform .12s cubic-bezier(.23,1,.32,1),background .15s,box-shadow .15s}
+.menu.live a{transition:transform .07s linear,background 0s,box-shadow 0s,color 0s}
 @keyframes stair{from{opacity:0;transform:translateX(-28px) scale(.92)}to{opacity:1;transform:none}}
 </style>
 <div class="scrim" id="scrim"></div>
@@ -727,7 +727,7 @@ function showMenu(){
    <div class="sr"><span>الخط</span><div class="fdd" id="fdd"><button type="button" class="fdb" id="fdb" aria-haspopup="listbox" aria-expanded="false"><b></b><i>▾</i></button><div class="fdl" role="listbox" id="fdl">${FONTS.map(([k,n])=>`<button type="button" role="option" data-fn="${k}" style="font-family:${FFAM[k]}">${n}</button>`).join("")}</div></div></div>
    <div class="sr col"><span>الواجهة</span><div class="md" role="radiogroup" aria-label="الإضاءة">${[["auto","التلقائي"],["dark","واجهة ١"],["light","واجهة ٢"],["bardi","واجهة ٣"],["beige","واجهة ٤"]].map(([k,t])=>`<button type="button" data-md="${k}" aria-pressed="${k===MODE}">${t}</button>`).join("")}</div></div>
    <p class="mdn">${MODE==="auto"?"التلقائي: ذهبي مع البيجي في النهار والمكان المضيء، وأسود مع الذهبي في الليل والمكان المظلم.":MODE==="light"?"واجهة ٢: أبيض بلمسات خضراء وذهبية.":MODE==="beige"?"واجهة ٤: بيج هادئ بلمسات ذهبية.":MODE==="bardi"?"واجهة ٣: ورق بردي على رفوف المكتبة.":"واجهة ١: أسود دافئ بلمسات ذهبية."}</p></div>
-   <div class="mwrap"><div class="mscroll" id="mscroll"><nav class="menu" id="pmenu">${L.map(([h,c,t],i)=>`<a href="${h}" ${c?`data-mc="${esc(c)}"`:at[h]||"data-close"} style="animation-delay:${i*45}ms">${esc(t)}${h==="#account"?(user?`<span class="mout" data-uout role="button" tabindex="0">خروج بضغطتين</span>`:`<small class="mst">${GUEST()?"ضيف":"تسجيل الدخول"}</small>`):""}</a>`).join("")}</nav></div></div>`);
+   <div class="mwrap"><div class="mscroll" id="mscroll"><nav class="menu" id="pmenu">${L.map(([h,c,t],i)=>`<a href="${h}" ${c?`data-mc="${esc(c)}"`:at[h]||"data-close"} style="animation-delay:${i*22}ms">${esc(t)}${h==="#account"?(user?`<span class="mout" data-uout role="button" tabindex="0">خروج بضغطتين</span>`:`<small class="mst">${GUEST()?"ضيف":"تسجيل الدخول"}</small>`):""}</a>`).join("")}</nav></div></div>`);
   bindFs();bindFont();
   $("#shBody").onclick=e=>{const lg=e.target.closest("[data-lang]");if(lg){if((lg.dataset.lang==="en")!==(window.LANG==="en")){window.SFX&&SFX.glass();setLang(lg.dataset.lang)}return}
     const sb=e.target.closest("#sndB");if(sb){const v=!(window.SFX&&SFX.on);window.SFX&&SFX.set(v);sb.classList.toggle("off",!v);sb.setAttribute("aria-pressed",v);sb.setAttribute("aria-label",v?"كتم الأصوات":"تشغيل الأصوات");toast(v?"🔔":"🔕");return}
@@ -737,10 +737,11 @@ function showMenu(){
     const md=e.target.closest("[data-md]");if(md){setMode(md.dataset.md);document.querySelectorAll("[data-md]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.md===MODE));const n=$(".mdn");if(n)n.textContent=MODE==="auto"?"التلقائي: ذهبي مع البيجي في النهار والمكان المضيء، وأسود مع الذهبي في الليل والمكان المظلم.":MODE==="light"?"واجهة ٢: أبيض بلمسات خضراء وذهبية.":MODE==="beige"?"واجهة ٤: بيج هادئ بلمسات ذهبية.":MODE==="bardi"?"واجهة ٣: ورق بردي على رفوف المكتبة.":"واجهة ١: أسود دافئ بلمسات ذهبية.";return}
     const a=e.target.closest("[data-mc]");if(a){cat=a.dataset.mc;renderCats();renderGrid();close()}if(e.target.closest("[data-acc]")){e.preventDefault();showAccount()}if(e.target.closest("[data-skins]")){e.preventDefault();showSkins()}};
   /* البيانو: الضغطة المستقلة تفتح الزر مباشرة؛ والسحب يحرّك الأزرار، فإذا وقف الإصبع على زر 0.6 ث أضاء، وفُتح برفع الإصبع */
-  const nav=$("#pmenu"),items=[...nav.children],sh=$("#sheet"),DW=600;
+  const nav=$("#pmenu"),items=[...nav.children],sh=$("#sheet"),DW=480;
   /* شريط تمرير شفاف على الجانب الفارغ من الأزرار: السحب فيه يصعد بالقائمة وينزل بها، والجانب الذي فيه الكتابة للبيانو */
   {const st=document.createElement("div");st.className="mstrip";st.setAttribute("aria-hidden","true");st.innerHTML="<i></i>";const wr=nav.closest(".mwrap")||nav.parentNode;wr.style.position="relative";wr.appendChild(st);}let down=false,best=null,lock=null,dt=0,ly=0,ar=0,sx=0,sy=0,moved=false;
-  const glow=y=>{let bd=1e9,b=null;items.forEach(el=>{const r=el.getBoundingClientRect(),d=Math.abs(y-(r.top+r.height/2)),f=Math.exp(-((d/58)**2));el.style.animation="none";el.style.opacity=1;if(el!==lock)el.style.transform=`translateX(${(document.dir==="ltr"?8:-8)*f}px) scale(${1+.07*f})`;if(d<bd){bd=d;b=el}});return bd<40?b:null};
+  let GC=null;const geo=()=>{const nt=nav.getBoundingClientRect().top;GC={nt,c:items.map(el=>el.offsetTop+el.offsetHeight/2)}};
+  const glow=y=>{if(!GC)geo();const off=nav.getBoundingClientRect().top;let bd=1e9,b=null;items.forEach((el,i)=>{const d=Math.abs(y-(off+GC.c[i])),f=Math.exp(-((d/58)**2));el.style.animation="none";el.style.opacity=1;if(el!==lock)el.style.transform=`translateX(${(document.dir==="ltr"?8:-8)*f}px) scale(${1+.07*f})`;if(d<bd){bd=d;b=el}});return bd<40?b:null};
   const unlock=()=>{if(lock){lock.classList.remove("sel");lock.style.transform="";lock=null}};
   const play=y=>{nav.classList.add("live");const b=glow(y);if(b!==best){if(lock&&b!==lock)unlock();if(best)best.classList.remove("hot","dw");best=b;clearTimeout(dt);
       if(b){window.SFX&&SFX.piano(items.length-1-items.indexOf(b));b.classList.add("hot");void b.offsetWidth;b.classList.add("dw");dt=setTimeout(()=>{if(!down||best!==b)return;unlock();lock=b;b.classList.remove("dw");b.classList.add("sel");window.SFX&&SFX.lock();b.style.transform=`translateX(${document.dir==="ltr"?4:-4}px) scale(1.04)`;try{navigator.vibrate&&navigator.vibrate(18)}catch(x){}},DW)}}};
@@ -749,10 +750,10 @@ function showMenu(){
   const edge=()=>{if(!down||!sh)return;const r=sh.getBoundingClientRect(),top=Math.max(r.top,0),bot=Math.min(r.bottom,innerHeight-(parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--kb"))||0)),z=70;let v=0;
     if(ly>bot-z)v=((ly-(bot-z))/z)*9;else if(ly<top+z+40)v=-((top+z+40-ly)/z)*9;if(v){sh.scrollTop+=v;play(ly)}ar=requestAnimationFrame(edge)};
   /* اللمس يُقرأ من أحداث touch مباشرة (لا يقطعه الضغط المطوّل ولا قائمة الروابط)، والفأرة من أحداث pointer */
-  const start=(x,y,touch)=>{nav._tt=Date.now();sx=x;sy=ly=y;moved=false;
+  const start=(x,y,touch)=>{nav._tt=Date.now();GC=null;sx=x;sy=ly=y;moved=false;
     if(lock){const hit=document.elementFromPoint(x,y),el=hit&&hit.closest(".menu a");if(el===lock){nav._go=el;return}unlock()}
     nav._go=null;down=touch;play(y);cancelAnimationFrame(ar);if(touch)ar=requestAnimationFrame(edge)};
-  const move=(x,y)=>{if(Math.hypot(x-sx,y-sy)>10)moved=true;ly=y;if(nav._go)return;if(down)play(y)};
+  let mf=0;const move=(x,y)=>{if(Math.hypot(x-sx,y-sy)>10)moved=true;ly=y;if(nav._go||!down||mf)return;mf=requestAnimationFrame(()=>{mf=0;if(down)play(ly)})};
   const end=(x,y)=>{const hit=document.elementFromPoint(x,y),uo=hit&&hit.closest("[data-uout]");
     if(nav._go){const g=nav._go;nav._go=null;rest();if(!moved){if(uo&&g.contains(uo))uo.click();else{unlock();window.SFX&&SFX.ok();g.click()}}return}
     if(lock&&down){const g=lock,hit2=hit&&hit.closest(".menu a");rest();if(hit2===g||!hit2){unlock();window.SFX&&SFX.ok();if(uo&&g.contains(uo))uo.click();else g.click()}else unlock();return}
@@ -1001,7 +1002,7 @@ if(db){loadSettings();setTimeout(()=>trk("visit"),1500);db.from("products").sele
  .slide .tx{flex:1;justify-content:center;padding:36px 40px}
  .slide .btn{margin-top:18px}
  .logo{width:88px;height:88px}
- .sheet{bottom:auto;top:50%;border-radius:24px;border:1px solid var(--gold);transform:translateY(-40%) scale(.96);opacity:0;pointer-events:none;transition:transform .3s cubic-bezier(.23,1,.32,1),opacity .25s;max-height:88dvh}
+ .sheet{bottom:auto;top:50%;border-radius:24px;border:1px solid var(--gold);transform:translateY(-40%) scale(.96);opacity:0;pointer-events:none;transition:transform .22s cubic-bezier(.23,1,.32,1),opacity .16s;max-height:88dvh}
  .sheet.on{transform:translateY(-50%);opacity:1;pointer-events:auto}
  .sheet .grab{display:none}
 }
@@ -1182,7 +1183,7 @@ footer{padding-bottom:calc(22px + env(safe-area-inset-bottom))!important}
 .mscroll{overflow:visible}
 .mscroll::-webkit-scrollbar{display:none}
 .menu a{position:relative;overflow:hidden}
-.menu a.dw::after{content:"";position:absolute;inset-block-end:0;inset-inline-start:0;height:3px;width:100%;background:currentColor;opacity:.55;transform-origin:right;transform:scaleX(0);animation:dwf .65s linear forwards}
+.menu a.dw::after{content:"";position:absolute;inset-block-end:0;inset-inline-start:0;height:3px;width:100%;background:currentColor;opacity:.55;transform-origin:right;transform:scaleX(0);animation:dwf .48s linear forwards}
 @keyframes dwf{to{transform:scaleX(1)}}
 .menu a.sel{background:var(--gold);color:var(--bg);border-color:var(--gold);box-shadow:0 0 0 3px rgba(242,182,50,.35),0 10px 26px rgba(0,0,0,.25);z-index:2;animation:selp 1.4s ease-in-out infinite!important;opacity:1}
 [data-skin=maktabi] .menu a.sel{color:#F8F1E1}

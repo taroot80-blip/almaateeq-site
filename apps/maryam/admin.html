@@ -7,6 +7,8 @@
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#1a120b">
 <script>try{const d=document.documentElement,g=k=>localStorage.getItem('mm-a-'+k);const m=g('look')||'dark',h=new Date().getHours(),dk=m==='auto'?(matchMedia('(prefers-color-scheme: dark)').matches||h<6||h>=18):m!=='light';d.dataset.skin=m==='bardi'?'maktabi':dk?'gold':'tasweeq';d.dataset.font=g('font')||'tajawal';const f=g('fs');if(f)d.style.setProperty('--fs',f+'px')}catch(e){}</script>
+<script src="i18n-admin.js"></script>
+<script src="i18n.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -36,6 +38,8 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;bo
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 
+<style>.lng{min-width:230px}.lng [data-lang]{flex:1;white-space:nowrap}html.lswap body{opacity:0;transition:opacity .2s}[dir=ltr] .tabs{direction:ltr}input,textarea,[data-ntr]{unicode-bidi:plaintext}</style>
+<script>addEventListener("DOMContentLoaded",()=>{document.querySelectorAll("#aset [data-lang]").forEach(b=>b.setAttribute("aria-pressed",(b.dataset.lang==="en")===(window.LANG==="en")))})</script>
 </head>
 <body>
 
@@ -54,6 +58,7 @@ header{position:sticky;top:0;z-index:20;background:rgba(11,8,5,.92);backdrop-fil
     <button class="btn ghost sm gear" id="setB" aria-label="الإعدادات: الواجهة والخط" aria-expanded="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/><circle cx="12" cy="12" r="6.6"/></svg></button>
     <a class="btn ghost sm" href="./" target="_blank" rel="noopener">المتجر</a><button class="btn ghost sm" id="outB" hidden>خروج</button></div>
   <div class="wrap aset" id="aset" hidden>
+    <div class="sr"><div class="md lng" role="group" aria-label="اللغة"><button type="button" data-lang="ar" data-ntr lang="ar">العربية</button><button type="button" data-lang="en" lang="en">English</button></div></div>
     <div class="sr"><div class="md lk" role="group" aria-label="الواجهة"></div></div>
     <div class="sr"><div class="md fnt" role="group" aria-label="الخط"></div></div>
     <div class="sr"><div class="fzb" role="group" aria-label="حجم الخط"><button type="button" id="fsD" aria-label="تصغير الخط">أ−</button><b id="fsV"></b><button type="button" id="fsU" aria-label="تكبير الخط">أ+</button></div></div>
@@ -134,7 +139,7 @@ const S=window.STORE||{};
 const $=s=>document.querySelector(s),app=$("#app");
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const kd=n=>(+n||0).toFixed(3)+" د.ك";
-const when=t=>t?new Date(t).toLocaleString("ar-KW",{dateStyle:"medium",timeStyle:"short"}):"";
+const when=t=>t?new Date(t).toLocaleString((window.LOC||"ar-KW"),{dateStyle:"medium",timeStyle:"short"}):"";
 const digits=s=>String(s??"").replace(/[٠-٩]/g,c=>"٠١٢٣٤٥٦٧٨٩".indexOf(c)).replace(/[۰-۹]/g,c=>"۰۱۲۳۴۵۶۷۸۹".indexOf(c));
 const phoneN=s=>{let d=digits(s).replace(/\D/g,"");if(d.startsWith("00"))d=d.slice(2);if(d.length===11&&d.startsWith("965"))d=d.slice(3);return d};
 const norm=s=>String(s||"").toLowerCase().replace(/[أإآ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/[\s_\-.]+/g,"");
@@ -154,7 +159,7 @@ $("#fsU").onclick=()=>setFs(curFs()+1);$("#fsD").onclick=()=>setFs(curFs()-1);se
    const go=()=>{d.dataset.skin=sk;d.dataset.font=g("font")||"tajawal"};if(d.dataset.skin!==sk&&document.startViewTransition)document.startViewTransition(go);else go();draw()};
  const draw=()=>{$(".lk").innerHTML=LK.map(([k,t])=>`<button type="button" data-lk="${k}" aria-pressed="${k===look()}">${t}</button>`).join("");
    $(".fnt").innerHTML=FN.map(([k,t])=>`<button type="button" data-fn="${k}" style="font-family:${FF[k]}" aria-pressed="${k===(g("font")||"tajawal")}">${t}</button>`).join("")};
- $("#aset").addEventListener("click",e=>{const a=e.target.closest("[data-lk]"),b=e.target.closest("[data-fn]");
+ $("#aset").addEventListener("click",e=>{const lg=e.target.closest("[data-lang]");if(lg){if((lg.dataset.lang==="en")!==(window.LANG==="en"))setLang(lg.dataset.lang);return}const a=e.target.closest("[data-lk]"),b=e.target.closest("[data-fn]");
    if(a){try{localStorage.setItem("mm-a-look",a.dataset.lk)}catch(x){}apply()}if(b){try{localStorage.setItem("mm-a-font",b.dataset.fn)}catch(x){}apply()}});
  $("#setB").onclick=()=>{const p=$("#aset"),on=p.hidden;p.hidden=!on;$("#setB").setAttribute("aria-expanded",on)};
  addEventListener("storage",e=>{if(e.key&&/^mm-a-/.test(e.key)){fs=+localStorage.getItem("mm-a-fs")||fs;if(fs)d.style.setProperty("--fs",fs+"px");apply()}});
@@ -218,7 +223,7 @@ async function orders(){
    return `<article class="item"><div class="top"><h3>طلب رقم <span class="num">${o.id}</span> · ${esc(c.name||"")}</h3><span class="tag st-${esc(o.status.split(" ")[0])}">${esc(o.status)}</span></div>
    <small>${when(o.created_at)} · <span dir="ltr">${esc(c.phone||"")}</span>${c.email?" · "+esc(c.email):""}</small>
    <ul class="lines">${(o.items||[]).map(i=>`<li>${esc(i.name)}${i.option?" ("+esc(i.option)+")":""} × ${+i.qty||1} = <span class="num">${kd((+i.unit||0)*(+i.qty||1))}</span></li>`).join("")}</ul>
-   ${o.need_by?`<div class="urgt">⏱ مستعجل: تحتاجه قبل ${esc(new Date(o.need_by).toLocaleString("ar-KW",{weekday:"long",day:"numeric",month:"long",hour:"numeric",minute:"2-digit",timeZone:"Asia/Kuwait"}))}</div>`:""}
+   ${o.need_by?`<div class="urgt">⏱ مستعجل: تحتاجه قبل ${esc(new Date(o.need_by).toLocaleString((window.LOC||"ar-KW"),{weekday:"long",day:"numeric",month:"long",hour:"numeric",minute:"2-digit",timeZone:"Asia/Kuwait"}))}</div>`:""}
    ${o.subtotal!=null?`<small>المنتجات <span class="num">${kd(o.subtotal)}</span> · التوصيل <span class="num">${kd(o.delivery_fee||0)}</span>${+o.discount?` · الخصم${o.discount_code?" ("+esc(o.discount_code)+")":""} <span class="num">−${kd(o.discount)}</span>`:""}</small><br>`:""}
    <div><b>المجموع: <span class="num">${kd(o.total)}</span></b> · ${esc(ad)}${o.notes?`<br><span class="mute">ملاحظات: ${esc(o.notes)}</span>`:""}</div>
    <div class="row" style="margin-top:10px"><select class="in" style="width:auto" data-os="${o.id}" aria-label="حالة الطلب">${STS.map(s=>`<option ${s===o.status?"selected":""}>${s}</option>`).join("")}</select>
@@ -277,7 +282,7 @@ async function members(){
     app.innerHTML=`<div class="panel"><h2>المسجّلون</h2>
     <div class="kpis">${[["الكل",V.length],["المسجّلون رسميًا",M.length],["الضيوف",G.length],["المحظورون",B.length],["جدد اليوم",V.filter(v=>dAgo(v.created_at,1)).length],["جدد هذا الأسبوع",V.filter(v=>dAgo(v.created_at,7)).length],["جدد هذا الشهر",V.filter(v=>dAgo(v.created_at,30)).length],["نشطون هذا الأسبوع",V.filter(v=>dAgo(v.last_seen,7)).length]].map(([t,x])=>`<div class="kpi"><b class="num">${x}</b><span>${t}</span></div>`).join("")}</div>
     <h3 class="sub">التسجيل في آخر 14 يومًا</h3>
-    <div class="bars" role="img" aria-label="عدد المسجلين يوميًا">${per.map(p=>`<div class="bar" title="${p.d.toLocaleDateString("ar-KW",{day:"numeric",month:"short"})}: ${p.m} مسجّل، ${p.g} ضيف"><i class="g" style="height:${p.g/mx*100}%"></i><i class="m" style="height:${p.m/mx*100}%"></i><small>${p.d.getDate()}</small></div>`).join("")}</div>
+    <div class="bars" role="img" aria-label="عدد المسجلين يوميًا">${per.map(p=>`<div class="bar" title="${p.d.toLocaleDateString((window.LOC||"ar-KW"),{day:"numeric",month:"short"})}: ${p.m} مسجّل، ${p.g} ضيف"><i class="g" style="height:${p.g/mx*100}%"></i><i class="m" style="height:${p.m/mx*100}%"></i><small>${p.d.getDate()}</small></div>`).join("")}</div>
     <p class="hint legend"><i class="m"></i> مسجّل رسميًا &nbsp; <i class="g"></i> ضيف</p>
     <div class="fgrid">${Object.keys(FL).map(k=>`<button class="btn ${k===vf?"":"ghost"}" data-vf="${k}"><span>${k}</span><b class="num">${FL[k].length}</b></button>`).join("")}</div>
     <div class="row" style="margin-block:10px"><input class="in" id="vs" type="search" placeholder="ابحثي بالبريد أو الاسم أو الرقم أو رقم الضيف" value="${esc(vq)}" style="flex:1;min-width:200px"><button class="btn ghost sm" id="expV">تصدير CSV</button></div>
@@ -325,7 +330,7 @@ async function indicators(){
   // الزمن
   const dayN=["الأحد","الإثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"],kt=t=>new Date(new Date(t).toLocaleString("en-US",{timeZone:"Asia/Kuwait"}));
   const last30=[...Array(30)].map((_,i)=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-29+i);return d});
-  const byDay=last30.map(d=>[d.toLocaleDateString("ar-KW",{day:"numeric",month:"short"}),OK.filter(x=>{const t=+new Date(x.created_at);return t>=+d&&t<+d+864e5}).length]);
+  const byDay=last30.map(d=>[d.toLocaleDateString((window.LOC||"ar-KW"),{day:"numeric",month:"short"}),OK.filter(x=>{const t=+new Date(x.created_at);return t>=+d&&t<+d+864e5}).length]);
   const byMonth=sum(OK,x=>{const d=kt(x.created_at);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")},x=>+x.total||0).sort((a,b)=>a[0]<b[0]?-1:1).slice(-12);
   const byWd=dayN.map((n,i)=>[n,OK.filter(x=>kt(x.created_at).getDay()===i).length]);
   const byHr=[["الفجر والصباح (4–12)",[4,12]],["الظهر والعصر (12–17)",[12,17]],["المساء (17–21)",[17,21]],["الليل (21–4)",[21,28]]].map(([n,[a,b]])=>[n,OK.filter(x=>{let h=kt(x.created_at).getHours();if(h<4)h+=24;return h>=a&&h<b}).length]);

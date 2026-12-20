@@ -3,15 +3,15 @@
    - خانات الكتابة تقبل العربي والإنجليزي في الواجهتين (dir=auto)، والأرقام العربية تُقبل أيضًا. */
 (function(){
 "use strict";
-var LANG="ar";try{LANG=localStorage.getItem("mm-lang")==="en"?"en":"ar"}catch(e){}
+var KEY=window.I18N_KEY||"mm-lang",LANG="ar";try{LANG=localStorage.getItem(KEY)==="en"?"en":"ar"}catch(e){}
 window.LANG=LANG;window.LOC=LANG==="en"?"en-US":"ar-KW";
 var H=document.documentElement;
-window.setLang=function(l){try{localStorage.setItem("mm-lang",l)}catch(e){}
+window.setLang=function(l){try{localStorage.setItem(KEY,l)}catch(e){}
   try{sessionStorage.setItem("mm-relang","1")}catch(e){}
   H.classList.add("lswap");setTimeout(function(){location.reload()},220)};
 if(LANG!=="en")return;
 H.lang="en";H.dir="ltr";
-document.title="Maryam Almaateeq · Made with love for Al-Hussain";
+document.title=window.I18N_TITLE||"Maryam Almaateeq · Made with love for Al-Hussain";
 
 /* القاموس: النص العربي كاملًا ← الإنجليزي */
 var D={
@@ -106,6 +106,7 @@ var AREAS={"العاصمة":"Capital","حولي":"Hawalli","الفروانية":
 "القرين":"Qurain","القصور":"Qusour","العدان":"Adan","صباح السالم":"Sabah Al-Salem","المسيلة":"Messila","أبو فطيرة":"Abu Fatira","الفنيطيس":"Funaitees","المسايل":"Masayel","أبو الحصانية":"Abu Al-Hasaniya","صبحان":"Sabhan",
 "الفحيحيل":"Fahaheel","الفنطاس":"Fintas","المنقف":"Mangaf","أبو حليفة":"Abu Halifa","المهبولة":"Mahboula","الرقة":"Riqqa","هدية":"Hadiya","الصباحية":"Sabahiya","العقيلة":"Egaila","الظهر":"Dhaher","جابر العلي":"Jaber Al-Ali","فهد الأحمد":"Fahad Al-Ahmad","علي صباح السالم":"Ali Sabah Al-Salem","صباح الأحمد السكنية":"Sabah Al-Ahmad Residential","الخيران":"Khairan","الوفرة":"Wafra","الزور":"Zour","النويصيب":"Nuwaiseeb","ميناء عبدالله":"Mina Abdullah","الجليعة":"Julaia","بنيدر":"Bnaider",
 "القصر":"Qasr","العيون":"Oyoun","النعيم":"Naeem","النسيم":"Naseem","الواحة":"Waha","تيماء":"Taima","الصليبية":"Sulaibiya","أمغرة":"Amghara","سعد العبدالله":"Saad Al-Abdullah","جابر الأحمد":"Jaber Al-Ahmad","كبد":"Kabd","العبدلي":"Abdali","الصبية":"Subiya","المطلاع":"Mutlaa"};
+if(window.I18N_EXTRA)for(var e in window.I18N_EXTRA)D[e]=window.I18N_EXTRA[e];
 for(var k in AREAS){if(!D[k])D[k]=AREAS[k];D["محافظة "+k]=AREAS[k]+" Governorate"}
 
 /* أنماط فيها متغيرات */

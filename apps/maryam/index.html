@@ -158,6 +158,12 @@ input,textarea,[data-ntr]{unicode-bidi:plaintext}
 .clkc b{font-size:2.1rem!important;letter-spacing:.5px;line-height:1.3}
 #clk{max-width:240px!important;margin:0 auto}
 </style>
+<style>
+/* حلقة الشعار: نور متماثل هادئ بدل القوس الدوّار الذي كان يظهر كهلال على جانب واحد */
+.logo::before{display:none!important;animation:none!important}
+.logo{animation:lgGlow 3.6s ease-in-out infinite}
+@keyframes lgGlow{0%,100%{box-shadow:0 0 0 3px var(--ring2,rgba(242,182,50,.35)),0 0 14px var(--ring2,rgba(242,182,50,.35))}50%{box-shadow:0 0 0 3px var(--ring,#F2B632),0 0 26px var(--ring2,rgba(242,182,50,.5))}}
+</style>
 </head>
 <body>
 <div class="lasers" aria-hidden="true"><i style="top:14%"></i><i></i><i></i></div>

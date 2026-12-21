@@ -122,6 +122,7 @@ header{position:sticky;top:0;z-index:20;background:rgba(11,8,5,.92);backdrop-fil
     <button class="tab" role="tab" data-t="feedback">الاقتراحات والبلاغات<b id="fbN"></b></button>
     <button class="tab" role="tab" data-t="import">استيراد ملف</button>
   </nav>
+  <button type="button" class="hgrip" id="hgrip" aria-label="اسحب أو اضغط لرفع اللائحة العلوية أو إنزالها"><i></i></button>
 </header>
 
 <style>
@@ -1076,5 +1077,29 @@ td .btn{min-width:max-content}
 @media (min-width:1024px){body{font-size:16px}}
 @media (hover:hover){.btn:hover{filter:brightness(1.06)}.item:hover{border-color:var(--gold)}}
 </style>
+<style>
+/* اللائحة العلوية: تنطوي بالتمرير أو بالسحب، وتنسدل بالسحب أو الضغط على المقبض */
+header .hd,header #aset{transition:max-height .32s cubic-bezier(.2,.9,.2,1),opacity .25s,padding .3s;overflow:hidden}
+header .hd{max-height:120px}header #aset:not([hidden]){max-height:640px}
+header.cmp .hd,header.cmp #aset{max-height:0!important;opacity:0;padding-block:0!important;pointer-events:none}
+header.cmp .tabs{padding-top:8px}
+.hgrip{display:flex;justify-content:center;align-items:center;width:100%;height:18px;margin-top:-4px;background:none;border:0;cursor:grab;touch-action:none}
+.hgrip i{display:block;width:46px;height:5px;border-radius:3px;background:var(--gold);opacity:.75;transition:width .2s}
+.hgrip:active i{width:64px}
+</style>
+<script>
+(()=>{const H=document.querySelector("header"),G=document.getElementById("hgrip"),A=document.getElementById("aset");if(!H||!G)return;
+  const set=c=>{H.classList.toggle("cmp",c);if(c&&A&&!A.hidden){A.hidden=true;const b=document.getElementById("setB");b&&b.setAttribute("aria-expanded","false")}};
+  let last=scrollY,lock=0;
+  addEventListener("scroll",()=>{if(Date.now()<lock)return;const y=scrollY,d=y-last;last=y;if(y<30)set(false);else if(d>14)set(true)},{passive:true});
+  let y0=null,moved=false;
+  G.addEventListener("pointerdown",e=>{y0=e.clientY;moved=false;G.setPointerCapture(e.pointerId)});
+  G.addEventListener("pointermove",e=>{if(y0==null)return;const dy=e.clientY-y0;if(Math.abs(dy)>18){moved=true;lock=Date.now()+900;set(dy<0);y0=e.clientY}});
+  G.addEventListener("pointerup",()=>{if(y0!=null&&!moved){lock=Date.now()+900;set(!H.classList.contains("cmp"))}y0=null});
+  /* اختيار تبويب يغلق لوحة الإعدادات */
+  document.addEventListener("click",e=>{if(e.target.closest("[data-t]")&&A&&!A.hidden){A.hidden=true;const b=document.getElementById("setB");b&&b.setAttribute("aria-expanded","false")}});
+  document.getElementById("setB")&&document.getElementById("setB").addEventListener("click",()=>{if(!A.hidden){H.classList.remove("cmp");lock=Date.now()+900}});
+})();
+</script>
 </body>
 </html>

@@ -440,7 +440,8 @@ function renderHero(){
   $("#dots").innerHTML=list.map((_,i)=>`<button aria-label="الشريحة ${i+1}" data-d="${i}" aria-current="${i===0}"></button>`).join("");
 }
 function renderCats(){
-  const cs=["الكل",...new Set(P.map(p=>p.category).filter(Boolean))];
+  let O=SET.cats;if(typeof O==="string")try{O=JSON.parse(O)}catch(e){O=null}O=Array.isArray(O)?O:[];
+  const pc=[...new Set(P.filter(p=>!isGift(p)).map(p=>p.category).filter(Boolean))],cs=["الكل",...O.filter(c=>pc.includes(c)),...pc.filter(c=>!O.includes(c))];
   $("#cats").innerHTML=cs.map(c=>`<button class="chip" data-c="${esc(c)}" aria-pressed="${c===cat}">${esc(c)}</button>`).join("");
 }
 function renderGrid(){
@@ -843,7 +844,7 @@ function bindFont(){const dd=$("#fdd"),b=$("#fdb");if(!dd)return;
   draw()}
 /* ===== الترس: الإعدادات والقائمة ===== */
 function showMenu(){
-  const cs=[...new Set(P.map(p=>p.category).filter(Boolean))];
+  const cs=[...document.querySelectorAll("#cats [data-c]")].map(b=>b.dataset.c).filter(c=>c!=="الكل");
   const L=[["#account","","حسابي"],["#shop","الكل","كل المنتجات"],...cs.map(c=>["#shop",c,c]),["#fav","","المفضلة"],...(GIFT()?[["#gift","","بطاقة الهدايا 🎁"]]:[]),["#ship","","الشحن الدولي"],...(STANDALONE()?[]:[["#install","","ثبّت المتجر على هاتفك"]]),["#about","","من هي مريم"],["#contact","","التواصل"],["#suggest","","اقترح منتجًا"],["#report","","بلّغ عن مشكلة"]];
   const at={"#account":"data-acc","#skins":"data-skins","#fav":"data-favs","#ship":"data-ship","#install":"data-install","#suggest":"data-suggest","#gift":"data-gift","#report":"data-report"};
   open(`<h2 id="shT">الإعدادات والقائمة</h2>
@@ -952,7 +953,7 @@ let MYL={};try{MYL=JSON.parse(localStorage.getItem("mm-likes")||"{}")}catch(e){}
 const a1=n=>new Intl.NumberFormat(window.LOC||"ar-KW",{maximumFractionDigits:1}).format(n),ai=n=>new Intl.NumberFormat(window.LOC||"ar-KW").format(n);
 const stat=id=>{const L=RV[id]||[];return{n:L.length,avg:L.length?L.reduce((a,r)=>a+r.rating,0)/L.length:0}};
 const stars=(v,cls="")=>`<span class="stars ${cls}" aria-label="${v.toFixed(1)} من 5">${[1,2,3,4,5].map(i=>`<i class="${v>=i-.25?"on":v>=i-.75?"half":""}">★</i>`).join("")}</span>`;
-async function loadSettings(){if(!db)return;try{const{data,error}=await db.from("store_settings").select("*");if(!error&&data){data.forEach(r=>SET[r.key]=r.value==="false"?false:r.value==="true"?true:r.value);applySite(true);try{renderHero()}catch(e){}}}catch(e){}}
+async function loadSettings(){if(!db)return;try{const{data,error}=await db.from("store_settings").select("*");if(!error&&data){data.forEach(r=>SET[r.key]=r.value==="false"?false:r.value==="true"?true:r.value);applySite(true);try{renderHero();renderCats()}catch(e){}}}catch(e){}}
 /* تصميم الموقع من لوحة مريم: الواجهة والخط الأوليان، حجم الصور وشكلها، النصوص، التواصل، ترتيب الأقسام وإظهارها */
 function applySite(fresh){
   const K=Object.keys(SET).filter(k=>k.startsWith("site_"));

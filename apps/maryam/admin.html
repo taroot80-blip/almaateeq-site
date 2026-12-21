@@ -72,7 +72,7 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;bo
 .pdh i{display:block;width:20px;height:3px;border-radius:2px;background:var(--gold2,var(--gold));opacity:.8}.pdh:active{background:rgba(242,182,50,.12)}
 #app .list .item{transition:transform .18s ease}#app .list .item.dragging{transition:none;z-index:9;position:relative;box-shadow:0 14px 30px rgba(0,0,0,.28);border-color:var(--gold);transform-origin:center}
 .pcats{display:flex;gap:6px;overflow-x:auto;padding:4px 0 10px;margin-top:10px;scrollbar-width:none}.pcats::-webkit-scrollbar{display:none}.pcats .btn{flex:none;gap:6px}.pcats .btn b{opacity:.75;font-size:.8em}
-.pcadd{width:100%;margin-bottom:10px}
+.pcadd{width:100%;margin-bottom:10px}.pcbar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:8px}.pcbar .btn{padding:0 4px;font-size:.8rem}
 </style>
 
 <style>.lng{min-width:230px}.lng [data-lang]{flex:1;white-space:nowrap}html.lswap body{opacity:0;transition:opacity .2s}[dir=ltr] .tabs{direction:ltr}input,textarea,[data-ntr]{unicode-bidi:plaintext}</style>
@@ -443,9 +443,11 @@ async function indicators(){
 let pSel=null,pCat="الكل";
 async function products(){
   loading();
-  const{data,error}=await db.from("products").select("*").order("sort");
+  const[{data,error},cs]=await Promise.all([db.from("products").select("*").order("sort"),db.from("store_settings").select("key,value").eq("key","cats")]);
   if(error)return fail(error);cache.products=data;
-  const cats=()=>[...new Set(data.map(p=>p.category||"أخرى"))];
+  let CO=(cs&&cs.data&&cs.data[0]&&cs.data[0].value)||[];if(typeof CO==="string")try{CO=JSON.parse(CO)}catch(x){CO=[]}if(!Array.isArray(CO))CO=[];
+  const cats=()=>{const P=[...new Set(data.map(p=>p.category||"أخرى"))];return [...CO.filter(c=>P.includes(c)||c!=="أخرى"),...P.filter(c=>!CO.includes(c))]};
+  const saveCats=async()=>{CO=cats();const{error}=await db.from("store_settings").upsert({key:"cats",value:CO});if(error)toast("لم يُحفظ: "+error.message)};
   const view=()=>pCat==="الكل"?data:data.filter(p=>(p.category||"أخرى")===pCat);
   const setView=V=>{const pos=data.map((p,i)=>V.includes(p)?i:-1).filter(i=>i>=0);pos.forEach((i,k)=>{data[i]=V[k]})};
   const draw=()=>{const on=!!pSel,n=on?pSel.size:0,VV=view();if(pCat!=="الكل"&&!cats().includes(pCat))pCat="الكل";
@@ -453,8 +455,9 @@ async function products(){
   ${on?`<div class="bulk" id="bulk"><div class="bk1"><b>${n?`المحدد: ${n}`:"اضغط على المنتجات لتحديدها"}</b><button type="button" class="btn ghost sm" data-ba="all">${VV.length&&VV.every(p=>pSel.has(String(p.id)))?"إلغاء الكل":"تحديد الكل"}</button></div>
    <div class="bk2">${[["up","▲ للأعلى"],["down","▼ للأسفل"],["show","إظهار"],["hide","إخفاء"],["feat","إلى الواجهة"],["unfeat","خارج الواجهة"],["share","مشاركة"],["del","حذف"]].map(([k,t])=>`<button type="button" class="btn ${k==="del"?"red":"ghost"} sm" data-ba="${k}" ${n?"":"disabled"}>${t}</button>`).join("")}</div>
    <div class="bk3"><select class="in" id="mvC" ${n?"":"disabled"}><option value="">نقل إلى قسم…</option>${[...new Set(data.map(p=>p.category).filter(Boolean))].map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join("")}<option value="__new">＋ قسم جديد…</option></select></div></div>`:""}
-  <div class="pcats">${["الكل",...cats()].map(c=>`<button type="button" class="btn ${c===pCat?"":"ghost"} sm" data-pcat="${esc(c)}">${esc(c)} <b class="num">${c==="الكل"?data.length:data.filter(p=>(p.category||"أخرى")===c).length}</b></button>`).join("")}</div>
-  ${pCat!=="الكل"?`<button type="button" class="btn sm pcadd" id="addPc">＋ منتج جديد في «${esc(pCat)}»</button>`:""}
+  <div class="pcats">${["الكل",...cats()].map(c=>`<button type="button" class="btn ${c===pCat?"":"ghost"} sm" data-pcat="${esc(c)}">${esc(c)} <b class="num">${c==="الكل"?data.length:data.filter(p=>(p.category||"أخرى")===c).length}</b></button>`).join("")}<button type="button" class="btn ghost sm" data-cm="new">＋ قسم</button></div>
+  ${pCat!=="الكل"?`<div class="pcbar"><button type="button" class="btn ghost sm" data-cm="up" aria-label="قدّم القسم">› قدّم</button><button type="button" class="btn ghost sm" data-cm="down" aria-label="أخّر القسم">أخّر ‹</button><button type="button" class="btn ghost sm" data-cm="ren">إعادة تسمية</button><button type="button" class="btn red sm" data-cm="del">حذف القسم</button></div>
+  <button type="button" class="btn sm pcadd" id="addPc">＋ منتج جديد في «${esc(pCat)}»</button>`:""}
   <div class="list">${VV.map(p=>{const sel=on&&pSel.has(String(p.id));return `<article class="item${sel?" psel":""}" data-pid="${esc(p.id)}" ${on?`data-ps="${esc(p.id)}"`:""}><div class="row">${on?`<span class="pck${sel?" on":""}" aria-hidden="true">${sel?"✓":""}</span>`:`<span class="pdh" aria-label="اسحب لتغيير الترتيب" title="اسحب لتغيير الترتيب"><i></i><i></i><i></i></span>`}<img class="pimg" src="${esc(p.images&&p.images[0])}" alt="" onerror="this.style.visibility='hidden'"><div style="flex:1"><h3>${esc(p.name)}</h3><small>${esc(p.category)} · <span class="num">${kd(p.price)}</span>${p.options&&p.options.length?" · "+p.options.length+" خيارات":""}${p.stock!=null?(+p.stock<=0?" · <b style='color:var(--bad)'>نفدت الكمية</b>":" · الكمية المتوفرة "+p.stock):" · بلا حد للكمية"}${p.active?"":" · <b style='color:var(--bad)'>مخفي</b>"}${p.featured?" · في الواجهة":""}</small></div>${on?"":`<button class="btn ghost sm" data-pe="${esc(p.id)}">تعديل</button>`}</div></article>`}).join("")}</div></div>`;
   const np=()=>editP({active:true,options:[],images:[],sort:100,category:pCat!=="الكل"?pCat:undefined});
   $("#addP").onclick=np;if($("#addPc"))$("#addPc").onclick=np;
@@ -485,6 +488,15 @@ async function products(){
     setView(L);const ch=[];data.forEach((p,i)=>{if(+p.sort!==i+1){p.sort=i+1;ch.push(p)}});draw();
     const R=await Promise.all(ch.map(p=>db.from("products").update({sort:p.sort}).eq("id",p.id)));const er=R.find(r=>r.error);toast(er?"لم يُحفظ الترتيب: "+er.error.message:"حُفظ الترتيب")};
   app.onclick=async e=>{let b;
+    if(b=e.target.closest("[data-cm]")){const k=b.dataset.cm,C=cats(),i=C.indexOf(pCat);
+      if(k==="new"){const n=(prompt("اسم القسم الجديد:")||"").trim();if(!n)return;if(C.includes(n)){pCat=n;draw();return}CO=[...C,n];await saveCats();pCat=n;draw();toast("أُنشئ قسم «"+n+"»، أضف إليه منتجات");return}
+      if(k==="up"||k==="down"){const j=i+(k==="up"?-1:1);if(i<0||j<0||j>=C.length)return;[C[i],C[j]]=[C[j],C[i]];CO=C;await saveCats();draw();toast("حُفظ ترتيب الأقسام");return}
+      if(k==="ren"){const n=(prompt("الاسم الجديد للقسم «"+pCat+"»:",pCat)||"").trim();if(!n||n===pCat)return;const ids=data.filter(p=>(p.category||"أخرى")===pCat).map(p=>p.id);
+        if(ids.length){const{error}=await db.from("products").update({category:n}).in("id",ids);if(error)return toast("لم يُحفظ: "+error.message)}
+        data.forEach(p=>{if((p.category||"أخرى")===pCat)p.category=n});CO=C.map(c=>c===pCat?n:c);await saveCats();pCat=n;draw();toast("صار اسم القسم «"+n+"»");return}
+      if(k==="del"){if(!b.dataset.sure){b.dataset.sure=1;b.textContent="اضغط للتأكيد: تنتقل منتجاته إلى «أخرى»";return}
+        const ids=data.filter(p=>(p.category||"أخرى")===pCat).map(p=>p.id);if(ids.length){const{error}=await db.from("products").update({category:"أخرى"}).in("id",ids);if(error)return toast("لم يُحذف: "+error.message)}
+        data.forEach(p=>{if((p.category||"أخرى")===pCat)p.category="أخرى"});CO=C.filter(c=>c!==pCat);await saveCats();toast("حُذف القسم «"+pCat+"»");pCat="الكل";draw();return}}
     if(b=e.target.closest("[data-pcat]")){pCat=b.dataset.pcat;if(pSel)pSel=new Set();draw();return}
     if(b=e.target.closest("[data-pe]")){editP(data.find(p=>String(p.id)===b.dataset.pe));return}
     if(b=e.target.closest("[data-ba]")){const k=b.dataset.ba;

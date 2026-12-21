@@ -65,7 +65,7 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;bo
 .imc{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}.imc button{height:34px;border-radius:10px;background:var(--fld);border:1px solid var(--line);font-weight:900;font-size:1rem;color:var(--gold2)}
 .imc button:disabled{opacity:.3}
 .bulk{position:sticky;top:var(--hdrH,118px);z-index:5;margin:12px 0;padding:10px;border:1.5px solid var(--gold);border-radius:16px;background:var(--panel,var(--bg));box-shadow:0 8px 22px rgba(0,0,0,.18)}
-.bk1{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}.bk2{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.bk2 .btn{padding:0 4px;min-height:40px}
+.bk1{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}.bk3{margin-top:8px}.bk3 select{min-height:44px}.bk2{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.bk2 .btn{padding:0 4px;min-height:40px}
 .item[data-ps]{cursor:pointer;transition:border-color .2s,background .2s}.item.psel{border-color:var(--gold);background:rgba(242,182,50,.08)}
 .pck{flex:none;width:26px;height:26px;border-radius:8px;border:2px solid var(--line);display:grid;place-items:center;font-weight:900;color:#1a120b}.pck.on{background:var(--gold);border-color:var(--gold)}
 </style>
@@ -443,7 +443,8 @@ async function products(){
   const draw=()=>{const on=!!pSel,n=on?pSel.size:0;
   app.innerHTML=`<div class="panel"><h2>المنتجات (${data.length})</h2><div class="row"><button class="btn sm" id="addP">منتج جديد</button><button class="btn ghost sm" id="expP">تصدير CSV</button><button class="btn ${on?"":"ghost"} sm" id="selP">${on?"إنهاء التحديد":"تحديد جماعي"}</button></div>
   ${on?`<div class="bulk" id="bulk"><div class="bk1"><b>${n?`المحدد: ${n}`:"اضغط على المنتجات لتحديدها"}</b><button type="button" class="btn ghost sm" data-ba="all">${n===data.length?"إلغاء الكل":"تحديد الكل"}</button></div>
-   <div class="bk2">${[["up","▲ للأعلى"],["down","▼ للأسفل"],["show","إظهار"],["hide","إخفاء"],["feat","إلى الواجهة"],["unfeat","خارج الواجهة"],["share","مشاركة"],["del","حذف"]].map(([k,t])=>`<button type="button" class="btn ${k==="del"?"red":"ghost"} sm" data-ba="${k}" ${n?"":"disabled"}>${t}</button>`).join("")}</div></div>`:""}
+   <div class="bk2">${[["up","▲ للأعلى"],["down","▼ للأسفل"],["show","إظهار"],["hide","إخفاء"],["feat","إلى الواجهة"],["unfeat","خارج الواجهة"],["share","مشاركة"],["del","حذف"]].map(([k,t])=>`<button type="button" class="btn ${k==="del"?"red":"ghost"} sm" data-ba="${k}" ${n?"":"disabled"}>${t}</button>`).join("")}</div>
+   <div class="bk3"><select class="in" id="mvC" ${n?"":"disabled"}><option value="">نقل إلى قسم…</option>${[...new Set(data.map(p=>p.category).filter(Boolean))].map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join("")}<option value="__new">＋ قسم جديد…</option></select></div></div>`:""}
   <div class="list">${data.map(p=>{const sel=on&&pSel.has(String(p.id));return `<article class="item${sel?" psel":""}" ${on?`data-ps="${esc(p.id)}"`:""}><div class="row">${on?`<span class="pck${sel?" on":""}" aria-hidden="true">${sel?"✓":""}</span>`:""}<img class="pimg" src="${esc(p.images&&p.images[0])}" alt="" onerror="this.style.visibility='hidden'"><div style="flex:1"><h3>${esc(p.name)}</h3><small>${esc(p.category)} · <span class="num">${kd(p.price)}</span>${p.options&&p.options.length?" · "+p.options.length+" خيارات":""}${p.stock!=null?(+p.stock<=0?" · <b style='color:var(--bad)'>نفدت الكمية</b>":" · الكمية المتوفرة "+p.stock):" · بلا حد للكمية"}${p.active?"":" · <b style='color:var(--bad)'>مخفي</b>"}${p.featured?" · في الواجهة":""}</small></div>${on?"":`<button class="btn ghost sm" data-pe="${esc(p.id)}">تعديل</button>`}</div></article>`}).join("")}</div></div>`;
   $("#addP").onclick=()=>editP({active:true,options:[],images:[],sort:100});
   $("#expP").onclick=()=>download("muntajat-maryam.csv",csv(data.map(p=>({...p,images:(p.images||[]).join(" "),options:(p.options||[]).map(o=>o.name+"|"+o.price).join(" ; ")})),[["name","الاسم"],["category","القسم"],["price","السعر"],["description","الوصف"],["options","الخيارات"],["stock","المخزون"],["images","الصور"],["sku","الرمز"]]));
@@ -476,7 +477,10 @@ async function products(){
         const{error}=await db.from("products").delete().in("id",ids());if(error)return toast("لم يُحذف: "+error.message);
         for(let i=data.length-1;i>=0;i--)if(pSel.has(String(data[i].id)))data.splice(i,1);toast("حُذفت المنتجات المحددة");pSel=new Set();draw();return}}
     if(b=e.target.closest("[data-ps]")){const id=b.dataset.ps;pSel.has(id)?pSel.delete(id):pSel.add(id);draw()}};
-  app.onchange=null;
+  app.onchange=async e=>{if(e.target.id!=="mvC"||!pSel||!pSel.size)return;let c=e.target.value;if(!c)return;
+    if(c==="__new"){c=(prompt("اسم القسم الجديد:")||"").trim();if(!c){e.target.value="";return}}
+    const{error}=await db.from("products").update({category:c}).in("id",ids());if(error){toast("لم يُنقل: "+error.message);e.target.value="";return}
+    data.forEach(p=>{if(pSel.has(String(p.id)))p.category=c});toast(`نُقل ${pSel.size} إلى «${c}»`);draw()};
 }
 function editP(p){
   let imgs=(p.images||[]).slice();

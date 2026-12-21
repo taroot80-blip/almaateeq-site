@@ -18,9 +18,14 @@ function Log($m) { $l = "{0}  {1}" -f (Get-Date -Format 'yyyy-MM-dd HH:mm:ss'), 
 function Load-Cfg {
   if (Test-Path $CfgFile) { $c = Get-Content $CfgFile -Raw -Encoding UTF8 | ConvertFrom-Json }
   else { $c = [pscustomobject]@{ ip = '192.168.1.64'; user = 'admin'; pass = ''; door = 1; port = 8787; https = $false } }
+  foreach ($k in 'cloudUrl','cloudKey','token') { if (-not ($c.PSObject.Properties.Name -contains $k)) { $c | Add-Member -NotePropertyName $k -NotePropertyValue '' } }
   return $c
 }
 function Save-Cfg($c) { [IO.File]::WriteAllText($CfgFile, ($c | ConvertTo-Json -Depth 4), $Utf8) }
+function Unprotect([string]$v) {
+  if (-not $v) { return '' }
+  try { $s = $v | ConvertTo-SecureString; return [Runtime.InteropServices.Marshal]::PtrToStringAuto([Runtime.InteropServices.Marshal]::SecureStringToBSTR($s)) } catch { return '' }
+}
 function Get-Pass($c) {
   if (-not $c.pass) { return '' }
   try { $s = $c.pass | ConvertTo-SecureString; return [Runtime.InteropServices.Marshal]::PtrToStringAuto([Runtime.InteropServices.Marshal]::SecureStringToBSTR($s)) } catch { return '' }
@@ -118,6 +123,41 @@ function Get-Events {
   return $res
 }
 
+
+# ---------- the website's database (Supabase): members come from the admin panel ----------
+function Cloud-On { return [bool]($Cfg.cloudUrl -and $Cfg.cloudKey -and $Cfg.token) }
+function Cloud-Rpc([string]$fn, $params) {
+  $req = [Net.HttpWebRequest]::Create(($Cfg.cloudUrl.TrimEnd('/')) + "/rest/v1/rpc/$fn")
+  $req.Method = 'POST'; $req.Timeout = 20000; $req.ContentType = 'application/json'
+  $req.Headers.Add('apikey', $Cfg.cloudKey); $req.Headers.Add('Authorization', "Bearer $($Cfg.cloudKey)")
+  $p = @{ token = (Unprotect $Cfg.token) }; foreach ($k in $params.Keys) { $p[$k] = $params[$k] }
+  $b = $Utf8.GetBytes(($p | ConvertTo-Json -Depth 8 -Compress)); $req.ContentLength = $b.Length
+  $st = $req.GetRequestStream(); $st.Write($b, 0, $b.Length); $st.Close()
+  try { $res = $req.GetResponse() } catch [Net.WebException] {
+    $r = $_.Exception.Response; if ($r) { $t = (New-Object IO.StreamReader($r.GetResponseStream(), $Utf8)).ReadToEnd(); throw "Website database: $t" }
+    throw "Cannot reach the website database: $($_.Exception.Message)" }
+  $t = (New-Object IO.StreamReader($res.GetResponseStream(), $Utf8)).ReadToEnd(); $res.Close()
+  if ($t.Trim()) { return (ConvertFrom-Json $t) }
+}
+function Pull-Cloud {
+  $rows = @(Cloud-Rpc 'gate_members' @{} | ForEach-Object { $_ })
+  $old = @(Load-Members); $list = @()
+  foreach ($r in $rows) { if ($r -and $r.id) { $list += [pscustomobject]@{ id = [string]$r.id; name = $r.name; phone = $r.phone; plan = $r.plan; start = $r.start_date; end = $r.end_date; status = $r.status; card = $r.card } } }
+  Save-Members $list
+  $ids = @($list | ForEach-Object { $_.id })
+  foreach ($o in $old) { if ($ids -notcontains [string]$o.id) { try { Remove-FromDevice $o.id; Log "Removed $($o.id) from terminal (deleted on website)" } catch {} } }
+  return $list.Count
+}
+function Push-Entries {
+  $ev = @(Get-Events | ForEach-Object { @{ id = $_.id; name = $_.name; time = $_.time; how = $_.how; allowed = (@(1, 38, 75) -contains [int]$_.minor) } })
+  if ($ev.Count) { Cloud-Rpc 'gate_entries' @{ rows = $ev } | Out-Null }
+}
+function Cloud-Cycle {
+  $n = Pull-Cloud; $r = Sync-All
+  try { Push-Entries } catch { Log "Entries upload failed: $($_.Exception.Message)" }
+  Log "Website sync: $n members"; return $r
+}
+
 # ---------- local web page ----------
 $port = [int]$Cfg.port; if (-not $port) { $port = 8787 }
 $L = New-Object Net.HttpListener; $L.Prefixes.Add("http://localhost:$port/"); $L.Start()
@@ -134,8 +174,9 @@ function Send($ctx, $obj, [int]$code = 200, [string]$type = 'application/json; c
 while ($L.IsListening) {
   $task = $L.GetContextAsync()
   while (-not $task.Wait(1000)) {
-    # every hour: re-write validity so members whose subscription ended or froze are closed at the door
-    if (((Get-Date) - $lastAuto).TotalMinutes -ge 60) { $lastAuto = Get-Date; try { Sync-All | Out-Null } catch { Log "Auto sync failed: $($_.Exception.Message)" } }
+    # linked to the website: every 5 minutes; otherwise every hour (re-writes validity so ended / frozen / cancelled members are closed)
+    $every = if (Cloud-On) { 5 } else { 60 }
+    if (((Get-Date) - $lastAuto).TotalMinutes -ge $every) { $lastAuto = Get-Date; try { if (Cloud-On) { Cloud-Cycle | Out-Null } else { Sync-All | Out-Null } } catch { Log "Auto sync failed: $($_.Exception.Message)" } }
   }
   $ctx = $task.Result; $q = $ctx.Request; $p = $q.Url.AbsolutePath
   try {
@@ -147,9 +188,12 @@ while ($L.IsListening) {
         if ($q.HttpMethod -eq 'POST') {
           $Cfg.ip = $body.ip; $Cfg.user = $body.user; $Cfg.door = [int]$body.door; $Cfg.https = [bool]$body.https
           if ($body.pass) { $Cfg.pass = ConvertTo-SecureString $body.pass -AsPlainText -Force | ConvertFrom-SecureString }
+          if ($null -ne $body.cloudUrl) { $Cfg.cloudUrl = ([string]$body.cloudUrl).Trim() }
+          if ($null -ne $body.cloudKey -and $body.cloudKey) { $Cfg.cloudKey = ([string]$body.cloudKey).Trim() }
+          if ($body.token) { $Cfg.token = ConvertTo-SecureString ([string]$body.token).Trim() -AsPlainText -Force | ConvertFrom-SecureString }
           Save-Cfg $Cfg; Log "Settings saved (terminal $($Cfg.ip))"
         }
-        Send $ctx @{ ip = $Cfg.ip; user = $Cfg.user; door = $Cfg.door; https = $Cfg.https; hasPass = [bool]$Cfg.pass }
+        Send $ctx @{ ip = $Cfg.ip; user = $Cfg.user; door = $Cfg.door; https = $Cfg.https; hasPass = [bool]$Cfg.pass; cloudUrl = $Cfg.cloudUrl; hasKey = [bool]$Cfg.cloudKey; hasToken = [bool]$Cfg.token; cloud = (Cloud-On) }
       }
       '^/api/device$' {
         $x = [xml](Isapi 'GET' '/ISAPI/System/deviceInfo')
@@ -157,6 +201,7 @@ while ($L.IsListening) {
       }
       '^/api/members$' { Send $ctx @(Load-Members | ForEach-Object { $_ | Add-Member -NotePropertyName allowed -NotePropertyValue (Is-Allowed $_) -Force -PassThru }) }
       '^/api/members/save$' {
+        if (Cloud-On) { $cid = Cloud-Rpc 'gate_save_member' @{ m = $body }; $body | Add-Member -NotePropertyName id -NotePropertyValue ([string]$cid) -Force }
         $list = [Collections.ArrayList]@(Load-Members)
         if (-not $body.id) { $max = 1000; foreach ($m in $list) { if ([int]$m.id -gt $max) { $max = [int]$m.id } }; $body | Add-Member -NotePropertyName id -NotePropertyValue ([string]($max + 1)) -Force }
         $old = $list | Where-Object { $_.id -eq $body.id }; if ($old) { $list.Remove($old) }
@@ -165,6 +210,7 @@ while ($L.IsListening) {
         Log "Member $($body.id) $($body.name) [$($body.status)] $msg"; Send $ctx @{ ok = $true; id = $body.id; msg = $msg }
       }
       '^/api/members/delete$' {
+        if (Cloud-On) { Cloud-Rpc 'gate_delete_member' @{ mid = [long]$body.id } | Out-Null }
         $list = @(Load-Members | Where-Object { $_.id -ne $body.id }); Save-Members $list
         try { Remove-FromDevice $body.id } catch {}
         Log "Member $($body.id) deleted"; Send $ctx @{ ok = $true }
@@ -175,7 +221,7 @@ while ($L.IsListening) {
         Isapi 'PUT' "/ISAPI/AccessControl/RemoteControl/door/$($Cfg.door)" "<RemoteControlDoor><cmd>$cmd</cmd></RemoteControlDoor>" 'application/xml' | Out-Null
         Log "Door command: $cmd"; Send $ctx @{ ok = $true }
       }
-      '^/api/sync$' { Send $ctx (Sync-All) }
+      '^/api/sync$' { if (Cloud-On) { Send $ctx (Cloud-Cycle) } else { Send $ctx (Sync-All) } }
       '^/api/events$' { Send $ctx @(Get-Events) }
       '^/api/import$' {
         # members exported from the website's admin panel (JSON list)

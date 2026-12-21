@@ -1139,6 +1139,8 @@ async function myOrders(){const b=$("#aBody");if(!b)return;b.innerHTML=`<p class
 
 /* ===== Glow Fitness: الباقات بلا صور، وطلب الاشتراك، والأقسام الجديدة ===== */
 const OPEN_AT=new Date("2026-12-26T15:00:00+03:00");
+/* قاعدة بيانات النادي: تُستعمل لحفظ طلبات الاشتراك فقط، ويبقى الموقع يعمل دونها */
+const GDB=(S.gymUrl&&S.gymKey&&window.supabase)?window.supabase.createClient(S.gymUrl,S.gymKey,{auth:{persistSession:false}}):null;
 const art=(p,cls="")=>`<div class="pk ${cls}${p.category==="تدريب شخصي"?" pt":""}" aria-hidden="true"><svg class="pkm" viewBox="44 26 284 262"><use href="#gmark"/></svg><b>${esc(p.big||"")}</b><small>${esc(p.unit||"")}</small><i class="pkl"></i></div>`;
 const perks=p=>(p.perks||[]).length?`<ul class="pks">${p.perks.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:"";
 function heroList(){return P.filter(p=>p.featured).sort((a,b)=>(a.sort||0)-(b.sort||0)).slice(0,4)}
@@ -1199,7 +1201,7 @@ function subscribe(p){const t=new Date(),iso=d=>d.toISOString().slice(0,10);
     if(!n||!okP)return;if(!$("#sA").checked){toast("وافقي على الشروط والأحكام أولًا");return}
     me.name=n;me.phone=ph;try{localStorage.setItem("gf-me",JSON.stringify(me))}catch(x){}
     const msg=`طلب اشتراك جديد في Glow Fitness\n\nالباقة: ${p.name}\nالسعر: ${kd(p.price)} شامل الضريبة\nالاسم: ${n}\nالجوال: ${ph}\nموعد البدء المفضّل: ${d||"—"}\nالدفع: ${pay}${m?"\nملاحظة: "+m:""}`;
-    trk("order",p.id);window.open("https://wa.me/"+WA+"?text="+encodeURIComponent(msg),"_blank","noopener");
+    trk("order",p.id);if(GDB)GDB.from("requests").insert({package_id:String(p.id),package_name:p.name,price:p.price,name:n,phone:ph.replace(/^966/,"0"),start_date:d||null,pay,note:m||null}).then(r=>{if(r.error)console.warn(r.error)});window.open("https://wa.me/"+WA+"?text="+encodeURIComponent(msg),"_blank","noopener");
     open(`<div class="done"><div class="ok"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><h2 id="shT">وصل طلبكِ ✓</h2><p class="note">أُرسل طلب ${esc(p.name)} إلى إدارة النادي على واتساب، وستتواصل معكِ قريبًا لتأكيد الموعد والدفع.</p><p class="note">إن لم يفتح واتساب، فاضغطي الزر.</p><a class="btn wa" href="https://wa.me/${WA}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">افتحي واتساب</a></div>`);
   };
 }

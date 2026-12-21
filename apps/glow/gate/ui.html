@@ -75,10 +75,10 @@ video,canvas,.prev{width:100%;border-radius:14px;background:#000;aspect-ratio:4/
     <label for="mPhone">الجوال</label><input id="mPhone" dir="ltr" inputmode="tel" placeholder="05XXXXXXXX">
     <label for="mPlan">الباقة</label>
     <select id="mPlan">
-     <option value="1">اشتراك شهر · 490 ر.س</option>
-     <option value="3">اشتراك ٣ أشهر · 1290 ر.س</option>
-     <option value="6">اشتراك ٦ أشهر · 2390 ر.س</option>
-     <option value="12">اشتراك سنة · 3700 ر.س</option>
+     <option value="g1">اشتراك شهر · 490 ر.س</option>
+     <option value="g3">اشتراك ٣ أشهر · 1290 ر.س</option>
+     <option value="g6">اشتراك ٦ أشهر · 2390 ر.س</option>
+     <option value="g12">اشتراك سنة · 3700 ر.س</option>
      <option value="pt12">تدريب شخصي ١٢ حصة · 1500 ر.س</option>
      <option value="pt16">تدريب شخصي ١٦ حصة · 1800 ر.س</option>
      <option value="pt20">تدريب شخصي ٢٠ حصة · 2000 ر.س</option>
@@ -100,6 +100,11 @@ video,canvas,.prev{width:100%;border-radius:14px;background:#000;aspect-ratio:4/
     <div class="row"><div><label for="cIp">عنوان الجهاز (IP)</label><input id="cIp" dir="ltr" placeholder="192.168.1.64"></div><div><label for="cDoor">رقم الباب</label><input id="cDoor" type="number" min="1" value="1"></div></div>
     <div class="row"><div><label for="cUser">مستخدم الجهاز</label><input id="cUser" dir="ltr" value="admin"></div><div><label for="cPass">كلمة سر الجهاز</label><input id="cPass" type="password" dir="ltr" autocomplete="off"></div></div>
     <p class="note" id="cNote">تُحفظ كلمة السر مشفّرة على هذا الحاسوب فقط.</p>
+    <h2 style="margin-top:16px">الربط بالموقع</h2>
+    <p class="note" id="kNote">حين يُربط البرنامج بالموقع تأتي المشتركات من لوحة الإدارة على الموقع، ويُرفع سجل الدخول إليها كل خمس دقائق.</p>
+    <label for="kUrl">رابط المشروع (Project URL)</label><input id="kUrl" dir="ltr" placeholder="https://xxxx.supabase.co">
+    <label for="kKey">المفتاح العام (anon public key)</label><input id="kKey" dir="ltr" autocomplete="off">
+    <label for="kTok">رمز البوابة (من لوحة الإدارة ← البوابة)</label><input id="kTok" type="password" dir="ltr" autocomplete="off">
     <button class="btn ghost full" type="submit">حفظ الإعدادات وفحص الاتصال</button>
    </form>
   </section>
@@ -121,13 +126,13 @@ video,canvas,.prev{width:100%;border-radius:14px;background:#000;aspect-ratio:4/
 
 <script>
 const $=s=>document.querySelector(s),esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const PLAN={"1":"اشتراك شهر","3":"اشتراك ٣ أشهر","6":"اشتراك ٦ أشهر","12":"اشتراك سنة","pt12":"تدريب شخصي ١٢ حصة","pt16":"تدريب شخصي ١٦ حصة","pt20":"تدريب شخصي ٢٠ حصة"};
+const PLAN={"g1":"اشتراك شهر","g3":"اشتراك ٣ أشهر","g6":"اشتراك ٦ أشهر","g12":"اشتراك سنة","pt12":"تدريب شخصي ١٢ حصة","pt16":"تدريب شخصي ١٦ حصة","pt20":"تدريب شخصي ٢٠ حصة"};
 let M=[];
 const toast=t=>{const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),3200)};
 async function api(p,b){const r=await fetch(p,b===undefined?{}:{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||"خطأ "+r.status);return j}
 const iso=d=>new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
 function calcEnd(){const s=$("#mStart").value;if(!s)return;const v=$("#mPlan").value,d=new Date(s+"T00:00");
-  if(/^pt/.test(v))d.setMonth(d.getMonth()+3);else d.setMonth(d.getMonth()+ +v);d.setDate(d.getDate()-1);$("#mEnd").value=iso(d)}
+  d.setMonth(d.getMonth()+({g1:1,g3:3,g6:6,g12:12}[v]||3));d.setDate(d.getDate()-1);$("#mEnd").value=iso(d)}
 $("#mPlan").onchange=calcEnd;$("#mStart").onchange=calcEnd;
 function resetForm(){$("#f").reset();$("#mId").value="";$("#mStart").value=iso(new Date());calcEnd();$("#fT").textContent="إضافة مشتركة";$("#newB").hidden=true}
 resetForm();
@@ -139,8 +144,8 @@ function draw(){const q=$("#q").value.trim();const L=M.filter(m=>!q||(m.name+" "
 async function load(){try{M=await api("/api/members");draw()}catch(e){toast(e.message)}}
 $("#q").oninput=draw;
 async function device(){const d=$("#dev");try{const j=await api("/api/device");d.classList.add("on");d.querySelector("span").textContent=`متصل · ${j.model||"الجهاز"}`}catch(e){d.classList.remove("on");d.querySelector("span").textContent="الجهاز غير متصل"}}
-async function cfg(){try{const c=await api("/api/config");$("#cIp").value=c.ip||"";$("#cUser").value=c.user||"admin";$("#cDoor").value=c.door||1;$("#cNote").textContent=c.hasPass?"كلمة السر محفوظة ومشفّرة على هذا الحاسوب. اتركي الخانة فارغة لإبقائها.":"اكتبي كلمة سر الجهاز، وتُحفظ مشفّرة على هذا الحاسوب فقط."}catch(e){}}
-$("#cf").onsubmit=async e=>{e.preventDefault();try{await api("/api/config",{ip:$("#cIp").value.trim(),user:$("#cUser").value.trim(),pass:$("#cPass").value,door:+$("#cDoor").value||1,https:false});$("#cPass").value="";toast("حُفظت الإعدادات ✓");cfg();device()}catch(x){toast(x.message)}};
+async function cfg(){try{const c=await api("/api/config");$("#cIp").value=c.ip||"";$("#cUser").value=c.user||"admin";$("#cDoor").value=c.door||1;$("#kUrl").value=c.cloudUrl||"";$("#kNote").textContent=c.cloud?"البرنامج مربوط بالموقع: المشتركات تأتي من لوحة الإدارة، وتُزامن كل خمس دقائق. اتركي خانتي المفتاح والرمز فارغتين لإبقائهما.":"حين يُربط البرنامج بالموقع تأتي المشتركات من لوحة الإدارة على الموقع، ويُرفع سجل الدخول إليها كل خمس دقائق.";$("#cNote").textContent=c.hasPass?"كلمة السر محفوظة ومشفّرة على هذا الحاسوب. اتركي الخانة فارغة لإبقائها.":"اكتبي كلمة سر الجهاز، وتُحفظ مشفّرة على هذا الحاسوب فقط."}catch(e){}}
+$("#cf").onsubmit=async e=>{e.preventDefault();try{await api("/api/config",{ip:$("#cIp").value.trim(),user:$("#cUser").value.trim(),pass:$("#cPass").value,door:+$("#cDoor").value||1,https:false,cloudUrl:$("#kUrl").value.trim(),cloudKey:$("#kKey").value.trim(),token:$("#kTok").value.trim()});$("#kKey").value="";$("#kTok").value="";$("#cPass").value="";toast("حُفظت الإعدادات ✓");cfg();device()}catch(x){toast(x.message)}};
 $("#f").onsubmit=async e=>{e.preventDefault();const b={id:$("#mId").value||undefined,name:$("#mName").value.trim(),phone:$("#mPhone").value.trim(),plan:$("#mPlan").value,start:$("#mStart").value,end:$("#mEnd").value,card:$("#mCard").value.trim(),status:$("#mStatus").value};
   if(!b.name||!b.start||!b.end){toast("أكملي الاسم والتاريخين");return}if(b.end<b.start){toast("تاريخ النهاية قبل البداية");return}
   $("#saveB").disabled=true;try{const j=await api("/api/members/save",b);toast(j.msg==="saved+device"?"حُفظت وأُرسلت إلى الجهاز ✓":"حُفظت هنا، ولم يصل الجهاز: "+j.msg);const fresh=!b.id;resetForm();await load();if(fresh&&j.id)faceDlg(j.id)}catch(x){toast(x.message)}$("#saveB").disabled=false};
@@ -154,7 +159,7 @@ document.addEventListener("click",async e=>{const t=e.target;
 });
 $("#syncB").onclick=async()=>{try{const j=await api("/api/sync",{});toast(`تمت مزامنة ${j.ok} مشتركة${(j.failed||[]).length?"، وتعذّرت "+j.failed.length:""}`)}catch(x){toast(x.message)}};
 $("#evB").onclick=async()=>{const b=$("#ev");b.innerHTML=`<p class="empty">جارٍ التحميل…</p>`;try{const L=await api("/api/events");
-  b.innerHTML=L.length?L.slice().reverse().map(v=>{const ok=[1,38,75,76].includes(+v.minor);return`<div class="ev"><span><b class="${ok?"ok":"no"}">${ok?"دخلت":"رُفضت"}</b> ${esc(v.name||("#"+(v.id||"؟")))}</span><small dir="ltr">${esc(String(v.time||"").replace("T"," ").slice(0,16))}</small></div>`}).join(""):`<p class="empty">لا محاولات دخول في آخر ٢٤ ساعة.</p>`}catch(x){b.innerHTML=`<p class="empty">${esc(x.message)}</p>`}};
+  b.innerHTML=L.length?L.slice().reverse().map(v=>{const ok=[1,38,75].includes(+v.minor);return`<div class="ev"><span><b class="${ok?"ok":"no"}">${ok?"دخلت":"رُفضت"}</b> ${esc(v.name||("#"+(v.id||"؟")))}</span><small dir="ltr">${esc(String(v.time||"").replace("T"," ").slice(0,16))}</small></div>`}).join(""):`<p class="empty">لا محاولات دخول في آخر ٢٤ ساعة.</p>`}catch(x){b.innerHTML=`<p class="empty">${esc(x.message)}</p>`}};
 
 /* الوجه: صورة من كاميرا الحاسوب أو من ملف، تُصغَّر وتُرسل إلى الجهاز */
 function faceDlg(id){const m=M.find(x=>x.id===id)||{name:""};const w=document.createElement("div");w.className="modal";

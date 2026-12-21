@@ -86,16 +86,16 @@ create trigger members_touch before update on members for each row execute funct
 
 -- ===== رمز البوابة: تنشئه المديرة من اللوحة، ويُكتب في برنامج البوابة =====
 create or replace function new_gate_token() returns text language plpgsql security definer set search_path = public, extensions as $$
-declare t text := encode(gen_random_bytes(24), 'hex');
+declare t text := encode(extensions.gen_random_bytes(24), 'hex');
 begin
   if not is_admin() then raise exception 'not allowed'; end if;
-  insert into gate_settings(k, v) values ('token_hash', encode(digest(t, 'sha256'), 'hex'))
+  insert into gate_settings(k, v) values ('token_hash', encode(extensions.digest(t, 'sha256'), 'hex'))
     on conflict (k) do update set v = excluded.v;
   return t;
 end $$;
 
 create or replace function gate_ok(token text) returns boolean language sql stable security definer set search_path = public, extensions as
-$$ select exists(select 1 from gate_settings where k = 'token_hash' and v = encode(digest(coalesce(token,''), 'sha256'), 'hex')) $$;
+$$ select exists(select 1 from gate_settings where k = 'token_hash' and v = encode(extensions.digest(coalesce(token,''), 'sha256'), 'hex')) $$;
 
 -- البرنامج يقرأ المشتركات
 create or replace function gate_members(token text) returns setof members language plpgsql stable security definer set search_path = public, extensions as $$

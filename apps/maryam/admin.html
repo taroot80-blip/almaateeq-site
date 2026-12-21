@@ -468,20 +468,27 @@ async function products(){
   /* السحب بالخطوط الثلاث لتغيير ترتيب المنتجات */
   const saveOrder=async()=>{const ch=[];data.forEach((p,i)=>{if(+p.sort!==i+1){p.sort=i+1;ch.push(p)}});if(!ch.length)return;
     const R=await Promise.all(ch.map(p=>db.from("products").update({sort:p.sort}).eq("id",p.id)));const er=R.find(r=>r.error);toast(er?"لم يُحفظ الترتيب: "+er.error.message:"حُفظ الترتيب")};
-  app.onpointerdown=e=>{const h=e.target.closest(".pdh");if(!h||pSel)return;e.preventDefault();
-    const it=h.closest(".item"),list=it.parentNode,items=[...list.children],from=items.indexOf(it),r0=it.getBoundingClientRect(),y0=e.clientY;let to=from,raf=0,lastY=y0;
-    const mids=items.map(x=>{const r=x.getBoundingClientRect();return r.top+r.height/2+scrollY}),H=r0.height+parseFloat(getComputedStyle(list).rowGap||getComputedStyle(list).gap||10);
-    it.classList.add("dragging");h.setPointerCapture(e.pointerId);
-    const place=()=>{const dy=lastY-y0+(scrollY-sy0);it.style.transform=`translateY(${dy}px)`;const c=r0.top+r0.height/2+scrollY+dy;
+  /* السحب يعمل باللمس (هاتف وآيباد) وبالفأرة */
+  const startDrag=(h,y0,kind)=>{
+    const it=h.closest(".item"),list=it.parentNode,items=[...list.children],from=items.indexOf(it),r0=it.getBoundingClientRect();let to=from,raf=0,lastY=y0;const sy0=scrollY;
+    const gap=parseFloat(getComputedStyle(list).rowGap)||12,H=r0.height+gap;
+    const mids=items.map(x=>{const r=x.getBoundingClientRect();return r.top+r.height/2+scrollY});
+    it.classList.add("dragging");document.body.classList.add("pdrag");try{navigator.vibrate&&navigator.vibrate(12)}catch(x){}
+    const place=()=>{const dy=lastY-y0+(scrollY-sy0);it.style.transform=`translateY(${dy}px) scale(1.02)`;const c=r0.top+r0.height/2+sy0+dy;
       to=from;for(let i=0;i<items.length;i++){if(i<from&&c<mids[i])to=Math.min(to,i);if(i>from&&c>mids[i])to=i}
       items.forEach((x,i)=>{if(x===it)return;x.style.transform=from<to&&i>from&&i<=to?`translateY(${-H}px)`:from>to&&i<from&&i>=to?`translateY(${H}px)`:""})};
-    const sy0=scrollY;
-    const tick=()=>{const vh=innerHeight;if(lastY<120)scrollBy(0,-10);else if(lastY>vh-120)scrollBy(0,10);place();raf=requestAnimationFrame(tick)};raf=requestAnimationFrame(tick);
-    const mv=ev=>{lastY=ev.clientY};
-    const up=()=>{cancelAnimationFrame(raf);h.removeEventListener("pointermove",mv);h.removeEventListener("pointerup",up);h.removeEventListener("pointercancel",up);
-      items.forEach(x=>{x.style.transform="";x.classList.remove("dragging")});
+    const tick=()=>{const top=(document.querySelector("header")||{getBoundingClientRect:()=>({bottom:0})}).getBoundingClientRect().bottom;if(lastY<top+70)scrollBy(0,-12);else if(lastY>innerHeight-90)scrollBy(0,12);place();raf=requestAnimationFrame(tick)};raf=requestAnimationFrame(tick);
+    const mvT=ev=>{if(ev.touches&&ev.touches[0]){lastY=ev.touches[0].clientY;ev.preventDefault()}};
+    const mvM=ev=>{lastY=ev.clientY};
+    const end=()=>{cancelAnimationFrame(raf);removeEventListener("touchmove",mvT,{passive:false});removeEventListener("touchend",end);removeEventListener("touchcancel",end);removeEventListener("pointermove",mvM);removeEventListener("pointerup",end);
+      document.body.classList.remove("pdrag");items.forEach(x=>{x.style.transform="";x.classList.remove("dragging")});
       if(to!==from){const V=view().slice();const [m]=V.splice(from,1);V.splice(to,0,m);setView(V);draw();saveOrder()}};
-    h.addEventListener("pointermove",mv);h.addEventListener("pointerup",up);h.addEventListener("pointercancel",up)};
+    if(kind==="touch"){addEventListener("touchmove",mvT,{passive:false});addEventListener("touchend",end);addEventListener("touchcancel",end)}
+    else{addEventListener("pointermove",mvM);addEventListener("pointerup",end)}};
+  if(app.__pdt)app.removeEventListener("touchstart",app.__pdt,{passive:false});
+  app.__pdt=e=>{const h=e.target.closest(".pdh");if(!h||pSel||tab!=="products")return;e.preventDefault();startDrag(h,e.touches[0].clientY,"touch")};
+  app.addEventListener("touchstart",app.__pdt,{passive:false});
+  app.onpointerdown=e=>{if(e.pointerType==="touch")return;const h=e.target.closest(".pdh");if(!h||pSel)return;e.preventDefault();startDrag(h,e.clientY,"mouse")};
   const ids=()=>[...pSel];
   const upd=async(patch,msg)=>{const{error}=await db.from("products").update(patch).in("id",ids());if(error)return toast("لم يُحفظ: "+error.message);data.forEach(p=>{if(pSel.has(String(p.id)))Object.assign(p,patch)});toast(msg);draw()};
   const move=async d=>{const L=view().slice();if(d<0){for(let i=1;i<L.length;i++)if(pSel.has(String(L[i].id))&&!pSel.has(String(L[i-1].id)))[L[i-1],L[i]]=[L[i],L[i-1]]}
@@ -1083,7 +1090,7 @@ header .hd,header #aset{transition:max-height .32s cubic-bezier(.2,.9,.2,1),opac
 header .hd{max-height:120px}header #aset:not([hidden]){max-height:640px}
 header.cmp .hd,header.cmp #aset{max-height:0!important;opacity:0;padding-block:0!important;pointer-events:none}
 header.cmp .tabs{padding-top:8px}
-.hgrip{display:flex;justify-content:center;align-items:center;width:100%;height:18px;margin-top:-4px;background:none;border:0;cursor:grab;touch-action:none}
+body.pdrag{touch-action:none;-webkit-user-select:none;user-select:none}.hgrip{display:flex;justify-content:center;align-items:center;width:100%;height:18px;margin-top:-4px;background:none;border:0;cursor:grab;touch-action:none}
 .hgrip i{display:block;width:46px;height:5px;border-radius:3px;background:var(--gold);opacity:.75;transition:width .2s}
 .hgrip:active i{width:64px}
 </style>

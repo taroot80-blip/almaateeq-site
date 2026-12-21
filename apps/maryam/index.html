@@ -114,7 +114,7 @@ main,header,footer,.ann{position:relative;z-index:1}
 [data-skin=maktabi] .about h2{color:#4A2F1D}
 
 </style>
-<script>try{const d=document.documentElement,s=localStorage.getItem('mm-skin'),f=localStorage.getItem('mm-fs');d.dataset.font=localStorage.getItem('mm-font')||'markazi';const m=localStorage.getItem('mm-look')||'auto',h=new Date().getHours(),dk=m==='auto'&&(matchMedia('(prefers-color-scheme: dark)').matches||h<6||h>=18);d.dataset.pref=m;d.dataset.skin=m==='light'?'tasweeq':m==='bardi'?'maktabi':'gold';d.dataset.mode=m==='light'||m==='beige'||(m==='auto'&&!dk)?'light':'dark';if(f)d.style.setProperty('--fs',f+'px')}catch(e){}</script>
+<script>try{const d=document.documentElement,s=localStorage.getItem('mm-skin'),f=localStorage.getItem('mm-fs');d.dataset.font=localStorage.getItem('mm-font')||'markazi';let m=localStorage.getItem('mm-look')||'auto';if(m!=='dark'&&m!=='beige')m='auto';const h=new Date().getHours(),dk=m==='auto'&&(matchMedia('(prefers-color-scheme: dark)').matches||h<6||h>=18);d.dataset.pref=m;d.dataset.skin=m==='light'?'tasweeq':m==='bardi'?'maktabi':'gold';d.dataset.mode=m==='light'||m==='beige'||(m==='auto'&&!dk)?'light':'dark';if(f)d.style.setProperty('--fs',f+'px')}catch(e){}</script>
 <script src="i18n.js"></script>
 <script src="sfx.js" defer></script>
 <style>
@@ -833,14 +833,14 @@ function showShip(){const t=String(SET.shipping_info||"نشحن منتجاتنا
 /* تبديل الألوان دفعة واحدة بتلاشٍ ناعم للصفحة كلها، بلا ارتجاف */
 function swapTheme(fn){window.SFX&&SFX.glass();try{if(document.startViewTransition&&!document.hidden){document.startViewTransition(fn);return}}catch(e){}fn()}
 /* ===== الإضاءة: تلقائي (إضاءة المكان ووضع الهاتف والوقت) أو فاتح أو داكن ===== */
-let MODE="auto",LUX=null;try{MODE=localStorage.getItem("mm-look")||"auto"}catch(e){}
+let MODE="auto",LUX=null;const okLook=k=>k==="dark"||k==="beige"?k:"auto";try{MODE=okLook(localStorage.getItem("mm-look"))}catch(e){}
 const MQ=matchMedia("(prefers-color-scheme: dark)");
 function applyMode(){const d=document.documentElement,h=new Date().getHours();let dk;
   if(MODE!=="auto")dk=MODE!=="light"&&MODE!=="beige";else if(LUX!=null)dk=LUX<25?true:LUX>70?false:d.dataset.mode==="dark";else dk=MQ.matches||h<6||h>=18;
   d.dataset.pref=MODE;const sk=MODE==="bardi"?"maktabi":MODE==="light"?"tasweeq":"gold",v=dk?"dark":"light";
   if(d.dataset.mode!==v||d.dataset.skin!==sk)swapTheme(()=>{d.dataset.mode=v;d.dataset.skin=sk});const tc=document.querySelector('meta[name="theme-color"]');if(tc)tc.content=sk==="tasweeq"?"#173a2b":sk==="maktabi"?"#191209":v==="light"?"#fbf5e9":"#1a120b"}
-function setMode(k){MODE=k;try{localStorage.setItem("mm-look",k)}catch(e){}applyMode();syncLook()}
-/* زر الإضاءة في الأعلى: تلقائي ← نهار (واجهة ٤) ← ليل (واجهة ١) ← تلقائي */
+function setMode(k){MODE=k=okLook(k);try{localStorage.setItem("mm-look",k)}catch(e){}applyMode();syncLook()}
+/* زر الإضاءة في الأعلى: تلقائي ← نهار (واجهة ٢) ← ليل (واجهة ١) ← تلقائي */
 function syncLook(){const st=MODE==="auto"?"auto":MODE==="dark"?"night":"day",b=document.getElementById("lookBtn");document.documentElement.dataset.lm=st;if(b)b.setAttribute("aria-label",st==="auto"?"الإضاءة: تلقائي":st==="day"?"الإضاءة: نهار":"الإضاءة: ليل")}
 syncLook();
 document.getElementById("lookBtn").onclick=()=>{const nx=MODE==="auto"?"beige":MODE==="dark"?"auto":"dark";setMode(nx);toast(nx==="auto"?"الإضاءة: تلقائي — تتبع الوقت وإضاءة المكان":nx==="beige"?"الإضاءة: نهار ☀️":"الإضاءة: ليل 🌙");document.querySelectorAll("[data-md]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.md===MODE))};
@@ -868,8 +868,8 @@ function showMenu(){
   open(`<h2 id="shT">الإعدادات والقائمة</h2>
    <div class="setp"><div class="sr lsr"><div class="lng" role="group" aria-label="اللغة"><button type="button" data-lang="ar" data-ntr lang="ar" aria-pressed="${window.LANG!=="en"}">العربية</button><button type="button" data-lang="en" aria-pressed="${window.LANG==="en"}" lang="en">English</button></div><button type="button" id="sndB" class="bell${window.SFX&&!SFX.on?" off":""}" aria-pressed="${!(window.SFX&&!SFX.on)}" aria-label="${window.SFX&&!SFX.on?"تشغيل الأصوات":"كتم الأصوات"}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/><path class="x" d="M4 4l16 16"/></svg></button></div><div class="sr"><span>حجم الخط</span><div class="fzb"><button type="button" id="fsDown" aria-label="تصغير الخط">أ−</button><b id="fsV"></b><button type="button" id="fsUp" aria-label="تكبير الخط">أ+</button></div></div>
    <div class="sr"><span>الخط</span><div class="fdd" id="fdd"><button type="button" class="fdb" id="fdb" aria-haspopup="listbox" aria-expanded="false"><b></b><i>▾</i></button><div class="fdl" role="listbox" id="fdl">${FONTS.map(([k,n])=>`<button type="button" role="option" data-fn="${k}" style="font-family:${FFAM[k]}">${n}</button>`).join("")}</div></div></div>
-   <div class="sr col"><span>الواجهة</span><div class="md" role="radiogroup" aria-label="الإضاءة">${[["auto","التلقائي"],["dark","واجهة ١"],["light","واجهة ٢"],["bardi","واجهة ٣"],["beige","واجهة ٤"]].map(([k,t])=>`<button type="button" data-md="${k}" aria-pressed="${k===MODE}">${t}</button>`).join("")}</div></div>
-   <p class="mdn">${MODE==="auto"?"التلقائي: ذهبي مع البيجي في النهار والمكان المضيء، وأسود مع الذهبي في الليل والمكان المظلم.":MODE==="light"?"واجهة ٢: أبيض بلمسات خضراء وذهبية.":MODE==="beige"?"واجهة ٤: بيج هادئ بلمسات ذهبية.":MODE==="bardi"?"واجهة ٣: ورق بردي على رفوف المكتبة.":"واجهة ١: أسود دافئ بلمسات ذهبية."}</p></div>
+   <div class="sr col"><span>الواجهة</span><div class="md" role="radiogroup" aria-label="الإضاءة">${[["auto","التلقائي"],["dark","واجهة ١"],["beige","واجهة ٢"]].map(([k,t])=>`<button type="button" data-md="${k}" aria-pressed="${k===MODE}">${t}</button>`).join("")}</div></div>
+   <p class="mdn">${MODE==="auto"?"التلقائي: واجهة ٢ في النهار والمكان المضيء، وواجهة ١ في الليل والمكان المظلم.":MODE==="beige"?"واجهة ٢: بيج هادئ بلمسات ذهبية.":"واجهة ١: أسود دافئ بلمسات ذهبية."}</p></div>
    <div class="mwrap"><div class="mscroll" id="mscroll"><nav class="menu" id="pmenu">${L.map(([h,c,t],i)=>`<a href="${h}" ${c?`data-mc="${esc(c)}"`:at[h]||"data-close"} style="animation-delay:${i*22}ms">${esc(t)}${h==="#account"?(user?`<span class="mout" data-uout role="button" tabindex="0">خروج بضغطتين</span>`:`<small class="mst">${GUEST()?"ضيف":"تسجيل الدخول"}</small>`):""}</a>`).join("")}</nav></div></div>`);
   bindFs();bindFont();
   $("#shBody").onclick=e=>{const lg=e.target.closest("[data-lang]");if(lg){if((lg.dataset.lang==="en")!==(window.LANG==="en")){window.SFX&&SFX.glass();setLang(lg.dataset.lang)}return}
@@ -877,7 +877,7 @@ function showMenu(){
     const uo=e.target.closest("[data-uout]");if(uo){e.preventDefault();e.stopPropagation();
       if(!uo.dataset.sure){uo.dataset.sure=1;uo.textContent="ستخرج من حسابك · اضغط للتأكيد";uo.classList.add("warn");clearTimeout(uo._t);uo._t=setTimeout(()=>{delete uo.dataset.sure;uo.textContent="خروج بضغطتين";uo.classList.remove("warn")},5000);return}
       (async()=>{try{await db.auth.signOut()}catch(x){}user=null;prof=null;window.IS_ADMIN=false;$("#accDot").hidden=true;close();toast("خرجتَ من الحساب");renderGrid();renderHello()})();return}
-    const md=e.target.closest("[data-md]");if(md){setMode(md.dataset.md);document.querySelectorAll("[data-md]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.md===MODE));const n=$(".mdn");if(n)n.textContent=MODE==="auto"?"التلقائي: ذهبي مع البيجي في النهار والمكان المضيء، وأسود مع الذهبي في الليل والمكان المظلم.":MODE==="light"?"واجهة ٢: أبيض بلمسات خضراء وذهبية.":MODE==="beige"?"واجهة ٤: بيج هادئ بلمسات ذهبية.":MODE==="bardi"?"واجهة ٣: ورق بردي على رفوف المكتبة.":"واجهة ١: أسود دافئ بلمسات ذهبية.";return}
+    const md=e.target.closest("[data-md]");if(md){setMode(md.dataset.md);document.querySelectorAll("[data-md]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.md===MODE));const n=$(".mdn");if(n)n.textContent=MODE==="auto"?"التلقائي: واجهة ٢ في النهار والمكان المضيء، وواجهة ١ في الليل والمكان المظلم.":MODE==="beige"?"واجهة ٢: بيج هادئ بلمسات ذهبية.":"واجهة ١: أسود دافئ بلمسات ذهبية.";return}
     const a=e.target.closest("[data-mc]");if(a){cat=a.dataset.mc;renderCats();renderGrid();close()}if(e.target.closest("[data-acc]")){e.preventDefault();showAccount()}if(e.target.closest("[data-skins]")){e.preventDefault();showSkins()}};
   /* القائمة عادية: السحب يمرّر الصفحة، والضغط يفتح الزر (أُجّل البيانو لتطبيقات أخرى) */
 }
@@ -978,7 +978,7 @@ function applySite(fresh){
   if(fresh){try{const o={};K.forEach(k=>o[k]=SET[k]);localStorage.setItem("mm-site",JSON.stringify(o))}catch(e){}}
   const g=k=>SET[k],d=document.documentElement,txt=(el,v)=>{if(el&&v!=null&&String(v).trim()!==""){el.textContent=v;el.setAttribute("data-ntr","")}};
   let mine=null,myf=null;try{mine=localStorage.getItem("mm-look");myf=localStorage.getItem("mm-font")}catch(e){}
-  if(!mine&&g("site_look")&&g("site_look")!==MODE){MODE=g("site_look");applyMode()}
+  if(!mine&&g("site_look")&&okLook(g("site_look"))!==MODE){MODE=okLook(g("site_look"));applyMode();syncLook()}
   if(!myf&&g("site_font"))d.dataset.font=g("site_font");
   d.dataset.grid=g("site_grid")||"m";
   const R={square:"1/1",tall:"3/4",wide:"4/3"};d.style.setProperty("--pr",R[g("site_ratio")]||"1/1");d.style.setProperty("--hr",R[g("site_hero_ratio")]||"4/3");
@@ -1227,7 +1227,7 @@ html .logo img,html .logo span{background:#fff!important;border:0!important;box-
 .setp{display:grid;gap:10px;padding:12px;border:1px solid var(--line);border-radius:16px;background:var(--fld);margin-bottom:14px}
 .sr{display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:800}
 .fzb{display:flex;align-items:center;gap:6px}.fzb button{width:48px;height:44px;border-radius:12px;border:1px solid var(--line);font-weight:800;font-size:1.05rem;color:var(--cink);background:var(--sheet)}.fzb button:disabled{opacity:.35}.fzb b{min-width:34px;text-align:center;font-variant-numeric:tabular-nums}
-.md{display:grid;grid-template-columns:repeat(4,auto);gap:4px;padding:4px;border-radius:12px;border:1px solid var(--line)}
+.md{display:grid;grid-template-columns:repeat(3,auto);gap:4px;padding:4px;border-radius:12px;border:1px solid var(--line)}
 .md button{min-height:40px;padding:0 12px;border-radius:9px;font-weight:800;color:var(--cink);transition:background .2s,transform .14s}.md button:active{transform:scale(.95)}
 .md button[aria-pressed=true]{background:var(--gold);color:var(--bg2)}
 [data-skin=maktabi] .md button[aria-pressed=true]{color:#F8F1E1}
@@ -1446,7 +1446,7 @@ html{scroll-padding-top:10px}
 <style>
 /* أزرار الواجهة لا تخرج من مربعها مهما كبر الخط */
 .setp .sr:has(.md){flex-direction:column;align-items:stretch;gap:6px}
-.setp .md{grid-template-columns:repeat(4,minmax(0,1fr))!important;width:100%}
+.setp .md{grid-template-columns:repeat(3,minmax(0,1fr))!important;width:100%}
 .setp .md button{min-width:0;padding:0 4px;font-size:clamp(13px,3.6vw,16px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .setp .fzb button,.setp .fdb{font-size:clamp(14px,4vw,18px)}
 .setp .fdd{min-width:0;flex:0 1 180px}
@@ -1474,7 +1474,7 @@ input,select,textarea{font-size:max(16px,min(1rem,18px))!important;min-width:0;m
 .setp,.setp *{font-size:15px!important;line-height:1.35!important}
 .setp .sr>span{font-size:16px!important;font-weight:800}
 .setp .md{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;width:100%}
-.setp .md [data-md=auto]{grid-column:1/-1}
+
 .setp .sr.col{flex-direction:column!important;align-items:stretch!important;gap:6px}
 .setp .md button{font-size:14px!important;padding:0 2px!important;white-space:nowrap}
 .setp .mdn{font-size:12.5px!important;line-height:1.6!important}

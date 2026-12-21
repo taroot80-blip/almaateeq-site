@@ -116,7 +116,7 @@ th{color:var(--gold2);font-weight:800;white-space:nowrap}
 .scroll{overflow-x:auto}
 @media(max-width:640px){.stack thead{display:none}.stack tr{display:grid;padding:10px 0;border-bottom:1px solid var(--line)}.stack td{border:0;padding:2px 0;padding-inline-start:7.5em}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mute)}.stack td:empty{display:none}}
 .pimg{width:56px;height:56px;border-radius:10px;object-fit:cover;background:#2a1d12}
-.drop{border:2px dashed var(--line);border-radius:16px;padding:26px 14px;text-align:center;cursor:pointer;transition:border-color .2s,background .2s}
+.drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;width:100%;box-sizing:border-box;min-height:130px;margin-top:14px;border:2px dashed var(--gold);border-radius:16px;padding:22px 14px;background:rgba(242,182,50,.04);font-weight:700;text-align:center;cursor:pointer;transition:border-color .2s,background .2s}
 .drop.on{border-color:var(--gold);background:rgba(242,182,50,.06)}
 .map td select{min-height:44px}
 .pill{display:inline-flex;gap:6px;align-items:center}
@@ -645,7 +645,7 @@ function importer(){
   app.innerHTML=`<div class="panel"><h2>استيراد من ملف</h2>
   <p class="hint">من لوحة المتجر القديم: الزبائن ← تصدير، والمنتجات ← تصدير CSV. ثم ارفع الملف هنا (CSV أو Excel).</p><br>
   <div class="row" role="radiogroup">${[["customers","زبائن"],["products","منتجات"]].map(([k,l])=>`<button class="btn ${imp.kind===k?"":"ghost"} sm" data-k="${k}">${l}</button>`).join("")}</div><br>
-  <label class="drop" id="drop">اسحب الملف إلى هنا أو اضغط للاختيار<br><small class="mute">CSV · XLSX · XLS</small><input type="file" id="fi" accept=".csv,.txt,.xlsx,.xls" hidden></label>
+  <label class="drop" id="drop"><span>اسحب الملف إلى هنا أو اضغط للاختيار</span><small class="mute">CSV · XLSX · XLS</small><input type="file" id="fi" accept=".csv,.txt,.xlsx,.xls" hidden></label>
   <div id="mp"></div></div>`;
   app.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{imp={kind:b.dataset.k,cols:[],rows:[],map:{}};importer()});
   const dr=$("#drop");dr.ondragover=e=>{e.preventDefault();dr.classList.add("on")};dr.ondragleave=()=>dr.classList.remove("on");

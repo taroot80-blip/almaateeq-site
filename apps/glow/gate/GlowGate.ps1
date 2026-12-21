@@ -1,0 +1,189 @@
+# Glow Fitness - Gate bridge for Hikvision DS-K1T341CMF (face / fingerprint / card terminal)
+# Runs on Windows 10/11 (PowerShell 5.1, nothing to install). Opens a local control page at http://localhost:8787
+# It talks to the terminal on the gym network with Hikvision ISAPI (HTTP + Digest auth).
+# Members are kept in members.json next to this file; each member's validity (start/end) is written into the
+# terminal itself, so the door refuses expired / cancelled / frozen members even if the internet or this PC is off.
+
+$ErrorActionPreference = 'Stop'
+$Here = Split-Path -Parent $MyInvocation.MyCommand.Path
+$CfgFile = Join-Path $Here 'gate-config.json'
+$MemFile = Join-Path $Here 'members.json'
+$LogFile = Join-Path $Here 'gate-log.txt'
+$Utf8 = New-Object System.Text.UTF8Encoding($false)
+[Net.ServicePointManager]::Expect100Continue = $false
+
+function Log($m) { $l = "{0}  {1}" -f (Get-Date -Format 'yyyy-MM-dd HH:mm:ss'), $m; Add-Content -Path $LogFile -Value $l -Encoding UTF8; Write-Host $l }
+
+# ---------- settings (password stored encrypted for this Windows user only) ----------
+function Load-Cfg {
+  if (Test-Path $CfgFile) { $c = Get-Content $CfgFile -Raw -Encoding UTF8 | ConvertFrom-Json }
+  else { $c = [pscustomobject]@{ ip = '192.168.1.64'; user = 'admin'; pass = ''; door = 1; port = 8787; https = $false } }
+  return $c
+}
+function Save-Cfg($c) { [IO.File]::WriteAllText($CfgFile, ($c | ConvertTo-Json -Depth 4), $Utf8) }
+function Get-Pass($c) {
+  if (-not $c.pass) { return '' }
+  try { $s = $c.pass | ConvertTo-SecureString; return [Runtime.InteropServices.Marshal]::PtrToStringAuto([Runtime.InteropServices.Marshal]::SecureStringToBSTR($s)) } catch { return '' }
+}
+$Cfg = Load-Cfg
+
+function Load-Members {
+  # PowerShell 5.1 returns a JSON array as one object; piping it again flattens it
+  if (Test-Path $MemFile) { $j = [IO.File]::ReadAllText($MemFile, $Utf8); if ($j.Trim()) { $x = ConvertFrom-Json $j; return @($x | ForEach-Object { $_ } | Where-Object { $_ -and $_.id }) } }
+  return @()
+}
+function Save-Members($list) { [IO.File]::WriteAllText($MemFile, (ConvertTo-Json -InputObject @($list) -Depth 6), $Utf8) }
+
+# ---------- ISAPI ----------
+function Base-Url { $s = if ($Cfg.https) { 'https' } else { 'http' }; return "${s}://$($Cfg.ip)" }
+function Isapi([string]$method, [string]$path, $body = $null, [string]$ctype = 'application/json', [byte[]]$raw = $null) {
+  $req = [Net.HttpWebRequest]::Create((Base-Url) + $path)
+  $req.Method = $method; $req.Timeout = 15000; $req.ReadWriteTimeout = 15000
+  $cc = New-Object Net.CredentialCache
+  $cc.Add([Uri](Base-Url), 'Digest', (New-Object Net.NetworkCredential($Cfg.user, (Get-Pass $Cfg))))
+  $req.Credentials = $cc; $req.PreAuthenticate = $false
+  if ($Cfg.https) { [Net.ServicePointManager]::ServerCertificateValidationCallback = { $true } }
+  $bytes = $raw
+  if ($null -ne $body -and $null -eq $bytes) { if ($body -is [string]) { $bytes = $Utf8.GetBytes($body) } else { $bytes = $Utf8.GetBytes(($body | ConvertTo-Json -Depth 8 -Compress)) } }
+  if ($null -ne $bytes) { $req.ContentType = $ctype; $req.ContentLength = $bytes.Length; $st = $req.GetRequestStream(); $st.Write($bytes, 0, $bytes.Length); $st.Close() }
+  try { $res = $req.GetResponse() } catch [Net.WebException] {
+    $r = $_.Exception.Response
+    if ($r) { $t = (New-Object IO.StreamReader($r.GetResponseStream(), $Utf8)).ReadToEnd(); throw "HTTP $([int]$r.StatusCode): $t" }
+    throw "Cannot reach the terminal at $($Cfg.ip): $($_.Exception.Message)"
+  }
+  $txt = (New-Object IO.StreamReader($res.GetResponseStream(), $Utf8)).ReadToEnd(); $res.Close()
+  return $txt
+}
+function IsapiJson($method, $path, $body = $null) { $t = Isapi $method $path $body; if ($t.Trim().StartsWith('{')) { return $t | ConvertFrom-Json }; return $t }
+
+function T([datetime]$d) { return $d.ToString('yyyy-MM-ddTHH:mm:ss') }
+function Short([string]$s, [int]$n) { if ($s.Length -gt $n) { return $s.Substring(0, $n) }; return $s }
+
+# A member may open the door only when active and today is inside [start, end]
+function Is-Allowed($m) { if ($m.status -ne 'active') { return $false }; $now = Get-Date; return ($now -ge [datetime]$m.start -and $now -le ([datetime]$m.end).Date.AddDays(1).AddSeconds(-1)) }
+
+function User-Body($m) {
+  $allowed = Is-Allowed $m
+  $b = [datetime]$m.start
+  $e = if ($allowed) { ([datetime]$m.end).Date.AddDays(1).AddSeconds(-1) } else { (Get-Date).Date.AddSeconds(-1) }  # closed: validity ends before today
+  if ($e -lt $b) { $b = $e.Date }
+  return @{ UserInfo = @{
+    employeeNo = [string]$m.id; name = (Short ([string]$m.name) 30); userType = 'normal'
+    Valid = @{ enable = $true; beginTime = (T $b); endTime = (T $e); timeType = 'local' }
+    doorRight = [string]$Cfg.door; RightPlan = @(@{ doorNo = [int]$Cfg.door; planTemplateNo = '1' })
+  } }
+}
+function Push-Member($m) {
+  $body = User-Body $m
+  try { IsapiJson 'PUT' '/ISAPI/AccessControl/UserInfo/SetUp?format=json' $body | Out-Null }
+  catch {
+    # older firmware: no SetUp, use Record then Modify
+    try { IsapiJson 'POST' '/ISAPI/AccessControl/UserInfo/Record?format=json' $body | Out-Null }
+    catch { IsapiJson 'PUT' '/ISAPI/AccessControl/UserInfo/Modify?format=json' $body | Out-Null }
+  }
+  if ($m.card) {
+    $cb = @{ CardInfo = @{ employeeNo = [string]$m.id; cardNo = [string]$m.card; cardType = 'normalCard' } }
+    try { IsapiJson 'POST' '/ISAPI/AccessControl/CardInfo/Record?format=json' $cb | Out-Null } catch { try { IsapiJson 'PUT' '/ISAPI/AccessControl/CardInfo/Modify?format=json' $cb | Out-Null } catch {} }
+  }
+}
+function Remove-FromDevice($id) { IsapiJson 'PUT' '/ISAPI/AccessControl/UserInfo/Delete?format=json' @{ UserInfoDelCond = @{ EmployeeNoList = @(@{ employeeNo = [string]$id }) } } | Out-Null }
+
+function Upload-Face($id, [byte[]]$jpg) {
+  $bd = '----GlowGate' + [Guid]::NewGuid().ToString('N')
+  $meta = (@{ faceLibType = 'blackFD'; FDID = '1'; FPID = [string]$id } | ConvertTo-Json -Compress)
+  $ms = New-Object IO.MemoryStream
+  $w = { param($s) $b = $Utf8.GetBytes($s); $ms.Write($b, 0, $b.Length) }
+  & $w "--$bd`r`nContent-Disposition: form-data; name=`"FaceDataRecord`";`r`nContent-Type: application/json`r`n`r`n$meta`r`n"
+  & $w "--$bd`r`nContent-Disposition: form-data; name=`"img`"; filename=`"face.jpg`"`r`nContent-Type: image/jpeg`r`n`r`n"
+  $ms.Write($jpg, 0, $jpg.Length); & $w "`r`n--$bd--`r`n"
+  try { Isapi 'PUT' '/ISAPI/Intelligent/FDLib/FDSetUp?format=json' $null "multipart/form-data; boundary=$bd" $ms.ToArray() | Out-Null }
+  catch { Isapi 'POST' '/ISAPI/Intelligent/FDLib/FaceDataRecord?format=json' $null "multipart/form-data; boundary=$bd" $ms.ToArray() | Out-Null }
+}
+
+function Sync-All {
+  $list = Load-Members; $ok = 0; $bad = @()
+  foreach ($m in $list) { try { Push-Member $m; $ok++ } catch { $bad += "$($m.name): $($_.Exception.Message)" } }
+  Log "Sync: $ok ok, $($bad.Count) failed"
+  return @{ ok = $ok; failed = $bad }
+}
+
+function Get-Events {
+  $now = Get-Date; $res = @()
+  $cond = @{ AcsEventCond = @{ searchID = [Guid]::NewGuid().ToString('N'); searchResultPosition = 0; maxResults = 50; major = 5; minor = 0; startTime = (T $now.Date.AddDays(-1)) + '+03:00'; endTime = (T $now) + '+03:00' } }
+  $j = IsapiJson 'POST' '/ISAPI/AccessControl/AcsEvent?format=json' $cond
+  $names = @{}; foreach ($m in (Load-Members)) { $names[[string]$m.id] = $m.name }
+  foreach ($e in @($j.AcsEvent.InfoList)) { if ($e) {
+    $res += @{ time = $e.time; id = $e.employeeNoString; name = $(if ($e.employeeNoString -and $names[[string]$e.employeeNoString]) { $names[[string]$e.employeeNoString] } else { $e.name }); minor = $e.minor; how = $e.currentVerifyMode }
+  } }
+  return $res
+}
+
+# ---------- local web page ----------
+$port = [int]$Cfg.port; if (-not $port) { $port = 8787 }
+$L = New-Object Net.HttpListener; $L.Prefixes.Add("http://localhost:$port/"); $L.Start()
+Log "Glow Gate is running: http://localhost:$port  (close this window to stop)"
+Start-Process "http://localhost:$port"
+$lastAuto = Get-Date
+
+function Send($ctx, $obj, [int]$code = 200, [string]$type = 'application/json; charset=utf-8') {
+  $r = $ctx.Response; $r.StatusCode = $code; $r.ContentType = $type
+  $b = if ($obj -is [byte[]]) { $obj } elseif ($obj -is [string]) { $Utf8.GetBytes($obj) } else { $Utf8.GetBytes((ConvertTo-Json -InputObject $obj -Depth 8)) }
+  $r.ContentLength64 = $b.Length; $r.OutputStream.Write($b, 0, $b.Length); $r.Close()
+}
+
+while ($L.IsListening) {
+  $task = $L.GetContextAsync()
+  while (-not $task.Wait(1000)) {
+    # every hour: re-write validity so members whose subscription ended or froze are closed at the door
+    if (((Get-Date) - $lastAuto).TotalMinutes -ge 60) { $lastAuto = Get-Date; try { Sync-All | Out-Null } catch { Log "Auto sync failed: $($_.Exception.Message)" } }
+  }
+  $ctx = $task.Result; $q = $ctx.Request; $p = $q.Url.AbsolutePath
+  try {
+    $body = $null
+    if ($q.HasEntityBody) { $t = (New-Object IO.StreamReader($q.InputStream, $Utf8)).ReadToEnd(); if ($t) { $body = $t | ConvertFrom-Json } }
+    switch -regex ($p) {
+      '^/$' { Send $ctx ([IO.File]::ReadAllBytes((Join-Path $Here 'ui.html'))) 200 'text/html; charset=utf-8' }
+      '^/api/config$' {
+        if ($q.HttpMethod -eq 'POST') {
+          $Cfg.ip = $body.ip; $Cfg.user = $body.user; $Cfg.door = [int]$body.door; $Cfg.https = [bool]$body.https
+          if ($body.pass) { $Cfg.pass = ConvertTo-SecureString $body.pass -AsPlainText -Force | ConvertFrom-SecureString }
+          Save-Cfg $Cfg; Log "Settings saved (terminal $($Cfg.ip))"
+        }
+        Send $ctx @{ ip = $Cfg.ip; user = $Cfg.user; door = $Cfg.door; https = $Cfg.https; hasPass = [bool]$Cfg.pass }
+      }
+      '^/api/device$' {
+        $x = [xml](Isapi 'GET' '/ISAPI/System/deviceInfo')
+        Send $ctx @{ ok = $true; model = $x.DeviceInfo.model; name = $x.DeviceInfo.deviceName; serial = $x.DeviceInfo.serialNumber; firmware = $x.DeviceInfo.firmwareVersion }
+      }
+      '^/api/members$' { Send $ctx @(Load-Members | ForEach-Object { $_ | Add-Member -NotePropertyName allowed -NotePropertyValue (Is-Allowed $_) -Force -PassThru }) }
+      '^/api/members/save$' {
+        $list = [Collections.ArrayList]@(Load-Members)
+        if (-not $body.id) { $max = 1000; foreach ($m in $list) { if ([int]$m.id -gt $max) { $max = [int]$m.id } }; $body | Add-Member -NotePropertyName id -NotePropertyValue ([string]($max + 1)) -Force }
+        $old = $list | Where-Object { $_.id -eq $body.id }; if ($old) { $list.Remove($old) }
+        $list.Add($body) | Out-Null; Save-Members $list
+        $msg = 'saved'; try { Push-Member $body; $msg = 'saved+device' } catch { $msg = "saved locally; terminal: $($_.Exception.Message)" }
+        Log "Member $($body.id) $($body.name) [$($body.status)] $msg"; Send $ctx @{ ok = $true; id = $body.id; msg = $msg }
+      }
+      '^/api/members/delete$' {
+        $list = @(Load-Members | Where-Object { $_.id -ne $body.id }); Save-Members $list
+        try { Remove-FromDevice $body.id } catch {}
+        Log "Member $($body.id) deleted"; Send $ctx @{ ok = $true }
+      }
+      '^/api/face$' { Upload-Face $body.id ([Convert]::FromBase64String($body.jpg)); Log "Face uploaded for $($body.id)"; Send $ctx @{ ok = $true } }
+      '^/api/door$' {
+        $cmd = if ($body.cmd) { $body.cmd } else { 'open' }
+        Isapi 'PUT' "/ISAPI/AccessControl/RemoteControl/door/$($Cfg.door)" "<RemoteControlDoor><cmd>$cmd</cmd></RemoteControlDoor>" 'application/xml' | Out-Null
+        Log "Door command: $cmd"; Send $ctx @{ ok = $true }
+      }
+      '^/api/sync$' { Send $ctx (Sync-All) }
+      '^/api/events$' { Send $ctx @(Get-Events) }
+      '^/api/import$' {
+        # members exported from the website's admin panel (JSON list)
+        $list = [Collections.ArrayList]@(Load-Members); $n = 0
+        foreach ($m in @($body | ForEach-Object { $_ })) { $old = $list | Where-Object { $_.phone -and $_.phone -eq $m.phone }; if ($old) { $m | Add-Member -NotePropertyName id -NotePropertyValue $old.id -Force; $list.Remove($old) } elseif (-not $m.id) { $max = 1000; foreach ($x in $list) { if ([int]$x.id -gt $max) { $max = [int]$x.id } }; $m | Add-Member -NotePropertyName id -NotePropertyValue ([string]($max + 1)) -Force }; $list.Add($m) | Out-Null; $n++ }
+        Save-Members $list; Send $ctx @{ ok = $true; n = $n }
+      }
+      default { Send $ctx @{ error = 'not found' } 404 }
+    }
+  } catch { Log "Error on ${p}: $($_.Exception.Message)"; try { Send $ctx @{ error = $_.Exception.Message } 500 } catch {} }
+}

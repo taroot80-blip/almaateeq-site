@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Glow Fitness | بوابة الدخول</title>
+<style>
+:root{--bg:#0b0805;--bg2:#1a120b;--card:rgba(28,19,12,.9);--ink:#f6ead8;--mute:#c9b79c;--gold:#F2B632;--gold2:#ffd77a;--ok:#22C55E;--bad:#EF4444;--sky:#38BDF8;--line:rgba(242,182,50,.28);--ease:cubic-bezier(.23,1,.32,1)}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;color:var(--ink);font:16px/1.7 Tajawal,"Segoe UI",Tahoma,sans-serif;background:radial-gradient(900px 500px at 50% -10%,rgba(242,182,50,.15),transparent 60%),linear-gradient(180deg,#0b0805,#2a1d12 55%,#1a120b);min-height:100vh}
+h1,h2{margin:0;line-height:1.3}
+.wrap{max-width:1200px;margin:auto;padding:18px}
+header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+.logo{width:58px;height:58px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 0 0 2px var(--gold),0 0 26px rgba(242,182,50,.45);animation:ring 3s ease-in-out infinite}
+.logo svg{width:70%;color:#A8814F}
+@keyframes ring{50%{box-shadow:0 0 0 2px var(--gold2),0 0 40px rgba(242,182,50,.7)}}
+header h1{font-size:1.6rem;color:var(--gold2)}header small{display:block;color:var(--mute);font-size:.9rem}
+.dev{margin-inline-start:auto;display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-weight:700}
+.dev i{width:12px;height:12px;border-radius:50%;background:var(--bad);box-shadow:0 0 10px var(--bad)}.dev.on i{background:var(--ok);box-shadow:0 0 10px var(--ok)}
+.grid{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:980px){.grid{grid-template-columns:380px minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;animation:pop .45s var(--ease) both}
+@keyframes pop{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:none}}
+.card h2{font-size:1.25rem;color:var(--gold2);margin-bottom:12px}
+label{display:block;font-weight:700;font-size:.92rem;margin:10px 0 4px}
+input,select{width:100%;min-height:46px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--ink);font:inherit;padding:8px 12px}
+select option{background:var(--bg2)}
+input:focus,select:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 4px rgba(242,182,50,.15)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 18px;border:0;border-radius:14px;font:800 1rem Tajawal,"Segoe UI",sans-serif;cursor:pointer;background:linear-gradient(180deg,var(--gold2),var(--gold));color:#1a120b;box-shadow:0 4px 0 #a9761a,0 8px 22px rgba(242,182,50,.25);transition:transform .12s var(--ease)}
+.btn:active{transform:translateY(3px) scale(.97);box-shadow:0 1px 0 #a9761a}
+.btn::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.5) 50%,transparent 70%);transform:translateX(120%);animation:shine 4s ease-in-out infinite}
+@keyframes shine{0%,60%{transform:translateX(120%)}100%{transform:translateX(-120%)}}
+.btn.ghost{background:rgba(242,182,50,.08);color:var(--gold2);box-shadow:inset 0 0 0 1px var(--line)}.btn.ghost::after{display:none}
+.btn.ok{background:linear-gradient(180deg,#4ade80,#22C55E);box-shadow:0 4px 0 #15803d}
+.btn.sm{min-height:38px;padding:0 12px;font-size:.85rem;border-radius:10px}
+.btn.full{width:100%;margin-top:14px}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+.tools input{flex:1;min-width:200px}
+table{width:100%;border-collapse:collapse}
+th{color:var(--mute);font-size:.82rem;text-align:start;padding:8px;border-bottom:1px solid var(--line)}
+td{padding:10px 8px;border-bottom:1px solid rgba(242,182,50,.12);vertical-align:middle}
+td b{display:block}td small{color:var(--mute)}
+.st{display:inline-block;padding:2px 12px;border-radius:999px;font-weight:800;font-size:.8rem}
+.st.a{background:rgba(34,197,94,.15);color:#4ade80}.st.f{background:rgba(56,189,248,.15);color:var(--sky)}.st.c,.st.x{background:rgba(239,68,68,.15);color:#f87171}.st.w{background:rgba(242,182,50,.15);color:var(--gold2)}
+.acts{display:flex;gap:6px;flex-wrap:wrap}
+.ev{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid rgba(242,182,50,.12)}.ev small{color:var(--mute)}
+.ev .ok{color:#4ade80}.ev .no{color:#f87171}
+.toast{position:fixed;bottom:20px;inset-inline:16px;max-width:520px;margin:auto;background:var(--bg2);border:1px solid var(--gold);border-radius:14px;padding:14px;font-weight:700;text-align:center;transform:translateY(200%);transition:transform .3s var(--ease);z-index:9}
+.toast.on{transform:none}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.65);display:grid;place-items:center;z-index:8;padding:16px}
+.modal .card{width:min(520px,100%)}
+video,canvas,.prev{width:100%;border-radius:14px;background:#000;aspect-ratio:4/3;object-fit:cover}
+.note{color:var(--mute);font-size:.88rem;margin:6px 0}
+.empty{text-align:center;color:var(--mute);padding:26px}
+@media(max-width:760px){thead{display:none}tr{display:block;border-bottom:1px solid var(--line);padding:8px 0}td{display:block;border:0;padding:4px 0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="logo"><svg viewBox="44 26 284 262" fill="none" stroke="currentColor" stroke-width="19" stroke-linecap="round" stroke-linejoin="round"><path d="M300 76 L306 52 H168 A104 104 0 0 0 176 262" stroke-linecap="butt" stroke-linejoin="miter"/><circle cx="141" cy="158" r="10.5" fill="currentColor" stroke="none"/><path d="M176 124 V194"/><path d="M205 110 V208"/><path d="M238 102 V212"/><path d="M238 152 H278 Q290 152 290 164 V262" stroke-linecap="butt"/></svg></div>
+  <div><h1>بوابة الدخول</h1><small>Glow Fitness · جهاز Hikvision DS-K1T341CMF</small></div>
+  <div class="dev" id="dev"><i></i><span>جارٍ فحص الجهاز…</span></div>
+</header>
+
+<div class="grid">
+ <div>
+  <section class="card">
+   <h2 id="fT">إضافة مشتركة</h2>
+   <form id="f">
+    <input type="hidden" id="mId">
+    <label for="mName">الاسم</label><input id="mName" required maxlength="30" dir="auto">
+    <label for="mPhone">الجوال</label><input id="mPhone" dir="ltr" inputmode="tel" placeholder="05XXXXXXXX">
+    <label for="mPlan">الباقة</label>
+    <select id="mPlan">
+     <option value="1">اشتراك شهر · 490 ر.س</option>
+     <option value="3">اشتراك ٣ أشهر · 1290 ر.س</option>
+     <option value="6">اشتراك ٦ أشهر · 2390 ر.س</option>
+     <option value="12">اشتراك سنة · 3700 ر.س</option>
+     <option value="pt12">تدريب شخصي ١٢ حصة · 1500 ر.س</option>
+     <option value="pt16">تدريب شخصي ١٦ حصة · 1800 ر.س</option>
+     <option value="pt20">تدريب شخصي ٢٠ حصة · 2000 ر.س</option>
+    </select>
+    <div class="row"><div><label for="mStart">من</label><input id="mStart" type="date" required></div><div><label for="mEnd">إلى</label><input id="mEnd" type="date" required></div></div>
+    <p class="note">تاريخ النهاية يُحسب من الباقة، ويمكن تعديله (مثلًا بعد التجميد).</p>
+    <label for="mCard">رقم البطاقة (اختياري)</label><input id="mCard" dir="ltr" inputmode="numeric">
+    <label for="mStatus">الحالة</label>
+    <select id="mStatus"><option value="active">سارية</option><option value="frozen">مجمّدة</option><option value="cancelled">ملغاة</option></select>
+    <button class="btn full" type="submit" id="saveB">حفظ وإرسال إلى الجهاز</button>
+    <button class="btn ghost full" type="button" id="newB" hidden>مشتركة جديدة</button>
+   </form>
+  </section>
+  <section class="card" style="margin-top:16px">
+   <h2>الباب</h2>
+   <div class="tools"><button class="btn ok" data-door="open">افتح الباب الآن</button><button class="btn ghost" data-door="close">أغلق</button></div>
+   <h2>إعدادات الجهاز</h2>
+   <form id="cf">
+    <div class="row"><div><label for="cIp">عنوان الجهاز (IP)</label><input id="cIp" dir="ltr" placeholder="192.168.1.64"></div><div><label for="cDoor">رقم الباب</label><input id="cDoor" type="number" min="1" value="1"></div></div>
+    <div class="row"><div><label for="cUser">مستخدم الجهاز</label><input id="cUser" dir="ltr" value="admin"></div><div><label for="cPass">كلمة سر الجهاز</label><input id="cPass" type="password" dir="ltr" autocomplete="off"></div></div>
+    <p class="note" id="cNote">تُحفظ كلمة السر مشفّرة على هذا الحاسوب فقط.</p>
+    <button class="btn ghost full" type="submit">حفظ الإعدادات وفحص الاتصال</button>
+   </form>
+  </section>
+ </div>
+ <div>
+  <section class="card">
+   <h2>المشتركات</h2>
+   <div class="tools"><input id="q" type="search" placeholder="ابحثي بالاسم أو الجوال"><button class="btn ghost" id="syncB">مزامنة الكل مع الجهاز</button></div>
+   <table><thead><tr><th>المشتركة</th><th>الباقة والمدة</th><th>الحالة</th><th>إجراءات</th></tr></thead><tbody id="list"></tbody></table>
+  </section>
+  <section class="card" style="margin-top:16px">
+   <div class="tools" style="justify-content:space-between;align-items:center;margin:0"><h2 style="margin:0">سجل الدخول (آخر ٢٤ ساعة)</h2><button class="btn ghost sm" id="evB">تحديث</button></div>
+   <div id="ev"><p class="empty">اضغطي «تحديث» لعرض محاولات الدخول.</p></div>
+  </section>
+ </div>
+</div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $=s=>document.querySelector(s),esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const PLAN={"1":"اشتراك شهر","3":"اشتراك ٣ أشهر","6":"اشتراك ٦ أشهر","12":"اشتراك سنة","pt12":"تدريب شخصي ١٢ حصة","pt16":"تدريب شخصي ١٦ حصة","pt20":"تدريب شخصي ٢٠ حصة"};
+let M=[];
+const toast=t=>{const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),3200)};
+async function api(p,b){const r=await fetch(p,b===undefined?{}:{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||"خطأ "+r.status);return j}
+const iso=d=>new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+function calcEnd(){const s=$("#mStart").value;if(!s)return;const v=$("#mPlan").value,d=new Date(s+"T00:00");
+  if(/^pt/.test(v))d.setMonth(d.getMonth()+3);else d.setMonth(d.getMonth()+ +v);d.setDate(d.getDate()-1);$("#mEnd").value=iso(d)}
+$("#mPlan").onchange=calcEnd;$("#mStart").onchange=calcEnd;
+function resetForm(){$("#f").reset();$("#mId").value="";$("#mStart").value=iso(new Date());calcEnd();$("#fT").textContent="إضافة مشتركة";$("#newB").hidden=true}
+resetForm();
+function state(m){const t=iso(new Date());if(m.status==="cancelled")return["c","ملغاة"];if(m.status==="frozen")return["f","مجمّدة"];if(m.end<t)return["x","منتهية"];if(m.start>t)return["w","تبدأ "+m.start];return["a","سارية"]}
+function draw(){const q=$("#q").value.trim();const L=M.filter(m=>!q||(m.name+" "+(m.phone||"")).includes(q)).sort((a,b)=>a.name.localeCompare(b.name,"ar"));
+  $("#list").innerHTML=L.length?L.map(m=>{const[c,t]=state(m);return`<tr><td><b>${esc(m.name)}</b><small dir="ltr">${esc(m.phone||"")} · #${esc(m.id)}</small></td><td>${esc(PLAN[m.plan]||m.plan)}<br><small>${esc(m.start)} ← ${esc(m.end)}</small></td><td><span class="st ${c}">${t}</span>${m.allowed?"":"<br><small>الباب مغلق أمامها</small>"}</td>
+   <td><div class="acts"><button class="btn ghost sm" data-ed="${esc(m.id)}">تعديل</button><button class="btn ghost sm" data-face="${esc(m.id)}">الوجه</button>${m.status==="active"?`<button class="btn ghost sm" data-st="frozen" data-id="${esc(m.id)}">تجميد</button>`:`<button class="btn ghost sm" data-st="active" data-id="${esc(m.id)}">تفعيل</button>`}<button class="btn ghost sm" data-del="${esc(m.id)}">حذف</button></div></td></tr>`}).join("")
+  :`<tr><td colspan="4" class="empty">لا توجد مشتركات بعد. أضيفي أول مشتركة من النموذج.</td></tr>`}
+async function load(){try{M=await api("/api/members");draw()}catch(e){toast(e.message)}}
+$("#q").oninput=draw;
+async function device(){const d=$("#dev");try{const j=await api("/api/device");d.classList.add("on");d.querySelector("span").textContent=`متصل · ${j.model||"الجهاز"}`}catch(e){d.classList.remove("on");d.querySelector("span").textContent="الجهاز غير متصل"}}
+async function cfg(){try{const c=await api("/api/config");$("#cIp").value=c.ip||"";$("#cUser").value=c.user||"admin";$("#cDoor").value=c.door||1;$("#cNote").textContent=c.hasPass?"كلمة السر محفوظة ومشفّرة على هذا الحاسوب. اتركي الخانة فارغة لإبقائها.":"اكتبي كلمة سر الجهاز، وتُحفظ مشفّرة على هذا الحاسوب فقط."}catch(e){}}
+$("#cf").onsubmit=async e=>{e.preventDefault();try{await api("/api/config",{ip:$("#cIp").value.trim(),user:$("#cUser").value.trim(),pass:$("#cPass").value,door:+$("#cDoor").value||1,https:false});$("#cPass").value="";toast("حُفظت الإعدادات ✓");cfg();device()}catch(x){toast(x.message)}};
+$("#f").onsubmit=async e=>{e.preventDefault();const b={id:$("#mId").value||undefined,name:$("#mName").value.trim(),phone:$("#mPhone").value.trim(),plan:$("#mPlan").value,start:$("#mStart").value,end:$("#mEnd").value,card:$("#mCard").value.trim(),status:$("#mStatus").value};
+  if(!b.name||!b.start||!b.end){toast("أكملي الاسم والتاريخين");return}if(b.end<b.start){toast("تاريخ النهاية قبل البداية");return}
+  $("#saveB").disabled=true;try{const j=await api("/api/members/save",b);toast(j.msg==="saved+device"?"حُفظت وأُرسلت إلى الجهاز ✓":"حُفظت هنا، ولم يصل الجهاز: "+j.msg);const fresh=!b.id;resetForm();await load();if(fresh&&j.id)faceDlg(j.id)}catch(x){toast(x.message)}$("#saveB").disabled=false};
+$("#newB").onclick=resetForm;
+document.addEventListener("click",async e=>{const t=e.target;
+  const ed=t.closest("[data-ed]");if(ed){const m=M.find(x=>x.id===ed.dataset.ed);if(!m)return;$("#mId").value=m.id;$("#mName").value=m.name;$("#mPhone").value=m.phone||"";$("#mPlan").value=m.plan;$("#mStart").value=m.start;$("#mEnd").value=m.end;$("#mCard").value=m.card||"";$("#mStatus").value=m.status;$("#fT").textContent="تعديل: "+m.name;$("#newB").hidden=false;scrollTo({top:0,behavior:"smooth"});return}
+  const st=t.closest("[data-st]");if(st){const m=M.find(x=>x.id===st.dataset.id);if(!m)return;try{const j=await api("/api/members/save",{...m,allowed:undefined,status:st.dataset.st});toast(st.dataset.st==="frozen"?"جُمّدت، والباب مغلق أمامها ✓":"فُعّلت ✓");load()}catch(x){toast(x.message)}return}
+  const dl=t.closest("[data-del]");if(dl){if(dl.dataset.sure!=="1"){dl.dataset.sure="1";dl.textContent="متأكدة؟";setTimeout(()=>{dl.dataset.sure="";dl.textContent="حذف"},3000);return}try{await api("/api/members/delete",{id:dl.dataset.del});toast("حُذفت من القائمة والجهاز");load()}catch(x){toast(x.message)}return}
+  const fc=t.closest("[data-face]");if(fc){faceDlg(fc.dataset.face);return}
+  const dr=t.closest("[data-door]");if(dr){try{await api("/api/door",{cmd:dr.dataset.door});toast(dr.dataset.door==="open"?"فُتح الباب ✓":"أُغلق الباب")}catch(x){toast(x.message)}return}
+});
+$("#syncB").onclick=async()=>{try{const j=await api("/api/sync",{});toast(`تمت مزامنة ${j.ok} مشتركة${(j.failed||[]).length?"، وتعذّرت "+j.failed.length:""}`)}catch(x){toast(x.message)}};
+$("#evB").onclick=async()=>{const b=$("#ev");b.innerHTML=`<p class="empty">جارٍ التحميل…</p>`;try{const L=await api("/api/events");
+  b.innerHTML=L.length?L.slice().reverse().map(v=>{const ok=[1,38,75,76].includes(+v.minor);return`<div class="ev"><span><b class="${ok?"ok":"no"}">${ok?"دخلت":"رُفضت"}</b> ${esc(v.name||("#"+(v.id||"؟")))}</span><small dir="ltr">${esc(String(v.time||"").replace("T"," ").slice(0,16))}</small></div>`}).join(""):`<p class="empty">لا محاولات دخول في آخر ٢٤ ساعة.</p>`}catch(x){b.innerHTML=`<p class="empty">${esc(x.message)}</p>`}};
+
+/* الوجه: صورة من كاميرا الحاسوب أو من ملف، تُصغَّر وتُرسل إلى الجهاز */
+function faceDlg(id){const m=M.find(x=>x.id===id)||{name:""};const w=document.createElement("div");w.className="modal";
+  w.innerHTML=`<div class="card"><h2>وجه ${esc(m.name)}</h2><p class="note">صورة أمامية واضحة، بإضاءة جيدة، دون نظارة شمسية. ويمكن أيضًا تسجيل الوجه من شاشة الجهاز نفسه.</p>
+   <video autoplay playsinline muted></video><img class="prev" hidden alt="">
+   <div class="tools" style="margin-top:12px"><button class="btn" data-shot>التقاط</button><label class="btn ghost" style="margin:0">من ملف<input type="file" accept="image/*" hidden></label><button class="btn ok" data-send disabled>إرسال إلى الجهاز</button><button class="btn ghost" data-x>إغلاق</button></div></div>`;
+  document.body.appendChild(w);let stream=null,jpg=null;const v=w.querySelector("video"),pv=w.querySelector(".prev");
+  navigator.mediaDevices&&navigator.mediaDevices.getUserMedia({video:{width:1280,height:720}}).then(s=>{stream=s;v.srcObject=s}).catch(()=>{v.hidden=true});
+  const take=src=>{const c=document.createElement("canvas"),k=Math.min(1,640/Math.max(src.videoWidth||src.naturalWidth,src.videoHeight||src.naturalHeight));c.width=(src.videoWidth||src.naturalWidth)*k;c.height=(src.videoHeight||src.naturalHeight)*k;c.getContext("2d").drawImage(src,0,0,c.width,c.height);let q=.85,d=c.toDataURL("image/jpeg",q);while(d.length>260000&&q>.4){q-=.1;d=c.toDataURL("image/jpeg",q)}jpg=d.split(",")[1];pv.src=d;pv.hidden=false;v.hidden=true;w.querySelector("[data-send]").disabled=false};
+  const end=()=>{stream&&stream.getTracks().forEach(t=>t.stop());w.remove()};
+  w.querySelector("input").onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>take(im);im.src=URL.createObjectURL(f)};
+  w.onclick=async e=>{if(e.target.closest("[data-shot]")&&!v.hidden)take(v);if(e.target.closest("[data-x]")||e.target===w)end();
+    if(e.target.closest("[data-send]")&&jpg){try{await api("/api/face",{id,jpg});toast("سُجّل الوجه في الجهاز ✓");end()}catch(x){toast("تعذّر: "+x.message)}}}}
+cfg();device();load();setInterval(device,30000);
+</script>
+</body>
+</html>

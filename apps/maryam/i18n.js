@@ -18,7 +18,7 @@ var D={
 "مريم المعاتيق":"Maryam Almaateeq","صُنِعَ بِحُبِّ":"Made with love for","صُنِعَ بِحُبِّ الحسين":"Made with love for Al-Hussain","الحسين":"Al-Hussain",
 "عليه السلام":"(peace be upon him)","· صُنع في الكويت":"· Made in Kuwait","صُنع في الكويت":"Made in Kuwait",
 "صُنِعَ بِحُبِّ الحسين عليه السلام":"Made with love for Al-Hussain (pbuh)",
-"الإعدادات والقائمة":"Settings & menu","البحث":"Search","المفضلة":"Favorites","السلة":"Cart","ابحث عن لوحة أو ملصق أو دبوس…":"Search for a frame, sticker or pin…",
+"الإعدادات والقائمة":"Settings & menu","البحث":"Search","الإضاءة: تلقائي":"Lighting: auto","الإضاءة: نهار":"Lighting: day","الإضاءة: ليل":"Lighting: night","الإضاءة: تلقائي — تتبع الوقت وإضاءة المكان":"Lighting: auto — follows time and room light","الإضاءة: نهار ☀️":"Lighting: day ☀️","الإضاءة: ليل 🌙":"Lighting: night 🌙","المفضلة":"Favorites","السلة":"Cart","ابحث عن لوحة أو ملصق أو دبوس…":"Search for a frame, sticker or pin…",
 "ابحث عن لوحة أو ملصق أو دبوس":"Search for a frame, sticker or pin",
 "مختارات مريم":"Maryam's picks","كل المنتجات":"All products","الأقسام":"Categories","الكل":"All",
 "عروض":"Offers","ملصقات":"Stickers","لوحات":"Frames","دبابيس":"Pins","أخرى":"Other","عروض ·":"Offers ·","ملصقات ·":"Stickers ·","لوحات ·":"Frames ·","دبابيس ·":"Pins ·","أخرى ·":"Other ·",

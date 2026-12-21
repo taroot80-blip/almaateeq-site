@@ -183,6 +183,12 @@ header{position:sticky;top:0;z-index:20;background:var(--hdbg);backdrop-filter:b
 .logo{position:relative;width:76px;height:76px;border-radius:50%;padding:4px;background:var(--gold);box-shadow:0 0 0 6px rgba(242,182,50,.12),0 0 28px rgba(242,182,50,.45);display:block}
 .logo::before{content:"";position:absolute;inset:-6px;border-radius:50%;background:conic-gradient(from 0deg,transparent 0 62%,rgba(242,182,50,.15) 74%,#F2B632 92%,#fff6d6 97%,transparent 100%);animation:ring 3.2s linear infinite;-webkit-mask:radial-gradient(circle,transparent 63%,#000 65%,#000 72%,transparent 74%);mask:radial-gradient(circle,transparent 63%,#000 65%,#000 72%,transparent 74%);filter:drop-shadow(0 0 6px rgba(242,182,50,.8));pointer-events:none}
 .logo img,.logo span{width:100%;height:100%;border-radius:50%;object-fit:contain;display:grid;place-items:center;background:#fff!important;padding:15%;font:700 1.5rem Amiri;color:var(--gold2)}
+.lm svg{position:absolute;transition:opacity .35s var(--ease),transform .5s var(--ease);opacity:0;transform:rotate(-90deg) scale(.5)}
+.lm .i-sun{stroke:var(--gold)}.lm .i-moon{stroke:var(--gold);fill:rgba(242,182,50,.18)}
+[data-lm=auto] .lm .i-auto,[data-lm=day] .lm .i-sun,[data-lm=night] .lm .i-moon{opacity:1;transform:none}
+[data-lm=day] .lm .i-sun{animation:lmspin 9s linear infinite}@keyframes lmspin{to{transform:rotate(360deg)}}
+@media(max-width:420px){.hd .end{gap:0}.ib{width:38px}}
+@media(max-width:360px){.ib{width:34px}.ib svg{width:22px;height:22px}.logo{width:56px;height:56px}}
 .searchbar{display:none;padding-bottom:12px}.searchbar.on{display:block;animation:pop .25s var(--ease)}
 .searchbar input{width:100%;height:50px;border-radius:14px;border:1px solid var(--line);background:var(--fld);color:var(--cink);font-size:1rem;padding:0 16px}
 .searchbar input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 4px rgba(242,182,50,.15)}
@@ -190,7 +196,7 @@ header{position:sticky;top:0;z-index:20;background:var(--hdbg);backdrop-filter:b
 <div class="ann" id="annBar">صُنِعَ بِحُبِّ <b>الحسين</b> عليه السلام</div>
 <header>
   <div class="wrap hd">
-    <div class="end st"><button class="ib" id="menuBtn" aria-label="الإعدادات والقائمة"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/><circle cx="12" cy="12" r="6.6"/></svg><span class="dot" id="accDot" hidden></span></button><button class="ib" id="searchBtn" aria-label="البحث"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button></div>
+    <div class="end st"><button class="ib" id="menuBtn" aria-label="الإعدادات والقائمة"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/><circle cx="12" cy="12" r="6.6"/></svg><span class="dot" id="accDot" hidden></span></button><button class="ib" id="searchBtn" aria-label="البحث"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button><button class="ib lm" id="lookBtn" aria-label="الإضاءة: تلقائي"><svg class="i-auto" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.2"/><path d="M12 4.8a7.2 7.2 0 0 1 0 14.4z" fill="var(--hdink)"/></svg><svg class="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M5.4 18.6 7 17M17 7l1.6-1.6"/></svg><svg class="i-moon" viewBox="0 0 24 24"><path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1z"/></svg></button></div>
     <a class="logo" href="#top" aria-label="مريم المعاتيق"><span id="logoBox">م</span></a>
     <div class="end">
       <button class="ib" id="accBtn" aria-label="حسابي" aria-expanded="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.8 20a7.2 7.2 0 0 1 14.4 0"/></svg><i class="adot"></i></button>
@@ -833,7 +839,11 @@ function applyMode(){const d=document.documentElement,h=new Date().getHours();le
   if(MODE!=="auto")dk=MODE!=="light"&&MODE!=="beige";else if(LUX!=null)dk=LUX<25?true:LUX>70?false:d.dataset.mode==="dark";else dk=MQ.matches||h<6||h>=18;
   d.dataset.pref=MODE;const sk=MODE==="bardi"?"maktabi":MODE==="light"?"tasweeq":"gold",v=dk?"dark":"light";
   if(d.dataset.mode!==v||d.dataset.skin!==sk)swapTheme(()=>{d.dataset.mode=v;d.dataset.skin=sk});const tc=document.querySelector('meta[name="theme-color"]');if(tc)tc.content=sk==="tasweeq"?"#173a2b":sk==="maktabi"?"#191209":v==="light"?"#fbf5e9":"#1a120b"}
-function setMode(k){MODE=k;try{localStorage.setItem("mm-look",k)}catch(e){}applyMode()}
+function setMode(k){MODE=k;try{localStorage.setItem("mm-look",k)}catch(e){}applyMode();syncLook()}
+/* زر الإضاءة في الأعلى: تلقائي ← نهار (واجهة ٤) ← ليل (واجهة ١) ← تلقائي */
+function syncLook(){const st=MODE==="auto"?"auto":MODE==="dark"?"night":"day",b=document.getElementById("lookBtn");document.documentElement.dataset.lm=st;if(b)b.setAttribute("aria-label",st==="auto"?"الإضاءة: تلقائي":st==="day"?"الإضاءة: نهار":"الإضاءة: ليل")}
+syncLook();
+document.getElementById("lookBtn").onclick=()=>{const nx=MODE==="auto"?"beige":MODE==="dark"?"auto":"dark";setMode(nx);toast(nx==="auto"?"الإضاءة: تلقائي — تتبع الوقت وإضاءة المكان":nx==="beige"?"الإضاءة: نهار ☀️":"الإضاءة: ليل 🌙");document.querySelectorAll("[data-md]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.md===MODE))};
 try{MQ.addEventListener("change",applyMode)}catch(e){try{MQ.addListener(applyMode)}catch(x){}}
 setInterval(applyMode,6e4);document.addEventListener("visibilitychange",()=>{if(!document.hidden)applyMode()});
 try{if("AmbientLightSensor" in window){const ls=new AmbientLightSensor({frequency:.5});ls.addEventListener("reading",()=>{LUX=ls.illuminance;applyMode()});ls.addEventListener("error",()=>{});ls.start()}}catch(e){}

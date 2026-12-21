@@ -41,7 +41,7 @@ window.SFX={
 };
 /* نقرات عامة: كل ضغطة لها صوت بحسب نوعها (البيانو له أصواته الخاصة) */
 document.addEventListener("pointerdown",function(e){if(!on)return;ctx();var t=e.target;if(!t||!t.closest)return;
-  if(t.closest("#pmenu,.pv,#clk,[data-snd=no]"))return;
+  if(t.closest(".pv,#clk,[data-snd=no]"))return;
   if(t.closest("[data-fav]"))return SFX.fav();
   if(t.closest(".chip"))return SFX.chip();
   if(t.closest(".card,[data-p]"))return SFX.card();

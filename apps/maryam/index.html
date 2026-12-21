@@ -348,10 +348,10 @@ footer b{color:var(--gold)}
 .done .ok svg{width:44px;stroke:var(--ok);fill:none;stroke-width:3}
 .toast{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom));inset-inline:16px;max-width:420px;margin-inline:auto;z-index:60;background:var(--bg2);border:1px solid var(--gold);color:var(--cink);border-radius:14px;padding:14px 16px;font-weight:700;text-align:center;transform:translateY(160%);transition:transform .35s var(--ease)}
 .toast.on{transform:none}
-.menu{touch-action:none;position:relative;padding-block:4px}
-#pmenu a{width:64%;max-width:64%;margin-inline-end:auto;gap:8px}
+.menu{touch-action:auto;position:relative;padding-block:4px}
+#pmenu a{gap:8px}
 #pmenu a .mst,#pmenu a .mout{max-width:62%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px!important;padding:3px 8px;flex-shrink:1}
-.mstrip{position:absolute;inset-inline-end:0;top:0;bottom:0;width:34%;z-index:3;touch-action:pan-y;-webkit-tap-highlight-color:transparent}
+.mstrip{display:none!important;position:absolute;inset-inline-end:0;top:0;bottom:0;width:34%;z-index:3;touch-action:pan-y;-webkit-tap-highlight-color:transparent}
 .mstrip i{position:absolute;inset-block:12px;inset-inline-end:14px;width:4px;border-radius:4px;background:repeating-linear-gradient(180deg,var(--gold) 0 6px,transparent 6px 14px);opacity:.22}
 .menu a{display:flex;align-items:center;min-height:54px;padding:0 14px;margin-block:4px;border-radius:12px;border:1px solid var(--line);background:var(--fld);color:var(--cink);text-decoration:none;font-size:1.125rem;font-weight:700;transform-origin:right center;will-change:transform;transition:transform .32s cubic-bezier(.34,1.56,.64,1),background .2s,box-shadow .2s;opacity:0;animation:stair .24s cubic-bezier(.23,1,.32,1) both}
 .menu a.hot{background:var(--gold);color:var(--bg);border-color:var(--gold);box-shadow:0 8px 22px rgba(0,0,0,.18)}
@@ -748,41 +748,7 @@ function showMenu(){
       (async()=>{try{await db.auth.signOut()}catch(x){}user=null;prof=null;window.IS_ADMIN=false;$("#accDot").hidden=true;close();toast("خرجتَ من الحساب");renderGrid();renderHello()})();return}
     const md=e.target.closest("[data-md]");if(md){setMode(md.dataset.md);document.querySelectorAll("[data-md]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.md===MODE));const n=$(".mdn");if(n)n.textContent=MODE==="auto"?"التلقائي: ذهبي مع البيجي في النهار والمكان المضيء، وأسود مع الذهبي في الليل والمكان المظلم.":MODE==="light"?"واجهة ٢: أبيض بلمسات خضراء وذهبية.":MODE==="beige"?"واجهة ٤: بيج هادئ بلمسات ذهبية.":MODE==="bardi"?"واجهة ٣: ورق بردي على رفوف المكتبة.":"واجهة ١: أسود دافئ بلمسات ذهبية.";return}
     const a=e.target.closest("[data-mc]");if(a){cat=a.dataset.mc;renderCats();renderGrid();close()}if(e.target.closest("[data-acc]")){e.preventDefault();showAccount()}if(e.target.closest("[data-skins]")){e.preventDefault();showSkins()}};
-  /* البيانو: الضغطة المستقلة تفتح الزر مباشرة؛ والسحب يحرّك الأزرار، فإذا وقف الإصبع على زر 0.6 ث أضاء، وفُتح برفع الإصبع */
-  const nav=$("#pmenu"),items=[...nav.children],sh=$("#sheet"),DW=480;
-  /* شريط تمرير شفاف على الجانب الفارغ من الأزرار: السحب فيه يصعد بالقائمة وينزل بها، والجانب الذي فيه الكتابة للبيانو */
-  {const st=document.createElement("div");st.className="mstrip";st.setAttribute("aria-hidden","true");st.innerHTML="<i></i>";const wr=nav.closest(".mwrap")||nav.parentNode;wr.style.position="relative";wr.appendChild(st);}let down=false,best=null,lock=null,dt=0,ly=0,ar=0,sx=0,sy=0,moved=false;
-  let GC=null;const geo=()=>{const nt=nav.getBoundingClientRect().top;GC={nt,c:items.map(el=>el.offsetTop+el.offsetHeight/2)}};
-  const glow=y=>{if(!GC)geo();const off=nav.getBoundingClientRect().top;let bd=1e9,b=null;items.forEach((el,i)=>{const d=Math.abs(y-(off+GC.c[i])),f=Math.exp(-((d/58)**2));el.style.animation="none";el.style.opacity=1;if(el!==lock)el.style.transform=`translateX(${(document.dir==="ltr"?8:-8)*f}px) scale(${1+.07*f})`;if(d<bd){bd=d;b=el}});return bd<40?b:null};
-  const unlock=()=>{if(lock){lock.classList.remove("sel");lock.style.transform="";lock=null}};
-  const play=y=>{nav.classList.add("live");const b=glow(y);if(b!==best){if(lock&&b!==lock)unlock();if(best)best.classList.remove("hot","dw");best=b;clearTimeout(dt);
-      if(b){window.SFX&&SFX.piano(items.length-1-items.indexOf(b));b.classList.add("hot");void b.offsetWidth;b.classList.add("dw");dt=setTimeout(()=>{if(!down||best!==b)return;unlock();lock=b;b.classList.remove("dw");b.classList.add("sel");window.SFX&&SFX.lock();b.style.transform=`translateX(${document.dir==="ltr"?4:-4}px) scale(1.04)`;try{navigator.vibrate&&navigator.vibrate(18)}catch(x){}},DW)}}};
-  const rest=keep=>{down=false;cancelAnimationFrame(ar);clearTimeout(dt);nav.classList.remove("live");items.forEach(el=>{if(el!==lock)el.style.transform="";el.classList.remove("hot","dw")});best=null};
-  /* السحب قرب حافة اللوحة يمرّر القائمة بلطف بدل الأشرطة */
-  const edge=()=>{if(!down||!sh)return;const r=sh.getBoundingClientRect(),top=Math.max(r.top,0),bot=Math.min(r.bottom,innerHeight-(parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--kb"))||0)),z=70;let v=0;
-    if(ly>bot-z)v=((ly-(bot-z))/z)*9;else if(ly<top+z+40)v=-((top+z+40-ly)/z)*9;if(v){sh.scrollTop+=v;play(ly)}ar=requestAnimationFrame(edge)};
-  /* اللمس يُقرأ من أحداث touch مباشرة (لا يقطعه الضغط المطوّل ولا قائمة الروابط)، والفأرة من أحداث pointer */
-  const start=(x,y,touch)=>{nav._tt=Date.now();GC=null;sx=x;sy=ly=y;moved=false;
-    if(lock){const hit=document.elementFromPoint(x,y),el=hit&&hit.closest(".menu a");if(el===lock){nav._go=el;return}unlock()}
-    nav._go=null;down=touch;play(y);cancelAnimationFrame(ar);if(touch)ar=requestAnimationFrame(edge)};
-  let mf=0;const move=(x,y)=>{if(Math.hypot(x-sx,y-sy)>10)moved=true;ly=y;if(nav._go||!down||mf)return;mf=requestAnimationFrame(()=>{mf=0;if(down)play(ly)})};
-  const end=(x,y)=>{const hit=document.elementFromPoint(x,y),uo=hit&&hit.closest("[data-uout]");
-    if(nav._go){const g=nav._go;nav._go=null;rest();if(!moved){if(uo&&g.contains(uo))uo.click();else{unlock();window.SFX&&SFX.ok();g.click()}}return}
-    if(lock&&down){const g=lock,hit2=hit&&hit.closest(".menu a");rest();if(hit2===g||!hit2){unlock();window.SFX&&SFX.ok();if(uo&&g.contains(uo))uo.click();else g.click()}else unlock();return}
-    if(uo&&!moved&&!lock){rest();uo.click();return}
-    /* الضغطة المستقلة (دون سحب) تفتح الزر مباشرة */
-    if(!moved){const el=hit&&hit.closest(".menu a");rest();if(el&&nav.contains(el)){unlock();window.SFX&&SFX.ok();el.click()}return}
-    rest()};
-  const T0=e=>e.changedTouches[0];
-  nav.addEventListener("touchstart",e=>{if(e.touches.length>1)return;e.preventDefault();const t=T0(e);start(t.clientX,t.clientY,true)},{passive:false});
-  nav.addEventListener("touchmove",e=>{if(e.touches.length>1)return;e.preventDefault();const t=T0(e);move(t.clientX,t.clientY)},{passive:false});
-  nav.addEventListener("touchend",e=>{e.preventDefault();const t=T0(e);end(t.clientX,t.clientY)},{passive:false});
-  nav.addEventListener("touchcancel",()=>rest());
-  /* الفأرة: البيانو يتبع المرور، والضغط يفتح مباشرة */
-  nav.addEventListener("pointermove",e=>{if(e.pointerType==="mouse"&&!lock)play(e.clientY)});
-  nav.addEventListener("pointerleave",e=>{if(e.pointerType==="mouse")rest()});
-  nav.addEventListener("contextmenu",e=>e.preventDefault());
-  nav.addEventListener("click",e=>{if(e.isTrusted&&((e.pointerType&&e.pointerType!=="mouse")||Date.now()-(nav._tt||0)<1500)){e.preventDefault();e.stopPropagation()}},true);
+  /* القائمة عادية: السحب يمرّر الصفحة، والضغط يفتح الزر (أُجّل البيانو لتطبيقات أخرى) */
 }
 
 document.addEventListener("click",e=>{

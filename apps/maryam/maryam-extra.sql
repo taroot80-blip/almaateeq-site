@@ -1,4 +1,4 @@
--- متجر مريم: تاريخ بداية لكود الخصم (يعمل الكود من يوم بدايته إلى يوم انتهائه)
+-- متجر مريم: إضافات (تاريخ بداية كود الخصم، وعلامة المنتج)
 alter table public.discount_codes add column if not exists starts date;
 
 create or replace function public.discount_for(p_code text, p_subtotal numeric) returns numeric
@@ -31,3 +31,6 @@ begin
 end $$;
 revoke all on function public.check_discount(text, numeric) from public;
 grant execute on function public.check_discount(text, numeric) to anon, authenticated;
+
+-- علامة المنتج التي تكتبها مريم (طلب مسبق، جاهز للاستلام، أو نص خاص)
+alter table public.products add column if not exists badge text;

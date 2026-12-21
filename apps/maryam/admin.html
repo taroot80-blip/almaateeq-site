@@ -436,6 +436,8 @@ function editP(p){
   <div class="fld"><label for="pd">الوصف</label><textarea id="pd">${esc(p.description||"")}</textarea></div>
   <div class="g2"><div class="fld"><label for="ps">الكمية المتوفرة (فارغ = بلا حد، 0 = نفدت)</label><input id="ps" inputmode="numeric" dir="ltr" value="${esc(p.stock??"")}"></div><div class="fld"><label for="pr">الترتيب</label><input id="pr" inputmode="numeric" dir="ltr" value="${esc(p.sort??100)}"></div></div>
   <div class="g2"><div class="fld"><label for="pw">الوزن بالكيلوغرام (اختياري)</label><input id="pw" inputmode="decimal" dir="ltr" value="${esc(p.weight??"")}" placeholder="0.250"></div><div class="fld"><label>&nbsp;</label><label class="pill"><input type="checkbox" id="pns" ${p.needs_shipping===false?"":"checked"}> يحتاج توصيلًا أو شحنًا</label></div></div>
+  ${(()=>{const B=p.badge||"",pre=["طلب مسبق","جاهز للاستلام"],k=!B?"":pre.includes(B)?B:"__";return `<div class="fld"><label for="pbg">علامة المنتج على صورته</label><select class="in" id="pbg"><option value="" ${k===""?"selected":""}>تلقائية (متبقٍ · نفدت الكمية)</option>${pre.map(x=>`<option ${k===x?"selected":""}>${x}</option>`).join("")}<option value="__" ${k==="__"?"selected":""}>نص خاص…</option></select>
+   <input class="in" id="pbgt" maxlength="24" placeholder="اكتب العلامة، مثل: إصدار محدود" value="${k==="__"?esc(B):""}" style="margin-top:8px" ${k==="__"?"":"hidden"}><p class="hint">«نفدت الكمية» تظهر وحدها حين تنفد، و«متبقٍ» تظهر وحدها إن كانت العلامة تلقائية.</p></div>`})()}
   <div class="row" style="margin-bottom:12px"><label class="pill"><input type="checkbox" id="pa" ${p.active?"checked":""}> ظاهر في المتجر</label><label class="pill"><input type="checkbox" id="pft" ${p.featured?"checked":""}> في الواجهة الكبيرة</label></div>
   <div class="fld"><label>الصور</label><div class="row" id="imgs"></div><label class="btn ghost sm" style="margin-top:6px">رفع صورة<input type="file" id="pu" accept="image/*" multiple hidden></label><p class="hint" id="upm"></p></div>
   <div class="row"><button class="btn">حفظ</button><button type="button" class="btn ghost" id="px">إلغاء</button>${p.id?`<button type="button" class="btn red" id="pdel">حذف</button>`:""}</div></form>`);
@@ -450,9 +452,11 @@ function editP(p){
       options:$("#po").value.split("\n").map(l=>l.trim()).filter(Boolean).map(l=>{const[a,b]=l.split("|");return{name:a.trim(),price:num(b||"0")}}),
       stock:$("#ps").value.trim()===""?null:parseInt(digits($("#ps").value)),sort:parseInt(digits($("#pr").value))||100,active:$("#pa").checked,featured:$("#pft").checked,images:imgs};
     if($("#pw")){const w=$("#pw").value.trim();r.weight=w===""?null:num(w);r.needs_shipping=$("#pns").checked}
+    if($("#pbg")){const k=$("#pbg").value;r.badge=k==="__"?$("#pbgt").value.trim():k}
     if(!r.name){toast("اكتب اسم المنتج");return}
     let{error}=await(p.id?db.from("products").update(r).eq("id",p.id):db.from("products").insert(r));
     if(error&&/weight|needs_shipping/.test(error.message)){delete r.weight;delete r.needs_shipping;({error}=await(p.id?db.from("products").update(r).eq("id",p.id):db.from("products").insert(r)));if(!error)toast("حُفظ دون الوزن: شغّل ملف maryam-reports.sql")}
+    if(error&&/badge/.test(error.message)){delete r.badge;({error}=await(p.id?db.from("products").update(r).eq("id",p.id):db.from("products").insert(r)));if(!error)toast("حُفظ دون العلامة: شغّل ملف maryam-extra.sql")}
     if(error){toast("لم يُحفظ: "+error.message);return}close();toast("حُفظ المنتج");products()};
   if(p.id)$("#pdel").onclick=()=>{const b=$("#pdel");if(b.dataset.sure){db.from("products").delete().eq("id",p.id).then(({error})=>{toast(error?"لم يُحذف":"حُذف المنتج");close();products()})}else{b.dataset.sure=1;b.textContent="اضغط مرة أخرى لتأكيد الحذف"}};
 }
@@ -512,7 +516,7 @@ async function deals(){
     const m=$("#cmsg");if(code.length<2||!(v>0)||(k==="percent"&&v>100)){m.innerHTML=`<div class="msg bad">اكتب كودًا من حرفين فأكثر، وقيمة صحيحة${k==="percent"?" (حتى 100٪)":""}.</div>`;return}
     const mx=parseInt(digits($("#cx").value));if($("#cs").value&&$("#ce").value&&$("#cs").value>$("#ce").value){$("#cmsg").innerHTML=`<div class="msg bad">تاريخ البداية بعد تاريخ الانتهاء.</div>`;return}
     const{error}=await db.from("discount_codes").insert({code,kind:k,value:v,min_total:num($("#cm").value)||0,max_uses:mx>0?mx:null,expires:$("#ce").value||null,...($("#cs").value?{starts:$("#cs").value}:{})});
-    if(error){m.innerHTML=`<div class="msg bad">${/duplicate/.test(error.message)?"هذا الكود موجود من قبل.":/starts/.test(error.message)?"شغّل ملف maryam-coupon-start.sql أولًا ليعمل تاريخ البداية.":"لم يُحفظ: "+esc(error.message)}</div>`;return}toast("أُضيف الكود "+code);deals()};
+    if(error){m.innerHTML=`<div class="msg bad">${/duplicate/.test(error.message)?"هذا الكود موجود من قبل.":/starts/.test(error.message)?"شغّل ملف maryam-extra.sql أولًا ليعمل تاريخ البداية.":"لم يُحفظ: "+esc(error.message)}</div>`;return}toast("أُضيف الكود "+code);deals()};
   app.onclick=async e=>{const t=e.target.closest("[data-cact]"),d=e.target.closest("[data-cdel]");
     if(t){const{error}=await db.from("discount_codes").update({active:t.dataset.v==="1"}).eq("code",t.dataset.cact);toast(error?"لم يُحفظ":"تم");deals()}
     if(d){if(d.dataset.sure){const{error}=await db.from("discount_codes").delete().eq("code",d.dataset.cdel);toast(error?"لم يُحذف":"حُذف");deals()}else{d.dataset.sure=1;d.textContent="اضغط مرة أخرى للتأكيد"}}};
@@ -874,5 +878,6 @@ th,td{font-size:min(.9rem,16px)}
 [data-skin=beige] .aset .sr>span,[data-skin=beige] .aset .fzb b,[data-skin=beige] .aset .hint{color:#fff}
 [data-skin=beige] .ind h3,[data-skin=beige] .kpi b{color:#1f6f50}
 </style>
+<script>document.addEventListener("change",e=>{if(e.target.id==="pbg"){const t=document.getElementById("pbgt");if(t){t.hidden=e.target.value!=="__";if(!t.hidden)t.focus()}}});</script>
 </body>
 </html>

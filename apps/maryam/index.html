@@ -739,7 +739,7 @@ async function saveInvoice(o){
 /* ===== المفضلة ===== */
 let FAV=[];try{FAV=(JSON.parse(localStorage.getItem("mm-fav")||"[]")||[]).map(String)}catch(e){}
 const isFav=id=>FAV.includes(String(id));
-function favBadge(){$("#favN").textContent=FAV.filter(id=>P.some(p=>String(p.id)===id)).length||""}
+function favBadge(){const n=FAV.filter(id=>P.some(p=>String(p.id)===id)).length,b=$("#favBtn");$("#favN").textContent="";if(b){const was=b.classList.contains("full");b.classList.toggle("full",n>0);if(n>0&&!was){b.classList.remove("beat");void b.offsetWidth;b.classList.add("beat")}}}
 function togFav(id){id=String(id);const on=!isFav(id);FAV=on?[...FAV,id]:FAV.filter(x=>x!==id);try{localStorage.setItem("mm-fav",JSON.stringify(FAV))}catch(e){}
   document.querySelectorAll(`[data-fav="${CSS.escape(id)}"]`).forEach(b=>{b.setAttribute("aria-pressed",on);b.classList.remove("beat");void b.offsetWidth;b.classList.add("beat")});favBadge();toast(on?"أُضيف إلى المفضلة ♥":"حُذف من المفضلة")}
 function showFavs(){const L=P.filter(p=>isFav(p.id));
@@ -1152,7 +1152,7 @@ html .logo img,html .logo span{background:#fff!important;border:0!important;box-
 .fv.big[aria-pressed=true]{background:var(--fld);color:#e2557a}
 .ci .fv.in{position:static;flex:none}
 .pth{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
-#favBtn svg{stroke:#e2557a}
+#favBtn svg{stroke:#e2557a;transition:fill .3s}#favBtn #favN{display:none!important}#favBtn.full svg{fill:#e2557a}#favBtn.beat svg{animation:fbeat .5s ease}@keyframes fbeat{40%{transform:scale(1.3)}}
 
 /* ===== المخزون ===== */
 .card .st.out{background:#B3263A!important;color:#fff!important;border-color:#B3263A!important}

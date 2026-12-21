@@ -2,6 +2,21 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "redirects": [
     {
+      "source": "/glow/admin",
+      "destination": "/apps/glow/admin.html",
+      "permanent": false
+    },
+    {
+      "source": "/glow",
+      "destination": "/apps/glow/",
+      "permanent": false
+    },
+    {
+      "source": "/zainab",
+      "destination": "/apps/glow/",
+      "permanent": false
+    },
+    {
       "source": "/maryam/android",
       "destination": "https://github.com/taroot80-blip/almaateeq-site/releases/download/maryam-latest/maryam.apk",
       "permanent": false
@@ -609,6 +624,28 @@
     },
     {
       "source": "/apps/maryam/manifest.webmanifest",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/manifest+json"
+        }
+      ]
+    },
+    {
+      "source": "/apps/glow/sw.js",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache"
+        },
+        {
+          "key": "Service-Worker-Allowed",
+          "value": "/apps/glow/"
+        }
+      ]
+    },
+    {
+      "source": "/apps/glow/manifest.webmanifest",
       "headers": [
         {
           "key": "Content-Type",

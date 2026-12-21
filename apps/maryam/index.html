@@ -146,6 +146,18 @@ input,textarea,[data-ntr]{unicode-bidi:plaintext}
 #shipF.bad .mths:empty{display:none}
 .menu a,.menu a *{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 </style>
+<style>
+#urgB .uf{text-align:center;justify-items:center}
+#urgB .uf>label{display:block;text-align:center;width:100%;margin-bottom:2px}
+#urgB .uhint{display:block;text-align:center;color:var(--cmute);font-size:.85rem;line-height:1.6;margin:0 auto 8px;max-width:30ch}
+#urgB #cDate{display:block;width:100%;max-width:300px;min-width:0;box-sizing:border-box;margin:0 auto;text-align:center;-webkit-appearance:none;appearance:none}
+#urgB #cDate::-webkit-date-and-time-value{text-align:center}
+#urgB .udt{display:block;text-align:center;margin-top:6px;font-weight:700;color:var(--gold)}
+#urgB .err{text-align:center}
+#urgB .urgn{text-align:center}
+.clkc b{font-size:2.1rem!important;letter-spacing:.5px;line-height:1.3}
+#clk{max-width:240px!important;margin:0 auto}
+</style>
 </head>
 <body>
 <div class="lasers" aria-hidden="true"><i style="top:14%"></i><i></i><i></i></div>
@@ -506,13 +518,13 @@ const addrTxt=a=>[a.area,a.block&&"ق"+a.block,a.street&&"ش"+a.street,a.avenue&
 const AD=n=>Number(n).toLocaleString(window.LANG==="en"?"en-US":"ar-EG");
 function clockSVG(){let t="";for(let i=0;i<60;i++){const a=i*6*Math.PI/180,r1=i%5?88:84;t+=`<line class="${i%5?"tk":"tk b"}" x1="${100+r1*Math.sin(a)}" y1="${100-r1*Math.cos(a)}" x2="${100+92*Math.sin(a)}" y2="${100-92*Math.cos(a)}"/>`}
   for(let i=1;i<=12;i++){const a=i*30*Math.PI/180;t+=`<text x="${(100+71*Math.sin(a)).toFixed(1)}" y="${(100-71*Math.cos(a)+6).toFixed(1)}">${AD(i)}</text>`}
-  return `<svg id="clk" viewBox="0 0 200 200" role="img" aria-label="ساعة لاختيار الوقت: اسحب العقرب القصير للساعة والطويل للدقائق"><circle class="cf" cx="100" cy="100" r="97"/>${t}<line id="hh" class="hh" x1="100" y1="100" x2="100" y2="55"/><line id="mh" class="mh" x1="100" y1="100" x2="100" y2="28"/><circle id="hk" class="kn" r="10" cx="100" cy="55"/><circle id="mk" class="kn m" r="9" cx="100" cy="28"/><circle cx="100" cy="100" r="6" class="cc"/></svg>`}
+  return `<svg id="clk" viewBox="0 0 200 200" role="img" aria-label="ساعة لاختيار الوقت: اسحب العقرب القصير للساعة والطويل للدقائق"><circle class="cf" cx="100" cy="100" r="97"/>${t}<line id="hh" class="hh" x1="100" y1="100" x2="100" y2="60"/><line id="mh" class="mh" x1="100" y1="100" x2="100" y2="44"/><circle id="hk" class="kn" r="9" cx="100" cy="60"/><circle id="mk" class="kn m" r="8" cx="100" cy="44"/><circle cx="100" cy="100" r="6" class="cc"/></svg>`}
 function bindClock(CL){
   const svg=$("#clk"),pos=(a,r)=>[100+r*Math.sin(a*Math.PI/180),100-r*Math.cos(a*Math.PI/180)];
-  const draw=()=>{const ha=(CL.H%12)*30+CL.M*.5,ma=CL.M*6,[hx,hy]=pos(ha,45),[mx,my]=pos(ma,72);
+  const draw=()=>{const ha=(CL.H%12)*30+CL.M*.5,ma=CL.M*6,[hx,hy]=pos(ha,40),[mx,my]=pos(ma,56);
     $("#hh").setAttribute("x2",hx);$("#hh").setAttribute("y2",hy);$("#hk").setAttribute("cx",hx);$("#hk").setAttribute("cy",hy);
     $("#mh").setAttribute("x2",mx);$("#mh").setAttribute("y2",my);$("#mk").setAttribute("cx",mx);$("#mk").setAttribute("cy",my);
-    $("#clkT").textContent=`${AD(CL.H)}:${AD(String(CL.M).padStart(2,"0")).replace(/٬/g,"")} ${CL.AP==="am"?"صباحًا":"مساءً"}`;
+    {const mm=String(CL.M).padStart(2,"0").split("").map(d=>AD(+d)).join("");$("#clkT").textContent=`${AD(CL.H)}:${mm} ${CL.AP==="am"?"صباحًا":"مساءً"}`;}
     document.querySelectorAll("[data-ap]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.ap===CL.AP))};
   let hand=null;
   const pt=e=>{const r=svg.getBoundingClientRect();return[(e.clientX-r.left)/r.width*200,(e.clientY-r.top)/r.height*200]};
@@ -556,8 +568,8 @@ function checkout(){
    <div class="fld" id="payF"><label>طريقة الدفع</label><div class="mths" id="pays"></div></div>
    <div class="urg"><label class="chk big"><input type="checkbox" id="cUrg"><span>تحتاج المنتج قبل تاريخ معين؟</span></label>
     <div id="urgB" hidden><p class="urgn">⏱ هذا للطلبات المستعجلة.</p>
-     <div class="fld"><label for="cDate">التاريخ</label><input id="cDate" type="date" min="${kt}" value="${kt}"><span class="err">اختر تاريخًا من اليوم فصاعدًا</span></div>
-     <div class="fld"><label>الوقت: حرّك العقربين بإصبعك (القصير للساعة، والطويل للدقائق)</label><div class="clockw">${clockSVG()}<div class="clkc"><b id="clkT"></b><div class="seg"><button type="button" class="opt" data-ap="am">صباحًا</button><button type="button" class="opt" data-ap="pm">مساءً</button></div></div></div></div>
+     <div class="fld uf"><label for="cDate">التاريخ</label><input id="cDate" type="date" min="${kt}" value="${kt}"><small class="udt" id="cDateT"></small><span class="err">اختر تاريخًا من اليوم فصاعدًا</span></div>
+     <div class="fld uf"><label>الوقت</label><small class="uhint">حرّك العقربين بإصبعك: القصير للساعة، والطويل للدقائق</small><div class="clockw">${clockSVG()}<div class="clkc"><b id="clkT"></b><div class="seg"><button type="button" class="opt" data-ap="am">صباحًا</button><button type="button" class="opt" data-ap="pm">مساءً</button></div></div></div></div>
     </div></div>
    <div class="fld"><label for="cNotes">ملاحظات (اختياري)</label><textarea id="cNotes" placeholder="مثال: اسم التصميم، أو وقت مناسب للتوصيل"></textarea></div>
    <div class="fld" id="codeF"><label for="cCode">كود الخصم</label><div class="codew"><input id="cCode" dir="ltr" autocomplete="off" autocapitalize="characters" placeholder="اكتب الكود إن وُجد"><button type="button" class="btn ghost" id="codeB">تطبيق</button></div><span class="cmsg" id="codeM"></span></div>
@@ -575,7 +587,7 @@ function checkout(){
   const drawCtry=()=>{const k=kwC();$("#adrF").hidden=!k;$("#addr").hidden=!k||sel!==-1;$("#abroad").hidden=k;$("#segDel").hidden=!k;
     $("#cPhone").placeholder=k?"9XXXXXXX":"+966 5XXXXXXXX";$("#cPhone").nextElementSibling.textContent=k?"اكتب رقمًا صحيحًا من ٨ أرقام":"اكتب الرقم مع مفتاح الدولة";drawShip();drawSum()};
   const drawSum=()=>{const sm=SHIP().find(x=>x.id===shipSel);$("#sum").innerHTML=`<div><span>المنتجات</span><b>${kd(sub)}</b></div><div><span data-ntr>${esc(sm?sm.name:"التوصيل")}</span><b>${F?kd(F):"مجانًا"}</b></div>${off?`<div class="dis"><span>الخصم (${esc(code)})</span><b>− ${kd(off)}</b></div>`:""}<div class="tot"><span>المجموع</span><b>${kd(Math.max(sub-off,0)+F)}</b></div>`};
-  drawAdr();{const cs=$("#cCtry");if(COUNTRIES.includes(ctry))cs.value=ctry;else{cs.value="__";$("#ctryF").hidden=false;$("#cCtryT").value=ctry}}drawCtry();const drawClk=bindClock(CL);
+  drawAdr();{const cs=$("#cCtry");if(COUNTRIES.includes(ctry))cs.value=ctry;else{cs.value="__";$("#ctryF").hidden=false;$("#cCtryT").value=ctry}}drawCtry();const drawClk=bindClock(CL);const drawDate=()=>{const v=$("#cDate").value,t=$("#cDateT");if(!t)return;if(!v){t.textContent="";return}const d=new Date(v+"T12:00:00");t.textContent=d.toLocaleDateString(window.LANG==="en"?"en-GB":"ar-EG",{weekday:"long",day:"numeric",month:"long",year:"numeric"})};drawDate();$("#cDate").addEventListener("input",drawDate);$("#cDate").addEventListener("change",drawDate);
   const apply=async()=>{const v=$("#cCode").value.trim().toUpperCase(),M=$("#codeM");off=0;code="";M.className="cmsg";
     if(!v){M.textContent="";drawSum();return true}
     if(!db){M.textContent="الخصم غير متاح الآن";M.classList.add("bad");drawSum();return false}

@@ -1,5 +1,5 @@
 /* متجر مريم المعاتيق: يعمل دون إنترنت بآخر نسخة محفوظة، ويجلب الجديد دائمًا حين يتوفر الاتصال */
-const V = "mm-v4";
+const V = "mm-v5";
 const SHELL = ["./", "index.html", "config.js", "products.js", "manifest.webmanifest",
   "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png", "icons/favicon-64.png"];
 

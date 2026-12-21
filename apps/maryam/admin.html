@@ -46,6 +46,11 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;bo
 #cform .cdate{width:100%;min-width:0;max-width:100%;box-sizing:border-box;-webkit-appearance:none;appearance:none;display:block;text-align:center}
 #cform .cdate::-webkit-date-and-time-value{text-align:center}
 #cform .fld{min-width:0}#cform .cnote{align-self:center}#cform .cnote small{color:var(--mute);font-size:.82rem}
+.hrow{display:grid;grid-template-columns:48px 1fr 26px 40px 40px 40px;align-items:center;gap:8px;padding:8px 10px}
+.hth{width:48px;height:48px;object-fit:cover;border-radius:10px;background:var(--fld)}
+.hnm{font-size:.92rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hno{text-align:center;color:var(--mute);font-size:.85rem}
+.hrow .btn{width:40px;height:40px;padding:0}.hlab{display:block;font-weight:700;font-size:.93rem;margin:4px 0 8px}
+.hone{display:grid;grid-template-columns:56px 1fr;gap:10px;align-items:center}.hone .hth{width:56px;height:56px}
 </style>
 
 <style>.lng{min-width:230px}.lng [data-lang]{flex:1;white-space:nowrap}html.lswap body{opacity:0;transition:opacity .2s}[dir=ltr] .tabs{direction:ltr}input,textarea,[data-ntr]{unicode-bidi:plaintext}</style>
@@ -517,8 +522,18 @@ async function deals(){
 /* ===== تصميم الموقع: شكل المتجر ونصوصه وأقسامه (يحفظ في store_settings بمفاتيح site_*) ===== */
 async function site(){
   loading();app.onclick=null;app.onchange=null;app.oninput=null;
-  const{data,error}=await db.from("store_settings").select("*");if(error)return fail(error);
+  const[{data,error},pr]=await Promise.all([db.from("store_settings").select("*"),db.from("products").select("id,name,images,featured,active,sort").order("sort")]);if(error)return fail(error);
   const S={};data.forEach(r=>S[r.key]=r.value);const g=k=>S[k]??"";
+  const PR=(pr.data||[]).filter(p=>p.active!==false),pby=id=>PR.find(p=>String(p.id)===String(id));
+  let hero=g("site_hero");if(typeof hero==="string")try{hero=JSON.parse(hero)}catch(e){hero=null}
+  hero=Array.isArray(hero)?hero.map(String).filter(pby):[];if(!hero.length){const F=PR.filter(p=>p.featured);hero=(F.length?F:PR.slice(0,4)).map(p=>String(p.id))}
+  let hOne=String(g("site_hero_one")||"");if(!pby(hOne))hOne=hero[0]||"";
+  const thumb=p=>`<img src="${esc(p.images&&p.images[0]||"")}" alt="" class="hth" onerror="this.style.visibility='hidden'">`;
+  const drawHero=()=>{$("#hlist").innerHTML=hero.length?hero.map((id,i)=>{const p=pby(id);return `<div class="item hrow">${thumb(p)}<b class="hnm">${esc(p.name)}</b><span class="hno num">${i+1}</span><button type="button" class="btn ghost sm" data-hmv="${i}|-1" aria-label="أعلى">▲</button><button type="button" class="btn ghost sm" data-hmv="${i}|1" aria-label="أسفل">▼</button><button type="button" class="btn ghost sm" data-hdel="${i}" aria-label="إزالة من العرض">×</button></div>`}).join(""):`<p class="hint">لا منتجات في العرض. أضف منتجًا من القائمة تحت.</p>`;
+    const rest=PR.filter(p=>!hero.includes(String(p.id)));$("#hadd").innerHTML=`<option value="">+ أضف منتجًا إلى العرض…</option>`+rest.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join("");
+    $("#hone").innerHTML=PR.map(p=>`<option value="${esc(p.id)}" ${String(p.id)===hOne?"selected":""}>${esc(p.name)}</option>`).join("");
+    const o=pby(hOne);$("#honeP").innerHTML=o?thumb(o):"";
+    const m=document.querySelector("[data-rk=site_hero_mode][aria-pressed=true]")?.dataset.rv||"multi";$("#hMulti").hidden=m!=="multi";$("#hOneB").hidden=m!=="one"};
   const SEC={hero:"العرض العلوي (المختارات)",shop:"المنتجات",about:"من هي مريم",contact:"التواصل"};
   let ord=g("site_order");if(typeof ord==="string")try{ord=JSON.parse(ord)}catch(e){ord=null}if(!Array.isArray(ord))ord=["hero","shop","about","contact"];
   Object.keys(SEC).forEach(k=>{if(!ord.includes(k))ord.push(k)});
@@ -545,22 +560,29 @@ async function site(){
    <div class="fld"><label for="sWa">واتساب (تصله الطلبات)</label><input class="in" id="sWa" dir="ltr" inputmode="tel" value="${esc(g("site_whatsapp"))}" placeholder="97702992"></div>
    <div class="fld"><label for="sEm">البريد</label><input class="in" id="sEm" dir="ltr" type="email" value="${esc(g("site_email"))}" placeholder="maryamamaateeq@gmail.com"></div>
    <div class="fld"><label for="sIg">إنستغرام</label><input class="in" id="sIg" dir="ltr" value="${esc(g("site_instagram"))}" placeholder="@almaateeq.maryam"></div></div></div>
+  <div class="panel" style="margin-top:14px"><h2>العرض العلوي (المختارات)</h2><p class="hint">المنطقة الكبيرة في أول المتجر.</p>
+   <div class="fld"><label>طريقة العرض</label>${rad("site_hero_mode",[["multi","شرائح متعددة"],["one","منتج واحد مميز"]],"multi")}</div>
+   <div id="hMulti"><label class="hlab">المنتجات المعروضة وترتيبها</label><div class="list" id="hlist"></div><select class="in" id="hadd" style="margin-top:10px"></select></div>
+   <div id="hOneB" hidden><label class="hlab" for="hone">المنتج المميز المنفرد</label><div class="hone"><span id="honeP"></span><select class="in" id="hone"></select></div></div></div>
   <div class="panel" style="margin-top:14px"><h2>أقسام الصفحة وترتيبها</h2><div class="list" id="secs"></div></div>
   <div class="row" style="margin-top:14px;position:sticky;bottom:10px"><button class="btn" id="sSave">حفظ تصميم الموقع</button><a class="btn ghost" href="./" target="_blank" rel="noopener">اعرض المتجر</a></div>`;
-  drawSec();
+  drawSec();drawHero();
   const R={};document.querySelectorAll("[data-rk][aria-pressed=true]").forEach(b=>R[b.dataset.rk]=b.dataset.rv);
-  app.onchange=async e=>{const c=e.target.closest("[data-shw]");if(c){hide=c.checked?hide.filter(x=>x!==c.dataset.shw):[...hide,c.dataset.shw];drawSec();return}
+  app.onchange=async e=>{if(e.target.id==="hadd"){if(e.target.value)hero.push(e.target.value);drawHero();return}if(e.target.id==="hone"){hOne=e.target.value;drawHero();return}
+    const c=e.target.closest("[data-shw]");if(c){hide=c.checked?hide.filter(x=>x!==c.dataset.shw):[...hide,c.dataset.shw];drawSec();return}
     if(e.target.id==="sAU"){const f=e.target.files[0];if(!f)return;$("#sAM").textContent="جارٍ رفع "+f.name+"…";const path="site-"+Date.now()+"."+(f.name.split(".").pop()||"jpg");
       const{error}=await db.storage.from("maryam-products").upload(path,f,{contentType:f.type});if(error){$("#sAM").textContent="تعذّر الرفع: "+error.message;return}
       aimg=db.storage.from("maryam-products").getPublicUrl(path).data.publicUrl;$("#aimgB").innerHTML=`<img src="${esc(aimg)}" alt="" style="width:84px;height:84px;object-fit:cover;border-radius:14px">`;$("#sAM").textContent="رُفعت الصورة ✓ اضغط «حفظ»"}};
   app.onclick=async e=>{const t=e.target;let b;
-    if(b=t.closest("[data-rk]")){R[b.dataset.rk]=b.dataset.rv;b.parentNode.querySelectorAll("[data-rk]").forEach(x=>x.setAttribute("aria-pressed",x===b));return}
+    if(b=t.closest("[data-rk]")){R[b.dataset.rk]=b.dataset.rv;b.parentNode.querySelectorAll("[data-rk]").forEach(x=>x.setAttribute("aria-pressed",x===b));if(b.dataset.rk==="site_hero_mode")drawHero();return}
+    if(b=t.closest("[data-hmv]")){const[i,d]=b.dataset.hmv.split("|").map(Number),j=i+d;if(j<0||j>=hero.length)return;[hero[i],hero[j]]=[hero[j],hero[i]];drawHero();return}
+    if(b=t.closest("[data-hdel]")){hero.splice(+b.dataset.hdel,1);drawHero();return}
     if(b=t.closest("[data-smv]")){const[i,d]=b.dataset.smv.split("|").map(Number),j=i+d;if(j<0||j>=ord.length)return;[ord[i],ord[j]]=[ord[j],ord[i]];drawSec();return}
     if(t.closest("#sAD")){aimg="";$("#aimgB").innerHTML="";$("#sAM").textContent="أُزيلت الصورة، اضغط «حفظ»";return}
     if(t.closest("#sSave")){const v=id=>$("#"+id).value.trim();
       const rows=[["site_look",v("sLook")],["site_font",v("sFont")],["site_grid",R.site_grid||"m"],["site_ratio",R.site_ratio||"square"],["site_hero_ratio",R.site_hero_ratio||"wide"],
         ["site_ann",v("sAnn")],["site_shop_title",v("sShop")],["site_about_title",v("sAT")],["site_about_text",$("#sAX").value.trim()],["site_about_img",aimg||""],
-        ["site_phone",v("sPh")],["site_whatsapp",v("sWa")],["site_email",v("sEm")],["site_instagram",v("sIg")],["site_order",ord],["site_hide",hide]].map(([key,value])=>({key,value}));
+        ["site_phone",v("sPh")],["site_whatsapp",v("sWa")],["site_email",v("sEm")],["site_instagram",v("sIg")],["site_order",ord],["site_hide",hide],["site_hero",hero],["site_hero_mode",R.site_hero_mode||"multi"],["site_hero_one",hOne]].map(([key,value])=>({key,value}));
       const{error}=await db.from("store_settings").upsert(rows);toast(error?"لم يُحفظ: "+error.message:"حُفظ تصميم الموقع، ويظهر عند فتح المتجر من جديد")}};
 }
 

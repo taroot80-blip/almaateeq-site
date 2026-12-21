@@ -11,25 +11,25 @@ window.setLang=function(l){try{localStorage.setItem(KEY,l)}catch(e){}
   H.classList.add("lswap");setTimeout(function(){location.reload()},220)};
 if(LANG!=="en")return;
 H.lang="en";H.dir="ltr";
-document.title=window.I18N_TITLE||"Maryam Almaateeq · Made with love for Al-Hussain";
+document.title=window.I18N_TITLE||"Glow Fitness · Women's gym";
 
 /* القاموس: النص العربي كاملًا ← الإنجليزي */
 var D={
-"Glow Fitness":"Maryam Almaateeq","صُنِعَ بِحُبِّ":"Made with love for","صُنِعَ بِحُبِّ الحسين":"Made with love for Al-Hussain","الحسين":"Al-Hussain",
+"Glow Fitness":"Glow Fitness","صُنِعَ بِحُبِّ":"Made with love for","صُنِعَ بِحُبِّ الحسين":"Made with love for Al-Hussain","الحسين":"Al-Hussain",
 "عليه السلام":"(peace be upon him)","· صُنع في الكويت":"· Made in Kuwait","صُنع في الكويت":"Made in Kuwait",
 "صُنِعَ بِحُبِّ الحسين عليه السلام":"Made with love for Al-Hussain (pbuh)",
 "الإعدادات والقائمة":"Settings & menu","البحث":"Search","المفضلة":"Favorites","السلة":"Cart","ابحث عن لوحة أو ملصق أو دبوس…":"Search for a frame, sticker or pin…",
 "ابحث عن لوحة أو ملصق أو دبوس":"Search for a frame, sticker or pin",
 "مختارات مريم":"Maryam's picks","كل المنتجات":"All products","الأقسام":"Categories","الكل":"All",
 "عروض":"Offers","ملصقات":"Stickers","لوحات":"Frames","دبابيس":"Pins","أخرى":"Other","عروض ·":"Offers ·","ملصقات ·":"Stickers ·","لوحات ·":"Frames ·","دبابيس ·":"Pins ·","أخرى ·":"Other ·",
-"من هي Glow Fitness؟":"Who is Maryam Almaateeq?","من هي مريم":"About Maryam",
+"من هي Glow Fitness؟":"About Glow Fitness","من هي مريم":"About the club",
 "هاوية لعدّة فنون، أفضّل توظيفها في خدمة الإمام الحنون - الحسين بن علي عليهما السلام - بصناعة منتجات بتصاميم فريدة وأسعار رمزية.":"An amateur of several arts, which I love to put in the service of the kind Imam, Al-Hussain ibn Ali (peace be upon them), by making products with unique designs at token prices.",
 "أرجو من الله ورسوله وأهل بيت رسوله القبول.":"I ask God, His Messenger and the Messenger's Household to accept it.",
 "للتواصل":"Contact","التواصل":"Contact","الهاتف":"Phone","واتساب":"WhatsApp","الشحن الدولي: التكلفة والمدة":"International shipping: cost and time","تجدني في":"Find me on",
 "إنستغرام":"Instagram","شارك المتجر":"Share the store","فيسبوك":"Facebook","بنترست":"Pinterest",
 "إشراف وتصميم وإعداد":"Supervision, design & build","المطوّر:":"Developer:","المطوّر":"Developer","تصميم مواقع ومنصات وتطبيقات":"Websites, platforms & apps design",
 "إغلاق":"Close","رجوع":"Back","حسنًا":"OK","حفظ":"Save","تعديل":"Edit","إرسال":"Send","تطبيق":"Apply","دخول":"Sign in","خروج":"Sign out","شكرًا":"Thank you",
-"شعار Glow Fitness":"Maryam Almaateeq logo","نفدت الكمية":"Sold out","بطاقة الهدايا":"Gift card","أهدِ الآن":"Gift now","مبلغ آخر":"Other amount","اختر المبلغ":"Choose amount","اسم المُهدى إليه":"Recipient name","أضف البطاقة إلى السلة":"Add card to cart","متوفر":"In stock","مسجّلة رسميًا كممارسة حرة · اعرض الوثيقة":"Officially registered freelancer · view certificate","اقترح منتجًا":"Suggest a product","بلّغ عن مشكلة":"Report a problem","أرسل الاقتراح":"Send suggestion","أرسل البلاغ":"Send report","أرسله عبر واتساب أيضًا":"Also send via WhatsApp","＋ أضف صورة":"＋ Add image","اسمك (اختياري)":"Your name (optional)","رقمك أو إيميلك للرد (اختياري)":"Your phone or email for a reply (optional)","أين تريد التوصيل؟":"Where should we deliver?","داخلي":"Domestic","خارجي":"International","داخل الكويت":"Inside Kuwait","خارجي (الخليج)":"International (GCC)","الشحن الخارجي المجاني":"Free international shipping","قيمة الطلب:":"Order value:","لتحصل على شحن خارجي مجاني!":"to get free international shipping!","أضف":"Add","🎉 صار الشحن الخارجي مجانيًا لطلبك!":"🎉 Your international shipping is now free!","طلب مسبق":"Pre-order","جاهز للاستلام":"Ready for pickup","نفدت":"Sold out","اطلب الآن":"Order now","جديد":"New","المنتج":"Product","المنتجات":"Products","منتج":"Product",
+"شعار Glow Fitness":"Glow Fitness logo","نفدت الكمية":"Sold out","بطاقة الهدايا":"Gift card","أهدِ الآن":"Gift now","مبلغ آخر":"Other amount","اختر المبلغ":"Choose amount","اسم المُهدى إليه":"Recipient name","أضف البطاقة إلى السلة":"Add card to cart","متوفر":"In stock","مسجّلة رسميًا كممارسة حرة · اعرض الوثيقة":"Officially registered freelancer · view certificate","اقترح منتجًا":"Suggest a product","بلّغ عن مشكلة":"Report a problem","أرسل الاقتراح":"Send suggestion","أرسل البلاغ":"Send report","أرسله عبر واتساب أيضًا":"Also send via WhatsApp","＋ أضف صورة":"＋ Add image","اسمك (اختياري)":"Your name (optional)","رقمك أو إيميلك للرد (اختياري)":"Your phone or email for a reply (optional)","أين تريد التوصيل؟":"Where should we deliver?","داخلي":"Domestic","خارجي":"International","داخل الكويت":"Inside Kuwait","خارجي (الخليج)":"International (GCC)","الشحن الخارجي المجاني":"Free international shipping","قيمة الطلب:":"Order value:","لتحصل على شحن خارجي مجاني!":"to get free international shipping!","أضف":"Add","🎉 صار الشحن الخارجي مجانيًا لطلبك!":"🎉 Your international shipping is now free!","طلب مسبق":"Pre-order","جاهز للاستلام":"Ready for pickup","نفدت":"Sold out","اطلب الآن":"Order now","جديد":"New","المنتج":"Product","المنتجات":"Products","منتج":"Product",
 "لا يوجد منتج بهذا الاسم. جرّب كلمة أخرى مثل: لوحة أو دبوس.":"No product with this name. Try another word like: frame or pin.",
 "اختر التصميم":"Choose a design","اختر تصميمًا أولًا":"Choose a design first","الكمية":"Quantity","زيادة":"Increase","إنقاص":"Decrease",
 "كل الكمية المتوفرة في سلّتك":"All available stock is in your cart","نفدت الكمية حاليًا. أضفه إلى المفضلة لتجده حين يتوفر.":"Sold out for now. Add it to your favorites to find it when it is back.",
@@ -72,7 +72,7 @@ var D={
 "جارٍ تثبيت المتجر…":"Installing the store…","يصير المتجر أيقونة على شاشتك، ويفتح كالتطبيق، ويعمل حتى دون إنترنت بآخر نسخة.":"The store becomes an icon on your screen, opens like an app, and works offline with its latest version.",
 "افتح المتجر في متصفح":"Open the store in the browser","اضغط زر المشاركة":"Tap the Share button","في أسفل الشاشة.":"at the bottom of the screen.","اختر":"Choose","اضغط":"Tap",
 "(إضافة إلى الشاشة الرئيسية).":"(Add to Home Screen).","(إضافة).":"(Add).","اضغط النقاط الثلاث":"Tap the three dots","في أعلى المتصفح.":"at the top of the browser.","(تثبيت التطبيق) أو":"(Install app) or","(تثبيت).":"(Install).",
-"رسالة من متجر Glow Fitness":"A message from Maryam Almaateeq's store","عذرًا، دخولك إلى المتجر موقوف":"Sorry, your access to the store is suspended",
+"رسالة من متجر Glow Fitness":"A message from Glow Fitness","عذرًا، دخولك إلى المتجر موقوف":"Sorry, your access to the store is suspended",
 "أوقفت إدارة متجر Glow Fitness دخولك إلى المتجر. إن كان في الأمر خطأ فتواصل مع المتجر.":"The store's management has suspended your access. If this is a mistake, please contact the store.",
 "أهلًا وسهلًا يا 🌸":"Welcome 🌸","أهلًا وسهلًا يا":"Welcome","أنت داخل حسابك":"You're signed in","أهلًا وسهلًا بضيفنا العزيز 🌸":"Welcome, dear guest 🌸","أهلًا وسهلًا بضيفنا العزيز":"Welcome, dear guest",
 "تتصفّح كضيف":"Browsing as a guest","حسابي · تسجيل الدخول":"My account · Sign in","تصفّح كضيف":"Browse as guest","اضغط مرة أخرى":"Tap again","اخرج من الإعدادات ⚙":"Sign out from settings ⚙","اخرج من الإعدادات":"Sign out from settings",
@@ -82,7 +82,7 @@ var D={
 "تُحفظ على هذا الجهاز. ولكل واجهة نسخة فاتحة وداكنة تتبع «الإضاءة» في الإعدادات.":"Saved on this device. Each look has light and dark versions that follow “Lighting” in settings.",
 "إعجاب":"Like","عدد الشراء":"Purchases","تقييم":"Rating","لا تقييم بعد":"No ratings yet","سجّل الدخول لتقييم المنتج والتعليق":"Sign in to rate and comment","قيّم المنتج":"Rate this product",
 "عدد النجوم":"Stars","سطر تعليق (اختياري)":"A line of comment (optional)","زبون":"Customer","اختر عدد النجوم أولًا":"Choose the number of stars first","لم يُرسل التقييم، حاول مرة أخرى":"Rating not sent, try again","شكرًا لك، حُفظ تقييمك":"Thank you, your rating is saved",
-"أهلًا بك في متجر Glow Fitness":"Welcome to Maryam Almaateeq's store","كيف تحب الدخول؟":"How would you like to continue?","تسجيل الدخول أو حساب جديد":"Sign in or create an account",
+"أهلًا بك في متجر Glow Fitness":"Welcome to Glow Fitness","كيف تحب الدخول؟":"How would you like to continue?","تسجيل الدخول أو حساب جديد":"Sign in or create an account",
 "تُحفظ بياناتك وعنوانك، وتتابع طلباتك، وتقيّم المنتجات":"Keep your details and address, track your orders, and rate products","الحسابات غير متاحة الآن.":"Accounts are not available right now.",
 "يصلك على بريدك رابط دخول أو كود. وإن لم يكن لك حساب يُنشأ لك.":"You'll get a sign-in link or code by email. If you have no account, one is created for you.",
 "بالإيميل":"By email","بالهاتف":"By phone","قريبًا":"Soon","(أو واتساب)":"(or WhatsApp)","البريد الإلكتروني":"Email","اكتب بريدًا صحيحًا":"Enter a valid email","أرسل الرابط أو الكود":"Send link or code","متابعة كضيف":"Continue as guest",

@@ -862,7 +862,7 @@ async function invoiceCanvas(o){
   return c;
 }
 async function saveInvoice(o){
-  const c=await invoiceCanvas(o),name=`فاتورة-إدارة النادي-المعاتيق-${o.no||Date.now()}.png`,url=c.toDataURL("image/png");
+  const c=await invoiceCanvas(o),name=`فاتورة-Glow-Fitness-${o.no||Date.now()}.png`,url=c.toDataURL("image/png");
   try{if(window.MaryamApp&&MaryamApp.saveImage){MaryamApp.saveImage(url.split(",")[1],name);return}}catch(e){}
   c.toBlob(b=>{const u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);toast("حُمّلت الفاتورة")},"image/png");
 }

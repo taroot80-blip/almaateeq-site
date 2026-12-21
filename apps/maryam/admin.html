@@ -1055,5 +1055,26 @@ th,td{font-size:min(.9rem,16px)}
 [data-skin=beige] .ind h3,[data-skin=beige] .kpi b{color:#1f6f50}
 </style>
 <script>document.addEventListener("change",e=>{if(e.target.id==="pcs"){const n=document.getElementById("pcn");n.hidden=e.target.value!=="__new";if(!n.hidden)n.focus()}if(e.target.id==="pbg"){const t=document.getElementById("pbgt");if(t){t.hidden=e.target.value!=="__";if(!t.hidden)t.focus()}}});</script>
+<style>
+/* تكيّف الشاشات: هاتف، آيباد، تابلت، ماك، ويندوز */
+#toast:not(.on){opacity:0!important;visibility:hidden!important;pointer-events:none}
+.toast.on{opacity:1;visibility:visible;transition:transform .35s var(--ease),opacity .2s,visibility 0s}
+.swi{background:rgba(127,127,127,.09)!important;border-color:var(--line)!important;color:inherit!important}
+.swi span,.swi b,.swi label{color:inherit!important;opacity:1!important}
+.btn.sm,td .btn,th .btn,.tab,.tag,.pill{white-space:nowrap;overflow-wrap:normal;word-break:keep-all}
+td .btn{min-width:max-content}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.drop{display:flex!important;flex-direction:column;align-items:center;justify-content:center;width:100%;box-sizing:border-box}
+.drop>*{position:static}
+@media (min-width:700px){
+  main.wrap,.wrap{max-width:1100px;margin-inline:auto}
+  .panel{padding:22px 26px}
+  .kpis{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))!important}
+  .g2{gap:14px}
+  .sheet,#sheet{max-width:720px;margin-inline:auto;inset-inline:0}
+}
+@media (min-width:1024px){body{font-size:16px}}
+@media (hover:hover){.btn:hover{filter:brightness(1.06)}.item:hover{border-color:var(--gold)}}
+</style>
 </body>
 </html>

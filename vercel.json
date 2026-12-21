@@ -2,6 +2,11 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "redirects": [
     {
+      "source": "/glow/info",
+      "destination": "/apps/glow/overview/",
+      "permanent": false
+    },
+    {
       "source": "/glow/gate",
       "destination": "/apps/glow/gate/GlowGate.zip",
       "permanent": false

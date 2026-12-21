@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Glow Fitness | ما أُنجز في منظومة النادي</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="عرض شامل لمنظومة Glow Fitness الرقمية: الموقع، وطلبات الاشتراك، ولوحة الإدارة، وبرنامج بوابة الدخول بجهاز البصمة والوجه.">
+<meta property="og:title" content="Glow Fitness | ما أُنجز في منظومة النادي">
+<meta property="og:description" content="الموقع، وطلبات الاشتراك، ولوحة الإدارة، وبوابة الدخول بجهاز البصمة والوجه.">
+<meta property="og:image" content="https://www.almaateeq.com/apps/glow/icons/og.jpg">
+<link rel="icon" type="image/png" href="../icons/favicon-64.png?v=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0805;--bg2:#1a120b;--card:rgba(28,19,12,.86);--ink:#f6ead8;--mute:#c9b79c;--gold:#F2B632;--gold2:#ffd77a;--ok:#22C55E;--sky:#38BDF8;--teal:#14B8A6;--line:rgba(242,182,50,.28);--ease:cubic-bezier(.23,1,.32,1)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;color:var(--ink);font:17px/1.85 Tajawal,"Segoe UI",Tahoma,sans-serif;background:radial-gradient(1000px 560px at 50% -8%,rgba(242,182,50,.16),transparent 60%),radial-gradient(800px 500px at 0% 60%,rgba(20,184,166,.08),transparent 60%),linear-gradient(180deg,#0b0805,#2a1d12 50%,#1a120b);min-height:100dvh;overflow-x:clip}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.05;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Cg fill='none' stroke='%23F2B632'%3E%3Cpath d='M40 4l10 26 26 10-26 10-10 26-10-26L4 40l26-10z'/%3E%3Ccircle cx='40' cy='40' r='9'/%3E%3C/g%3E%3C/svg%3E")}
+.laser{position:fixed;inset-inline:0;height:1px;pointer-events:none;background:linear-gradient(90deg,transparent,var(--gold),transparent);opacity:.35;animation:laser 9s linear infinite}
+.laser.b{animation-duration:13s;animation-delay:-5s;background:linear-gradient(90deg,transparent,var(--teal),transparent)}
+@keyframes laser{0%{top:-2%;transform:rotate(-6deg)}100%{top:102%;transform:rotate(-6deg)}}
+h1,h2,h3{margin:0;line-height:1.3;text-wrap:balance}
+p{margin:0 0 10px;text-align:justify;text-align-last:right}
+.wrap{max-width:1080px;margin:auto;padding:0 max(18px,4vw)}
+section{padding:46px 0}
+.sh{font:700 clamp(1.8rem,6vw,2.5rem) Amiri,serif;color:var(--gold2);margin-bottom:8px}
+.lead{color:var(--mute);margin-bottom:22px}
+
+/* الافتتاحية */
+.hero{min-height:88dvh;display:grid;place-items:center;text-align:center;padding:40px 0}
+.lg{width:132px;height:132px;margin:0 auto 22px;border-radius:50%;background:#fff;display:grid;place-items:center;position:relative;animation:pop .8s var(--ease) both,breathe 3.2s ease-in-out 1s infinite}
+.lg svg{width:66%;color:#A8814F}
+.lg::before{content:"";position:absolute;inset:-10px;border-radius:50%;background:conic-gradient(from 0deg,transparent,var(--gold),transparent 40%);animation:spin 4s linear infinite;z-index:-1;filter:blur(2px)}
+@keyframes breathe{50%{box-shadow:0 0 60px rgba(242,182,50,.55)}}
+@keyframes spin{to{transform:rotate(1turn)}}
+@keyframes pop{from{opacity:0;transform:translateY(18px) scale(.95)}to{opacity:1;transform:none}}
+.kick{letter-spacing:.32em;color:var(--mute);font-size:.82rem;font-weight:700;direction:ltr}
+.hero h1{font:700 clamp(2.4rem,10vw,4.2rem) Amiri,serif;color:var(--gold2);margin:8px 0 12px;animation:pop .8s .15s var(--ease) both}
+.hero p.sub{max-width:640px;margin:0 auto 26px;text-align:center;text-align-last:center;color:var(--ink);font-size:1.1rem;animation:pop .8s .3s var(--ease) both}
+.btns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;animation:pop .8s .45s var(--ease) both}
+.btn{position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 22px;border-radius:16px;font-weight:800;text-decoration:none;background:linear-gradient(180deg,var(--gold2),var(--gold));color:#1a120b;box-shadow:0 4px 0 #a9761a,0 10px 26px rgba(242,182,50,.28);transition:transform .14s var(--ease);animation:glow 2.8s ease-in-out infinite}
+.btn::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.55) 50%,transparent 70%);transform:translateX(120%);animation:shine 3.6s ease-in-out infinite}
+.btn:active{transform:translateY(3px) scale(.97)}
+.btn.ghost{background:rgba(242,182,50,.08);color:var(--gold2);box-shadow:inset 0 0 0 1px var(--line);animation:none}.btn.ghost::after{display:none}
+@keyframes glow{50%{box-shadow:0 4px 0 #a9761a,0 10px 36px rgba(242,182,50,.55)}}
+@keyframes shine{0%,60%{transform:translateX(120%)}100%{transform:translateX(-120%)}}
+.scroll{margin-top:34px;color:var(--mute);font-size:.9rem;animation:float 2.4s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(6px)}}
+
+/* البطاقات */
+.parts{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+.part{position:relative;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px;overflow:hidden;transition:transform .25s var(--ease),border-color .25s}
+.part::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:conic-gradient(from var(--a,0deg),transparent 70%,var(--gold) 85%,transparent);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:edge 6s linear infinite;opacity:.8}
+@property --a{syntax:"<angle>";inherits:false;initial-value:0deg}
+@keyframes edge{to{--a:360deg}}
+@media(hover:hover) and (pointer:fine){.part:hover{transform:translateY(-4px)}}
+.part .ic{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;font-size:1.6rem;background:rgba(242,182,50,.1);margin-bottom:12px}
+.part h3{font-size:1.25rem;color:var(--gold2);margin-bottom:6px}
+.part p{color:var(--ink);font-size:.98rem;margin:0}
+.part ul{margin:10px 0 0;padding:0;list-style:none;display:grid;gap:6px;font-size:.93rem;color:var(--mute)}
+.part li{padding-inline-start:22px;position:relative}.part li::before{content:"✓";position:absolute;inset-inline-start:0;color:var(--gold);font-weight:800}
+.part a{color:var(--gold2);font-weight:700;font-size:.92rem;display:inline-block;margin-top:12px}
+
+/* مسار العمل */
+.flow{display:grid;gap:12px;counter-reset:s}
+.st{display:grid;grid-template-columns:56px minmax(0,1fr);gap:14px;align-items:start;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;position:relative}
+.st::before{counter-increment:s;content:counter(s);width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font:800 1.5rem Tajawal;color:#1a120b;background:linear-gradient(180deg,var(--gold2),var(--gold));box-shadow:0 0 20px rgba(242,182,50,.4)}
+.st:not(:last-child)::after{content:"";position:absolute;inset-inline-start:43px;top:70px;width:2px;height:calc(100% - 50px);background:linear-gradient(var(--gold),transparent);opacity:.5}
+.st b{display:block;font-size:1.08rem;color:var(--gold2)}.st span{color:var(--ink);font-size:.97rem}
+.note{border:1px dashed var(--line);border-radius:16px;padding:14px 16px;color:var(--mute);margin-top:14px;font-size:.95rem}
+
+/* المعرض */
+.shots{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 2px 16px;scrollbar-width:thin}
+.shot{flex:0 0 min(62vw,250px);scroll-snap-align:center;margin:0;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:8px;text-align:center;transition:transform .25s var(--ease)}
+.shot.w{flex-basis:min(88vw,560px)}
+.shot img{width:100%;border-radius:16px;display:block;cursor:zoom-in}
+.shot figcaption{font-size:.88rem;color:var(--mute);padding:8px 4px 4px}
+@media(hover:hover) and (pointer:fine){.shot:hover{transform:translateY(-4px) rotate(-.5deg)}}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.tab{min-height:44px;padding:0 18px;border:0;border-radius:999px;font:700 .95rem Tajawal;cursor:pointer;background:rgba(255,255,255,.05);color:var(--mute);box-shadow:inset 0 0 0 1px var(--line);transition:transform .12s}
+.tab[aria-pressed=true]{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#1a120b}
+.tab:active{transform:scale(.95)}
+.zoom{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.88);display:grid;place-items:center;padding:16px;animation:pop .25s var(--ease)}
+.zoom img{max-width:100%;max-height:92dvh;border-radius:14px}
+
+/* الحاجات */
+.needs{display:grid;gap:10px}
+.need{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.need i{font-style:normal;font-size:1.4rem;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:rgba(20,184,166,.12)}
+.need b{display:block;color:var(--gold2)}.need span{font-size:.95rem;color:var(--ink)}
+.links{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.lk{display:flex;flex-direction:column;gap:2px;padding:16px;border-radius:18px;background:var(--card);border:1px solid var(--line);color:var(--ink);text-decoration:none;transition:transform .14s var(--ease),border-color .2s}
+.lk:active{transform:scale(.97)}@media(hover:hover) and (pointer:fine){.lk:hover{border-color:var(--gold)}}
+.lk b{color:var(--gold2);font-size:1.1rem}.lk small{color:var(--mute);direction:ltr;text-align:right}
+footer{text-align:center;color:var(--mute);padding:26px 16px 40px;border-top:1px solid var(--line);font-size:.9rem}
+footer b{color:var(--gold)}
+.rv{opacity:0;transform:translateY(22px);transition:opacity .7s var(--ease),transform .7s var(--ease)}.rv.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<i class="laser"></i><i class="laser b"></i>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="gm" viewBox="44 26 284 262"><g fill="none" stroke="currentColor" stroke-width="19" stroke-linecap="round" stroke-linejoin="round"><path d="M300 76 L306 52 H168 A104 104 0 0 0 176 262" stroke-linecap="butt" stroke-linejoin="miter"/><circle cx="141" cy="158" r="10.5" fill="currentColor" stroke="none"/><path d="M176 124 V194"/><path d="M205 110 V208"/><path d="M238 102 V212"/><path d="M238 152 H278 Q290 152 290 164 V262" stroke-linecap="butt"/></g></symbol></svg>
+
+<header class="hero wrap">
+ <div>
+  <div class="lg"><svg><use href="#gm"/></svg></div>
+  <div class="kick">STRONG · CONFIDENT · GLOWING</div>
+  <h1>منظومة Glow Fitness</h1>
+  <p class="sub">ما أُنجز للنادي حتى ٢١ ديسمبر ٢٠٢٦: موقع للمشتركات، وطلبات اشتراك تصل إلى الإدارة، ولوحة لإدارة العضويات، وبرنامج يربط ذلك كله بجهاز البصمة والوجه على باب النادي.</p>
+  <div class="btns"><a class="btn" href="https://almaateeq.com/glow" target="_blank" rel="noopener">افتح موقع النادي</a><a class="btn ghost" href="#flow">كيف تعمل المنظومة؟</a></div>
+  <div class="scroll">اسحب للأسفل ↓</div>
+ </div>
+</header>
+
+<main>
+<section class="wrap rv" id="parts">
+ <h2 class="sh">أربعة أجزاء تعمل معًا</h2>
+ <p class="lead">كلها بهوية النادي وشعاره، وعلى نطاق almaateeq.com، وبيانات المشتركات في حساب قاعدة بيانات خاص بالنادي.</p>
+ <div class="parts">
+  <article class="part"><div class="ic">🌐</div><h3>موقع النادي</h3><p>الواجهة التي تراها المشتركات على الهاتف والحاسوب.</p>
+   <ul><li>إعلان الافتتاح مع عدّ تنازلي</li><li>الباقات السبع بأسعارها شاملة الضريبة</li><li>برامج التدريب الإرشادية</li><li>الثقافة الرياضية والثقافة الصحية</li><li>الشروط والأحكام وطرق التواصل</li><li>يُثبَّت على الهاتف كتطبيق</li></ul>
+   <a href="https://almaateeq.com/glow" target="_blank" rel="noopener">almaateeq.com/glow ←</a></article>
+  <article class="part"><div class="ic">📝</div><h3>طلب الاشتراك</h3><p>تختار المشتركة باقتها، وتكتب اسمها وجوالها وموعد البدء وطريقة الدفع، وتوافق على الشروط.</p>
+   <ul><li>يُحفظ الطلب في قاعدة بيانات النادي</li><li>ويصل نسخة على واتساب الإدارة</li><li>تنبيه فوري في لوحة الإدارة</li></ul></article>
+  <article class="part"><div class="ic">🗂️</div><h3>لوحة الإدارة</h3><p>للمديرات فقط، بالبريد وكلمة السر.</p>
+   <ul><li>قبول الطلب يضيف المشتركة بمدة باقتها</li><li>تعديل وتجديد وتجميد وإلغاء</li><li>ما ينتهي خلال ٧ أيام</li><li>سجل الدخول من جهاز البصمة</li></ul>
+   <a href="https://almaateeq.com/glow/admin" target="_blank" rel="noopener">almaateeq.com/glow/admin ←</a></article>
+  <article class="part"><div class="ic">🚪</div><h3>بوابة الدخول</h3><p>برنامج على حاسوب النادي (ويندوز ١٠ أو ١١) يدير جهاز Hikvision DS-K1T341CMF.</p>
+   <ul><li>لا يحتاج تثبيتًا</li><li>يكتب مدة صلاحية كل مشتركة داخل الجهاز</li><li>تسجيل الوجه من الكاميرا أو صورة</li><li>فتح الباب بزر</li></ul>
+   <a href="https://almaateeq.com/glow/gate" target="_blank" rel="noopener">تنزيل البرنامج ←</a></article>
+ </div>
+</section>
+
+<section class="wrap rv" id="flow">
+ <h2 class="sh">من الطلب إلى الباب</h2>
+ <p class="lead">هكذا تمر المشتركة في المنظومة، دون إدخال بياناتها أكثر من مرة.</p>
+ <div class="flow">
+  <div class="st"><div><b>تطلب الاشتراك من الموقع</b><span>تختار الباقة وتملأ النموذج، فيصل الطلب إلى اللوحة وواتساب الإدارة.</span></div></div>
+  <div class="st"><div><b>تقبله الإدارة من اللوحة</b><span>بضغطة «قبول وإضافتها» تصبح مشتركة، ويُحسب تاريخ النهاية من الباقة.</span></div></div>
+  <div class="st"><div><b>يأخذها برنامج البوابة</b><span>كل خمس دقائق يقرأ المشتركات من اللوحة ويكتب صلاحية كل واحدة في جهاز البصمة.</span></div></div>
+  <div class="st"><div><b>يسجَّل وجهها مرة واحدة</b><span>من كاميرا الحاسوب أو من صورة، أو من شاشة الجهاز نفسه.</span></div></div>
+  <div class="st"><div><b>يفتح الباب للساريات فقط</b><span>المنتهية والملغاة والمجمّدة يرفضها الجهاز تلقائيًا، حتى لو انقطع الإنترنت أو أُطفئ الحاسوب، لأن المدة محفوظة داخله.</span></div></div>
+  <div class="st"><div><b>يعود سجل الدخول إلى اللوحة</b><span>كل محاولة دخول، مقبولة أو مرفوضة، تظهر للإدارة بوقتها.</span></div></div>
+ </div>
+ <p class="note">الخصوصية: صور الوجوه تُرسل إلى جهاز البصمة نفسه ولا تُحفظ في الموقع. وبيانات المشتركات في حساب قاعدة بيانات باسم النادي، ولا يطّلع عليها إلا المديرات.</p>
+</section>
+
+<section class="wrap rv" id="shots">
+ <h2 class="sh">من الواجهات</h2>
+ <p class="lead">لقطات حقيقية. اضغط أي صورة لتكبيرها.</p>
+ <div class="tabs" role="group" aria-label="اختر القسم"><button class="tab" data-g="site" aria-pressed="true">الموقع</button><button class="tab" data-g="admin" aria-pressed="false">لوحة الإدارة</button><button class="tab" data-g="gate" aria-pressed="false">بوابة الدخول</button></div>
+ <div class="shots" id="shotsBox"></div>
+</section>
+
+<section class="wrap rv" id="needs">
+ <h2 class="sh">ما نحتاجه من النادي</h2>
+ <p class="lead">ليكتمل كل شيء قبل الافتتاح أو بعده بقليل.</p>
+ <div class="needs">
+  <div class="need"><i>📅</i><div><b>جدول الحصص الجماعية</b><span>أسماء الحصص ومواعيدها وسعة كل حصة، لتظهر في قسم برامج التدريب.</span></div></div>
+  <div class="need"><i>⏳</i><div><b>معنى «٥ أيام من تاريخ الدفع»</b><span>هل هي مهلة لتفعيل الاشتراك بعد الدفع؟ كُتبت في الموقع هكذا مؤقتًا.</span></div></div>
+  <div class="need"><i>💳</i><div><b>الدفع الإلكتروني</b><span>هل نربط بوابة دفع (مدى، Apple Pay)، أم يبقى الدفع في النادي ورابط دفع عند الطلب؟</span></div></div>
+  <div class="need"><i>🖥️</i><div><b>حاسوب النادي وجهاز البصمة</b><span>تشغيل برنامج البوابة على حاسوب في شبكة الجهاز نفسها، وإدخال عنوان الجهاز وكلمة سره.</span></div></div>
+  <div class="need"><i>✍️</i><div><b>موافقة المشتركة على حفظ وجهها</b><span>نصّ موافقة قصير يُضاف إلى الشروط، لأن صورة الوجه بيانات حساسة بحسب نظام حماية البيانات الشخصية.</span></div></div>
+ </div>
+</section>
+
+<section class="wrap rv" id="links">
+ <h2 class="sh">الروابط</h2>
+ <div class="links">
+  <a class="lk" href="https://almaateeq.com/glow" target="_blank" rel="noopener"><b>موقع النادي</b><small>almaateeq.com/glow</small></a>
+  <a class="lk" href="https://almaateeq.com/glow/admin" target="_blank" rel="noopener"><b>لوحة الإدارة</b><small>almaateeq.com/glow/admin</small></a>
+  <a class="lk" href="https://almaateeq.com/glow/gate"><b>تنزيل برنامج البوابة (ويندوز)</b><small>almaateeq.com/glow/gate</small></a>
+ </div>
+</section>
+</main>
+
+<footer>© <b>Glow Fitness</b> · إشراف وتصميم وإعداد: محمد علي المعاتيق · <a href="mailto:maateeq80@gmail.com" style="color:var(--gold2)" dir="ltr">maateeq80@gmail.com</a></footer>
+
+<script>
+const G={site:[["site1.jpg","الافتتاحية والعدّ التنازلي"],["site2.jpg","الباقات والأسعار"],["site3.jpg","تفاصيل الباقة"],["site4.jpg","نموذج طلب الاشتراك"],["site5.jpg","الثقافة الرياضية والصحية"]],
+ admin:[["admin1.jpg","طلب اشتراك جديد وصل إلى اللوحة"],["admin2.jpg","ربط برنامج البوابة"]],
+ gate:[["gate2.jpg","برنامج البوابة على حاسوب النادي",1],["gate1.jpg","البوابة على شاشة صغيرة"]]};
+const box=document.getElementById("shotsBox");
+function show(k){box.innerHTML=G[k].map(([f,t,w],i)=>`<figure class="shot${w?" w":""}" style="animation:pop .5s ${i*70}ms var(--ease) both"><img src="${f}" alt="${t}" loading="lazy"><figcaption>${t}</figcaption></figure>`).join("");box.scrollLeft=0}
+document.querySelector(".tabs").onclick=e=>{const b=e.target.closest("[data-g]");if(!b)return;document.querySelectorAll(".tab").forEach(x=>x.setAttribute("aria-pressed",x===b));show(b.dataset.g)};
+show("site");
+box.onclick=e=>{const im=e.target.closest("img");if(!im)return;const z=document.createElement("div");z.className="zoom";z.innerHTML=`<img src="${im.src}" alt="${im.alt}">`;z.onclick=()=>z.remove();document.body.appendChild(z)};
+addEventListener("keydown",e=>{if(e.key==="Escape")document.querySelector(".zoom")?.remove()});
+const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add("in");io.unobserve(x.target)}}),{threshold:.12});
+document.querySelectorAll(".rv").forEach(el=>io.observe(el));
+</script>
+</body>
+</html>

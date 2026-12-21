@@ -860,7 +860,7 @@ function shipPay(S){
     if(t.closest("#shAdd")){SH.push({id:"m"+Date.now().toString(36),name:"طريقة شحن جديدة",on:true,zone:"countries",countries:[],type:"flat",flat:0,rows:[],min:0,desc:"",eta:""});draw();return}
     if(t.closest("#pyAdd")){PY.push({id:"p"+Date.now().toString(36),name:"طريقة دفع جديدة",on:true,kw:false,info:""});draw();return}
     if(t.closest("#fsSave")){fsRead();fsApply();const{error}=await db.from("store_settings").upsert([{key:"free_ship",value:FSo},{key:"ship_methods",value:SH}]);toast(error?"لم يُحفظ: "+error.message:FSo.on?`حُفظ: مجاني للخليج من ${FSo.gcc}، وللأردن ولبنان ومصر من ${FSo.arab}، ولبقية الدول من ${FSo.world} د.ك`:"أُوقف الشحن الخارجي المجاني");if(!error)draw();return}
-    if(t.closest("#spSave,#spSave2")){if(fsHad||fsDirty)fsApply();SH.forEach(m=>{m.rows=(m.rows||[]).map(r=>({from:+r.from||0,rate:+r.rate||0})).sort((a,b)=>a.from-b.from)});
+    if(t.closest("#spSave,#spSave2")){/* الجدول هو المرجع: حدّ المجاني يُقرأ من صفوف الجداول ولا يُكتب فوقها */SH.forEach(m=>{if(m.zone==="kw"||m.type==="weight")return;const fr=(m.rows||[]).filter(r=>+r.rate===0&&+r.from>0).sort((a,b)=>a.from-b.from)[0];if(fr){FSo[tierOf(m)]=+fr.from;fsDirty=true}});FSo.kwd=FSo.gcc;FSo.amount=FSo.gcc;FSo.cur="KWD";SH.forEach(m=>{m.rows=(m.rows||[]).map(r=>({from:+r.from||0,rate:+r.rate||0})).sort((a,b)=>a.from-b.from)});
       const{error}=await db.from("store_settings").upsert([{key:"ship_methods",value:SH},{key:"pay_methods",value:PY},...(fsHad||fsDirty?[{key:"free_ship",value:FSo}]:[])]);toast(error?"لم يُحفظ: "+error.message:"حُفظت طرق الشحن والدفع");if(!error)draw()}};
 }
 

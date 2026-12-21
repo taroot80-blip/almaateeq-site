@@ -26,7 +26,7 @@ header h1{font-size:1.45rem;color:var(--gold2)}header small{display:block;color:
 .tab:active{transform:scale(.95)}.tab b{display:inline-grid;place-items:center;min-width:22px;height:22px;border-radius:11px;background:var(--bad);color:#fff;font-size:.75rem;margin-inline-start:6px;padding:0 5px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;animation:pop .4s var(--ease) both;margin-bottom:14px}
 @keyframes pop{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:14px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}@media(max-width:700px){.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.stat{padding:10px}.stat b{font-size:1.5rem}}
 .stat{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;text-align:center}
 .stat b{display:block;font-size:1.9rem;color:var(--gold2);font-variant-numeric:tabular-nums}.stat small{color:var(--mute)}
 label{display:block;font-weight:700;font-size:.92rem;margin:10px 0 4px}
@@ -78,7 +78,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold);bo
 const S=window.STORE||{},$=s=>document.querySelector(s),app=$("#app");
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const toast=t=>{const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),3200)};
-const num=n=>new Intl.NumberFormat("ar-SA").format(n);
+const num=n=>new Intl.NumberFormat("en-US").format(n);
 const iso=d=>new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
 const TODAY=()=>iso(new Date());
 const PK=(window.SEED_PRODUCTS||[]);

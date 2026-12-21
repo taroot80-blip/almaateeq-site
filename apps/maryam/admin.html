@@ -289,7 +289,7 @@ async function orders(){
    <input class="in" style="width:auto;flex:1;min-width:150px" dir="ltr" data-trk="${o.id}" value="${esc(o.tracking||"")}" placeholder="رقم التتبع" aria-label="رقم التتبع">
    ${c.phone?`<a class="btn green sm" href="https://wa.me/${String(c.phone).length>8?esc(c.phone):"965"+esc(c.phone)}" target="_blank" rel="noopener">واتساب الزبون</a>`:""}</div></article>`}).join(""):`<p class="hint">لا توجد طلبات ${filter==="الكل"?"بعد. ستظهر هنا فور إرسال أي زبون طلبًا من المتجر.":"بهذه الحالة."}</p>`}</div></div>`;
   app.onclick=async e=>{const f=e.target.closest("[data-f]");if(f){filter=f.dataset.f;orders();return}
-    const pd=e.target.closest("[data-paid]");if(pd){const on=pd.dataset.v!=="1";const{error}=await db.from("orders").update({paid_at:on?new Date().toISOString():null}).eq("id",pd.dataset.paid);toast(error?(/paid_at/.test(error.message)?"زر «تم الدفع» لم يُفعَّل بعد في قاعدة البيانات: شغّل ملف maryam-visitors.sql مرة واحدة في Supabase":"لم يُحفظ: "+error.message):on?"سُجّل الدفع":"أُلغي تسجيل الدفع");if(!error)orders()}};
+    const pd=e.target.closest("[data-paid]");if(pd){const on=pd.dataset.v!=="1";const{error}=await db.from("orders").update({paid_at:on?new Date().toISOString():null}).eq("id",pd.dataset.paid);toast(error?(/paid_at/.test(error.message)?(localStorage.setItem("mm-a-need-maryam-visitors.sql","1"),"زر «تم الدفع» لم يُفعَّل بعد في قاعدة البيانات: شغّل ملف maryam-visitors.sql مرة واحدة في Supabase"):"لم يُحفظ: "+error.message):on?"سُجّل الدفع":"أُلغي تسجيل الدفع");if(!error)sqlOk("maryam-visitors.sql");if(!error)orders()}};
   app.onchange=async e=>{const tk=e.target.closest("[data-trk]");if(tk){const{error}=await db.from("orders").update({tracking:tk.value.trim()||null}).eq("id",tk.dataset.trk);toast(error?(/tracking/.test(error.message)?"شغّل ملف maryam-shipping.sql أولًا":"لم يُحفظ: "+error.message):"حُفظ رقم التتبع");return}const s=e.target.closest("[data-os]");if(!s)return;const{error}=await db.from("orders").update({status:s.value}).eq("id",s.dataset.os);toast(error?"لم يُحفظ: "+error.message:"حُدّثت الحالة");if(!error)orders()};
 }
 
@@ -328,7 +328,7 @@ const vLabel=v=>v.kind==="guest"?`ضيف رقم <span class="num">${v.guest_no}<
 async function members(){
   loading();
   const[a,b,c]=await Promise.all([db.from("visitors").select("*").order("created_at",{ascending:false}).limit(10000),db.from("visitor_notes").select("visitor_id,via,created_at").limit(20000),db.from("customers").select("user_id,name,phone").not("user_id","is",null)]);
-  if(a.error)return a.error.code==="42P01"||/visitors/.test(a.error.message)?needSql("maryam-visitors.sql"):fail(a.error);
+  if(a.error)return a.error.code==="42P01"||/visitors/.test(a.error.message)?needSql("maryam-visitors.sql",a.error):fail(a.error);sqlOk("maryam-visitors.sql");
   const V=a.data,NC={};(b.data||[]).forEach(n=>NC[n.visitor_id]=(NC[n.visitor_id]||0)+1);
   const CU={};(c.data||[]).forEach(x=>CU[x.user_id]=x);V.forEach(v=>{const x=CU[v.user_id];if(x){v.name=v.name||x.name;v.phone=v.phone||x.phone}});
   draw();
@@ -370,7 +370,8 @@ async function members(){
       if(error&&via==="store")return toast("لم تُرسل: "+error.message);close();toast(via==="store"?"أُرسلت الملاحظة، وتظهر له عند دخوله":"سُجّلت الرسالة في سجله");members()}}
 }
 const open_=u=>{const a=document.createElement("a");a.href=u;a.target="_blank";a.rel="noopener";document.body.append(a);a.click();a.remove()};
-const needSql=f=>app.innerHTML=`<div class="panel"><h2>يحتاج هذا البند تشغيل ملف واحد</h2><p>شغّل الملف <b>${f}</b> مرة واحدة في Supabase ← SQL Editor ← Run، ثم أعد فتح التبويب.</p></div>`;
+const needSql=(f,err)=>{try{localStorage.setItem("mm-a-need-"+f,"1")}catch(_){}app.innerHTML=`<div class="panel"><h2>يحتاج هذا البند تشغيل ملف واحد</h2><p>شغّل الملف <b>${f}</b> مرة واحدة في Supabase ← SQL Editor ← Run، ثم اضغط «تحقّق الآن».</p><p><a class="btn" target="_blank" rel="noopener" href="https://github.com/taroot80-blip/almaateeq-site/blob/main/apps/maryam/${f}">افتح الملف للنسخ</a> <a class="btn" target="_blank" rel="noopener" href="https://supabase.com/dashboard/project/ittpzfwwdfxnghslnkkj/sql/new">افتح محرر SQL</a> <button class="btn pri" id="sqlRe">تحقّق الآن</button></p>${err?`<p class="mini" dir="ltr" style="opacity:.6;font-size:.8em">${esc(err.message||"")}</p>`:""}</div>`;$("#sqlRe").onclick=()=>{const t=document.querySelector("#tabs [aria-selected=true]");t?t.click():location.reload()}};
+const sqlOk=f=>{try{if(localStorage.getItem("mm-a-need-"+f)){localStorage.removeItem("mm-a-need-"+f);toast("✓ نعم، تم تشغيل ملف "+f+" بنجاح، والبند يعمل الآن")}}catch(_){}};
 
 /* ===== المؤشرات: حصر حركة المتجر كلها ===== */
 async function indicators(){
@@ -679,7 +680,7 @@ let fbF="all";
 async function feedback(){
   loading();
   const{data,error}=await db.from("feedback").select("*").order("created_at",{ascending:false}).limit(1000);
-  if(error)return error.code==="42P01"||/feedback/.test(error.message)?needSql("maryam-features.sql"):fail(error);
+  if(error)return error.code==="42P01"||/feedback/.test(error.message)?needSql("maryam-features.sql",error):fail(error);sqlOk("maryam-features.sql");
   $("#fbN").textContent=data.filter(x=>x.status==="جديد").length||"";
   const draw=()=>{const L=data.filter(x=>fbF==="all"||x.kind===fbF||(fbF==="new"&&x.status==="جديد"));
     app.innerHTML=`<div class="panel"><h2>الاقتراحات والبلاغات</h2><p class="hint">يرسلها الزوار من قائمة المتجر: «اقترح منتجًا» و«بلّغ عن مشكلة»، ويصلك بكل واحد إيميل.</p>

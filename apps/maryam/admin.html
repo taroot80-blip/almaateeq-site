@@ -457,9 +457,11 @@ async function indicators(){
 let pSel=null,pCat="الكل";
 async function products(){
   loading();
-  const[{data,error},cs]=await Promise.all([db.from("products").select("*").order("sort"),db.from("store_settings").select("key,value").eq("key","cats")]);
+  const[{data,error},cs]=await Promise.all([db.from("products").select("*").order("sort"),db.from("store_settings").select("key,value").in("key",["cats","badges"])]);
   if(error)return fail(error);cache.products=data;
-  let CO=(cs&&cs.data&&cs.data[0]&&cs.data[0].value)||[];if(typeof CO==="string")try{CO=JSON.parse(CO)}catch(x){CO=[]}if(!Array.isArray(CO))CO=[];
+  const csr=k=>{const r=cs&&cs.data&&cs.data.find(x=>x.key===k);let v=r&&r.value;if(typeof v==="string")try{v=JSON.parse(v)}catch(x){}return v};
+  {let B=csr("badges");window.__BG=B&&typeof B==="object"&&!Array.isArray(B)?B:{};data.forEach(p=>{if(!p.badge&&window.__BG[p.id])p.badge=window.__BG[p.id]})}
+  let CO=csr("cats")||[];if(typeof CO==="string")try{CO=JSON.parse(CO)}catch(x){CO=[]}if(!Array.isArray(CO))CO=[];
   const cats=()=>{const P=[...new Set(data.map(p=>p.category||"أخرى"))];return [...CO.filter(c=>P.includes(c)||c!=="أخرى"),...P.filter(c=>!CO.includes(c))]};
   const saveCats=async()=>{CO=cats();const{error}=await db.from("store_settings").upsert({key:"cats",value:CO});if(error)toast("لم يُحفظ: "+error.message)};
   const view=()=>pCat==="الكل"?data:data.filter(p=>(p.category||"أخرى")===pCat);
@@ -623,7 +625,10 @@ function editP(p){
     if(!r.name){toast("اكتب اسم المنتج");return}
     let{error}=await(p.id?db.from("products").update(r).eq("id",p.id):db.from("products").insert(r));
     if(error&&/weight|needs_shipping/.test(error.message)){delete r.weight;delete r.needs_shipping;({error}=await(p.id?db.from("products").update(r).eq("id",p.id):db.from("products").insert(r)));if(!error)toast("حُفظ دون الوزن: شغّل ملف maryam-reports.sql")}
-    if(error&&/badge/.test(error.message)){delete r.badge;({error}=await(p.id?db.from("products").update(r).eq("id",p.id):db.from("products").insert(r)));if(!error)r.__warn="حُفظ المنتج، لكن العلامة لم تُحفظ: شغّل ملف maryam-extra.sql مرة واحدة في Supabase لتثبت العلامة"}
+    if(error&&/badge/.test(error.message)){const bv=r.badge||"";delete r.badge;let ins=null;
+      if(p.id)({error}=await db.from("products").update(r).eq("id",p.id));else({data:ins,error}=await db.from("products").insert(r).select("id").single());
+      /* بديل لا يحتاج ملف SQL: العلامة تُحفظ في إعدادات المتجر */
+      const id=p.id||(ins&&ins.id);if(!error&&id!=null){const B=Object.assign({},window.__BG||{});if(bv)B[id]=bv;else delete B[id];window.__BG=B;const{error:e2}=await db.from("store_settings").upsert({key:"badges",value:B});if(e2)r.__warn="حُفظ المنتج، لكن العلامة لم تُحفظ: "+e2.message}}
     if(error){toast("لم يُحفظ: "+error.message);return}
     if(isG()&&GZok){const o={};Object.keys(GZ).forEach(k=>o[k]=GZ[k]);imgs.forEach(u=>{if(o[u]==null)o[u]=1});const{error:ge}=await db.from("store_settings").upsert({key:"gift_zoom",value:o});if(ge)r.__warn="حُفظ المنتج، لكن التكبير لم يُحفظ: "+ge.message}
     close();products();setTimeout(()=>{toast(r.__warn||"حُفظ المنتج");if(r.__warn){clearTimeout(toast.t);toast.t=setTimeout(()=>$("#toast").classList.remove("on"),7000)}},50)};

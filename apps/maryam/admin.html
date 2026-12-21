@@ -64,6 +64,10 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;bo
 .imx{position:absolute;top:5px;inset-inline-end:5px;width:26px;height:26px;border-radius:50%;background:rgba(160,30,30,.85);color:#fff;font-size:.75rem;display:grid;place-items:center}
 .imc{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}.imc button{height:34px;border-radius:10px;background:var(--fld);border:1px solid var(--line);font-weight:900;font-size:1rem;color:var(--gold2)}
 .imc button:disabled{opacity:.3}
+.bulk{position:sticky;top:var(--hdrH,118px);z-index:5;margin:12px 0;padding:10px;border:1.5px solid var(--gold);border-radius:16px;background:var(--panel,var(--bg));box-shadow:0 8px 22px rgba(0,0,0,.18)}
+.bk1{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}.bk2{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.bk2 .btn{padding:0 4px;min-height:40px}
+.item[data-ps]{cursor:pointer;transition:border-color .2s,background .2s}.item.psel{border-color:var(--gold);background:rgba(242,182,50,.08)}
+.pck{flex:none;width:26px;height:26px;border-radius:8px;border:2px solid var(--line);display:grid;place-items:center;font-weight:900;color:#1a120b}.pck.on{background:var(--gold);border-color:var(--gold)}
 </style>
 
 <style>.lng{min-width:230px}.lng [data-lang]{flex:1;white-space:nowrap}html.lswap body{opacity:0;transition:opacity .2s}[dir=ltr] .tabs{direction:ltr}input,textarea,[data-ntr]{unicode-bidi:plaintext}</style>
@@ -431,15 +435,48 @@ async function indicators(){
 }
 
 /* ===== المنتجات ===== */
+let pSel=null;
 async function products(){
   loading();
   const{data,error}=await db.from("products").select("*").order("sort");
   if(error)return fail(error);cache.products=data;
-  app.innerHTML=`<div class="panel"><h2>المنتجات (${data.length})</h2><div class="row"><button class="btn sm" id="addP">منتج جديد</button><button class="btn ghost sm" id="expP">تصدير CSV</button></div>
-  <div class="list">${data.map(p=>`<article class="item"><div class="row"><img class="pimg" src="${esc(p.images&&p.images[0])}" alt="" onerror="this.style.visibility='hidden'"><div style="flex:1"><h3>${esc(p.name)}</h3><small>${esc(p.category)} · <span class="num">${kd(p.price)}</span>${p.options&&p.options.length?" · "+p.options.length+" خيارات":""}${p.stock!=null?(+p.stock<=0?" · <b style='color:var(--bad)'>نفدت الكمية</b>":" · الكمية المتوفرة "+p.stock):" · بلا حد للكمية"}${p.active?"":" · <b style='color:var(--bad)'>مخفي</b>"}${p.featured?" · في الواجهة":""}</small></div><button class="btn ghost sm" data-pe="${p.id}">تعديل</button></div></article>`).join("")||`<p class="hint">لا منتجات بعد.</p>`}</div></div>`;
+  const draw=()=>{const on=!!pSel,n=on?pSel.size:0;
+  app.innerHTML=`<div class="panel"><h2>المنتجات (${data.length})</h2><div class="row"><button class="btn sm" id="addP">منتج جديد</button><button class="btn ghost sm" id="expP">تصدير CSV</button><button class="btn ${on?"":"ghost"} sm" id="selP">${on?"إنهاء التحديد":"تحديد جماعي"}</button></div>
+  ${on?`<div class="bulk" id="bulk"><div class="bk1"><b>${n?`المحدد: ${n}`:"اضغط على المنتجات لتحديدها"}</b><button type="button" class="btn ghost sm" data-ba="all">${n===data.length?"إلغاء الكل":"تحديد الكل"}</button></div>
+   <div class="bk2">${[["up","▲ للأعلى"],["down","▼ للأسفل"],["show","إظهار"],["hide","إخفاء"],["feat","إلى الواجهة"],["unfeat","خارج الواجهة"],["share","مشاركة"],["del","حذف"]].map(([k,t])=>`<button type="button" class="btn ${k==="del"?"red":"ghost"} sm" data-ba="${k}" ${n?"":"disabled"}>${t}</button>`).join("")}</div></div>`:""}
+  <div class="list">${data.map(p=>{const sel=on&&pSel.has(String(p.id));return `<article class="item${sel?" psel":""}" ${on?`data-ps="${esc(p.id)}"`:""}><div class="row">${on?`<span class="pck${sel?" on":""}" aria-hidden="true">${sel?"✓":""}</span>`:""}<img class="pimg" src="${esc(p.images&&p.images[0])}" alt="" onerror="this.style.visibility='hidden'"><div style="flex:1"><h3>${esc(p.name)}</h3><small>${esc(p.category)} · <span class="num">${kd(p.price)}</span>${p.options&&p.options.length?" · "+p.options.length+" خيارات":""}${p.stock!=null?(+p.stock<=0?" · <b style='color:var(--bad)'>نفدت الكمية</b>":" · الكمية المتوفرة "+p.stock):" · بلا حد للكمية"}${p.active?"":" · <b style='color:var(--bad)'>مخفي</b>"}${p.featured?" · في الواجهة":""}</small></div>${on?"":`<button class="btn ghost sm" data-pe="${esc(p.id)}">تعديل</button>`}</div></article>`}).join("")}</div></div>`;
   $("#addP").onclick=()=>editP({active:true,options:[],images:[],sort:100});
   $("#expP").onclick=()=>download("muntajat-maryam.csv",csv(data.map(p=>({...p,images:(p.images||[]).join(" "),options:(p.options||[]).map(o=>o.name+"|"+o.price).join(" ; ")})),[["name","الاسم"],["category","القسم"],["price","السعر"],["description","الوصف"],["options","الخيارات"],["stock","المخزون"],["images","الصور"],["sku","الرمز"]]));
-  app.onclick=e=>{const b=e.target.closest("[data-pe]");if(b)editP(data.find(p=>p.id===b.dataset.pe))};app.onchange=null;
+  $("#selP").onclick=()=>{pSel=pSel?null:new Set();draw()}};
+  draw();
+  const ids=()=>[...pSel];
+  const upd=async(patch,msg)=>{const{error}=await db.from("products").update(patch).in("id",ids());if(error)return toast("لم يُحفظ: "+error.message);data.forEach(p=>{if(pSel.has(String(p.id)))Object.assign(p,patch)});toast(msg);draw()};
+  const move=async d=>{const L=data.slice();if(d<0){for(let i=1;i<L.length;i++)if(pSel.has(String(L[i].id))&&!pSel.has(String(L[i-1].id)))[L[i-1],L[i]]=[L[i],L[i-1]]}
+      else{for(let i=L.length-2;i>=0;i--)if(pSel.has(String(L[i].id))&&!pSel.has(String(L[i+1].id)))[L[i+1],L[i]]=[L[i],L[i+1]]}
+    const ch=[];L.forEach((p,i)=>{if(+p.sort!==i+1){p.sort=i+1;ch.push(p)}});data.splice(0,data.length,...L);draw();
+    const R=await Promise.all(ch.map(p=>db.from("products").update({sort:p.sort}).eq("id",p.id)));const er=R.find(r=>r.error);toast(er?"لم يُحفظ الترتيب: "+er.error.message:"حُفظ الترتيب")};
+  app.onclick=async e=>{let b;
+    if(b=e.target.closest("[data-pe]")){editP(data.find(p=>String(p.id)===b.dataset.pe));return}
+    if(b=e.target.closest("[data-ba]")){const k=b.dataset.ba;
+      if(k==="all"){pSel=pSel.size===data.length?new Set():new Set(data.map(p=>String(p.id)));draw();return}
+      if(!pSel.size)return;
+      if(k==="show")return upd({active:true},"ظهرت المنتجات المحددة");
+      if(k==="hide")return upd({active:false},"أُخفيت المنتجات المحددة");
+      if(k==="feat"||k==="unfeat"){const{data:st}=await db.from("store_settings").select("key,value").in("key",["site_hero"]);let H=(st||[]).find(r=>r.key==="site_hero");H=H&&H.value;if(typeof H==="string")try{H=JSON.parse(H)}catch(x){H=null}
+        H=Array.isArray(H)?H.map(String):data.filter(p=>p.featured).map(p=>String(p.id));const S=data.filter(p=>pSel.has(String(p.id))).map(p=>String(p.id));
+        H=k==="feat"?[...H,...S.filter(x=>!H.includes(x))]:H.filter(x=>!S.includes(x));
+        const{error}=await db.from("store_settings").upsert([{key:"site_hero",value:H},{key:"site_hero_mode",value:"multi"}]);if(error)return toast("لم يُحفظ: "+error.message);
+        await db.from("products").update({featured:k==="feat"}).in("id",ids());data.forEach(p=>{if(pSel.has(String(p.id)))p.featured=k==="feat"});
+        toast(k==="feat"?"أُضيفت إلى العرض العلوي، وصار العرض «شرائح أختارها»":"أُخرجت من العرض العلوي");draw();return}
+      if(k==="up")return move(-1);if(k==="down")return move(1);
+      if(k==="share"){const base=new URL("./",location.href).href,S=data.filter(p=>pSel.has(String(p.id)));const txt=S.map(p=>`${p.name} · ${kd(p.price)}\n${base}?p=${encodeURIComponent(p.id)}`).join("\n\n");
+        try{if(navigator.share){await navigator.share({title:"من متجر مريم المعاتيق",text:txt});return}}catch(x){if(x&&x.name==="AbortError")return}
+        try{await navigator.clipboard.writeText(txt);toast("نُسخت روابط المنتجات، الصقها حيث تريد")}catch(x){sheet(`<h2>روابط المنتجات</h2><textarea class="in" rows="10" readonly>${esc(txt)}</textarea>`)}return}
+      if(k==="del"){if(!b.dataset.sure){b.dataset.sure=1;b.textContent=`اضغط مرة أخرى لحذف ${pSel.size}`;setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent="حذف"}},5000);return}
+        const{error}=await db.from("products").delete().in("id",ids());if(error)return toast("لم يُحذف: "+error.message);
+        for(let i=data.length-1;i>=0;i--)if(pSel.has(String(data[i].id)))data.splice(i,1);toast("حُذفت المنتجات المحددة");pSel=new Set();draw();return}}
+    if(b=e.target.closest("[data-ps]")){const id=b.dataset.ps;pSel.has(id)?pSel.delete(id):pSel.add(id);draw()}};
+  app.onchange=null;
 }
 function editP(p){
   let imgs=(p.images||[]).slice();

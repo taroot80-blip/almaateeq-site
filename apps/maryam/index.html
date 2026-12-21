@@ -1045,6 +1045,8 @@ addEventListener("offline",()=>toast("لا يوجد اتصال بالإنترن�
 addEventListener("online",()=>toast("عاد الاتصال بالإنترنت ✓"));
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("#sheet").classList.contains("on"))close()});
 {const q=new URLSearchParams(location.search).get("open");if(q==="cart")setTimeout(()=>showCart(),400);else if(q==="fav")setTimeout(showFavs,400)}
+/* رابط مباشر لمنتج: ?p=رقم المنتج (للمشاركة من اللوحة) */
+{const pid=new URLSearchParams(location.search).get("p");if(pid){let n=0;const t=setInterval(()=>{n++;const x=P.find(p=>String(p.id)===pid);if(x&&(db?n>3:true)){clearInterval(t);showProduct(x.id)}else if(n>40)clearInterval(t)},250)}}
 if(db){loadSettings();setTimeout(()=>trk("visit"),1500);db.from("products").select("*").eq("active",true).order("sort").then(({data,error})=>{if(!error&&data&&data.length){P=data;renderAll()}loadReviews()});
   loadMe().then(()=>{renderHello();let seen=null;try{seen=localStorage.getItem("mm-entry")}catch(e){}
     if(!user&&!seen){try{localStorage.setItem("mm-entry","1")}catch(e){}setTimeout(showEntry,900)}

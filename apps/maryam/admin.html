@@ -788,15 +788,9 @@ html[data-font=markazi] body{font-family:"KB Markazi",Tajawal,serif}
 .tab{transition:background .3s,color .3s,transform .2s}.tab:active{transform:scale(.95)}
 </style>
 <script>
-/* شريط التبويبات ينساب يمينًا وشمالًا ببطء، ويتوقف حين تلمسه مريم */
-(()=>{const sc=document.getElementById("tabs");if(!sc)return;let dir=-1,acc=0,last=0,hold=performance.now()+2500;const SP=22;
-  const stop=ms=>{hold=performance.now()+ms};
-  ["pointerdown","touchstart","wheel","keydown"].forEach(ev=>sc.addEventListener(ev,()=>stop(7000),{passive:true}));
-  sc.addEventListener("click",e=>{const b=e.target.closest(".tab");if(b){stop(7000);b.scrollIntoView({behavior:"smooth",inline:"center",block:"nearest"})}});
-  const step=now=>{const dt=Math.min(.05,(now-(last||now))/1000);last=now;
-    if(!sc.hidden&&!document.hidden&&now>hold&&sc.scrollWidth-sc.clientWidth>8){acc+=dir*SP*dt;const k=acc|0;
-      if(k){acc-=k;const b=sc.scrollLeft;sc.scrollLeft=b+k;if(Math.abs(sc.scrollLeft-b)<.5){dir=-dir;acc=0;stop(1800)}}}
-    requestAnimationFrame(step)};requestAnimationFrame(step)})();
+/* شريط التبويبات ثابت: لا يتحرك وحده، ويتحرك فقط بسحب مريم، والتبويب المختار يتوسط الشريط */
+(()=>{const sc=document.getElementById("tabs");if(!sc)return;
+  sc.addEventListener("click",e=>{const b=e.target.closest(".tab");if(b)b.scrollIntoView({behavior:"smooth",inline:"center",block:"nearest"})})})();
 </script>
 <style>
 /* الأزرار والخانات: يكبر خطها إلى حد ثم يقف، ولا يخرج نصها من إطاره */

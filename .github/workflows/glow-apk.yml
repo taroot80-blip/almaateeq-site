@@ -1,0 +1,36 @@
+name: Glow Fitness — بناء APK
+on:
+  # البناء عند الطلب فقط (Run workflow)، لا مع كل رفع
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.14.3' }
+      - run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" > /dev/null
+      - name: Build
+        working-directory: android/glow
+        run: |
+          # نسخة مدمجة تُفتح إذا انقطع الإنترنت؛ والتطبيق يفتح الموقع الحي دائمًا فيظهر كل تحديث فورًا
+          mkdir -p app/src/main/assets/icons
+          cd ../../apps/glow
+          cp index.html config.js products.js i18n.js sfx.js logo-gold.png logo-light.png logo-black.png ../../android/glow/app/src/main/assets/
+          cp icons/*.png ../../android/glow/app/src/main/assets/icons/
+          cd ../../android/glow
+          gradle :app:assembleRelease --no-daemon --stacktrace
+          mkdir -p ../../out && cp app/build/outputs/apk/release/app-release.apk ../../out/glow.apk
+      - uses: actions/upload-artifact@v4
+        with: { name: glow, path: out/ }
+      - name: Publish latest APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete glow-latest --yes --cleanup-tag 2>/dev/null || true
+          gh release create glow-latest out/glow.apk --title "Glow Fitness — أحدث نسخة" \
+            --notes "تطبيق أندرويد لنادي Glow Fitness: يفتح موقع النادي الحي فيظهر كل تحديث وحده، ولوحة الإدارة بالضغط على الشعار خمس مرات." --latest=false

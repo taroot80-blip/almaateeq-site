@@ -1,0 +1,140 @@
+package com.almaateeq.glow;
+
+import android.app.Activity;
+import android.content.ContentValues;
+import android.hardware.Sensor;
+import android.hardware.SensorEvent;
+import android.hardware.SensorEventListener;
+import android.hardware.SensorManager;
+import android.os.Build;
+import android.os.Environment;
+import android.provider.MediaStore;
+import android.util.Base64;
+import android.webkit.JavascriptInterface;
+import android.widget.Toast;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.OutputStream;
+import android.content.Intent;
+import android.graphics.Color;
+import android.net.Uri;
+import android.os.Bundle;
+import android.view.View;
+import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
+import android.webkit.WebResourceError;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+
+// Glow Fitness: يفتح موقع النادي الحي من الموقع فيظهر كل تحديث فورًا،
+// وإن انقطع الإنترنت يفتح النسخة المدمجة في التطبيق. واتساب والهاتف والبريد وإنستغرام تفتح في تطبيقاتها.
+public class MainActivity extends Activity implements SensorEventListener {
+  private static final String LIVE = "https://www.almaateeq.com/apps/glow/";
+  private static final String LOCAL = "file:///android_asset/index.html";
+  private static final int PICK = 41;
+  private WebView web;
+  private ValueCallback<Uri[]> pending;
+  private SensorManager sm;
+  private Sensor light;
+  private long lastLux = 0;
+  private float sentLux = -1;
+
+  @Override protected void onCreate(Bundle b) {
+    super.onCreate(b);
+    InAppUpdates.attach(this);
+    getWindow().setStatusBarColor(Color.parseColor("#0b0805"));
+    getWindow().setNavigationBarColor(Color.parseColor("#0b0805"));
+    getWindow().getDecorView().setSystemUiVisibility(0);
+    web = new WebView(this);
+    web.setBackgroundColor(Color.parseColor("#0b0805"));
+    setContentView(web);
+    WebSettings s = web.getSettings();
+    s.setJavaScriptEnabled(true);
+    s.setDomStorageEnabled(true);
+    s.setSupportMultipleWindows(false);
+    s.setTextZoom(100);
+    s.setAllowFileAccess(true);
+    // حفظ الفاتورة في التنزيلات من صفحة الشكر
+    web.addJavascriptInterface(new Bridge(), "MaryamApp");
+    // حسّاس الضوء: الوضع التلقائي في المتجر يصير فاتحًا أو داكنًا حسب إضاءة المكان
+    sm = (SensorManager) getSystemService(SENSOR_SERVICE);
+    light = sm == null ? null : sm.getDefaultSensor(Sensor.TYPE_LIGHT);
+    web.setWebViewClient(new WebViewClient() {
+      @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) { return external(r.getUrl()); }
+      @Override public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) {
+        if (r.isForMainFrame() && !LOCAL.equals(String.valueOf(r.getUrl()))) v.loadUrl(LOCAL);
+      }
+    });
+    // رفع الملفات من الصفحات عند الحاجة
+    web.setWebChromeClient(new WebChromeClient() {
+      @Override public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams p) {
+        if (pending != null) pending.onReceiveValue(null);
+        pending = cb;
+        try { startActivityForResult(p.createIntent(), PICK); }
+        catch (Exception e) { pending = null; return false; }
+        return true;
+      }
+    });
+    if (b != null) web.restoreState(b); else web.loadUrl(LIVE);
+  }
+
+  @Override protected void onActivityResult(int req, int res, Intent data) {
+    super.onActivityResult(req, res, data);
+    if (req != PICK || pending == null) return;
+    pending.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(res, data));
+    pending = null;
+  }
+
+  private boolean external(Uri u) {
+    if (u == null) return false;
+    String sc = u.getScheme(), host = u.getHost();
+    if ("file".equals(sc)) return false;
+    if ("https".equals(sc) && host != null && (host.equals("almaateeq.com") || host.equals("www.almaateeq.com"))) return false;
+    try { startActivity(new Intent(Intent.ACTION_VIEW, u)); } catch (Exception e) { }
+    return true;
+  }
+
+  @Override protected void onSaveInstanceState(Bundle o) { super.onSaveInstanceState(o); web.saveState(o); }
+
+  @Override public void onBackPressed() {
+    // زر الرجوع يغلق النافذة المنبثقة (المنتج أو السلة أو القائمة) أولًا إن كانت مفتوحة
+    web.evaluateJavascript("(function(){var d=document.querySelector('.sheet.on');if(d){document.getElementById('scrim').click();return 1}return 0})()",
+      r -> { if (!"1".equals(r)) { if (web.canGoBack()) web.goBack(); else MainActivity.super.onBackPressed(); } });
+  }
+
+  @Override protected void onResume() { super.onResume(); if (light != null) sm.registerListener(this, light, SensorManager.SENSOR_DELAY_NORMAL); }
+  @Override protected void onPause() { if (sm != null) sm.unregisterListener(this); super.onPause(); }
+  @Override public void onAccuracyChanged(Sensor s, int a) {}
+  @Override public void onSensorChanged(SensorEvent e) {
+    long now = System.currentTimeMillis();
+    float lux = e.values[0];
+    if (now - lastLux < 3000 && Math.abs(lux - sentLux) < 40) return;
+    lastLux = now; sentLux = lux;
+    if (web != null) web.evaluateJavascript("window.mmLux&&mmLux(" + lux + ")", null);
+  }
+
+  private class Bridge {
+    @JavascriptInterface public void saveImage(String b64, String name) {
+      try {
+        byte[] data = Base64.decode(b64, Base64.DEFAULT);
+        String safe = name.replaceAll("[\\\\/:*?\"<>|]", "-");
+        if (Build.VERSION.SDK_INT >= 29) {
+          ContentValues v = new ContentValues();
+          v.put(MediaStore.MediaColumns.DISPLAY_NAME, safe);
+          v.put(MediaStore.MediaColumns.MIME_TYPE, "image/png");
+          v.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
+          Uri u = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
+          try (OutputStream o = getContentResolver().openOutputStream(u)) { o.write(data); }
+        } else {
+          File d = getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS);
+          try (FileOutputStream o = new FileOutputStream(new File(d, safe))) { o.write(data); }
+        }
+        runOnUiThread(() -> Toast.makeText(MainActivity.this, "حُفظت الفاتورة في التنزيلات", Toast.LENGTH_SHORT).show());
+      } catch (Exception ex) {
+        runOnUiThread(() -> Toast.makeText(MainActivity.this, "تعذّر حفظ الفاتورة", Toast.LENGTH_SHORT).show());
+      }
+    }
+  }
+}

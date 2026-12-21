@@ -204,7 +204,7 @@ begin
         headers := jsonb_build_object('Authorization','Bearer '||k,'Content-Type','application/json'),
         body := jsonb_build_object('from','متجر مريم المعاتيق <store@almaateeq.com>','to',jsonb_build_array(em),
           'subject','استلمنا طلبك رقم '||new.id,
-          'html','<div dir="rtl" style="font-family:Tahoma,Arial;font-size:16px;line-height:1.8"><p>أهلًا '||coalesce(nullif(nm,''),'بك')||'،</p><p>وصل طلبك رقم <b>'||new.id||'</b> إلى مريم، وستتواصل معك لتأكيده.</p><ul>'||coalesce(lines,'')||'</ul><p>المجموع: <b>'||new.total||' د.ك</b>'||coalesce('<br>الشحن: '||new.ship_method,'')||coalesce('<br>الدفع: '||new.pay_method,'')||'</p><p style="color:#777;font-size:13px">صُنِع بحُبّ الحسين عليه السلام · صُنع في الكويت</p></div>'));
+          'html','<div dir="rtl" style="font-family:Tahoma,Arial;font-size:16px;line-height:1.8"><p>أهلًا '||coalesce(nullif(nm,''),'بك')||'،</p><p>وصل طلبك رقم <b>'||new.id||'</b> إلى مريم، وستتواصل معك لتأكيده.</p><ul>'||coalesce(lines,'')||'</ul><p>المجموع: <b>'||new.total||' د.ك</b>'||coalesce('<br>الشحن: '||new.ship_method,'')||coalesce('<br>الدفع: '||new.pay_method,'')||'</p><p style="color:#777;font-size:13px">صُنِع بحُبّ الحسين عليه السلام</p></div>'));
     end if;
     -- إلى مريم: طلب جديد
     perform net.http_post(url := 'https://api.resend.com/emails',

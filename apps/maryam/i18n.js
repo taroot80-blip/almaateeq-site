@@ -16,8 +16,8 @@ document.title=window.I18N_TITLE||"Maryam Almaateeq · Made with love for Al-Hus
 /* القاموس: النص العربي كاملًا ← الإنجليزي */
 var D={
 "مريم المعاتيق":"Maryam Almaateeq","صُنِعَ بِحُبِّ":"Made with love for","صُنِعَ بِحُبِّ الحسين":"Made with love for Al-Hussain","الحسين":"Al-Hussain",
-"عليه السلام · صُنع في الكويت":"(peace be upon him) · Made in Kuwait","· صُنع في الكويت":"· Made in Kuwait","صُنع في الكويت":"Made in Kuwait",
-"صُنِعَ بِحُبِّ الحسين عليه السلام · صُنع في الكويت":"Made with love for Al-Hussain (pbuh) · Made in Kuwait",
+"عليه السلام":"(peace be upon him)","· صُنع في الكويت":"· Made in Kuwait","صُنع في الكويت":"Made in Kuwait",
+"صُنِعَ بِحُبِّ الحسين عليه السلام":"Made with love for Al-Hussain (pbuh)",
 "الإعدادات والقائمة":"Settings & menu","البحث":"Search","المفضلة":"Favorites","السلة":"Cart","ابحث عن لوحة أو ملصق أو دبوس…":"Search for a frame, sticker or pin…",
 "ابحث عن لوحة أو ملصق أو دبوس":"Search for a frame, sticker or pin",
 "مختارات مريم":"Maryam's picks","كل المنتجات":"All products","الأقسام":"Categories","الكل":"All",
@@ -29,7 +29,7 @@ var D={
 "إنستغرام":"Instagram","شارك المتجر":"Share the store","فيسبوك":"Facebook","بنترست":"Pinterest",
 "إشراف وتصميم وإعداد":"Supervision, design & build","المطوّر:":"Developer:","المطوّر":"Developer","تصميم مواقع ومنصات وتطبيقات":"Websites, platforms & apps design",
 "إغلاق":"Close","رجوع":"Back","حسنًا":"OK","حفظ":"Save","تعديل":"Edit","إرسال":"Send","تطبيق":"Apply","دخول":"Sign in","خروج":"Sign out","شكرًا":"Thank you",
-"شعار مريم المعاتيق":"Maryam Almaateeq logo","نفدت الكمية":"Sold out","أين تريد التوصيل؟":"Where should we deliver?","داخلي":"Domestic","خارجي":"International","داخل الكويت":"Inside Kuwait","خارجي (الخليج)":"International (GCC)","الشحن الخارجي المجاني":"Free international shipping","قيمة الطلب:":"Order value:","لتحصل على شحن خارجي مجاني!":"to get free international shipping!","أضف":"Add","🎉 صار الشحن الخارجي مجانيًا لطلبك!":"🎉 Your international shipping is now free!","طلب مسبق":"Pre-order","جاهز للاستلام":"Ready for pickup","نفدت":"Sold out","اطلب الآن":"Order now","جديد":"New","المنتج":"Product","المنتجات":"Products","منتج":"Product",
+"شعار مريم المعاتيق":"Maryam Almaateeq logo","نفدت الكمية":"Sold out","اقترح منتجًا":"Suggest a product","بلّغ عن مشكلة":"Report a problem","أرسل الاقتراح":"Send suggestion","أرسل البلاغ":"Send report","أرسله عبر واتساب أيضًا":"Also send via WhatsApp","＋ أضف صورة":"＋ Add image","اسمك (اختياري)":"Your name (optional)","رقمك أو إيميلك للرد (اختياري)":"Your phone or email for a reply (optional)","أين تريد التوصيل؟":"Where should we deliver?","داخلي":"Domestic","خارجي":"International","داخل الكويت":"Inside Kuwait","خارجي (الخليج)":"International (GCC)","الشحن الخارجي المجاني":"Free international shipping","قيمة الطلب:":"Order value:","لتحصل على شحن خارجي مجاني!":"to get free international shipping!","أضف":"Add","🎉 صار الشحن الخارجي مجانيًا لطلبك!":"🎉 Your international shipping is now free!","طلب مسبق":"Pre-order","جاهز للاستلام":"Ready for pickup","نفدت":"Sold out","اطلب الآن":"Order now","جديد":"New","المنتج":"Product","المنتجات":"Products","منتج":"Product",
 "لا يوجد منتج بهذا الاسم. جرّب كلمة أخرى مثل: لوحة أو دبوس.":"No product with this name. Try another word like: frame or pin.",
 "اختر التصميم":"Choose a design","اختر تصميمًا أولًا":"Choose a design first","الكمية":"Quantity","زيادة":"Increase","إنقاص":"Decrease",
 "كل الكمية المتوفرة في سلّتك":"All available stock is in your cart","نفدت الكمية حاليًا. أضفه إلى المفضلة لتجده حين يتوفر.":"Sold out for now. Add it to your favorites to find it when it is back.",

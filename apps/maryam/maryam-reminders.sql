@@ -41,7 +41,7 @@ begin
             ||'<p>أهلًا '||coalesce(nullif(r.nm,''),'بك')||'،</p>'
             ||'<p>تركتَ في سلّتك '||r.n||' منتجًا في متجر مريم المعاتيق. ستبقى محفوظة يومين آخرين، ثم تُفرَّغ السلة.</p>'
             ||'<p><a href="https://almaateeq.com/maryam" style="background:#111;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none">أكمل طلبك</a></p>'
-            ||'<p style="color:#777;font-size:13px">صُنِع بحُبّ الحسين عليه السلام · صُنع في الكويت</p></div>'
+            ||'<p style="color:#777;font-size:13px">صُنِع بحُبّ الحسين عليه السلام</p></div>'
         ));
     end if;
     update carts set reminded_at = now() where user_id = r.user_id;

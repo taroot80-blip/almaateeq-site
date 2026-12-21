@@ -5,8 +5,8 @@
 window.STORE = {
   supabaseUrl: "",                 // يبقى فارغًا: ميزات المتجر القديمة غير مستعملة في النادي
   supabaseKey: "",
-  gymUrl: "",
-  gymKey: "",
+  gymUrl: "https://vgjefkcizxhzmpvuodfw.supabase.co",
+  gymKey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZnamVma2Npenhoem1wdnVvZGZ3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc4NTQ5MzcsImV4cCI6MjExMzQzMDkzN30.N6bw6Vsbd2UCIdApo0YHQfkNyHE63-Z-S1xU0vsfopg",
   whatsapp: "966563999742",        // جوال الإدارة بالصيغة الدولية دون +
   name: "Glow Fitness",
   domain: "almaateeq.com/glow"

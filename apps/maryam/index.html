@@ -420,6 +420,7 @@ function blurb(p){
   if(stockOf(p.id)===0)return "نفدت الكمية";if(p.stock)return `المتوفر ${ar(p.stock).split(/[٫.]/)[0]} قطع فقط`;
   return p.category;
 }
+const HV='<svg class="hv" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3s-7.6-4.6-7.6-10.4A4.3 4.3 0 0 1 12 7.3a4.3 4.3 0 0 1 7.6 2.6c0 5.8-7.6 10.4-7.6 10.4z"/></svg>';
 function heroList(){
   let ids=SET.site_hero;if(typeof ids==="string")try{ids=JSON.parse(ids)}catch(e){ids=null}
   const by=id=>P.find(p=>String(p.id)===String(id));
@@ -444,7 +445,7 @@ function renderGrid(){
   $("#gridT").textContent=q?`نتائج «${q}»`:(cat==="الكل"?(SET.site_shop_title||"كل المنتجات"):cat);
   $("#grid").innerHTML=L.length?L.map((p,i)=>`<button class="card" data-p="${esc(p.id)}" style="animation-delay:${Math.min(i,10)*50}ms">
     <div class="ctop"><span class="pr">${priceLabel(p)}</span>${stockOf(p.id)===0?"":`<span class="qadd" data-qadd="${esc(p.id)}" role="button" tabindex="0" aria-label="أضف إلى السلة"><svg viewBox="0 0 24 24"><path d="M6 8h12l-1 12H7z"/><path d="M9 8a3 3 0 0 1 6 0"/><path d="M12 11.5v5M9.5 14h5"/></svg></span>`}</div>
-    <div class="im">${img(p.images&&p.images[0],p.name)}${stockOf(p.id)===0?`<span class="st out">نفدت الكمية</span>`:p.badge?`<span class="st tag2">${esc(p.badge)}</span>`:stockOf(p.id)!=null?`<span class="st">متبقٍ ${ar(stockOf(p.id)).split(/[٫.]/)[0]}</span>`:""}<span class="fv" data-fav="${esc(p.id)}" role="button" aria-label="المفضلة" aria-pressed="${isFav(p.id)}">♥</span></div>
+    <div class="im">${img(p.images&&p.images[0],p.name)}${stockOf(p.id)===0?`<span class="st out">نفدت الكمية</span>`:p.badge?`<span class="st tag2">${esc(p.badge)}</span>`:stockOf(p.id)!=null?`<span class="st">متبقٍ ${ar(stockOf(p.id)).split(/[٫.]/)[0]}</span>`:""}<span class="fv" data-fav="${esc(p.id)}" role="button" aria-label="المفضلة" aria-pressed="${isFav(p.id)}">${HV}</span></div>
     <div class="b"><h3>${nm(p.name)}</h3>${rvOn&&(SET.show_ratings||SET.show_likes)?(()=>{const t=stat(String(p.id)),l=LK[String(p.id)]||0;return `<span class="mini">${SET.show_ratings?(t.n?`<i class="g">★</i> ${a1(t.avg)} (${ar(t.n).split(/[٫.]/)[0]})`:`<i>★</i> جديد`):""}${SET.show_likes?`<i class="h">♥</i> ${ar(l).split(/[٫.]/)[0]}`:""}</span>`})():""}</div></button>`).join("")
     :`<div class="empty">لا يوجد منتج بهذا الاسم. جرّب كلمة أخرى مثل: لوحة أو دبوس.</div>`;
 }
@@ -460,7 +461,7 @@ function showProduct(id){
     const unit=(+p.price||0)+(opt>=0?+p.options[opt].price||0:0),st=stockOf(p.id),left=st==null?null:Math.max(0,st-inCart(p.id));if(left!=null&&left>0&&qty>left)qty=left;
     window.__pimgs=(p.images||[]).filter(Boolean);window.__pname=p.name;
     open(`<div class="pimw">${img(p.images&&p.images[0],p.name,"pimg")}${(p.images||[]).length?`<span class="zh" aria-hidden="true">⤢</span>`:""}</div>
-      <div class="pth"><h2 id="shT">${nm(p.name)}</h2><button class="fv big" data-fav="${esc(p.id)}" aria-label="المفضلة" aria-pressed="${isFav(p.id)}">♥</button></div><div class="price">${opt>=0||!(p.options&&p.options.length)?kd(unit):priceLabel(p)}</div>
+      <div class="pth"><h2 id="shT">${nm(p.name)}</h2><button class="fv big" data-fav="${esc(p.id)}" aria-label="المفضلة" aria-pressed="${isFav(p.id)}">${HV}</button></div><div class="price">${opt>=0||!(p.options&&p.options.length)?kd(unit):priceLabel(p)}</div>
       ${p.description?`<p class="note" data-ntr>${esc(p.description)}</p>`:""}
       ${p.options&&p.options.length?`<div class="fld" id="optF"><label>اختر التصميم</label><div class="opts">${p.options.map((o,i)=>`<button class="opt" data-o="${i}" aria-pressed="${i===opt}"><span data-ntr>${esc(o.name)}</span><small>${kd((+p.price||0)+(+o.price||0))}</small></button>`).join("")}</div><span class="err">اختر تصميمًا أولًا</span></div>`:""}
       <div class="fld"><label>الكمية</label><div class="qty"><button data-q="1" aria-label="زيادة">+</button><b>${ar(qty).split(/[٫.]/)[0]}</b><button data-q="-1" aria-label="إنقاص">−</button></div></div>
@@ -743,7 +744,7 @@ function favBadge(){const n=FAV.filter(id=>P.some(p=>String(p.id)===id)).length,
 function togFav(id){id=String(id);const on=!isFav(id);FAV=on?[...FAV,id]:FAV.filter(x=>x!==id);try{localStorage.setItem("mm-fav",JSON.stringify(FAV))}catch(e){}
   document.querySelectorAll(`[data-fav="${CSS.escape(id)}"]`).forEach(b=>{b.setAttribute("aria-pressed",on);b.classList.remove("beat");void b.offsetWidth;b.classList.add("beat")});favBadge();toast(on?"أُضيف إلى المفضلة ♥":"حُذف من المفضلة")}
 function showFavs(){const L=P.filter(p=>isFav(p.id));
-  open(`<h2 id="shT">المفضلة</h2>${L.length?L.map(p=>`<div class="ci" data-p="${esc(p.id)}" role="button" tabindex="0">${img(p.images&&p.images[0],p.name)}<div><h3>${nm(p.name)}</h3><small>${priceLabel(p)}</small>${stockOf(p.id)===0?`<small class="sold0">نفدت الكمية</small>`:""}</div><span class="fv in" data-fav="${esc(p.id)}" role="button" aria-label="إزالة من المفضلة" aria-pressed="true">♥</span></div>`).join(""):`<div class="empty">لم تضيف منتجات إلى المفضلة بعد. اضغط ♡ على أي منتج ليُحفظ هنا.</div>`}<button class="btn ghost" data-close>رجوع</button>`);
+  open(`<h2 id="shT">المفضلة</h2>${L.length?L.map(p=>`<div class="ci" data-p="${esc(p.id)}" role="button" tabindex="0">${img(p.images&&p.images[0],p.name)}<div><h3>${nm(p.name)}</h3><small>${priceLabel(p)}</small>${stockOf(p.id)===0?`<small class="sold0">نفدت الكمية</small>`:""}</div><span class="fv in" data-fav="${esc(p.id)}" role="button" aria-label="إزالة من المفضلة" aria-pressed="true">${HV}</span></div>`).join(""):`<div class="empty">لم تضيف منتجات إلى المفضلة بعد. اضغط ♡ على أي منتج ليُحفظ هنا.</div>`}<button class="btn ghost" data-close>رجوع</button>`);
   $("#shBody").onclick=e=>{if(e.target.closest("[data-fav]"))return;const r=e.target.closest("[data-p]");if(r)showProduct(r.dataset.p)}}
 
 /* ===== الشحن الدولي ===== */
@@ -1510,6 +1511,13 @@ input,select,textarea{font-size:max(16px,min(1rem,18px))!important;min-width:0;m
 .dseg{display:flex;gap:4px;padding:4px;border:1px solid var(--line);border-radius:12px;margin:6px 0 4px}
 .dseg button{flex:1;min-height:40px;border-radius:9px;font-weight:800;font-size:.88rem;color:var(--mute)}
 .dseg button[aria-pressed=true]{background:var(--gold);color:#1a120b}
+</style>
+<style>
+/* القلب في وسط دائرته تمامًا */
+.fv{display:grid!important;place-items:center!important;padding:0!important;font-size:0!important;line-height:0!important}
+.fv .hv{width:58%;height:58%;display:block;fill:none;stroke:#fff;stroke-width:2;stroke-linejoin:round;transition:fill .2s,stroke .2s}
+.fv[aria-pressed=true] .hv{fill:#e2557a;stroke:#e2557a}
+.fv.big .hv,.fv.in .hv{stroke:#e2557a}
 </style>
 </body>
 </html>

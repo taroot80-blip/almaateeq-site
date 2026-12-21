@@ -1764,5 +1764,6 @@ html[data-skin=maktabi] .lgs .lg-b{opacity:0!important}html[data-skin=maktabi] .
 @media(max-width:560px){.gfb{padding:16px}.gfi{position:absolute;inset-inline-start:14px;top:12px;font-size:1.9rem}.gft{flex:1 1 100%;padding-inline:44px}.gfc{flex:1 1 100%;justify-content:center;padding:11px 16px;font-size:.98rem}}
 </style>
 <style>/* رأس أيقونة الحساب دائرة كاملة: النقطة لا تظهر إلا بحالة، وفي الزاوية بعيدًا عن الرأس */#accBtn .adot{display:none;top:5px!important;inset-inline-end:3px!important;box-shadow:0 0 0 2px var(--bg)}#accBtn.u .adot,#accBtn.g .adot{display:block}</style>
+<style>/* وميض خفيف لأيقونة الحساب للمسجّل باسمه والأدمن فقط، لا للضيف */@keyframes accBlink{0%,100%{opacity:1;filter:none}50%{opacity:.45;filter:drop-shadow(0 0 4px #2eaf5d)}}#accBtn.u svg,#accBtn.u .adot{animation:accBlink 2.4s ease-in-out infinite}#accBtn.g svg,#accBtn.g .adot{animation:none}</style>
 </body>
 </html>

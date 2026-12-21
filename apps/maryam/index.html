@@ -443,6 +443,8 @@ function renderCats(){
 function renderGrid(){
   let L=P.filter(p=>cat==="الكل"||p.category===cat);
   if(q){const n=norm(q),EN={sticker:"ملصق",stickers:"ملصق",poster:"ملصق",pin:"دبوس",pins:"دبوس",badge:"دبوس",frame:"لوح",frames:"لوح",painting:"لوح",board:"لوح",offer:"عرض",offers:"عرض",light:"مضي",glow:"مضي",metal:"معدني",ghadir:"الغدير",hussain:"الحسين",hussein:"الحسين"},alt=n.split(/\s+/).map(w=>EN[w]).filter(Boolean);L=L.filter(p=>{const h=norm(p.name+" "+p.category+" "+(p.description||"")+" "+(p.options||[]).map(o=>o.name).join(" "));return h.includes(n)||alt.some(a=>h.includes(norm(a)))})}
+  /* ما نفدت كميته ينزل تلقائيًا إلى آخر القائمة */
+  L=[...L.filter(p=>stockOf(p.id)!==0),...L.filter(p=>stockOf(p.id)===0)];
   $("#gridT").textContent=q?`نتائج «${q}»`:(cat==="الكل"?(SET.site_shop_title||"كل المنتجات"):cat);
   $("#grid").innerHTML=L.length?L.map((p,i)=>`<button class="card" data-p="${esc(p.id)}" style="animation-delay:${Math.min(i,10)*50}ms">
     <div class="ctop"><span class="pr">${priceLabel(p)}</span>${stockOf(p.id)===0?"":`<span class="qadd" data-qadd="${esc(p.id)}" role="button" tabindex="0" aria-label="أضف إلى السلة"><svg viewBox="0 0 24 24"><path d="M6 8h12l-1 12H7z"/><path d="M9 8a3 3 0 0 1 6 0"/><path d="M12 11.5v5M9.5 14h5"/></svg></span>`}</div>
@@ -1578,5 +1580,6 @@ html[data-skin=maktabi] .lgs .lg-g,html[data-skin=maktabi] .lgs .lg-l{opacity:0}
 .fdl{margin:8px 0 4px}.fdl .lnk{background:none;border:0;padding:0;color:var(--gold2,var(--gold));font-weight:700;font-size:.9rem;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
 </style>
 <script>document.addEventListener("click",e=>{if(e.target.closest("#fdocB,[data-fdoc]")&&window.openViewer)openViewer([new URL("freelance-doc.jpg",location.href).href],0,"وثيقة العمل الحر")});</script>
+<style>.card:has(.st.out) .im img{filter:grayscale(.55) brightness(.92)}.card .st.out{background:#8C2F1E!important;color:#fff!important;border-color:#8C2F1E!important;font-weight:800}</style>
 </body>
 </html>

@@ -201,7 +201,7 @@ header{position:sticky;top:0;z-index:20;background:var(--hdbg);backdrop-filter:b
     <div class="end">
       <button class="ib" id="accBtn" aria-label="حسابي" aria-expanded="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.8 20a7.2 7.2 0 0 1 14.4 0"/></svg><i class="adot"></i></button>
       <button class="ib" id="favBtn" aria-label="المفضلة"><svg viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.3a4.3 4.3 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20z"/></svg><span class="badge" id="favN"></span></button>
-      <button class="ib" id="cartBtn" aria-label="السلة"><svg viewBox="0 0 24 24"><path d="M6 8h12l-1 12H7z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg><span class="badge" id="cartN"></span></button>
+      <button class="ib" id="cartBtn" aria-label="السلة"><svg viewBox="0 0 24 24"><path d="M9.6 3.6 7 9.6M14.4 3.6 17 9.6"/><path d="M3.4 9.6h17.2a1 1 0 0 1 0 2H3.4a1 1 0 0 1 0-2z"/><path d="m4.6 11.6 1.6 7a2 2 0 0 0 2 1.6h7.6a2 2 0 0 0 2-1.6l1.6-7"/><path d="m9.4 14 .5 3.4M12 14v3.4M14.6 14l-.5 3.4"/></svg><span class="badge" id="cartN"></span></button>
     </div>
   </div>
   <div class="wrap hello" id="hello" aria-live="polite"></div>
@@ -464,8 +464,8 @@ function renderGrid(){
    m.hidden=!hid;m.innerHTML=hid?`<button type="button"><span>عرض المزيد</span><small>${hid===1?"منتج واحد آخر":hid===2?"منتجان آخران":ar(hid).split(/[٫.]/)[0]+(hid<=10?" منتجات أخرى":" منتجًا آخر")}</small><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>`:"";gEl.classList.toggle("clip",!!hid)}
   $("#gridT").textContent=q?`نتائج «${q}»`:(cat==="الكل"?(SET.site_shop_title||"كل المنتجات"):cat);
   $("#grid").innerHTML=L.length?L.map((p,i)=>`<button class="card" data-p="${esc(p.id)}" style="animation-delay:${Math.min(i,10)*50}ms">
-    <div class="ctop"><span class="pr">${priceLabel(p)}</span>${stockOf(p.id)===0?"":`<span class="qadd" data-qadd="${esc(p.id)}" role="button" tabindex="0" aria-label="أضف إلى السلة"><svg viewBox="0 0 24 24"><path d="M6 8h12l-1 12H7z"/><path d="M9 8a3 3 0 0 1 6 0"/><path d="M12 11.5v5M9.5 14h5"/></svg></span>`}</div>
-    <div class="im">${img(p.images&&p.images[0],p.name)}${stockOf(p.id)===0?`<span class="st out">نفدت الكمية</span>`:p.badge?`<span class="st tag2">${esc(p.badge)}</span>`:stockOf(p.id)!=null?`<span class="st">${stockOf(p.id)<10?"متبقٍ":"متوفر"} ${ar(stockOf(p.id)).split(/[٫.]/)[0]}</span>`:""}<span class="fv" data-fav="${esc(p.id)}" role="button" aria-label="المفضلة" aria-pressed="${isFav(p.id)}">${HV}</span></div>
+    <div class="im">${img(p.images&&p.images[0],p.name)}${stockOf(p.id)===0?`<span class="st out">نفدت الكمية</span>`:p.badge?`<span class="st tag2">${esc(p.badge)}</span>`:stockOf(p.id)!=null?`<span class="st">${stockOf(p.id)<10?"متبقٍ":"متوفر"} ${ar(stockOf(p.id)).split(/[٫.]/)[0]}</span>`:""}</div>
+    <div class="cbar"><span class="pr">${priceLabel(p)}</span><span class="fv in" data-fav="${esc(p.id)}" role="button" tabindex="0" aria-label="المفضلة" aria-pressed="${isFav(p.id)}">${HV}</span>${stockOf(p.id)===0?"":`<span class="qadd" data-qadd="${esc(p.id)}" role="button" tabindex="0" aria-label="أضف إلى السلة"><b>أضف</b><svg viewBox="0 0 24 24"><path d="M2.6 4.6h2.6l2 11.2h10.6"/><path d="M5.8 7.6h14.4a.8.8 0 0 1 .8 1l-1.4 4.6a1.4 1.4 0 0 1-1.3 1H7.4"/><circle cx="9" cy="19.2" r="1.6"/><circle cx="16.6" cy="19.2" r="1.6"/></svg></span>`}</div>
     <div class="b"><h3>${nm(p.name)}</h3>${rvOn&&(SET.show_ratings||SET.show_likes)?(()=>{const t=stat(String(p.id)),l=LK[String(p.id)]||0;return `<span class="mini">${SET.show_ratings?(t.n?`<i class="g">★</i> ${a1(t.avg)} (${ar(t.n).split(/[٫.]/)[0]})`:`<i>★</i> جديد`):""}${SET.show_likes?`<i class="h">♥</i> ${ar(l).split(/[٫.]/)[0]}`:""}</span>`})():""}</div></button>`).join("")
     :`<div class="empty">لا يوجد منتج بهذا الاسم. جرّب كلمة أخرى مثل: لوحة أو دبوس.</div>`;
 }
@@ -484,7 +484,7 @@ function showGift(){const g=GIFT();if(!g){toast("بطاقة الهدايا غي�
   const zf=u=>Math.max(.5,Math.min(2.5,+ZM[u]||1));
   open(`<h2 id="shT">بطاقة الهدايا 🎁</h2>
    ${GI.length?`<div class="gdz" id="gdz"><div class="gdf" id="gdf"><img id="gdi" src="${esc(GI[0])}" alt="تصميم بطاقة الهدية" style="transform:scale(${zf(GI[0])})"></div><div class="gdl"><b id="gcA2"></b> د.ك · <span id="gcT2">إلى: …</span></div>
-    ${GI.length>1?`<div class="gdp" role="radiogroup" aria-label="اختر التصميم">${GI.map((u,i)=>`<button type="button" data-gd="${i}" aria-pressed="${!i}"><img src="${esc(u)}" alt="التصميم ${i+1}" style="transform:scale(${zf(u)})"></button>`).join("")}</div>`:""}</div>`:""}
+    ${GI.length>1?`<div class="gdp" role="radiogroup" aria-label="اختر التصميم"><span>اختر البطاقة</span>${GI.map((u,i)=>`<button type="button" data-gd="${i}" aria-pressed="${!i}" aria-label="البطاقة ${i+1}">${ar(i+1)}</button>`).join("")}</div>`:""}</div>`:""}
    <div class="gcard" id="gcv" ${GI.length?"hidden":""}><div class="gcl"><span class="gcm">مريم المعاتيق</span><span class="gcs">بطاقة هدية</span></div><div class="gca"><b id="gcA"></b><small>د.ك</small></div><div class="gct" id="gcT">إلى: …</div></div>
    <div class="fld"><label>اختر المبلغ</label><div class="gam" id="gam">${A.map(v=>`<button type="button" class="opt" data-ga="${v}">${kd(v)}</button>`).join("")}<button type="button" class="opt" data-ga="c">مبلغ آخر</button></div>
     <div class="gcw" id="gcw" hidden><input id="gcI" inputmode="decimal" dir="ltr" placeholder="اكتب المبلغ" autocomplete="off"><span>د.ك</span></div><span class="cmsg" id="gcM"></span></div>
@@ -499,7 +499,7 @@ function showGift(){const g=GIFT();if(!g){toast("بطاقة الهدايا غي�
   draw();
   {const im=$("#gdi");if(im){const fit=()=>{if(im.naturalWidth)$("#gdf").style.aspectRatio=im.naturalWidth+"/"+im.naturalHeight};im.onload=fit;fit()}}
   $("#shBody").oninput=e=>{if(e.target.id==="gcI"){const v=parseFloat(String(e.target.value).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[^\d.]/g,""));amt=isFinite(v)?v:0;$("#gcM").textContent="";}draw()};
-  $("#shBody").onclick=e=>{const dd=e.target.closest("[data-gd]");if(dd){dz=+dd.dataset.gd;const u=GI[dz],im=$("#gdi");im.src=u;im.style.transform=`scale(${zf(u)})`;$("#gdf").style.aspectRatio="";document.querySelectorAll("[data-gd]").forEach(x=>x.setAttribute("aria-pressed",+x.dataset.gd===dz));return}
+  $("#shBody").onclick=e=>{const dd=e.target.closest("[data-gd]");if(dd){dz=+dd.dataset.gd;const u=GI[dz],im=$("#gdi");im.animate&&im.animate([{opacity:0,transform:`scale(${zf(u)*.92})`},{opacity:1,transform:`scale(${zf(u)})`}],{duration:320,easing:"ease-out"});im.src=u;im.style.transform=`scale(${zf(u)})`;$("#gdf").style.aspectRatio="";document.querySelectorAll("[data-gd]").forEach(x=>x.setAttribute("aria-pressed",+x.dataset.gd===dz));return}
     const b=e.target.closest("[data-ga]");if(b){custom=b.dataset.ga==="c";if(!custom)amt=+b.dataset.ga;else{amt=parseFloat($("#gcI").value)||0;setTimeout(()=>$("#gcI").focus(),50)}draw();return}
     if(e.target.closest("#gAdd")){const M=$("#gcM");M.className="cmsg";
       if(!(amt>=3&&amt<=500)){M.textContent="اختر مبلغًا من ٣ إلى ٥٠٠ د.ك";M.classList.add("bad");return}
@@ -1619,6 +1619,15 @@ input,select,textarea{font-size:max(16px,min(1rem,18px))!important;min-width:0;m
 .fv .hv{width:58%;height:58%;display:block;fill:none;stroke:#fff;stroke-width:2;stroke-linejoin:round;transition:fill .2s,stroke .2s}
 .fv[aria-pressed=true] .hv{fill:#e2557a;stroke:#e2557a}
 .fv.big .hv,.fv.in .hv{stroke:#e2557a}
+/* شريط تحت صورة المنتج: السعر، ثم الإعجاب، ثم أضف إلى السلة */
+.card{container-type:inline-size}.card .cbar{display:flex;align-items:center;gap:4px;padding:8px 6px 0}
+.card .cbar .pr{flex:1;min-width:0;margin:0;text-align:start;font-size:clamp(.78rem,7cqi,1rem);font-weight:800;color:var(--gold2,var(--gold));white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-inline-start:2px}
+.card .cbar .fv{position:static;flex:none;width:32px;height:32px;background:transparent;border:1.5px solid var(--line);box-shadow:none}
+.card .cbar .fv[aria-pressed=true]{background:rgba(226,85,122,.12);border-color:#e2557a}
+.card .cbar .qadd{width:auto;height:32px;padding:0 8px 0 6px;border-radius:999px;display:flex;align-items:center;gap:4px;border:0;box-shadow:0 4px 12px rgba(0,0,0,.18)}
+.card .cbar .qadd b{font-size:.82rem;font-weight:800}.card .cbar .qadd svg{width:20px;height:20px;stroke-width:1.9}
+html[data-grid=s] .card .cbar{gap:3px;padding:5px 4px 0}html[data-grid=s] .card .cbar .pr{font-size:.72rem}html[data-grid=s] .card .cbar .fv{width:26px;height:26px}html[data-grid=s] .card .cbar .qadd{height:26px;padding:0 6px}html[data-grid=s] .card .cbar .qadd b{display:none}html[data-grid=s] .card .cbar .qadd svg{width:15px;height:15px}
+@container (max-width:200px){.card .cbar .qadd b{display:none}.card .cbar .qadd{padding:0 8px}}
 </style>
 <style>
 /* الشعار يتبدّل مع الواجهة: ثلاث نسخ من مريم (ذهبي غامق، ذهبي فاتح، أسود) */
@@ -1670,8 +1679,9 @@ html[data-skin=maktabi] .lgs .lg-g,html[data-skin=maktabi] .lgs .lg-l{opacity:0}
 .gdz{margin:6px 0 16px}.gdf{position:relative;aspect-ratio:2/1;border-radius:18px;overflow:hidden;background:#fff;box-shadow:0 16px 36px rgba(0,0,0,.25)}
 .gdf img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transition:transform .3s var(--ease)}
 .gdl{text-align:center;margin-top:10px;font-weight:700}.gdl b{font-size:1.3rem;color:var(--gold2,var(--gold))}
-.gdp{display:flex;gap:8px;justify-content:center;margin-top:10px}.gdp button{position:relative;width:76px;aspect-ratio:1;border-radius:12px;overflow:hidden;background:#fff;border:2px solid transparent;opacity:.7}
-.gdp button img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}.gdp button[aria-pressed=true]{border-color:var(--gold);opacity:1;box-shadow:0 0 0 3px rgba(242,182,50,.25)}
+.gdp{display:flex;gap:10px;justify-content:center;align-items:center;margin-top:12px}.gdp span{font-weight:700;font-size:.9rem;opacity:.8}
+.gdp button{width:46px;height:46px;border-radius:50%;border:1.5px solid var(--gold);color:var(--gold2,var(--gold));font-weight:800;font-size:1.2rem;transition:transform .15s,background .2s}
+.gdp button:active{transform:scale(.9)}.gdp button[aria-pressed=true]{background:linear-gradient(145deg,#f7d27a,var(--gold));color:#2a1d05;box-shadow:0 6px 16px rgba(169,118,26,.35)}
 .gam{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.gam .opt{justify-content:center;min-height:48px;font-weight:800}
 .gcw{display:flex;align-items:center;gap:8px;margin-top:10px}.gcw input{flex:1;font-size:1.2rem!important;text-align:center;font-weight:800}.gcw span{font-weight:800;color:var(--gold2,var(--gold))}
 </style>

@@ -405,7 +405,7 @@ const save=()=>{try{localStorage.setItem("mm-cart",JSON.stringify(cart))}catch(e
 const minPrice=p=>p.options&&p.options.length?Math.min(...p.options.map(o=>(+p.price||0)+(+o.price||0))):+p.price||0;
 const priceLabel=p=>(p.options&&p.options.length>1&&new Set(p.options.map(o=>o.price)).size>1?"من ":"")+kd(minPrice(p));
 
-if(IMG.logo)$("#logoBox").outerHTML=`<img src="${esc(IMG.logo)}" alt="شعار مريم المعاتيق" onerror="this.outerHTML='<span>م</span>'">`;
+$("#logoBox").outerHTML=`<span class="lgs" role="img" aria-label="شعار مريم المعاتيق"><img class="lg lg-g" src="logo-gold.png" alt=""><img class="lg lg-l" src="logo-light.png" alt=""><img class="lg lg-b" src="logo-black.png" alt=""></span>`;
 if(IMG.owner){const o=$("#ownerImg");o.src=IMG.owner;o.hidden=false;o.onerror=()=>o.remove()}
 $("#waLink").href="https://wa.me/"+WA;
 
@@ -1550,11 +1550,14 @@ input,select,textarea{font-size:max(16px,min(1rem,18px))!important;min-width:0;m
 .fv.big .hv,.fv.in .hv{stroke:#e2557a}
 </style>
 <style>
-/* الشعار يتبدّل مع الواجهة: في الليلي توقيعة ذهبية على أسود، وفي النهاري سوداء على أبيض */
-.logo img{transition:filter .6s ease}
-html[data-mode=dark] .logo,html[data-mode=dark] .logo span{background:#0d0a06!important}html[data-mode=dark] .logo img{background:#fff!important}
-html[data-mode=dark] .logo img{filter:invert(1) sepia(1) saturate(4.2) hue-rotate(-10deg) brightness(.86) contrast(1.15)}
-html[data-mode=dark] .logo span{color:#F2B632}
+/* الشعار يتبدّل مع الواجهة: ثلاث نسخ من مريم (ذهبي غامق، ذهبي فاتح، أسود) */
+html .logo .lgs{position:relative;display:block!important;width:100%;height:100%;border-radius:50%;padding:0!important;background:#fff!important;overflow:hidden;transition:background .5s}
+.lgs .lg{position:absolute;inset:14%;width:72%!important;height:72%!important;padding:0!important;background:none!important;border-radius:0!important;object-fit:contain;opacity:0;transition:opacity .5s}
+.lgs .lg-g{opacity:1}
+html[data-mode=dark] .logo .lgs{background:#0d0a06!important}
+html[data-mode=dark] .lgs .lg-g{opacity:0}html[data-mode=dark] .lgs .lg-l{opacity:1}
+html[data-skin=maktabi] .logo .lgs{background:#c9a45a!important}
+html[data-skin=maktabi] .lgs .lg-g,html[data-skin=maktabi] .lgs .lg-l{opacity:0}html[data-skin=maktabi] .lgs .lg-b{opacity:1}
 </style>
 <style>
 .fbimgs{display:flex;flex-wrap:wrap;gap:8px}.fbimgs:empty{display:none}

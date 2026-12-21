@@ -78,6 +78,7 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;bo
 .pdh i{display:block;width:20px;height:3px;border-radius:2px;background:var(--gold2,var(--gold));opacity:.8}.pdh:active{background:rgba(242,182,50,.12)}
 #app .list .item[data-pid]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}body.pdrag{overscroll-behavior:none}body.pdrag *{-webkit-user-select:none!important;user-select:none!important}
 #imgs .imw{touch-action:pan-y;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;cursor:grab}#imgs .imw img{-webkit-user-drag:none;pointer-events:none}#imgs .imt.imdrag{position:relative;z-index:20;transition:none!important;filter:drop-shadow(0 12px 20px rgba(0,0,0,.35))}#imgs .imt.imover .imw{outline:3px dashed var(--gold);outline-offset:3px}
+.fsrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:8px}.fsin{position:relative;display:block}.fsin .in{padding-left:118px;text-align:right}.fscur{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:.85em;color:#8a6a2a;pointer-events:none}
 .imc button svg{display:block;margin:auto;width:24px;height:24px}.imc button{font-size:20px}
 #app .list .item{transition:transform .18s ease}#app .list .item.dragging{transition:none;z-index:9;position:relative;box-shadow:0 14px 30px rgba(0,0,0,.28);border-color:var(--gold);transform-origin:center}
 .pcats{display:flex;gap:6px;overflow-x:auto;padding:4px 0 10px;margin-top:10px;scrollbar-width:none}.pcats::-webkit-scrollbar{display:none}.pcats .btn{flex:none;gap:6px}.pcats .btn b{opacity:.75;font-size:.8em}
@@ -803,18 +804,25 @@ function shipPay(S){
   const ja=v=>{if(typeof v==="string")try{v=JSON.parse(v)}catch(e){v=null}return Array.isArray(v)?v:null};
   let SH=JSON.parse(JSON.stringify(ja(S.ship_methods)||SHIP0)),PY=JSON.parse(JSON.stringify(ja(S.pay_methods)||PAY0));const box=$("#spWrap");
   const nm=v=>{const x=parseFloat(digits(String(v??"")).replace(/[^\d.]/g,""));return isFinite(x)?x:0};
-  /* الشحن الخارجي المجاني: حد بالعملات الخليجية، يُحوَّل إلى الدينار ويُكتب صفًّا مجانيًا في جداول الشحن الخارجي */
-  const GC={KWD:[1,"دينار كويتي"],SAR:[12.2,"ريال سعودي"],AED:[11.95,"درهم إماراتي"],QAR:[11.85,"ريال قطري"],BHD:[1.226,"دينار بحريني"],OMR:[1.252,"ريال عُماني"]};
+  /* الشحن الخارجي المجاني بثلاث فئات: الخليج، الأردن ولبنان ومصر، بقية العالم — يُكتب صفًّا مجانيًا في جدول كل طريقة شحن */
+  /* العملة تتبع البلد المختار: الرقم يُكتب بعملته، ويُحفظ بالدينار (أسعار تقريبية) */
+  const CUR={"الكويت":[1,"د.ك","دينار كويتي"],"السعودية":[12.2,"ر.س","ريال سعودي"],"الإمارات":[11.95,"د.إ","درهم إماراتي"],"البحرين":[1.226,"د.ب","دينار بحريني"],"قطر":[11.85,"ر.ق","ريال قطري"],"عُمان":[1.252,"ر.ع","ريال عُماني"],"الأردن":[2.31,"د.أ","دينار أردني"],"لبنان":[291000,"ل.ل","ليرة لبنانية"],"مصر":[160,"ج.م","جنيه مصري"],"أمريكا":[3.26,"$","دولار أمريكي"],"أوروبا":[2.85,"€","يورو"],"بريطانيا":[2.45,"£","جنيه إسترليني"]};
+  const GCC5=["السعودية","الإمارات","البحرين","قطر","عُمان"],ARAB3=["الأردن","لبنان","مصر"],TC={gcc:["الكويت",...GCC5],arab:["الكويت",...ARAB3],world:["الكويت","أمريكا","أوروبا","بريطانيا"]};
+  const TIERS=[["gcc","دول الخليج","السعودية، الإمارات، البحرين، قطر، عُمان (الكويت ليست منها لأن المنتج يخرج منها)"],["arab","الأردن ولبنان ومصر",""],["world","بقية دول العالم",""]];
+  const r3=v=>Math.round(v*1000)/1000,showV=k=>{const c=FSo[k+"_c"]||"الكويت",[r]=CUR[c]||CUR["الكويت"],v=(+FSo[k]||0)*r;return r>=100?Math.round(v):r>=5?Math.round(v*10)/10:r3(v)};
   let FSo=S.free_ship;if(typeof FSo==="string")try{FSo=JSON.parse(FSo)}catch(e){FSo=null}const fsHad=!!FSo;let fsDirty=false;
-  FSo=Object.assign({on:false,amount:20,cur:"KWD",kwd:20},FSo||{});
-  const fsK=()=>Math.round((+FSo.amount||0)/GC[FSo.cur][0]*1000)/1000;
-  const fsHTML=()=>`<div class="panel" style="margin-bottom:14px"><h2>الشحن الخارجي المجاني</h2><p class="hint">لمن يختار الشحن الخارجي (دول الخليج) فقط: يرى شريطًا يمتلئ مع مجموع طلبه، وإذا بلغ الحد صار الشحن مجانيًا وحُسم سعره.</p>
+  FSo=Object.assign({on:true},FSo||{});FSo.gcc=+(FSo.gcc??FSo.kwd??20)||20;FSo.arab=+(FSo.arab??30)||30;FSo.world=+(FSo.world??40)||40;
+  const tierOf=m=>{if(m.zone==="world")return "world";const c=m.countries||[];if(c.some(x=>GCC5.includes(x)))return "gcc";if(c.some(x=>ARAB3.includes(x)))return "arab";return "world"};
+  const fsHTML=()=>`<div class="panel" style="margin-bottom:14px"><h2>الشحن الخارجي المجاني</h2><p class="hint">لمن يختار الشحن الخارجي فقط: يرى شريطًا يمتلئ مع مجموع طلبه حسب بلده، وإذا بلغ الحد صار الشحن مجانيًا.</p>
    <label class="pill" style="margin-bottom:10px"><input type="checkbox" id="fsOn" ${FSo.on?"checked":""}> مفعّل</label>
-   <div class="g2"><div class="fld"><label for="fsAm">يصير الشحن مجانيًا من</label><input class="in num" id="fsAm" dir="ltr" inputmode="decimal" value="${esc(FSo.amount)}"></div>
-   <div class="fld"><label for="fsCur">العملة</label><select class="in" id="fsCur">${Object.entries(GC).map(([k,[r,n]])=>`<option value="${k}" ${FSo.cur===k?"selected":""}>${n}</option>`).join("")}</select></div></div>
-   <p class="hint" id="fsEq">= ${fsK()} د.ك${FSo.cur==="KWD"?"":" (بسعر تقريبي)"} · ${Object.entries(GC).filter(([k])=>k!=="KWD").map(([k,[r,n]])=>`${Math.round(fsK()*r*10)/10} ${n}`).join(" · ")}</p>
+   ${TIERS.map(([k,t,h])=>{const c=FSo[k+"_c"]||"الكويت",cu=CUR[c]||CUR["الكويت"];return `<div class="fld"><label for="fs_${k}">${t}: الشحن مجاني من</label>
+    <div class="fsrow"><select class="in" data-fsc="${k}" aria-label="البلد">${TC[k].map(x=>`<option ${x===c?"selected":""}>${x}</option>`).join("")}</select><span class="fsin"><input class="in num" id="fs_${k}" data-fst="${k}" dir="ltr" inputmode="decimal" value="${showV(k)}"><b class="fscur">${cu[2]}</b></span></div>
+    <p class="hint" id="fsq_${k}">${c==="الكويت"?"":`= ${r3(+FSo[k]||0)} د.ك (بسعر تقريبي)`}${h?(c==="الكويت"?"":" · ")+h:""}</p></div>`}).join("")}
    <button type="button" class="btn" id="fsSave">حفظ الشحن المجاني</button></div>`;
-  const fsApply=()=>{const T=fsK();SH.forEach(m=>{if(m.zone==="kw"||m.type==="weight")return;
+  const fsEnsure=()=>{if(!FSo.on)return;const has=k=>SH.some(m=>m.zone!=="kw"&&m.type!=="weight"&&tierOf(m)===k);
+    if(!has("arab"))SH.push({id:"arab",name:"الشحن إلى الأردن ولبنان ومصر",on:true,zone:"countries",countries:ARAB3.slice(),type:"table",flat:0,rows:[{from:0,rate:6.75}],min:0,desc:"للشحن خارج دولة الكويت",eta:""});
+    if(!SH.some(m=>m.zone==="world"))SH.push({id:"world",name:"الشحن الدولي",on:true,zone:"world",countries:[],type:"table",flat:0,rows:[{from:0,rate:12}],min:0,desc:"لبقية دول العالم",eta:""})};
+  const fsApply=()=>{fsEnsure();SH.forEach(m=>{if(m.zone==="kw"||m.type==="weight")return;const T=+FSo[tierOf(m)]||0;
     if(m.type!=="table"){m.rows=[{from:0,rate:+m.flat||0}];m.type="table"}
     m.rows=(m.rows||[]).filter(r=>!(+r.rate===0&&+r.from>0));if(FSo.on&&T>0){m.rows=m.rows.filter(r=>+r.from<T);m.rows.push({from:T,rate:0})}
     if(!m.rows.length)m.rows=[{from:0,rate:0}]})};
@@ -841,9 +849,8 @@ function shipPay(S){
     if(t.dataset.sh!=null){const m=SH[+t.dataset.sh];if(t.dataset.r!=null){m.rows[+t.dataset.r][k]=nm(t.value);return false}
       if(k==="on")m.on=t.checked;else if(k==="countries")m.countries=t.value.split(/[،,]/).map(x=>x.trim()).filter(Boolean);else if(["flat","min"].includes(k))m[k]=nm(t.value);else m[k]=t.value;return k==="zone"||k==="type"}
     if(t.dataset.py!=null){const p=PY[+t.dataset.py];if(k==="on"||k==="kw")p[k]=t.checked;else p[k]=t.value}return false};
-  const fsRead=()=>{FSo.on=$("#fsOn").checked;FSo.amount=nm($("#fsAm").value);FSo.cur=$("#fsCur").value;FSo.kwd=fsK();fsDirty=true;
-    $("#fsEq").textContent=`= ${fsK()} د.ك${FSo.cur==="KWD"?"":" (بسعر تقريبي)"} · `+Object.entries(GC).filter(([k])=>k!=="KWD").map(([k,[r,n]])=>`${Math.round(fsK()*r*10)/10} ${n}`).join(" · ")};
-  box.oninput=e=>{if(["fsAm"].includes(e.target.id))return fsRead();upd(e)};box.onchange=e=>{if(["fsOn","fsCur","fsAm"].includes(e.target.id))return fsRead();if(upd(e))draw()};
+  const fsRead=k=>{FSo.on=$("#fsOn").checked;if(k){const c=FSo[k+"_c"]||"الكويت",[r]=CUR[c]||CUR["الكويت"];FSo[k]=r3(nm($("#fs_"+k).value)/r);const q=$("#fsq_"+k);if(q&&c!=="الكويت")q.textContent=`= ${FSo[k]} د.ك (بسعر تقريبي)`}FSo.kwd=FSo.gcc;FSo.cur="KWD";FSo.amount=FSo.gcc;fsDirty=true};
+  box.oninput=e=>{const d=e.target.dataset||{};if(d.fst)return fsRead(d.fst);upd(e)};box.onchange=e=>{const d=e.target.dataset||{};if(d.fsc){FSo[d.fsc+"_c"]=e.target.value;fsDirty=true;draw();return}if(e.target.id==="fsOn"||d.fst)return fsRead(d.fst);if(upd(e))draw()};
   box.onclick=async e=>{const t=e.target;let b;
     if(b=t.closest("[data-radd]")){const m=SH[+b.dataset.radd];const last=(m.rows||[]).slice(-1)[0];m.rows=[...(m.rows||[]),{from:last?(+last.from||0)+20:0,rate:0}];draw();return}
     if(b=t.closest("[data-rdel]")){const[i,j]=b.dataset.rdel.split("|").map(Number);SH[i].rows.splice(j,1);draw();return}
@@ -852,7 +859,7 @@ function shipPay(S){
     if(b=t.closest("[data-pydel]")){if(!b.dataset.sure){b.dataset.sure=1;b.textContent="اضغط مرة أخرى للحذف";return}PY.splice(+b.dataset.pydel,1);draw();return}
     if(t.closest("#shAdd")){SH.push({id:"m"+Date.now().toString(36),name:"طريقة شحن جديدة",on:true,zone:"countries",countries:[],type:"flat",flat:0,rows:[],min:0,desc:"",eta:""});draw();return}
     if(t.closest("#pyAdd")){PY.push({id:"p"+Date.now().toString(36),name:"طريقة دفع جديدة",on:true,kw:false,info:""});draw();return}
-    if(t.closest("#fsSave")){fsRead();fsApply();const{error}=await db.from("store_settings").upsert([{key:"free_ship",value:FSo},{key:"ship_methods",value:SH}]);toast(error?"لم يُحفظ: "+error.message:FSo.on?"حُفظ: الشحن الخارجي مجاني من "+FSo.kwd+" د.ك":"أُوقف الشحن الخارجي المجاني");if(!error)draw();return}
+    if(t.closest("#fsSave")){fsRead();fsApply();const{error}=await db.from("store_settings").upsert([{key:"free_ship",value:FSo},{key:"ship_methods",value:SH}]);toast(error?"لم يُحفظ: "+error.message:FSo.on?`حُفظ: مجاني للخليج من ${FSo.gcc}، وللأردن ولبنان ومصر من ${FSo.arab}، ولبقية الدول من ${FSo.world} د.ك`:"أُوقف الشحن الخارجي المجاني");if(!error)draw();return}
     if(t.closest("#spSave,#spSave2")){if(fsHad||fsDirty)fsApply();SH.forEach(m=>{m.rows=(m.rows||[]).map(r=>({from:+r.from||0,rate:+r.rate||0})).sort((a,b)=>a.from-b.from)});
       const{error}=await db.from("store_settings").upsert([{key:"ship_methods",value:SH},{key:"pay_methods",value:PY},...(fsHad||fsDirty?[{key:"free_ship",value:FSo}]:[])]);toast(error?"لم يُحفظ: "+error.message:"حُفظت طرق الشحن والدفع");if(!error)draw()}};
 }

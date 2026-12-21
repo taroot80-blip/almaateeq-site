@@ -259,6 +259,7 @@ header{position:sticky;top:0;z-index:20;background:var(--hdbg);backdrop-filter:b
 </section>
 
 <style>
+.fsl{margin-top:10px;border-top:1px dashed rgba(201,164,90,.5);padding-top:10px}.fsx{margin:6px 0 0;font-size:.82em;opacity:.85}
 .about{color:var(--cink);display:grid;grid-template-columns:minmax(0,1fr);gap:20px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:calc(28px*var(--rad));padding:22px}
 @media(min-width:760px){.about{grid-template-columns:260px minmax(0,1fr)}}
 .about img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:22px;border:1px solid var(--line)}
@@ -563,13 +564,17 @@ const trk=(k,p)=>{try{if(!db)return;const d=(typeof DEV!=="undefined"&&DEV)||loc
 const jarr=v=>{if(typeof v==="string")try{v=JSON.parse(v)}catch(e){v=null}return Array.isArray(v)?v:null};
 const SHIP=()=>jarr(SET.ship_methods)||[{id:"kw",name:"توصيل داخل الكويت",on:true,zone:"kw",type:"flat",flat:(()=>{const v=parseFloat(SET.delivery_fee);return isFinite(v)?v:1.5})(),min:0}];
 const PAY=()=>jarr(SET.pay_methods)||[{id:"link",name:"رابط دفع أونلاين (كي نت أو بطاقة)",on:true,info:SET.payment_info||"بعد أن تؤكد مريم طلبك يصلك رابط الدفع الإلكتروني على واتساب، ويبدأ تجهيز طلبك بعد الدفع."}];
-/* التوصيل: داخلي (الكويت) أو خارجي (دول الخليج فقط) */
-const COUNTRIES=["الكويت","السعودية","الإمارات","البحرين","قطر","عُمان"];
+/* التوصيل: داخلي (الكويت) أو خارجي: الخليج، ثم الأردن ولبنان ومصر، ثم بقية دول العالم */
+const GCC5=["السعودية","الإمارات","البحرين","قطر","عُمان"],ARAB3=["الأردن","لبنان","مصر"];
+const WORLDC=["العراق","فلسطين","سوريا","اليمن","المغرب","تونس","الجزائر","ليبيا","السودان","موريتانيا","تركيا","إيران","باكستان","الهند","ماليزيا","إندونيسيا","المملكة المتحدة","ألمانيا","فرنسا","هولندا","السويد","إيطاليا","إسبانيا","الولايات المتحدة","كندا","أستراليا"];
+const COUNTRIES=["الكويت",...GCC5,...ARAB3,...WORLDC];
+const TIER=c=>!c||c==="الكويت"?null:GCC5.includes(c)?"gcc":ARAB3.includes(c)?"arab":"world";
+const TIERN={gcc:"دول الخليج",arab:"الأردن ولبنان ومصر",world:"دول العالم"};
 const ZONE=()=>{try{return localStorage.getItem("mm-ctry")}catch(e){return null}};
 function askZone(after){if(ZONE()){after&&after();return}
   open(`<h2 id="shT">أين تريد التوصيل؟</h2><p class="note">نختار لك طريقة الشحن المناسبة من البداية، وتستطيع تغييرها من السلة متى شئت.</p>
    <div class="zch"><button type="button" class="zb" data-zone="الكويت"><span>🇰🇼</span><b>داخلي</b><small>داخل الكويت</small></button>
-   <button type="button" class="zb" data-zone="__abroad"><span>🌍</span><b>خارجي</b><small>دول الخليج: السعودية، الإمارات، البحرين، قطر، عُمان</small></button></div>`);
+   <button type="button" class="zb" data-zone="__abroad"><span>🌍</span><b>خارجي</b><small>الخليج، الأردن ولبنان ومصر، وبقية دول العالم</small></button></div>`);
   $("#shBody").onclick=e=>{const z=e.target.closest("[data-zone]");if(!z)return;try{localStorage.setItem("mm-ctry",z.dataset.zone)}catch(x){}close();after&&after()}}
 function shipFee(m,ctry,base,wt){if(!m||!m.on)return null;const kw=(ctry||"الكويت")==="الكويت";
   if(m.zone==="kw"&&!kw)return null;if(m.zone==="world"&&kw)return null;if(m.zone==="countries"&&!(m.countries||[]).includes(ctry))return null;
@@ -577,20 +582,23 @@ function shipFee(m,ctry,base,wt){if(!m||!m.on)return null;const kw=(ctry||"ال�
   if(m.type==="table"||m.type==="weight"){const v=m.type==="weight"?(wt||0):base,r=(m.rows||[]).filter(x=>v>=(+x.from||0)).sort((a,b)=>(+b.from||0)-(+a.from||0))[0];return r?(+r.rate||0):0}
   return +m.flat||0}
 /* شريط الشحن الخارجي المجاني: يمتلئ مع مجموع الطلب حتى يبلغ الحد الذي تحدده مريم */
-const GCUR={KWD:[1,"د.ك"],SAR:[12.2,"ر.س"],AED:[11.95,"د.إ"],QAR:[11.85,"ر.ق"],BHD:[1.226,"د.ب"],OMR:[1.252,"ر.ع"]};
-const CCUR={"السعودية":"SAR","الإمارات":"AED","قطر":"QAR","البحرين":"BHD","عُمان":"OMR"};
-const FSHIP=()=>{let o=SET.free_ship;if(typeof o==="string")try{o=JSON.parse(o)}catch(e){o=null}return o&&o.on&&+o.kwd>0?o:null};
-const inCur=(kwdV,c)=>{const g=GCUR[c];if(!g||c==="KWD")return "";const v=kwdV*g[0];return `${c==="BHD"||c==="OMR"?ar(v):ar(Math.round(v)).split(/[٫.]/)[0]} ${g[1]}`};
+const GCUR={KWD:[1,"د.ك"],SAR:[12.2,"ر.س"],AED:[11.95,"د.إ"],QAR:[11.85,"ر.ق"],BHD:[1.226,"د.ب"],OMR:[1.252,"ر.ع"],JOD:[2.31,"د.أ"],EGP:[160,"ج.م"],LBP:[291000,"ل.ل"]};
+const CCUR={"السعودية":"SAR","الإمارات":"AED","قطر":"QAR","البحرين":"BHD","عُمان":"OMR","الأردن":"JOD","مصر":"EGP","لبنان":"LBP"};
+const FSHIP=()=>{let o=SET.free_ship;if(typeof o==="string")try{o=JSON.parse(o)}catch(e){o=null}if(!o||!o.on)return null;const g=+(o.gcc??o.kwd)||0;return g>0?{...o,gcc:g,arab:+(o.arab??30)||30,world:+(o.world??40)||40}:null};
+const FT=c=>{const o=FSHIP(),t=TIER(c);return o&&t?+o[t]:0};
+const inCur=(kwdV,c)=>{const g=GCUR[c];if(!g||c==="KWD")return "";const v=kwdV*g[0];return `${c==="BHD"||c==="OMR"||c==="JOD"?ar(v):ar(g[0]>1000?Math.round(v/1000)*1000:Math.round(v)).split(/[٫.]/)[0]} ${g[1]}`};
 let fsPrev=0;
 const ABROAD=()=>{try{const c=localStorage.getItem("mm-ctry");return !!c&&c!=="الكويت"}catch(e){return false}};
 function fsBar(base,ctry){const o=FSHIP();if(!o)return "";if(ctry==null?!ABROAD():ctry==="الكويت")return "";
-  const T=+o.kwd,pct=Math.min(100,base/T*100),left=Math.max(0,T-base),done=base>=T,real=ctry&&ctry!=="__abroad"?ctry:(()=>{try{return localStorage.getItem("mm-ctry")}catch(e){return ""}})();
-  const c=CCUR[real]||(o.cur!=="KWD"?o.cur:""),eq=v=>c?` <small>(≈ ${inCur(v,c)})</small>`:"";
+  const real=ctry&&ctry!=="__abroad"?ctry:(()=>{try{return localStorage.getItem("mm-ctry")}catch(e){return ""}})();const known=real&&real!=="__abroad"&&real!=="الكويت";
+  const tk=known?TIER(real):"gcc",T=+o[tk],pct=Math.min(100,base/T*100),left=Math.max(0,T-base),done=base>=T;
+  const c=known?CCUR[real]:"",eq=v=>c?` <small>(≈ ${inCur(v,c)})</small>`:"";
   const from=fsPrev;fsPrev=pct;
-  return `<div class="fsb${done?" done":""}" data-fsw="${pct}" style="--w:${from}%"><b class="fsh">الشحن الخارجي المجاني</b>
+  const others=known?"":`<p class="fsx">الأردن ولبنان ومصر: مجاني من <b class="num">${kd(o.arab)}</b> · بقية دول العالم: من <b class="num">${kd(o.world)}</b></p>`;
+  return `<div class="fsb${done?" done":""}" data-fsw="${pct}" style="--w:${from}%"><b class="fsh">الشحن المجاني إلى ${known&&tk==="world"?esc(real):TIERN[tk]}</b>
    <div class="fsr"><span>قيمة الطلب: <span class="num">${kd(base)}</span></span><b class="num">${kd(T)}</b></div>
    <div class="fst"><i class="fsf"></i></div>
-   <p class="fsm">${done?"🎉 صار الشحن الخارجي مجانيًا لطلبك!":`أضف <b class="num">${kd(left)}</b>${eq(left)} لتحصل على شحن خارجي مجاني!`}</p></div>`}
+   <p class="fsm">${done?"🎉 صار الشحن مجانيًا لطلبك!":`أضف <b class="num">${kd(left)}</b>${eq(left)} لتحصل على شحن مجاني!`}</p>${others}</div>`}
 function fsAnim(){document.querySelectorAll(".fsb[data-fsw]").forEach(b=>requestAnimationFrame(()=>requestAnimationFrame(()=>b.style.setProperty("--w",b.dataset.fsw+"%"))))}
 const stockOf=id=>{const p=P.find(x=>String(x.id)===String(id));return p&&p.stock!=null&&p.stock!==""?+p.stock:null};
 const inCart=(id,skip)=>cart.reduce((a,c,i)=>a+(String(c.id)===String(id)&&i!==skip?c.qty:0),0);
@@ -599,7 +607,7 @@ const soldOut=()=>{const ids=[...new Set(cart.map(c=>String(c.id)))];return ids.
 function showCart(fresh){
   if(!cart.length){open(`<h2 id="shT">السلة</h2><div class="empty">سلتك فارغة. اختر من المنتجات وأضفها هنا.</div><button class="btn ghost" data-close>تصفّح المنتجات</button>`);return}
   const sub=cartTotal(),F=fee(),bad=soldOut();
-  open(`<h2 id="shT">السلة</h2>${1?`<div class="dseg" role="radiogroup" aria-label="مكان التوصيل"><button type="button" data-dz="الكويت" aria-pressed="${!ABROAD()}">داخل الكويت</button><button type="button" data-dz="__abroad" aria-pressed="${ABROAD()}">خارجي (الخليج)</button></div>`:""}${fsBar(sub)}${cart.map((c,i)=>{const s=stockOf(c.id),out=s!=null&&s<=0,short=!out&&s!=null&&inCart(c.id)>s;
+  open(`<h2 id="shT">السلة</h2>${1?`<div class="dseg" role="radiogroup" aria-label="مكان التوصيل"><button type="button" data-dz="الكويت" aria-pressed="${!ABROAD()}">داخل الكويت</button><button type="button" data-dz="__abroad" aria-pressed="${ABROAD()}">خارجي</button></div>`:""}${fsBar(sub)}${cart.map((c,i)=>{const s=stockOf(c.id),out=s!=null&&s<=0,short=!out&&s!=null&&inCart(c.id)>s;
     return `<div class="ci${out?" out":""}">${img(c.img,c.name)}<div><h3 data-ntr>${esc(c.name)}</h3>${c.option?`<small data-ntr>${esc(c.option)}</small>`:""}<small>${kd(c.unit*c.qty)}</small>${out?`<small class="sold0">نفدت الكمية</small>`:short?`<small class="sold0">المتوفر ${ar(s).split(/[٫.]/)[0]} فقط</small>`:""}</div>
     <div class="qty"><button data-cq="${i}|1" aria-label="زيادة" ${s!=null&&inCart(c.id)>=s?"disabled":""}>+</button><b>${ar(c.qty).split(/[٫.]/)[0]}</b><button data-cq="${i}|-1" aria-label="إنقاص">−</button></div></div>`}).join("")}
     <div class="sum"><div><span>المنتجات</span><b>${kd(sub)}</b></div>${ABROAD()?`<div><span>الشحن الخارجي</span><b>${FSHIP()&&sub>=+FSHIP().kwd?"مجانًا":"يُحسب في الخطوة التالية"}</b></div><div class="tot"><span>المجموع</span><b>${kd(sub)}</b></div>`:`<div><span>التوصيل داخل الكويت</span><b>${kd(F)}</b></div><div class="tot"><span>المجموع</span><b>${kd(sub+F)}</b></div>`}</div><p class="note">خارج الكويت؟ تختار البلد وطريقة الشحن في الخطوة التالية.</p>
@@ -661,7 +669,7 @@ function checkout(){
    <div class="fld"><label for="cName">الاسم</label><input id="cName" autocomplete="name" value="${esc(m.name)}" required><span class="err">اكتب الاسم</span></div>
    <div class="fld"><label for="cPhone">رقم الهاتف</label><input id="cPhone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" value="${esc(m.phone)}" placeholder="9XXXXXXX" required><span class="err">اكتب رقمًا صحيحًا من ٨ أرقام</span></div>
    <div class="fld"><label for="cEmail">البريد الإلكتروني (اختياري)</label><input id="cEmail" type="email" autocomplete="email" dir="ltr" value="${esc(m.email)}"><span class="err">صيغة البريد غير صحيحة</span></div>
-   <div class="fld"><label for="cCtry">البلد</label><select id="cCtry">${COUNTRIES.map(x=>`<option value="${x}">${x}</option>`).join("")}</select></div>
+   <div class="fld"><label for="cCtry">البلد</label><select id="cCtry"><option value="الكويت">الكويت</option><optgroup label="دول الخليج">${GCC5.map(x=>`<option>${x}</option>`).join("")}</optgroup><optgroup label="الأردن ولبنان ومصر">${ARAB3.map(x=>`<option>${x}</option>`).join("")}</optgroup><optgroup label="دول العالم">${WORLDC.map(x=>`<option>${x}</option>`).join("")}<option value="__">دولة أخرى…</option></optgroup></select></div>
    <div class="fld" id="ctryF" hidden><label for="cCtryT">اكتب اسم الدولة</label><input id="cCtryT"><span class="err">اكتب اسم الدولة</span></div>
    <div class="seg" id="segDel" role="radiogroup" aria-label="طريقة الاستلام"><button type="button" class="opt" data-del="توصيل" aria-pressed="true">توصيل</button><button type="button" class="opt off" disabled aria-disabled="true">استلام<small>(متوقف حاليًا)</small></button></div>
    <div class="fld" id="adrF"><label>عنوان التوصيل</label><div class="adrs" id="adrs"></div><span class="err">اختر عنوانًا أو أضف عنوانًا جديدًا</span></div>
@@ -691,7 +699,7 @@ function checkout(){
   </form>`);
   const drawAdr=()=>{$("#adrs").innerHTML=ADDR.map((a,i)=>`<button type="button" class="adr" data-ad="${i}" aria-pressed="${i===sel}"><span>${esc(addrTxt(a))}</span><i data-adx="${i}" role="button" aria-label="حذف هذا العنوان">×</i></button>`).join("")+`<button type="button" class="adr add" data-ad="-1" aria-pressed="${sel===-1}">+ عنوان جديد</button>`;$("#addr").hidden=sel!==-1};
   const kwC=()=>ctry==="الكويت";
-  const drawShip=()=>{const base=Math.max(sub-off,0),L=NOSHIP?[]:SHIP().map(m=>({m,f:shipFee(m,ctry,base,WT)})).filter(x=>x.f!=null);
+  const drawShip=()=>{const base=Math.max(sub-off,0),L0=NOSHIP?[]:SHIP().map(m=>({m,f:shipFee(m,ctry,base,WT)})).filter(x=>x.f!=null),L=L0.some(x=>x.m.zone==="countries")?L0.filter(x=>x.m.zone!=="world"):L0;
     if(!L.find(x=>x.m.id===shipSel))shipSel=L[0]?L[0].m.id:null;const cur=L.find(x=>x.m.id===shipSel);F=cur?cur.f:0;
     $("#ships").innerHTML=L.map(({m,f})=>`<button type="button" class="mth" data-ship="${esc(m.id)}" aria-pressed="${m.id===shipSel}"><b data-ntr>${esc(m.name)}</b><span>${f?kd(f):"مجانًا"}</span>${m.desc||m.eta?`<small data-ntr>${esc([m.desc,m.eta&&("مدة الوصول: "+m.eta)].filter(Boolean).join(" · "))}</small>`:""}</button>`).join("");
     $("#shipF").classList.toggle("bad",!L.length&&!NOSHIP);$("#shipF").hidden=NOSHIP;
@@ -699,7 +707,7 @@ function checkout(){
     $("#pays").innerHTML=P2.map(p=>`<button type="button" class="mth" data-pay="${esc(p.id)}" aria-pressed="${p.id===paySel}"><b data-ntr>${esc(p.name)}</b>${p.info?`<small data-ntr>${esc(p.info)}</small>`:""}</button>`).join("");$("#payF").hidden=!P2.length};
   const drawCtry=()=>{const k=kwC();try{localStorage.setItem("mm-ctry",ctry)}catch(e){}$("#adrF").hidden=!k;$("#addr").hidden=!k||sel!==-1;$("#abroad").hidden=k;$("#segDel").hidden=!k;
     $("#cPhone").placeholder=k?"9XXXXXXX":"+966 5XXXXXXXX";$("#cPhone").nextElementSibling.textContent=k?"اكتب رقمًا صحيحًا من ٨ أرقام":"اكتب الرقم مع مفتاح الدولة";drawShip();drawSum()};
-  const drawSum=()=>{const sm=SHIP().find(x=>x.id===shipSel),o=FSHIP(),base=Math.max(sub-off,0),orig=(!F&&sm&&o&&!kwC()&&base>=+o.kwd)?shipFee({...sm,min:0},ctry,0,WT):0;$("#fsBox").innerHTML=kwC()||NOSHIP?"":fsBar(base,ctry);$("#sum").innerHTML=`<div><span>المنتجات</span><b>${kd(sub)}</b></div><div><span data-ntr>${esc(sm?sm.name:"التوصيل")}</span><b>${F?kd(F):orig?`<s class="fso">${kd(orig)}</s> مجانًا`:"مجانًا"}</b></div>${off?`<div class="dis"><span>الخصم (${esc(code)})</span><b>− ${kd(off)}</b></div>`:""}<div class="tot"><span>المجموع</span><b>${kd(Math.max(sub-off,0)+F)}</b></div>`;fsAnim()};
+  const drawSum=()=>{const sm=SHIP().find(x=>x.id===shipSel),o=FSHIP(),base=Math.max(sub-off,0),orig=(!F&&sm&&o&&!kwC()&&FT(ctry)>0&&base>=FT(ctry))?shipFee({...sm,min:0},ctry,0,WT):0;$("#fsBox").innerHTML=kwC()||NOSHIP?"":fsBar(base,ctry);$("#sum").innerHTML=`<div><span>المنتجات</span><b>${kd(sub)}</b></div><div><span data-ntr>${esc(sm?sm.name:"التوصيل")}</span><b>${F?kd(F):orig?`<s class="fso">${kd(orig)}</s> مجانًا`:"مجانًا"}</b></div>${off?`<div class="dis"><span>الخصم (${esc(code)})</span><b>− ${kd(off)}</b></div>`:""}<div class="tot"><span>المجموع</span><b>${kd(Math.max(sub-off,0)+F)}</b></div>`;fsAnim()};
   drawAdr();{const cs=$("#cCtry");if(!COUNTRIES.includes(ctry))ctry=ZONE()==="الكويت"?"الكويت":"السعودية";cs.value=ctry}drawCtry();const drawClk=bindClock(CL);const drawDate=()=>{const v=$("#cDate").value,t=$("#cDateT");if(!t)return;if(!v){t.textContent="";return}const d=new Date(v+"T12:00:00");t.textContent=d.toLocaleDateString(window.LANG==="en"?"en-GB":"ar-EG",{weekday:"long",day:"numeric",month:"long",year:"numeric"})};drawDate();$("#cDate").addEventListener("input",drawDate);$("#cDate").addEventListener("change",drawDate);
   const apply=async()=>{const v=$("#cCode").value.trim().toUpperCase(),M=$("#codeM");off=0;code="";M.className="cmsg";
     if(!v){M.textContent="";drawSum();return true}
@@ -814,7 +822,7 @@ function showFavs(){const L=P.filter(p=>isFav(p.id));
 
 /* ===== الشحن الدولي ===== */
 function showShip(){const t=String(SET.shipping_info||"نشحن منتجاتنا إلى دول الخليج والعالم.\n• تُحسب تكلفة الشحن حسب البلد ووزن الطلب.\n• مدة الوصول عادةً من 5 إلى 10 أيام عمل.\n• راسلينا على واتساب مع اسم البلد والمدينة، ونرسل لك التكلفة قبل التأكيد.");
-  open(`<h2 id="shT">الشحن الدولي</h2><div class="shipt">${esc(t).replace(/\n/g,"<br>")}</div><a class="btn wa" href="https://wa.me/${WA}?text=${encodeURIComponent("السلام عليكم، أريد الاستفسار عن الشحن الدولي إلى: ")}" target="_blank" rel="noopener">اسأل عن الشحن إلى بلدك</a><button class="btn ghost" data-close>رجوع</button>`)}
+  open(`<h2 id="shT">الشحن الدولي</h2><div class="shipt">${esc(t).replace(/\n/g,"<br>")}</div>${(()=>{const o=FSHIP();return o?`<div class="shipt fsl"><b>🎁 الشحن المجاني</b><br>• إلى دول الخليج (السعودية، الإمارات، البحرين، قطر، عُمان) عند وصول قيمة الطلب إلى <b class="num">${kd(o.gcc)}</b> فأكثر.<br>• إلى الأردن ولبنان ومصر عند وصول قيمة الطلب إلى <b class="num">${kd(o.arab)}</b> فأكثر.<br>• وإلى دول العالم عند وصول قيمة الطلب إلى <b class="num">${kd(o.world)}</b> فأكثر.</div>`:""})()}<a class="btn wa" href="https://wa.me/${WA}?text=${encodeURIComponent("السلام عليكم، أريد الاستفسار عن الشحن الدولي إلى: ")}" target="_blank" rel="noopener">اسأل عن الشحن إلى بلدك</a><button class="btn ghost" data-close>رجوع</button>`)}
 
 /* تبديل الألوان دفعة واحدة بتلاشٍ ناعم للصفحة كلها، بلا ارتجاف */
 function swapTheme(fn){window.SFX&&SFX.glass();try{if(document.startViewTransition&&!document.hidden){document.startViewTransition(fn);return}}catch(e){}fn()}

@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Glow Fitness | لوحة الإدارة</title>
 <meta name="robots" content="noindex,nofollow">
+<script>try{document.documentElement.dataset.skin=localStorage.getItem("gf-admin-look")||"maktabi"}catch(e){document.documentElement.dataset.skin="maktabi"}</script>
 <link rel="icon" type="image/png" href="icons/favicon-64.png?v=1">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
@@ -59,6 +60,26 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold);bo
 .err{color:#f87171;font-weight:700;min-height:1.4em;margin:8px 0 0}
 @media(max-width:640px){.item{grid-template-columns:1fr}.acts{justify-content:flex-start}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* واجهة ٣ (البردي): الابتدائية للوحة، وتبقى واجهة كل مديرة كما حفظتها على جهازها */
+html[data-skin=maktabi]{--card:#F1E6CF;--ink:#2A1F16;--mute:#54432F;--gold:#8A6A2E;--gold2:#4A2F1D;--line:#CDB58C}
+html[data-skin=maktabi] body{color:#2A1F16;background:radial-gradient(700px 420px at 90% 0%,rgba(255,196,110,.16),transparent 60%),repeating-linear-gradient(180deg,#191209 0 210px,#2b1d10 210px 222px,#120c06 222px 226px)}
+html[data-skin=maktabi] header h1{color:#F4EAD6}html[data-skin=maktabi] header small,html[data-skin=maktabi] .who{color:#CBB99C}
+html[data-skin=maktabi] .card,html[data-skin=maktabi] .stat{box-shadow:0 2px 0 #CDB58C,0 10px 24px rgba(0,0,0,.35);border-radius:8px}
+html[data-skin=maktabi] .btn{background:linear-gradient(180deg,#2F5A46,#1F4032);color:#F8F1E1;box-shadow:0 3px 0 #142a20;border-radius:6px}
+html[data-skin=maktabi] .btn::after{display:none}
+html[data-skin=maktabi] .btn.ghost{background:#E6D5B3;color:#4A2F1D;box-shadow:inset 0 0 0 1px #CDB58C}
+html[data-skin=maktabi] header .btn.ghost{background:rgba(241,230,207,.1);color:#F4EAD6}
+html[data-skin=maktabi] .btn.ok{background:linear-gradient(180deg,#2F5A46,#1F4032)}
+html[data-skin=maktabi] .tab{background:rgba(241,230,207,.08);color:#F4EAD6;box-shadow:inset 0 0 0 1px rgba(205,181,140,.4);border-radius:6px}
+html[data-skin=maktabi] .tab[aria-selected=true]{background:#F1E6CF;color:#4A2F1D;box-shadow:none}
+html[data-skin=maktabi] input,html[data-skin=maktabi] select,html[data-skin=maktabi] textarea{background:#F8F1E1;color:#2A1F16;border-color:#CDB58C}
+html[data-skin=maktabi] select option{background:#F8F1E1}
+html[data-skin=maktabi] .logo{background:#8A6A2E;box-shadow:0 0 22px rgba(255,196,110,.3);animation:none}html[data-skin=maktabi] .logo svg{color:#F1E6CF}
+html[data-skin=maktabi] .st.a{background:#dcefe2;color:#1F4032}html[data-skin=maktabi] .st.n,html[data-skin=maktabi] .st.w{background:#efe0bd;color:#6b4e1c}html[data-skin=maktabi] .st.c,html[data-skin=maktabi] .st.x{background:#f3d9d2;color:#8C2F1E}html[data-skin=maktabi] .st.f{background:#d8ebf3;color:#1d5a73}
+html[data-skin=maktabi] .modal .card{background:#F8F1E1}html[data-skin=maktabi] .toast{background:#F8F1E1;color:#2A1F16;border-color:#8A6A2E}
+html[data-skin=maktabi] .tok{background:#E6D5B3;border-color:#8A6A2E}html[data-skin=maktabi] .err{color:#8C2F1E}
+html[data-skin=maktabi] .item{border-color:rgba(138,106,46,.25)}
 </style>
 </head>
 <body>
@@ -66,7 +87,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold);bo
 <header>
   <div class="logo"><svg viewBox="44 26 284 262" fill="none" stroke="currentColor" stroke-width="19" stroke-linecap="round" stroke-linejoin="round"><path d="M300 76 L306 52 H168 A104 104 0 0 0 176 262" stroke-linecap="butt" stroke-linejoin="miter"/><circle cx="141" cy="158" r="10.5" fill="currentColor" stroke="none"/><path d="M176 124 V194"/><path d="M205 110 V208"/><path d="M238 102 V212"/><path d="M238 152 H278 Q290 152 290 164 V262" stroke-linecap="butt"/></svg></div>
   <div><h1>لوحة الإدارة</h1><small>Glow Fitness · المشتركات والاشتراكات</small></div>
-  <div class="who" id="who" hidden><span id="whoE"></span><button class="btn ghost sm" id="outB">خروج</button></div>
+  <div class="who"><button class="btn ghost sm" id="skB" type="button" aria-label="تبديل الواجهة">الواجهة</button><span id="whoBox" hidden><span id="whoE"></span> <button class="btn ghost sm" id="outB">خروج</button></span></div>
 </header>
 <main id="app"></main>
 </div>
@@ -98,7 +119,7 @@ let TAB="req",REQ=[],MEM=[],ENT=[];
 
 /* ===== الدخول ===== */
 function loginView(msg){
-  $("#who").hidden=true;
+  $("#whoBox").hidden=true;
   app.innerHTML=`<form class="card login" id="lf"><h2>دخول الإدارة</h2>
    <label for="lE">البريد الإلكتروني</label><input id="lE" type="email" dir="ltr" autocomplete="username" required>
    <label for="lP">كلمة السر</label><input id="lP" type="password" dir="ltr" autocomplete="current-password" required>
@@ -113,13 +134,14 @@ function loginView(msg){
 db.auth.onAuthStateChange((ev)=>{if(ev==="PASSWORD_RECOVERY")setTimeout(newPass,200)});
 function newPass(){modal(`<h2>كلمة سر جديدة</h2><label for="nP">كلمة السر الجديدة (٨ أحرف على الأقل)</label><input id="nP" type="password" dir="ltr" autocomplete="new-password"><button class="btn full" id="nB">حفظ</button>`,w=>{
   w.querySelector("#nB").onclick=async()=>{const p=w.querySelector("#nP").value;if(p.length<8){toast("٨ أحرف على الأقل");return}const{error}=await db.auth.updateUser({password:p});if(error){toast(error.message);return}w.remove();toast("حُفظت كلمة السر ✓");start()}})}
+$("#skB").onclick=()=>{const d=document.documentElement,n=d.dataset.skin==="maktabi"?"gold":"maktabi";d.dataset.skin=n;try{localStorage.setItem("gf-admin-look",n)}catch(e){}toast(n==="maktabi"?"واجهة ٣: البردي":"واجهة ١: الذهبية الداكنة")};
 $("#outB").onclick=async()=>{await db.auth.signOut();loginView()};
 
 async function start(){
   const{data:{session}}=await db.auth.getSession();if(!session){loginView();return}
   const{data:ad}=await db.from("admins").select("email");
   if(!ad||!ad.length){await db.auth.signOut();loginView("هذا البريد ليس من مديرات النادي.");return}
-  $("#who").hidden=false;$("#whoE").textContent=session.user.email;
+  $("#whoBox").hidden=false;$("#whoE").textContent=session.user.email;
   await loadAll();draw();
   db.channel("glow").on("postgres_changes",{event:"INSERT",schema:"public",table:"requests"},async()=>{await loadAll();draw();toast("وصل طلب اشتراك جديد 🔔")}).subscribe();
 }
@@ -142,13 +164,13 @@ app.addEventListener("click",e=>{const t=e.target.closest("[data-tab]");if(t){TA
 
 function drawReq(){const L=REQ;
   $("#pane").innerHTML=`<div class="card">${L.length?L.map(r=>`<div class="item"><div><b>${esc(r.name)}<span class="st ${r.status==="new"?"n":r.status==="approved"?"a":"c"}">${r.status==="new"?"جديد":r.status==="approved"?"مقبول":"مرفوض"}</span></b>
-     <small>${esc(r.package_name)} · ${num(r.price||0)} ر.س · الدفع: ${esc(r.pay||"—")}</small><small dir="ltr" style="text-align:end">${esc(r.phone)} · يبدأ ${esc(r.start_date||"—")}</small>${r.note?`<small>ملاحظة: ${esc(r.note)}</small>`:""}<small>${new Date(r.created_at).toLocaleString("ar-SA")}</small></div>
+     <small>${esc(r.package_name)} · ${num(r.price||0)} ر.س · الدفع: ${esc(r.pay||"—")}</small><small dir="ltr" style="text-align:end">${esc(r.phone)} · يبدأ <bdi dir="ltr">${esc(r.start_date||"—")}</bdi></small>${r.note?`<small>ملاحظة: ${esc(r.note)}</small>`:""}<small>${new Date(r.created_at).toLocaleString("ar-SA")}</small></div>
      <div class="acts"><a class="btn ghost sm" href="https://wa.me/966${esc(r.phone.slice(1))}" target="_blank" rel="noopener">واتساب</a>${r.status==="new"?`<button class="btn ok sm" data-ok="${r.id}">قبول وإضافتها</button><button class="btn ghost sm" data-no="${r.id}">رفض</button>`:""}</div></div>`).join(""):`<p class="empty">لا طلبات بعد. تصل هنا طلبات «اشتركي الآن» من الموقع.</p>`}</div>`;
 }
 function drawMem(){
   $("#pane").innerHTML=`<div class="card"><div class="tools"><input id="q" type="search" placeholder="ابحثي بالاسم أو الجوال"><select id="fs"><option value="">الكل</option><option value="a">سارية</option><option value="soon">تنتهي قريبًا</option><option value="x">منتهية</option><option value="f">مجمّدة</option><option value="c">ملغاة</option></select><button class="btn" id="addB">مشتركة جديدة</button></div><div id="ml"></div></div>`;
   const list=()=>{const q=$("#q").value.trim(),f=$("#fs").value;const L=MEM.filter(m=>(!q||(m.name+" "+(m.phone||"")).includes(q))&&(!f||(f==="soon"?state(m)[0]==="a"&&daysLeft(m)<=7:state(m)[0]===f)));
-    $("#ml").innerHTML=L.length?L.map(m=>{const[c,t]=state(m),dl=daysLeft(m);return`<div class="item"><div><b>${esc(m.name)}<span class="st ${c}">${t}</span></b><small>${esc(PLAN[m.plan]||m.plan)} · ${esc(m.start_date)} ← ${esc(m.end_date)}${c==="a"?` · باقٍ ${num(dl)} يومًا`:""}</small><small dir="ltr" style="text-align:end">#${m.id} · ${esc(m.phone||"")}</small></div>
+    $("#ml").innerHTML=L.length?L.map(m=>{const[c,t]=state(m),dl=daysLeft(m);return`<div class="item"><div><b>${esc(m.name)}<span class="st ${c}">${t}</span></b><small>${esc(PLAN[m.plan]||m.plan)} · من <bdi dir="ltr">${esc(m.start_date)}</bdi> إلى <bdi dir="ltr">${esc(m.end_date)}</bdi>${c==="a"?` · باقٍ ${num(dl)} يومًا`:""}</small><small dir="ltr" style="text-align:end">#${m.id} · ${esc(m.phone||"")}</small></div>
       <div class="acts"><button class="btn ghost sm" data-ed="${m.id}">تعديل</button><button class="btn ghost sm" data-renew="${m.id}">تجديد</button>${m.status==="active"?`<button class="btn ghost sm" data-fz="${m.id}">تجميد</button>`:`<button class="btn ghost sm" data-act="${m.id}">تفعيل</button>`}${m.status!=="cancelled"?`<button class="btn ghost sm" data-cn="${m.id}">إلغاء</button>`:""}</div></div>`}).join(""):`<p class="empty">لا مشتركات هنا.</p>`};
   $("#q").oninput=list;$("#fs").onchange=list;$("#addB").onclick=()=>memberForm({});list();
 }

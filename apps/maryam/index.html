@@ -249,7 +249,7 @@ header{position:sticky;top:0;z-index:20;background:var(--hdbg);backdrop-filter:b
 .card:active{transform:scale(.98)}
 .card .im{aspect-ratio:1;background:var(--imbg);overflow:hidden}.card img{width:100%;height:100%;object-fit:cover}
 .card .b{padding:10px 10px 12px;display:flex;flex-direction:column;gap:4px;flex:1;text-align:center;align-items:center}
-.card h3{font-family:Tajawal;font-weight:700;font-size:.85rem;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.9em}
+.card h3{font-family:var(--hf);font-weight:700;font-size:.98rem;line-height:1.55;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.9em}
 .card .pr{margin-top:auto;color:var(--gold);font-weight:800;font-size:.85rem;font-variant-numeric:tabular-nums}
 .card .sts{position:absolute;top:8px;inset-inline-start:8px;inset-inline-end:8px;display:flex;flex-wrap:wrap;gap:5px;z-index:2;pointer-events:none}.card .sts .st{position:static}
 .card .st{position:absolute;top:8px;inset-inline-start:8px;background:rgba(11,8,5,.8);color:var(--gold2);border:1px solid var(--line);font-size:.72rem;border-radius:999px;padding:2px 10px}
@@ -629,7 +629,7 @@ function showCart(fresh){
   open(`<h2 id="shT">السلة</h2>${1?`<div class="dseg" role="radiogroup" aria-label="مكان التوصيل"><button type="button" data-dz="الكويت" aria-pressed="${!ABROAD()}">داخل الكويت</button><button type="button" data-dz="__abroad" aria-pressed="${ABROAD()}">خارجي</button></div>`:""}${fsBar(sub)}${cart.map((c,i)=>{const s=stockOf(c.id),out=s!=null&&s<=0,short=!out&&s!=null&&inCart(c.id)>s;
     return `<div class="ci${out?" out":""}">${img(c.img,c.name)}<div><h3 data-ntr>${esc(c.name)}</h3>${c.option?`<small data-ntr>${esc(c.option)}</small>`:""}<small>${kd(c.unit*c.qty)}</small>${out?`<small class="sold0">نفدت الكمية</small>`:short?`<small class="sold0">المتوفر ${ar(s).split(/[٫.]/)[0]} فقط</small>`:""}</div>
     <div class="qty"><button data-cq="${i}|1" aria-label="زيادة" ${s!=null&&inCart(c.id)>=s?"disabled":""}>+</button><b>${ar(c.qty).split(/[٫.]/)[0]}</b><button data-cq="${i}|-1" aria-label="إنقاص">−</button></div></div>`}).join("")}
-    <div class="sum"><div><span>المنتجات</span><b>${kd(sub)}</b></div>${ABROAD()?`<div><span>الشحن الخارجي</span><b>${FSHIP()&&sub>=+FSHIP().kwd?"مجانًا":"يُحسب في الخطوة التالية"}</b></div><div class="tot"><span>المجموع</span><b>${kd(sub)}</b></div>`:`<div><span>التوصيل داخل الكويت</span><b>${kd(F)}</b></div><div class="tot"><span>المجموع</span><b>${kd(sub+F)}</b></div>`}</div><p class="note">خارج الكويت؟ تختار البلد وطريقة الشحن في الخطوة التالية.</p>
+    <div class="sum"><div><span>المنتجات</span><b>${kd(sub)}</b></div>${ABROAD()?`<div><span>الشحن الخارجي</span><b>${(()=>{const z=ZONE(),c=z&&z!=="__abroad"?z:"السعودية",t=FT(c);return t>0&&sub>=t?`<span class="fsok">🎉 الشحن مجاني</span>`:"يُحسب في الخطوة التالية"})()}</b></div><div class="tot"><span>المجموع</span><b>${kd(sub)}</b></div>`:`<div><span>التوصيل داخل الكويت</span><b>${kd(F)}</b></div><div class="tot"><span>المجموع</span><b>${kd(sub+F)}</b></div>`}</div><p class="note">خارج الكويت؟ تختار البلد وطريقة الشحن في الخطوة التالية.</p>
     ${bad.length?`<p class="sold0 big">بعض المنتجات نفدت أو قلّت كميتها. احذفها أو أنقص الكمية لتكمل الطلب.</p>`:""}
     <button class="btn" id="goCheck" ${bad.length?"disabled":""}>إتمام الطلب</button>`);
   fsAnim();
@@ -652,7 +652,12 @@ const KW={"العاصمة":["مدينة الكويت","شرق","المرقاب",
 const govOf=a=>Object.keys(KW).find(g=>KW[g].includes(a))||"";
 let ADDR=[];try{ADDR=JSON.parse(localStorage.getItem("mm-addrs")||"[]")||[]}catch(e){}
 const saveAddr=()=>{try{localStorage.setItem("mm-addrs",JSON.stringify(ADDR.slice(0,8)))}catch(e){}};
-const addrTxt=a=>[a.area,a.block&&"ق"+a.block,a.street&&"ش"+a.street,a.avenue&&"ج"+a.avenue,a.house&&"م"+a.house].filter(Boolean).join("، ");
+const addrTxt=a=>a.country&&a.country!=="الكويت"?[a.country,a.city,a.line,a.zip].filter(Boolean).join("، "):[a.area,a.block&&"ق"+a.block,a.street&&"ش"+a.street,a.avenue&&"ج"+a.avenue,a.house&&"م"+a.house].filter(Boolean).join("، ");
+/* معرفة البلد تلقائيًا من مصدر التصفح: المنطقة الزمنية للجهاز ثم لغته */
+function guessCountry(){try{const tz=Intl.DateTimeFormat().resolvedOptions().timeZone||"",TZ={"Asia/Kuwait":"الكويت","Asia/Riyadh":"السعودية","Asia/Dubai":"الإمارات","Asia/Bahrain":"البحرين","Asia/Qatar":"قطر","Asia/Muscat":"عُمان","Asia/Amman":"الأردن","Asia/Beirut":"لبنان","Africa/Cairo":"مصر","Asia/Baghdad":"العراق","Asia/Gaza":"فلسطين","Asia/Hebron":"فلسطين","Asia/Damascus":"سوريا","Asia/Aden":"اليمن","Africa/Casablanca":"المغرب","Africa/Tunis":"تونس","Africa/Algiers":"الجزائر","Africa/Tripoli":"ليبيا","Africa/Khartoum":"السودان","Europe/Istanbul":"تركيا","Asia/Tehran":"إيران","Asia/Karachi":"باكستان","Asia/Kolkata":"الهند","Asia/Kuala_Lumpur":"ماليزيا","Asia/Jakarta":"إندونيسيا","Europe/London":"المملكة المتحدة"};
+  let c=TZ[tz];if(!c){const r=(navigator.language||"").split("-")[1],RG={KW:"الكويت",SA:"السعودية",AE:"الإمارات",BH:"البحرين",QA:"قطر",OM:"عُمان",JO:"الأردن",LB:"لبنان",EG:"مصر",IQ:"العراق"};c=RG[(r||"").toUpperCase()]}
+  return c&&typeof COUNTRIES!=="undefined"&&COUNTRIES.includes(c)?c:null}catch(e){return null}}
+try{if(!localStorage.getItem("mm-ctry")){const g=guessCountry();if(g)localStorage.setItem("mm-ctry",g)}}catch(e){}
 
 /* ساعة بعقارب تُحرَّك باليد */
 const AD=n=>Number(n).toLocaleString(window.LANG==="en"?"en-US":"ar-EG");
@@ -680,7 +685,7 @@ function checkout(){
   trk("checkout");
   const m=Object.assign({},me,prof||{},{email:(prof&&prof.email)||(user&&user.email)||me.email}),del="توصيل"; /* الاستلام متوقف حاليًا */
   if(!ADDR.length&&m.area){ADDR=[{gov:m.gov||govOf(m.area),area:m.area,block:m.block||"",street:m.street||"",avenue:m.avenue||"",house:m.house||""}];saveAddr()}
-  let sel=ADDR.length?0:-1,code="",off=0,ctry=(()=>{try{const c=localStorage.getItem("mm-ctry");if(c&&c!=="__abroad")return c;if(c==="__abroad")return m.country&&m.country!=="الكويت"?m.country:"السعودية"}catch(e){}return m.country||"الكويت"})(),shipSel=null,paySel=null,F=0;const CL={H:4,M:0,AP:"pm"},sub=cartTotal();
+  let sel=ADDR.findIndex(a=>!a.country||a.country==="الكويت"),code="",off=0,ctry=(()=>{try{const c=localStorage.getItem("mm-ctry");if(c&&c!=="__abroad")return c;if(c==="__abroad")return m.country&&m.country!=="الكويت"?m.country:"السعودية"}catch(e){}return m.country||guessCountry()||"الكويت"})(),shipSel=null,paySel=null,F=0;const CL={H:4,M:0,AP:"pm"},sub=cartTotal();
   const PR=id=>P.find(x=>String(x.id)===String(id))||{},WT=cart.reduce((a,c)=>a+(+PR(c.id).weight||0)*c.qty,0),NOSHIP=cart.length&&cart.every(c=>c.gift||PR(c.id).needs_shipping===false);
   const kt=new Date(Date.now()+3*36e5).toISOString().slice(0,10); /* اليوم بتوقيت الكويت */
   open(`<h2 id="shT">بيانات الطلب</h2><p class="note">${user?"تُحفظ بياناتك في حسابك.":"تُحفظ بياناتك على هذا الجهاز. سجّل حسابًا لتحفظها وتتابع طلباتك."}</p>
@@ -716,7 +721,7 @@ function checkout(){
    <div id="fsBox"></div><div class="sum" id="sum"></div>
    <button class="btn" id="sendB">أرسل الطلب</button>
   </form>`);
-  const drawAdr=()=>{$("#adrs").innerHTML=ADDR.map((a,i)=>`<button type="button" class="adr" data-ad="${i}" aria-pressed="${i===sel}"><span>${esc(addrTxt(a))}</span><i data-adx="${i}" role="button" aria-label="حذف هذا العنوان">×</i></button>`).join("")+`<button type="button" class="adr add" data-ad="-1" aria-pressed="${sel===-1}">+ عنوان جديد</button>`;$("#addr").hidden=sel!==-1};
+  const drawAdr=()=>{$("#adrs").innerHTML=ADDR.map((a,i)=>a.country&&a.country!=="الكويت"?"":`<button type="button" class="adr" data-ad="${i}" aria-pressed="${i===sel}"><span>${esc(addrTxt(a))}</span><i data-adx="${i}" role="button" aria-label="حذف هذا العنوان">×</i></button>`).join("")+`<button type="button" class="adr add" data-ad="-1" aria-pressed="${sel===-1}">+ عنوان جديد</button>`;$("#addr").hidden=sel!==-1};
   const kwC=()=>ctry==="الكويت";
   const drawShip=()=>{const base=Math.max(sub-off,0),L0=NOSHIP?[]:SHIP().map(m=>({m,f:shipFee(m,ctry,base,WT)})).filter(x=>x.f!=null),L=L0.some(x=>x.m.zone==="countries")?L0.filter(x=>x.m.zone!=="world"):L0;
     if(!L.find(x=>x.m.id===shipSel))shipSel=L[0]?L[0].m.id:null;const cur=L.find(x=>x.m.id===shipSel);F=cur?cur.f:0;
@@ -724,7 +729,8 @@ function checkout(){
     $("#shipF").classList.toggle("bad",!L.length&&!NOSHIP);$("#shipF").hidden=NOSHIP;
     const P2=PAY().filter(p=>p.on&&(!p.kw||kwC()));if(!P2.find(p=>p.id===paySel))paySel=P2[0]?P2[0].id:null;
     $("#pays").innerHTML=P2.map(p=>`<button type="button" class="mth" data-pay="${esc(p.id)}" aria-pressed="${p.id===paySel}"><b data-ntr>${esc(p.name)}</b>${p.info?`<small data-ntr>${esc(p.info)}</small>`:""}</button>`).join("");$("#payF").hidden=!P2.length};
-  const drawCtry=()=>{const k=kwC();try{localStorage.setItem("mm-ctry",ctry)}catch(e){}$("#adrF").hidden=!k;$("#addr").hidden=!k||sel!==-1;$("#abroad").hidden=k;$("#segDel").hidden=!k;
+  const fillAbroad=()=>{if(kwC())return;const a=ADDR.find(x=>x.country===ctry);if(a&&!$("#cCity").value&&!$("#cLine").value){$("#cCity").value=a.city||"";$("#cLine").value=a.line||"";$("#cZip").value=a.zip||""}};
+  const drawCtry=()=>{const k=kwC();fillAbroad();try{localStorage.setItem("mm-ctry",ctry)}catch(e){}$("#adrF").hidden=!k;$("#addr").hidden=!k||sel!==-1;$("#abroad").hidden=k;$("#segDel").hidden=!k;
     $("#cPhone").placeholder=k?"9XXXXXXX":"+966 5XXXXXXXX";$("#cPhone").nextElementSibling.textContent=k?"اكتب رقمًا صحيحًا من ٨ أرقام":"اكتب الرقم مع مفتاح الدولة";drawShip();drawSum()};
   const drawSum=()=>{const sm=SHIP().find(x=>x.id===shipSel),o=FSHIP(),base=Math.max(sub-off,0),orig=(!F&&sm&&o&&!kwC()&&FT(ctry)>0&&base>=FT(ctry))?shipFee({...sm,min:0},ctry,0,WT):0;$("#fsBox").innerHTML=kwC()||NOSHIP?"":fsBar(base,ctry);$("#sum").innerHTML=`<div><span>المنتجات</span><b>${kd(sub)}</b></div><div><span data-ntr>${esc(sm?sm.name:"التوصيل")}</span><b>${F?kd(F):orig?`<s class="fso">${kd(orig)}</s> مجانًا`:"مجانًا"}</b></div>${off?`<div class="dis"><span>الخصم (${esc(code)})</span><b>− ${kd(off)}</b></div>`:""}<div class="tot"><span>المجموع</span><b>${kd(Math.max(sub-off,0)+F)}</b></div>`;fsAnim()};
   drawAdr();{const cs=$("#cCtry");if(!COUNTRIES.includes(ctry))ctry=ZONE()==="الكويت"?"الكويت":"السعودية";cs.value=ctry}drawCtry();const drawClk=bindClock(CL);const drawDate=()=>{const v=$("#cDate").value,t=$("#cDateT");if(!t)return;if(!v){t.textContent="";return}const d=new Date(v+"T12:00:00");t.textContent=d.toLocaleDateString(window.LANG==="en"?"en-GB":"ar-EG",{weekday:"long",day:"numeric",month:"long",year:"numeric"})};drawDate();$("#cDate").addEventListener("input",drawDate);$("#cDate").addEventListener("change",drawDate);
@@ -738,7 +744,7 @@ function checkout(){
   $("#cCode").oninput=()=>{if(code&&$("#cCode").value.trim().toUpperCase()!==code){code="";off=0;$("#codeM").textContent="";drawShip();drawSum()}};
   $("#shBody").onchange=e=>{if(e.target.id==="cCtry"){const v0=e.target.value;$("#ctryF").hidden=v0!=="__";ctry=v0==="__"?($("#cCtryT").value.trim()||"دولة أخرى"):v0;drawCtry()}if(e.target.id==="cCtryT"){ctry=e.target.value.trim()||"دولة أخرى";drawCtry()}if(e.target.id==="cArea")$("#areaF").hidden=e.target.value!=="__";if(e.target.id==="cUrg")$("#urgB").hidden=!e.target.checked};
   $("#shBody").onclick=e=>{
-    const x=e.target.closest("[data-adx]");if(x){e.preventDefault();ADDR.splice(+x.dataset.adx,1);saveAddr();sel=ADDR.length?0:-1;drawAdr();return}
+    const x=e.target.closest("[data-adx]");if(x){e.preventDefault();ADDR.splice(+x.dataset.adx,1);saveAddr();sel=ADDR.findIndex(a=>!a.country||a.country==="الكويت");drawAdr();return}
     const a=e.target.closest("[data-ad]");if(a){sel=+a.dataset.ad;drawAdr();$("#adrF").classList.remove("bad");if(sel===-1)$("#cArea").focus();return}
     const sp=e.target.closest("[data-ship]");if(sp){shipSel=sp.dataset.ship;drawShip();drawSum();return}
     const py=e.target.closest("[data-pay]");if(py){paySel=py.dataset.pay;drawShip();return}
@@ -764,6 +770,7 @@ function checkout(){
     if(err){$("#sheet .bad input,#sheet .bad select")?.focus();return}
     if($("#cCode").value.trim()&&!code&&!(await apply())){$("#cCode").focus();return}
     if(k&&sel===-1&&$("#cSaveA").checked){ADDR=[A,...ADDR.filter(x=>addrTxt(x)!==addrTxt(A))];saveAddr()}
+    if(!k){A.country=ctry;ADDR=[...ADDR.filter(x=>addrTxt(x)!==addrTxt(A)),A];saveAddr()}
     const SM=SHIP().find(x=>x.id===shipSel)||{},PM=PAY().find(x=>x.id===paySel)||null;
     const c={name:v("cName"),phone,email:v("cEmail"),delivery:del,country:ctry,city:A.city||"",line:A.line||"",zip:A.zip||"",gov:A.gov,area:A.area,block:A.block,street:A.street,avenue:A.avenue,house:A.house};
     me=c;try{localStorage.setItem("mm-me",JSON.stringify(c))}catch(x){}
@@ -1083,19 +1090,51 @@ function showAccount(){
   myOrders();
 }
 function profile(first){const m=Object.assign({},me,prof||{});
+  {let pa=m.addrs;if(typeof pa==="string")try{pa=JSON.parse(pa)}catch(e){pa=null}if(Array.isArray(pa))pa.forEach(a=>{if(!ADDR.some(x=>addrTxt(x)===addrTxt(a)))ADDR.push(a)})}
+  if(!ADDR.length&&m.area){ADDR=[{country:m.country||"الكويت",gov:m.gov||govOf(m.area),area:m.area,block:m.block||"",street:m.street||"",avenue:m.avenue||"",house:m.house||"",city:m.city||"",line:m.line||"",zip:m.zip||""}];saveAddr()}
+  let adding=!ADDR.length,nc=guessCountry()||m.country||"الكويت";
+  const ctryOpts=c=>`<option value="الكويت" ${c==="الكويت"?"selected":""}>الكويت</option><optgroup label="دول الخليج">${GCC5.map(x=>`<option ${x===c?"selected":""}>${x}</option>`).join("")}</optgroup><optgroup label="الأردن ولبنان ومصر">${ARAB3.map(x=>`<option ${x===c?"selected":""}>${x}</option>`).join("")}</optgroup><optgroup label="دول العالم">${WORLDC.map(x=>`<option ${x===c?"selected":""}>${x}</option>`).join("")}</optgroup>`;
   open(`<h2 id="shT">${first?"أكمل بياناتك":"بياناتي وعنواني"}</h2><form id="pf" novalidate>
    <div class="fld"><label for="pN">الاسم</label><input id="pN" value="${esc(m.name)}"><span class="err">اكتب الاسم</span></div>
-   <div class="fld"><label for="pP">رقم الهاتف</label><input id="pP" type="tel" dir="ltr" inputmode="tel" value="${esc(m.phone)}" placeholder="9XXXXXXX"><span class="err">رقم من 8 أرقام</span></div>
-   <div class="fld"><label for="pG">المحافظة</label><select id="pG">${GOVS.map(g=>`<option value="${g}" ${g===m.gov?"selected":""}>${g}</option>`).join("")}</select></div>
-   <div class="row2"><div class="fld"><label for="pA">المنطقة</label><input id="pA" value="${esc(m.area)}"></div><div class="fld"><label for="pB">القطعة</label><input id="pB" inputmode="numeric" value="${esc(m.block)}"></div></div>
-   <div class="row2"><div class="fld"><label for="pS">الشارع</label><input id="pS" value="${esc(m.street)}"></div><div class="fld"><label for="pV">الجادة</label><input id="pV" value="${esc(m.avenue)}"></div></div>
-   <div class="fld"><label for="pH">المنزل</label><input id="pH" value="${esc(m.house)}"></div>
+   <div class="fld"><label for="pP">رقم الهاتف</label><input id="pP" type="tel" dir="ltr" inputmode="tel" value="${esc(m.phone)}" placeholder="9XXXXXXX"><span class="err" id="pPe">رقم من 8 أرقام</span></div>
+   <div class="fld"><label>عناويني</label><p class="hint" style="margin:0 0 6px">الأول هو عنوانك الرئيسي، واضغط ★ لتجعل غيره رئيسيًا.</p><div class="adrs" id="pAdrs"></div></div>
+   <div id="pNew" class="newaddr" hidden>
+    <div class="fld"><label for="pC">الدولة</label><select id="pC">${ctryOpts(nc)}</select><small class="hint" id="pCh"></small></div>
+    <div id="pKw"><div class="fld"><label for="pG">المحافظة</label><select id="pG">${GOVS.map(g=>`<option value="${g}">${g}</option>`).join("")}</select></div>
+     <div class="row2"><div class="fld"><label for="pA">المنطقة</label><input id="pA" list="pAl"><datalist id="pAl"></datalist><span class="err">اكتب المنطقة</span></div><div class="fld"><label for="pB">القطعة</label><input id="pB" inputmode="numeric"></div></div>
+     <div class="row2"><div class="fld"><label for="pS">الشارع</label><input id="pS"></div><div class="fld"><label for="pV">الجادة</label><input id="pV"></div></div>
+     <div class="fld"><label for="pH">المنزل</label><input id="pH"></div></div>
+    <div id="pAb" hidden><div class="fld"><label for="pCi">المدينة</label><input id="pCi"><span class="err">اكتب المدينة</span></div>
+     <div class="fld"><label for="pL">العنوان بالتفصيل</label><textarea id="pL" rows="2" placeholder="الحي، الشارع، رقم المبنى أو المنزل"></textarea><span class="err">اكتب العنوان</span></div>
+     <div class="fld"><label for="pZ">الرمز البريدي (اختياري)</label><input id="pZ" dir="ltr"></div></div>
+    <div class="row2"><button type="button" class="btn ghost" id="pAddOk">أضف هذا العنوان</button><button type="button" class="btn ghost" id="pAddX">إلغاء</button></div>
+   </div>
+   <div id="pShip"></div>
    <button class="btn" id="pBtn">حفظ</button><p class="rvmsg" id="pMsg"></p></form>`);
-  $("#pf").onsubmit=async e=>{e.preventDefault();const v=id=>$("#"+id).value.trim(),ph=v("pP").replace(/[٠-٩]/g,c=>"٠١٢٣٤٥٦٧٨٩".indexOf(c)).replace(/\D/g,"").replace(/^(00)?965/,"");
-    const bn=!v("pN"),bp=ph.length!==8;$("#pN").closest(".fld").classList.toggle("bad",bn);$("#pP").closest(".fld").classList.toggle("bad",bp);if(bn||bp)return;
-    const c={name:v("pN"),phone:ph,email:user.email,gov:v("pG"),area:v("pA"),block:v("pB"),street:v("pS"),avenue:v("pV"),house:v("pH")};
+  const drawA=()=>{$("#pAdrs").innerHTML=ADDR.map((a,i)=>`<div class="adr" aria-pressed="${!i}"><span>${a.country&&a.country!=="الكويت"?"🌍 ":"🇰🇼 "}${esc(addrTxt(a))}${i?"":` <small class="amain">الرئيسي</small>`}</span><span class="aact">${i?`<i data-pm="${i}" role="button" aria-label="اجعله الرئيسي">★</i>`:""}<i data-px="${i}" role="button" aria-label="حذف هذا العنوان">×</i></span></div>`).join("")+(adding?"":`<button type="button" class="adr add" id="pAdd">+ إضافة عنوان آخر</button>`);$("#pNew").hidden=!adding;drawShipNote()};
+  const drawShipNote=()=>{const a=ADDR[0],c=(adding?$("#pC").value:a&&a.country)||"الكويت",t=FT(c),o=FSHIP();
+    $("#pCh").textContent=c==="الكويت"?"التوصيل داخل الكويت":"تُحسب أسعار الشحن تلقائيًا حسب هذه الدولة عند الطلب";
+    $("#pShip").innerHTML=c!=="الكويت"&&o&&t?`<p class="note fsn">🎁 الشحن مجاني إلى ${esc(c)} للطلبات من <b class="num">${kd(t)}</b>${CCUR[c]?` <small>(≈ ${inCur(t,CCUR[c])})</small>`:""}${cart.length&&cartTotal()>=t?" — وطلبك الحالي أكمل الشرط 🎉":""}</p>`:""};
+  const drawKind=()=>{const k=$("#pC").value==="الكويت";$("#pKw").hidden=!k;$("#pAb").hidden=k;const g=$("#pG").value;$("#pAl").innerHTML=(KW[g]||[]).map(a=>`<option value="${a}">`).join("");drawShipNote()};
+  drawA();drawKind();
+  const phOk=()=>{const main=ADDR[0],k=!main||!main.country||main.country==="الكويت",raw=$("#pP").value.trim().replace(/[٠-٩]/g,c=>"٠١٢٣٤٥٦٧٨٩".indexOf(c)).replace(/\D/g,""),ph=k?raw.replace(/^(00)?965/,""):raw.replace(/^00/,"");$("#pPe").textContent=k?"رقم من 8 أرقام":"اكتب الرقم مع مفتاح الدولة";return{ph,ok:k?ph.length===8:ph.length>=7&&ph.length<=15}};
+  $("#pf").onchange=e=>{if(e.target.id==="pC"||e.target.id==="pG")drawKind()};
+  $("#pf").onclick=e=>{let b;
+    if(b=e.target.closest("#pAdd")){adding=true;drawA();drawKind();$("#pC").focus();return}
+    if(b=e.target.closest("#pAddX")){adding=false;drawA();return}
+    if(b=e.target.closest("[data-px]")){ADDR.splice(+b.dataset.px,1);saveAddr();if(!ADDR.length)adding=true;drawA();drawKind();return}
+    if(b=e.target.closest("[data-pm]")){ADDR.unshift(ADDR.splice(+b.dataset.pm,1)[0]);saveAddr();drawA();toast("صار هذا عنوانك الرئيسي");return}
+    if(b=e.target.closest("#pAddOk")){const a=readNew();if(!a)return;ADDR=[...ADDR.filter(x=>addrTxt(x)!==addrTxt(a)),a];saveAddr();adding=false;["pA","pB","pS","pV","pH","pCi","pL","pZ"].forEach(id=>$("#"+id).value="");drawA();toast("أُضيف العنوان");return}};
+  const readNew=()=>{const v=id=>$("#"+id).value.trim(),c=$("#pC").value,bad=(id,x)=>{$("#"+id).closest(".fld").classList.toggle("bad",x);return x};
+    if(c==="الكويت"){if(bad("pA",!v("pA")))return null;return{country:c,gov:govOf(v("pA"))||v("pG"),area:v("pA"),block:v("pB"),street:v("pS"),avenue:v("pV"),house:v("pH")}}
+    if(bad("pCi",!v("pCi"))|bad("pL",!v("pL")))return null;return{country:c,gov:"",area:v("pCi"),block:"",street:"",avenue:"",house:"",city:v("pCi"),line:v("pL"),zip:v("pZ")}};
+  $("#pf").onsubmit=async e=>{e.preventDefault();const v=id=>$("#"+id).value.trim();
+    if(adding&&($("#pA").value.trim()||$("#pCi").value.trim())){const a=readNew();if(!a)return;ADDR=[...ADDR.filter(x=>addrTxt(x)!==addrTxt(a)),a];saveAddr();adding=false;drawA()}
+    const{ph,ok}=phOk(),bn=!v("pN");$("#pN").closest(".fld").classList.toggle("bad",bn);$("#pP").closest(".fld").classList.toggle("bad",!ok);if(bn||!ok)return;
+    const A=ADDR[0]||{},c={name:v("pN"),phone:ph,email:user.email,country:A.country||"الكويت",gov:A.gov||"",area:A.area||"",block:A.block||"",street:A.street||"",avenue:A.avenue||"",house:A.house||"",city:A.city||"",line:A.line||"",zip:A.zip||"",addrs:ADDR.slice(0,8)};
     const{error}=await db.rpc("save_profile",{c});if(error){$("#pMsg").textContent="لم تُحفظ، حاول مرة أخرى";$("#pMsg").className="rvmsg bad";return}
-    prof=Object.assign(prof||{},c);me=Object.assign(me,c);try{localStorage.setItem("mm-me",JSON.stringify(me))}catch(x){}toast("حُفظت بياناتك");showAccount()}}
+    try{if(A.country)localStorage.setItem("mm-ctry",A.country)}catch(x){}
+    prof=Object.assign(prof||{},c);me=Object.assign(me,c);try{localStorage.setItem("mm-me",JSON.stringify(me))}catch(x){}toast("حُفظت بياناتك وعناوينك");showAccount()}}
 async function myOrders(){const b=$("#aBody");if(!b)return;b.innerHTML=`<p class="note">جارٍ تحميل طلباتك…</p>`;
   const{data,error}=await db.from("orders").select("*").order("created_at",{ascending:false}).limit(50);
   if(error){b.innerHTML=`<p class="note">تعذّر تحميل الطلبات.</p>`;return}
@@ -1272,6 +1311,8 @@ html .logo img,html .logo span{background:#fff!important;border:0!important;box-
 .adr[aria-pressed=true]{border-color:var(--gold);box-shadow:0 0 0 3px var(--ring2)}
 .adr i{font-style:normal;width:32px;height:32px;display:grid;place-items:center;border-radius:50%;color:var(--cmute);flex:none;font-size:1.2rem}
 .adr.add{justify-content:center;border-style:dashed;color:var(--gold)}
+.adr .aact{display:flex;gap:2px;flex:none}.adr .aact i{cursor:pointer}.adr .aact [data-pm]{color:var(--gold)}.amain{display:inline-block;margin-inline-start:6px;padding:1px 8px;border-radius:999px;background:var(--gold);color:#1a120b;font-size:.72rem;font-weight:800}
+.fsn{border:1.5px dashed var(--gold);border-radius:14px;padding:10px 12px}.fsok{color:#1f9d55;font-weight:800}
 .newaddr{padding:12px;border-radius:14px;border:1px dashed var(--line);margin:-4px 0 12px}
 .chk{display:flex;align-items:center;gap:10px;font-weight:700;font-size:.9rem;min-height:44px;cursor:pointer}
 .chk input{width:22px;height:22px;accent-color:var(--gold);flex:none}.chk.big{font-size:1rem}

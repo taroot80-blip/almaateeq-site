@@ -26,7 +26,7 @@ label{display:block;font-weight:700;font-size:.92rem;margin:10px 0 4px}
 input,select{width:100%;min-height:46px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--ink);font:inherit;padding:8px 12px}
 select option{background:var(--bg2)}
 input:focus,select:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 4px rgba(242,182,50,.15)}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}input,select{min-width:0;max-width:100%}
 .btn{position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 18px;border:0;border-radius:14px;font:800 1rem Tajawal,"Segoe UI",sans-serif;cursor:pointer;background:linear-gradient(180deg,var(--gold2),var(--gold));color:#1a120b;box-shadow:0 4px 0 #a9761a,0 8px 22px rgba(242,182,50,.25);transition:transform .12s var(--ease)}
 .btn:active{transform:translateY(3px) scale(.97);box-shadow:0 1px 0 #a9761a}
 .btn::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.5) 50%,transparent 70%);transform:translateX(120%);animation:shine 4s ease-in-out infinite}

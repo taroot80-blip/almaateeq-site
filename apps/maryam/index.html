@@ -443,7 +443,7 @@ function renderGrid(){
   if(q){const n=norm(q),EN={sticker:"ملصق",stickers:"ملصق",poster:"ملصق",pin:"دبوس",pins:"دبوس",badge:"دبوس",frame:"لوح",frames:"لوح",painting:"لوح",board:"لوح",offer:"عرض",offers:"عرض",light:"مضي",glow:"مضي",metal:"معدني",ghadir:"الغدير",hussain:"الحسين",hussein:"الحسين"},alt=n.split(/\s+/).map(w=>EN[w]).filter(Boolean);L=L.filter(p=>{const h=norm(p.name+" "+p.category+" "+(p.description||"")+" "+(p.options||[]).map(o=>o.name).join(" "));return h.includes(n)||alt.some(a=>h.includes(norm(a)))})}
   $("#gridT").textContent=q?`نتائج «${q}»`:(cat==="الكل"?(SET.site_shop_title||"كل المنتجات"):cat);
   $("#grid").innerHTML=L.length?L.map((p,i)=>`<button class="card" data-p="${esc(p.id)}" style="animation-delay:${Math.min(i,10)*50}ms">
-    <div class="im">${img(p.images&&p.images[0],p.name)}</div>${stockOf(p.id)===0?`<span class="st out">نفدت الكمية</span>`:p.stock?`<span class="st">متبقٍ ${ar(p.stock).split(/[٫.]/)[0]}</span>`:""}<span class="fv" data-fav="${esc(p.id)}" role="button" aria-label="المفضلة" aria-pressed="${isFav(p.id)}">♥</span>
+    <div class="im">${img(p.images&&p.images[0],p.name)}${stockOf(p.id)===0?"":`<span class="qadd" data-qadd="${esc(p.id)}" role="button" tabindex="0" aria-label="أضف إلى السلة"><svg viewBox="0 0 24 24"><path d="M6 8h12l-1 12H7z"/><path d="M9 8a3 3 0 0 1 6 0"/><path d="M12 11.5v5M9.5 14h5"/></svg></span>`}</div>${stockOf(p.id)===0?`<span class="st out">نفدت الكمية</span>`:p.stock?`<span class="st">متبقٍ ${ar(p.stock).split(/[٫.]/)[0]}</span>`:""}<span class="fv" data-fav="${esc(p.id)}" role="button" aria-label="المفضلة" aria-pressed="${isFav(p.id)}">♥</span>
     <div class="b"><h3>${nm(p.name)}</h3><span class="pr">${priceLabel(p)}</span>${rvOn&&(SET.show_ratings||SET.show_likes)?(()=>{const t=stat(String(p.id)),l=LK[String(p.id)]||0;return `<span class="mini">${SET.show_ratings?(t.n?`<i class="g">★</i> ${a1(t.avg)} (${ar(t.n).split(/[٫.]/)[0]})`:`<i>★</i> جديد`):""}${SET.show_likes?`<i class="h">♥</i> ${ar(l).split(/[٫.]/)[0]}`:""}</span>`})():""}</div></button>`).join("")
     :`<div class="empty">لا يوجد منتج بهذا الاسم. جرّب كلمة أخرى مثل: لوحة أو دبوس.</div>`;
 }
@@ -480,6 +480,14 @@ function showProduct(id){
   };draw();
 }
 
+/* إضافة سريعة إلى السلة من بطاقة المنتج، دون فتحه (المنتج ذو التصاميم يُفتح لاختيار التصميم) */
+function quickAdd(id,el){const p=P.find(x=>String(x.id)===String(id));if(!p)return;
+  if(p.options&&p.options.length){showProduct(p.id);toast("اختر التصميم ثم أضفه إلى السلة");return}
+  const st=stockOf(p.id);if(st!=null&&inCart(p.id)+1>st){toast(st-inCart(p.id)<=0?"كل الكمية المتوفرة في سلّتك":"نفدت الكمية");return}
+  const key=p.id+"|-1",ex=cart.find(c=>c.key===key);
+  if(ex)ex.qty+=1;else cart.push({key,id:p.id,name:p.name,option:"",unit:+p.price||0,qty:1,img:p.images&&p.images[0]||"",at:Date.now()});
+  save();badge();toast("أُضيف إلى السلة ✓");trk("cart",p.id);try{window.SFX&&SFX.add&&SFX.add()}catch(e){}
+  if(el){el.classList.remove("ok");void el.offsetWidth;el.classList.add("ok")}}
 /* ===== السلة ===== */
 const fee=()=>{const k=SHIP().find(m=>m.on&&m.zone==="kw");if(k)return shipFee(k,"الكويت",cartTotal())??0;const v=parseFloat(SET.delivery_fee);return isFinite(v)&&v>=0?v:1.5};
 /* طرق الشحن والدفع من لوحة مريم (store_settings: ship_methods و pay_methods) */
@@ -768,6 +776,7 @@ document.addEventListener("click",e=>{
   const t=e.target;
   if(t.closest("[data-guest]")){try{localStorage.setItem("mm-guest","1")}catch(x){}}
   if(t.closest("[data-close]")||t.id==="scrim"){close();return}
+  const qa=t.closest("[data-qadd]");if(qa){e.preventDefault();e.stopPropagation();quickAdd(qa.dataset.qadd,qa);return}
   const fv=t.closest("[data-fav]");if(fv){e.preventDefault();togFav(fv.dataset.fav);if(fv.classList.contains("in"))showFavs();return}
   if(t.closest("[data-favs]")){e.preventDefault();showFavs();return}
   if(t.closest("[data-ship]")){e.preventDefault();showShip();return}
@@ -1448,6 +1457,14 @@ input,select,textarea{font-size:max(16px,min(1rem,18px))!important;min-width:0;m
 .sheet>.x{z-index:20;top:14px;inset-inline-end:14px;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-size:1.15rem;font-weight:800;line-height:1;
   background:rgba(20,14,6,.72);color:#fff;border:1.5px solid var(--gold);box-shadow:0 4px 14px rgba(0,0,0,.35);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:1!important}
 .sheet>.x:active{transform:scale(.92)}
+</style>
+<style>
+/* زر «أضف إلى السلة» البارز على بطاقة المنتج */
+.card .im{position:relative}.card .qadd{position:absolute;z-index:3;bottom:10px;inset-inline-end:10px;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;
+  background:linear-gradient(145deg,#f7d27a,var(--gold,#F2B632));color:#2a1d05;border:2px solid #fff;box-shadow:0 6px 16px rgba(0,0,0,.3);transition:transform .15s}
+.card .qadd svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.card .qadd:active{transform:scale(.88)}html[data-grid=s] .card .qadd{width:34px;height:34px;bottom:6px;inset-inline-end:6px}html[data-grid=s] .card .qadd svg{width:17px;height:17px}
+.card .qadd.ok{animation:qok .5s ease}@keyframes qok{40%{transform:scale(1.25) rotate(-8deg)}}
 </style>
 </body>
 </html>

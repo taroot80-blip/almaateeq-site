@@ -464,7 +464,7 @@ function showProduct(id){
       ${p.description?`<p class="note" data-ntr>${esc(p.description)}</p>`:""}
       ${p.options&&p.options.length?`<div class="fld" id="optF"><label>اختر التصميم</label><div class="opts">${p.options.map((o,i)=>`<button class="opt" data-o="${i}" aria-pressed="${i===opt}"><span data-ntr>${esc(o.name)}</span><small>${kd((+p.price||0)+(+o.price||0))}</small></button>`).join("")}</div><span class="err">اختر تصميمًا أولًا</span></div>`:""}
       <div class="fld"><label>الكمية</label><div class="qty"><button data-q="1" aria-label="زيادة">+</button><b>${ar(qty).split(/[٫.]/)[0]}</b><button data-q="-1" aria-label="إنقاص">−</button></div></div>
-      ${left===0&&inCart(p.id)?`<button class="btn" id="addB" disabled>كل الكمية المتوفرة في سلّتك</button>`:left===0?`<button class="btn" id="addB" disabled>نفدت الكمية</button><p class="sold0">نفدت الكمية حاليًا. أضفه إلى المفضلة لتجده حين يتوفر.</p>`:`<button class="btn" id="addB">أضف إلى السلة · ${kd(unit*qty)}</button>${left!=null&&left<=5?`<p class="note">المتوفر الآن ${ar(left).split(/[٫.]/)[0]}${inCart(p.id)?" (بعد ما في سلّتك)":""}</p>`:""}`}${reviewsHTML(p)}`);
+      ${left===0&&inCart(p.id)?`<button class="btn" id="addB" disabled>كل الكمية المتوفرة في سلّتك</button>`:left===0?`<button class="btn" id="addB" disabled>نفدت الكمية</button><p class="sold0">نفدت الكمية حاليًا. أضفه إلى المفضلة لتجده حين يتوفر.</p>`:`<button class="btn" id="addB">أضف إلى السلة · ${kd(unit*qty)}</button>${left!=null&&left<=5?`<p class="note">المتوفر الآن ${ar(left).split(/[٫.]/)[0]}${inCart(p.id)?" (بعد ما في سلّتك)":""}</p>`:""}`}${fsBar(cartTotal())}${reviewsHTML(p)}`);fsAnim();
     bindReviews(p);
     $("#shBody").onclick=e=>{
       const o=e.target.closest("[data-o]"),qb=e.target.closest("[data-q]");
@@ -475,7 +475,7 @@ function showProduct(id){
         {const st=stockOf(p.id);if(st!=null&&inCart(p.id)+qty>st){toast(st-inCart(p.id)<=0?"نفدت الكمية":"المتوفر "+ar(st-inCart(p.id)).split(/[٫.]/)[0]+" فقط");draw();return}}
         const key=p.id+"|"+opt,ex=cart.find(c=>c.key===key);
         if(ex)ex.qty+=qty;else cart.push({key,id:p.id,name:p.name,option:opt>=0?p.options[opt].name:"",unit,qty,img:p.images&&p.images[0]||"",at:Date.now()});
-        save();badge();close();toast("أُضيف إلى السلة ✓");trk("cart",p.id);
+        save();badge();close();trk("cart",p.id);if(ZONE())toast("أُضيف إلى السلة ✓");else setTimeout(()=>askZone(()=>toast("أُضيف إلى السلة ✓")),300);
       }
     };
   };draw();
@@ -487,7 +487,7 @@ function quickAdd(id,el){const p=P.find(x=>String(x.id)===String(id));if(!p)retu
   const st=stockOf(p.id);if(st!=null&&inCart(p.id)+1>st){toast(st-inCart(p.id)<=0?"كل الكمية المتوفرة في سلّتك":"نفدت الكمية");return}
   const key=p.id+"|-1",ex=cart.find(c=>c.key===key);
   if(ex)ex.qty+=1;else cart.push({key,id:p.id,name:p.name,option:"",unit:+p.price||0,qty:1,img:p.images&&p.images[0]||"",at:Date.now()});
-  save();badge();toast("أُضيف إلى السلة ✓");trk("cart",p.id);try{window.SFX&&SFX.add&&SFX.add()}catch(e){}
+  save();badge();trk("cart",p.id);if(ZONE())toast("أُضيف إلى السلة ✓");else askZone(()=>toast("أُضيف إلى السلة ✓"));try{window.SFX&&SFX.add&&SFX.add()}catch(e){}
   if(el){el.classList.remove("ok");void el.offsetWidth;el.classList.add("ok")}}
 /* ===== السلة ===== */
 const fee=()=>{const k=SHIP().find(m=>m.on&&m.zone==="kw");if(k)return shipFee(k,"الكويت",cartTotal())??0;const v=parseFloat(SET.delivery_fee);return isFinite(v)&&v>=0?v:1.5};
@@ -497,12 +497,35 @@ const trk=(k,p)=>{try{if(!db)return;const d=(typeof DEV!=="undefined"&&DEV)||loc
 const jarr=v=>{if(typeof v==="string")try{v=JSON.parse(v)}catch(e){v=null}return Array.isArray(v)?v:null};
 const SHIP=()=>jarr(SET.ship_methods)||[{id:"kw",name:"توصيل داخل الكويت",on:true,zone:"kw",type:"flat",flat:(()=>{const v=parseFloat(SET.delivery_fee);return isFinite(v)?v:1.5})(),min:0}];
 const PAY=()=>jarr(SET.pay_methods)||[{id:"link",name:"رابط دفع أونلاين (كي نت أو بطاقة)",on:true,info:SET.payment_info||"بعد أن تؤكد مريم طلبك يصلك رابط الدفع الإلكتروني على واتساب، ويبدأ تجهيز طلبك بعد الدفع."}];
-const COUNTRIES=["الكويت","السعودية","الإمارات","البحرين","قطر","عُمان","العراق","الأردن","لبنان","سوريا","مصر","اليمن","إيران","تركيا","المملكة المتحدة","الولايات المتحدة","كندا","ألمانيا","أستراليا"];
+/* التوصيل: داخلي (الكويت) أو خارجي (دول الخليج فقط) */
+const COUNTRIES=["الكويت","السعودية","الإمارات","البحرين","قطر","عُمان"];
+const ZONE=()=>{try{return localStorage.getItem("mm-ctry")}catch(e){return null}};
+function askZone(after){if(ZONE()){after&&after();return}
+  open(`<h2 id="shT">أين تريد التوصيل؟</h2><p class="note">نختار لك طريقة الشحن المناسبة من البداية، وتستطيع تغييرها من السلة متى شئت.</p>
+   <div class="zch"><button type="button" class="zb" data-zone="الكويت"><span>🇰🇼</span><b>داخلي</b><small>داخل الكويت</small></button>
+   <button type="button" class="zb" data-zone="__abroad"><span>🌍</span><b>خارجي</b><small>دول الخليج: السعودية، الإمارات، البحرين، قطر، عُمان</small></button></div>`);
+  $("#shBody").onclick=e=>{const z=e.target.closest("[data-zone]");if(!z)return;try{localStorage.setItem("mm-ctry",z.dataset.zone)}catch(x){}close();after&&after()}}
 function shipFee(m,ctry,base,wt){if(!m||!m.on)return null;const kw=(ctry||"الكويت")==="الكويت";
   if(m.zone==="kw"&&!kw)return null;if(m.zone==="world"&&kw)return null;if(m.zone==="countries"&&!(m.countries||[]).includes(ctry))return null;
   if(base<(+m.min||0))return null;
   if(m.type==="table"||m.type==="weight"){const v=m.type==="weight"?(wt||0):base,r=(m.rows||[]).filter(x=>v>=(+x.from||0)).sort((a,b)=>(+b.from||0)-(+a.from||0))[0];return r?(+r.rate||0):0}
   return +m.flat||0}
+/* شريط الشحن الخارجي المجاني: يمتلئ مع مجموع الطلب حتى يبلغ الحد الذي تحدده مريم */
+const GCUR={KWD:[1,"د.ك"],SAR:[12.2,"ر.س"],AED:[11.95,"د.إ"],QAR:[11.85,"ر.ق"],BHD:[1.226,"د.ب"],OMR:[1.252,"ر.ع"]};
+const CCUR={"السعودية":"SAR","الإمارات":"AED","قطر":"QAR","البحرين":"BHD","عُمان":"OMR"};
+const FSHIP=()=>{let o=SET.free_ship;if(typeof o==="string")try{o=JSON.parse(o)}catch(e){o=null}return o&&o.on&&+o.kwd>0?o:null};
+const inCur=(kwdV,c)=>{const g=GCUR[c];if(!g||c==="KWD")return "";const v=kwdV*g[0];return `${c==="BHD"||c==="OMR"?ar(v):ar(Math.round(v)).split(/[٫.]/)[0]} ${g[1]}`};
+let fsPrev=0;
+const ABROAD=()=>{try{const c=localStorage.getItem("mm-ctry");return !!c&&c!=="الكويت"}catch(e){return false}};
+function fsBar(base,ctry){const o=FSHIP();if(!o)return "";if(ctry==null?!ABROAD():ctry==="الكويت")return "";
+  const T=+o.kwd,pct=Math.min(100,base/T*100),left=Math.max(0,T-base),done=base>=T,real=ctry&&ctry!=="__abroad"?ctry:(()=>{try{return localStorage.getItem("mm-ctry")}catch(e){return ""}})();
+  const c=CCUR[real]||(o.cur!=="KWD"?o.cur:""),eq=v=>c?` <small>(≈ ${inCur(v,c)})</small>`:"";
+  const from=fsPrev;fsPrev=pct;
+  return `<div class="fsb${done?" done":""}" data-fsw="${pct}" style="--w:${from}%"><b class="fsh">الشحن الخارجي المجاني</b>
+   <div class="fsr"><span>قيمة الطلب: <span class="num">${kd(base)}</span></span><b class="num">${kd(T)}</b></div>
+   <div class="fst"><i class="fsf"></i></div>
+   <p class="fsm">${done?"🎉 صار الشحن الخارجي مجانيًا لطلبك!":`أضف <b class="num">${kd(left)}</b>${eq(left)} لتحصل على شحن خارجي مجاني!`}</p></div>`}
+function fsAnim(){document.querySelectorAll(".fsb[data-fsw]").forEach(b=>requestAnimationFrame(()=>requestAnimationFrame(()=>b.style.setProperty("--w",b.dataset.fsw+"%"))))}
 const stockOf=id=>{const p=P.find(x=>String(x.id)===String(id));return p&&p.stock!=null&&p.stock!==""?+p.stock:null};
 const inCart=(id,skip)=>cart.reduce((a,c,i)=>a+(String(c.id)===String(id)&&i!==skip?c.qty:0),0);
 async function refreshStock(){if(!db||!cart.length)return;try{const{data,error}=await db.from("products").select("id,stock").in("id",[...new Set(cart.map(c=>String(c.id)))]);if(error||!data)return;data.forEach(r=>{const p=P.find(x=>String(x.id)===String(r.id));if(p)p.stock=r.stock});renderGrid()}catch(e){}}
@@ -510,16 +533,18 @@ const soldOut=()=>{const ids=[...new Set(cart.map(c=>String(c.id)))];return ids.
 function showCart(fresh){
   if(!cart.length){open(`<h2 id="shT">السلة</h2><div class="empty">سلتك فارغة. اختر من المنتجات وأضفها هنا.</div><button class="btn ghost" data-close>تصفّح المنتجات</button>`);return}
   const sub=cartTotal(),F=fee(),bad=soldOut();
-  open(`<h2 id="shT">السلة</h2>${cart.map((c,i)=>{const s=stockOf(c.id),out=s!=null&&s<=0,short=!out&&s!=null&&inCart(c.id)>s;
+  open(`<h2 id="shT">السلة</h2>${1?`<div class="dseg" role="radiogroup" aria-label="مكان التوصيل"><button type="button" data-dz="الكويت" aria-pressed="${!ABROAD()}">داخل الكويت</button><button type="button" data-dz="__abroad" aria-pressed="${ABROAD()}">خارجي (الخليج)</button></div>`:""}${fsBar(sub)}${cart.map((c,i)=>{const s=stockOf(c.id),out=s!=null&&s<=0,short=!out&&s!=null&&inCart(c.id)>s;
     return `<div class="ci${out?" out":""}">${img(c.img,c.name)}<div><h3 data-ntr>${esc(c.name)}</h3>${c.option?`<small data-ntr>${esc(c.option)}</small>`:""}<small>${kd(c.unit*c.qty)}</small>${out?`<small class="sold0">نفدت الكمية</small>`:short?`<small class="sold0">المتوفر ${ar(s).split(/[٫.]/)[0]} فقط</small>`:""}</div>
     <div class="qty"><button data-cq="${i}|1" aria-label="زيادة" ${s!=null&&inCart(c.id)>=s?"disabled":""}>+</button><b>${ar(c.qty).split(/[٫.]/)[0]}</b><button data-cq="${i}|-1" aria-label="إنقاص">−</button></div></div>`}).join("")}
-    <div class="sum"><div><span>المنتجات</span><b>${kd(sub)}</b></div><div><span>التوصيل داخل الكويت</span><b>${kd(F)}</b></div><div class="tot"><span>المجموع</span><b>${kd(sub+F)}</b></div></div><p class="note">خارج الكويت؟ تختار البلد وطريقة الشحن في الخطوة التالية.</p>
+    <div class="sum"><div><span>المنتجات</span><b>${kd(sub)}</b></div>${ABROAD()?`<div><span>الشحن الخارجي</span><b>${FSHIP()&&sub>=+FSHIP().kwd?"مجانًا":"يُحسب في الخطوة التالية"}</b></div><div class="tot"><span>المجموع</span><b>${kd(sub)}</b></div>`:`<div><span>التوصيل داخل الكويت</span><b>${kd(F)}</b></div><div class="tot"><span>المجموع</span><b>${kd(sub+F)}</b></div>`}</div><p class="note">خارج الكويت؟ تختار البلد وطريقة الشحن في الخطوة التالية.</p>
     ${bad.length?`<p class="sold0 big">بعض المنتجات نفدت أو قلّت كميتها. احذفها أو أنقص الكمية لتكمل الطلب.</p>`:""}
     <button class="btn" id="goCheck" ${bad.length?"disabled":""}>إتمام الطلب</button>`);
+  fsAnim();
   $("#shBody").onclick=e=>{
     const b=e.target.closest("[data-cq]");
     if(b){const[i,d]=b.dataset.cq.split("|").map(Number);const s=stockOf(cart[i].id);if(d>0&&s!=null&&inCart(cart[i].id)>=s){toast(s<=0?"نفدت الكمية":"هذه كل الكمية المتوفرة");return}cart[i].qty+=d;if(cart[i].qty<1)cart.splice(i,1);save();badge();showCart(1)}
-    else if(e.target.closest("#goCheck"))checkout();
+    else if(e.target.closest("#goCheck"))askZone(checkout);
+    else{const z=e.target.closest("[data-dz]");if(z){try{const cur=localStorage.getItem("mm-ctry");if(z.dataset.dz==="الكويت")localStorage.setItem("mm-ctry","الكويت");else if(!cur||cur==="الكويت")localStorage.setItem("mm-ctry","__abroad")}catch(x){}showCart(1)}}
   };
   if(!fresh)refreshStock().then(()=>{if($("#sheet").classList.contains("on")&&$("#goCheck"))showCart(1)});
 }
@@ -562,7 +587,7 @@ function checkout(){
   trk("checkout");
   const m=Object.assign({},me,prof||{},{email:(prof&&prof.email)||(user&&user.email)||me.email}),del="توصيل"; /* الاستلام متوقف حاليًا */
   if(!ADDR.length&&m.area){ADDR=[{gov:m.gov||govOf(m.area),area:m.area,block:m.block||"",street:m.street||"",avenue:m.avenue||"",house:m.house||""}];saveAddr()}
-  let sel=ADDR.length?0:-1,code="",off=0,ctry=m.country||"الكويت",shipSel=null,paySel=null,F=0;const CL={H:4,M:0,AP:"pm"},sub=cartTotal();
+  let sel=ADDR.length?0:-1,code="",off=0,ctry=(()=>{try{const c=localStorage.getItem("mm-ctry");if(c&&c!=="__abroad")return c;if(c==="__abroad")return m.country&&m.country!=="الكويت"?m.country:"السعودية"}catch(e){}return m.country||"الكويت"})(),shipSel=null,paySel=null,F=0;const CL={H:4,M:0,AP:"pm"},sub=cartTotal();
   const PR=id=>P.find(x=>String(x.id)===String(id))||{},WT=cart.reduce((a,c)=>a+(+PR(c.id).weight||0)*c.qty,0),NOSHIP=cart.length&&cart.every(c=>PR(c.id).needs_shipping===false);
   const kt=new Date(Date.now()+3*36e5).toISOString().slice(0,10); /* اليوم بتوقيت الكويت */
   open(`<h2 id="shT">بيانات الطلب</h2><p class="note">${user?"تُحفظ بياناتك في حسابك.":"تُحفظ بياناتك على هذا الجهاز. سجّل حسابًا لتحفظها وتتابع طلباتك."}</p>
@@ -570,7 +595,7 @@ function checkout(){
    <div class="fld"><label for="cName">الاسم</label><input id="cName" autocomplete="name" value="${esc(m.name)}" required><span class="err">اكتب الاسم</span></div>
    <div class="fld"><label for="cPhone">رقم الهاتف</label><input id="cPhone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" value="${esc(m.phone)}" placeholder="9XXXXXXX" required><span class="err">اكتب رقمًا صحيحًا من ٨ أرقام</span></div>
    <div class="fld"><label for="cEmail">البريد الإلكتروني (اختياري)</label><input id="cEmail" type="email" autocomplete="email" dir="ltr" value="${esc(m.email)}"><span class="err">صيغة البريد غير صحيحة</span></div>
-   <div class="fld"><label for="cCtry">البلد</label><select id="cCtry">${COUNTRIES.map(x=>`<option value="${x}">${x}</option>`).join("")}<option value="__">دولة أخرى</option></select></div>
+   <div class="fld"><label for="cCtry">البلد</label><select id="cCtry">${COUNTRIES.map(x=>`<option value="${x}">${x}</option>`).join("")}</select></div>
    <div class="fld" id="ctryF" hidden><label for="cCtryT">اكتب اسم الدولة</label><input id="cCtryT"><span class="err">اكتب اسم الدولة</span></div>
    <div class="seg" id="segDel" role="radiogroup" aria-label="طريقة الاستلام"><button type="button" class="opt" data-del="توصيل" aria-pressed="true">توصيل</button><button type="button" class="opt off" disabled aria-disabled="true">استلام<small>(متوقف حاليًا)</small></button></div>
    <div class="fld" id="adrF"><label>عنوان التوصيل</label><div class="adrs" id="adrs"></div><span class="err">اختر عنوانًا أو أضف عنوانًا جديدًا</span></div>
@@ -595,7 +620,7 @@ function checkout(){
     </div></div>
    <div class="fld"><label for="cNotes">ملاحظات (اختياري)</label><textarea id="cNotes" placeholder="مثال: اسم التصميم، أو وقت مناسب للتوصيل"></textarea></div>
    <div class="fld" id="codeF"><label for="cCode">كود الخصم</label><div class="codew"><input id="cCode" dir="ltr" autocomplete="off" autocapitalize="characters" placeholder="اكتب الكود إن وُجد"><button type="button" class="btn ghost" id="codeB">تطبيق</button></div><span class="cmsg" id="codeM"></span></div>
-   <div class="sum" id="sum"></div>
+   <div id="fsBox"></div><div class="sum" id="sum"></div>
    <button class="btn" id="sendB">أرسل الطلب</button>
   </form>`);
   const drawAdr=()=>{$("#adrs").innerHTML=ADDR.map((a,i)=>`<button type="button" class="adr" data-ad="${i}" aria-pressed="${i===sel}"><span>${esc(addrTxt(a))}</span><i data-adx="${i}" role="button" aria-label="حذف هذا العنوان">×</i></button>`).join("")+`<button type="button" class="adr add" data-ad="-1" aria-pressed="${sel===-1}">+ عنوان جديد</button>`;$("#addr").hidden=sel!==-1};
@@ -606,10 +631,10 @@ function checkout(){
     $("#shipF").classList.toggle("bad",!L.length&&!NOSHIP);$("#shipF").hidden=NOSHIP;
     const P2=PAY().filter(p=>p.on&&(!p.kw||kwC()));if(!P2.find(p=>p.id===paySel))paySel=P2[0]?P2[0].id:null;
     $("#pays").innerHTML=P2.map(p=>`<button type="button" class="mth" data-pay="${esc(p.id)}" aria-pressed="${p.id===paySel}"><b data-ntr>${esc(p.name)}</b>${p.info?`<small data-ntr>${esc(p.info)}</small>`:""}</button>`).join("");$("#payF").hidden=!P2.length};
-  const drawCtry=()=>{const k=kwC();$("#adrF").hidden=!k;$("#addr").hidden=!k||sel!==-1;$("#abroad").hidden=k;$("#segDel").hidden=!k;
+  const drawCtry=()=>{const k=kwC();try{localStorage.setItem("mm-ctry",ctry)}catch(e){}$("#adrF").hidden=!k;$("#addr").hidden=!k||sel!==-1;$("#abroad").hidden=k;$("#segDel").hidden=!k;
     $("#cPhone").placeholder=k?"9XXXXXXX":"+966 5XXXXXXXX";$("#cPhone").nextElementSibling.textContent=k?"اكتب رقمًا صحيحًا من ٨ أرقام":"اكتب الرقم مع مفتاح الدولة";drawShip();drawSum()};
-  const drawSum=()=>{const sm=SHIP().find(x=>x.id===shipSel);$("#sum").innerHTML=`<div><span>المنتجات</span><b>${kd(sub)}</b></div><div><span data-ntr>${esc(sm?sm.name:"التوصيل")}</span><b>${F?kd(F):"مجانًا"}</b></div>${off?`<div class="dis"><span>الخصم (${esc(code)})</span><b>− ${kd(off)}</b></div>`:""}<div class="tot"><span>المجموع</span><b>${kd(Math.max(sub-off,0)+F)}</b></div>`};
-  drawAdr();{const cs=$("#cCtry");if(COUNTRIES.includes(ctry))cs.value=ctry;else{cs.value="__";$("#ctryF").hidden=false;$("#cCtryT").value=ctry}}drawCtry();const drawClk=bindClock(CL);const drawDate=()=>{const v=$("#cDate").value,t=$("#cDateT");if(!t)return;if(!v){t.textContent="";return}const d=new Date(v+"T12:00:00");t.textContent=d.toLocaleDateString(window.LANG==="en"?"en-GB":"ar-EG",{weekday:"long",day:"numeric",month:"long",year:"numeric"})};drawDate();$("#cDate").addEventListener("input",drawDate);$("#cDate").addEventListener("change",drawDate);
+  const drawSum=()=>{const sm=SHIP().find(x=>x.id===shipSel),o=FSHIP(),base=Math.max(sub-off,0),orig=(!F&&sm&&o&&!kwC()&&base>=+o.kwd)?shipFee({...sm,min:0},ctry,0,WT):0;$("#fsBox").innerHTML=kwC()||NOSHIP?"":fsBar(base,ctry);$("#sum").innerHTML=`<div><span>المنتجات</span><b>${kd(sub)}</b></div><div><span data-ntr>${esc(sm?sm.name:"التوصيل")}</span><b>${F?kd(F):orig?`<s class="fso">${kd(orig)}</s> مجانًا`:"مجانًا"}</b></div>${off?`<div class="dis"><span>الخصم (${esc(code)})</span><b>− ${kd(off)}</b></div>`:""}<div class="tot"><span>المجموع</span><b>${kd(Math.max(sub-off,0)+F)}</b></div>`;fsAnim()};
+  drawAdr();{const cs=$("#cCtry");if(!COUNTRIES.includes(ctry))ctry=ZONE()==="الكويت"?"الكويت":"السعودية";cs.value=ctry}drawCtry();const drawClk=bindClock(CL);const drawDate=()=>{const v=$("#cDate").value,t=$("#cDateT");if(!t)return;if(!v){t.textContent="";return}const d=new Date(v+"T12:00:00");t.textContent=d.toLocaleDateString(window.LANG==="en"?"en-GB":"ar-EG",{weekday:"long",day:"numeric",month:"long",year:"numeric"})};drawDate();$("#cDate").addEventListener("input",drawDate);$("#cDate").addEventListener("change",drawDate);
   const apply=async()=>{const v=$("#cCode").value.trim().toUpperCase(),M=$("#codeM");off=0;code="";M.className="cmsg";
     if(!v){M.textContent="";drawSum();return true}
     if(!db){M.textContent="الخصم غير متاح الآن";M.classList.add("bad");drawSum();return false}
@@ -1469,6 +1494,22 @@ input,select,textarea{font-size:max(16px,min(1rem,18px))!important;min-width:0;m
 .card .qadd svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .card .qadd:active{transform:scale(.88)}html[data-grid=s] .card .qadd{width:32px;height:32px}html[data-grid=s] .card .ctop{min-height:44px;padding:5px 6px}html[data-grid=s] .card .ctop .pr{font-size:.78rem}html[data-grid=s] .card .qadd svg{width:17px;height:17px}
 .card .qadd.ok{animation:qok .5s ease}@keyframes qok{40%{transform:scale(1.25) rotate(-8deg)}}
+</style>
+<style>
+/* شريط الشحن الخارجي المجاني (يظهر لمن يختار الشحن الخارجي فقط) */
+.fsb{margin:10px 0 14px;padding:14px 16px 12px;border:1px solid var(--line);border-radius:16px;background:var(--card,rgba(255,255,255,.04))}
+.fsh{display:block;font-size:1rem;margin-bottom:8px}
+.fsr{display:flex;justify-content:space-between;align-items:baseline;font-size:.88rem;color:var(--mute);margin-bottom:8px}.fsr b{color:var(--ink,inherit);font-size:1rem}
+.fst{position:relative;height:9px;border-radius:999px;background:rgba(127,127,127,.22);overflow:hidden}
+.fsf{position:absolute;inset-block:0;inset-inline-start:0;width:var(--w,0%);border-radius:inherit;background:#4f9d72;transition:width .9s cubic-bezier(.2,.9,.2,1)}
+.fsm{margin:9px 0 0;font-size:.9rem;font-weight:700;color:#3f8f63}.fsm small{font-weight:400;color:var(--mute)}
+.fsb.done .fsm{color:var(--gold2,var(--gold))}
+.fso{opacity:.6;margin-inline-end:6px}
+.zch{display:grid;gap:12px;margin-top:14px}.zb{display:grid;grid-template-columns:54px 1fr;grid-template-rows:auto auto;align-items:center;column-gap:12px;text-align:start;padding:16px;border:1.5px solid var(--line);border-radius:18px;background:var(--card,transparent);transition:transform .15s,border-color .2s}
+.zb span{grid-row:1/3;font-size:2rem;text-align:center}.zb b{font-size:1.15rem}.zb small{color:var(--mute);font-size:.82rem;line-height:1.5}.zb:active{transform:scale(.97);border-color:var(--gold)}
+.dseg{display:flex;gap:4px;padding:4px;border:1px solid var(--line);border-radius:12px;margin:6px 0 4px}
+.dseg button{flex:1;min-height:40px;border-radius:9px;font-weight:800;font-size:.88rem;color:var(--mute)}
+.dseg button[aria-pressed=true]{background:var(--gold);color:#1a120b}
 </style>
 </body>
 </html>

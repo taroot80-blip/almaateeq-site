@@ -55,21 +55,50 @@ video,canvas,.prev{width:100%;border-radius:14px;background:#000;aspect-ratio:4/
 .empty{text-align:center;color:var(--mute);padding:26px}
 @media(max-width:760px){thead{display:none}tr{display:block;border-bottom:1px solid var(--line);padding:8px 0}td{display:block;border:0;padding:4px 0}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
+
+header{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:'logo ttl' 'dev dev' 'door door';align-items:center;gap:10px 12px}header .logo{grid-area:logo}header .ttl{grid-area:ttl}
+header .ttl h1{font-size:1.45rem}header .ttl small{display:block;color:var(--mute);font-size:.85rem;direction:ltr;text-align:right}
+.dev{margin:0;grid-area:dev;justify-self:start;white-space:nowrap}
+.door{grid-area:door;width:100%;min-height:56px;font-size:1.1rem}.door svg{width:24px;fill:none;stroke:currentColor;stroke-width:2}
+@media(min-width:760px){header{grid-template-columns:auto minmax(0,1fr) auto auto;grid-template-areas:'logo ttl dev door'}.door{width:auto;padding:0 26px}}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 6px;text-align:center;animation:pop .4s var(--ease) both}
+.stat b{display:block;font-size:1.5rem;color:var(--gold2);font-variant-numeric:tabular-nums;line-height:1.2}.stat small{color:var(--mute);font-size:.78rem}
+.stat.a b{color:#4ade80}.stat.x b{color:#f87171}.stat.f b{color:var(--sky)}
+.tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-bottom:12px;padding:4px;border-radius:999px;background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px var(--line)}
+.tab{flex:1 1 0;white-space:nowrap;min-height:44px;padding:0 8px;border:0;border-radius:999px;font:700 .9rem inherit;background:none;color:var(--mute);cursor:pointer;transition:background .2s,color .2s,transform .12s}
+.tab[aria-selected=true]{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#1a120b;box-shadow:0 0 16px rgba(242,182,50,.35)}
+.tab:active{transform:scale(.96)}
+.pane{animation:pop .35s var(--ease) both}.between{justify-content:space-between;align-items:center}.between h2{margin:0}
+.mrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center;padding:12px 0;border-bottom:1px solid rgba(242,182,50,.12)}
+.mrow:last-child{border-bottom:0}.mrow b{font-size:1.05rem}.mrow small{display:block;color:var(--mute);font-size:.85rem}
+.mrow .acts{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.mrow .acts .btn{width:100%}
+@media(min-width:760px){.mrow{grid-template-columns:minmax(0,1fr) auto auto}.mrow .acts{grid-column:auto;display:flex;flex-wrap:nowrap}.mrow .acts .btn{width:auto}}
 </style>
 </head>
 <body>
 <div class="wrap">
 <header>
   <div class="logo"><svg viewBox="44 26 284 262" fill="none" stroke="currentColor" stroke-width="19" stroke-linecap="round" stroke-linejoin="round"><path d="M300 76 L306 52 H168 A104 104 0 0 0 176 262" stroke-linecap="butt" stroke-linejoin="miter"/><circle cx="141" cy="158" r="10.5" fill="currentColor" stroke="none"/><path d="M176 124 V194"/><path d="M205 110 V208"/><path d="M238 102 V212"/><path d="M238 152 H278 Q290 152 290 164 V262" stroke-linecap="butt"/></svg></div>
-  <div><h1>بوابة الدخول</h1><small>Glow Fitness · جهاز Hikvision DS-K1T341CMF</small></div>
+  <div class="ttl"><h1>بوابة الدخول</h1><small>Glow Fitness</small></div>
   <div class="dev" id="dev"><i></i><span>جارٍ فحص الجهاز…</span></div>
+  <button class="btn ok door" data-door="open"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V4a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v17"/><path d="M4 21h16"/><circle cx="14" cy="12" r="1"/></svg>افتح الباب</button>
 </header>
-
-<div class="grid">
- <div>
-  <section class="card">
-   <h2 id="fT">إضافة مشتركة</h2>
-   <form id="f">
+<div class="stats" id="stats"></div>
+<nav class="tabs" role="tablist">
+  <button class="tab" role="tab" data-t="mem" aria-selected="true">المشتركات</button>
+  <button class="tab" role="tab" data-t="add" aria-selected="false" id="tabAdd">إضافة مشتركة</button>
+  <button class="tab" role="tab" data-t="log" aria-selected="false">سجل الدخول</button>
+  <button class="tab" role="tab" data-t="set" aria-selected="false">الإعدادات</button>
+</nav>
+<section class="card pane" data-p="mem">
+  <div class="tools"><input id="q" type="search" placeholder="ابحثي بالاسم أو الجوال"><button class="btn ghost" id="syncB">مزامنة مع الجهاز</button></div>
+  <div id="list"></div>
+</section>
+<section class="card pane" data-p="add" hidden>
+  <h2 id="fT">إضافة مشتركة</h2>
+  <form id="f">
     <input type="hidden" id="mId">
     <label for="mName">الاسم</label><input id="mName" required maxlength="30" dir="auto">
     <label for="mPhone">الجوال</label><input id="mPhone" dir="ltr" inputmode="tel" placeholder="05XXXXXXXX">
@@ -91,12 +120,14 @@ video,canvas,.prev{width:100%;border-radius:14px;background:#000;aspect-ratio:4/
     <button class="btn full" type="submit" id="saveB">حفظ وإرسال إلى الجهاز</button>
     <button class="btn ghost full" type="button" id="newB" hidden>مشتركة جديدة</button>
    </form>
-  </section>
-  <section class="card" style="margin-top:16px">
-   <h2>الباب</h2>
-   <div class="tools"><button class="btn ok" data-door="open">افتح الباب الآن</button><button class="btn ghost" data-door="close">أغلق</button></div>
-   <h2>إعدادات الجهاز</h2>
-   <form id="cf">
+</section>
+<section class="card pane" data-p="log" hidden>
+  <div class="tools between"><h2>سجل الدخول · آخر ٢٤ ساعة</h2><button class="btn ghost sm" id="evB">تحديث</button></div>
+  <div id="ev"><p class="empty">اضغطي «تحديث» لعرض محاولات الدخول.</p></div>
+</section>
+<section class="card pane" data-p="set" hidden>
+  <h2>إعدادات الجهاز</h2>
+  <form id="cf">
     <div class="row"><div><label for="cIp">عنوان الجهاز (IP)</label><input id="cIp" dir="ltr" placeholder="192.168.1.64"></div><div><label for="cDoor">رقم الباب</label><input id="cDoor" type="number" min="1" value="1"></div></div>
     <div class="row"><div><label for="cUser">مستخدم الجهاز</label><input id="cUser" dir="ltr" value="admin"></div><div><label for="cPass">كلمة سر الجهاز</label><input id="cPass" type="password" dir="ltr" autocomplete="off"></div></div>
     <p class="note" id="cNote">تُحفظ كلمة السر مشفّرة على هذا الحاسوب فقط.</p>
@@ -107,20 +138,8 @@ video,canvas,.prev{width:100%;border-radius:14px;background:#000;aspect-ratio:4/
     <label for="kTok">رمز البوابة (من لوحة الإدارة ← البوابة)</label><input id="kTok" type="password" dir="ltr" autocomplete="off">
     <button class="btn ghost full" type="submit">حفظ الإعدادات وفحص الاتصال</button>
    </form>
-  </section>
- </div>
- <div>
-  <section class="card">
-   <h2>المشتركات</h2>
-   <div class="tools"><input id="q" type="search" placeholder="ابحثي بالاسم أو الجوال"><button class="btn ghost" id="syncB">مزامنة الكل مع الجهاز</button></div>
-   <table><thead><tr><th>المشتركة</th><th>الباقة والمدة</th><th>الحالة</th><th>إجراءات</th></tr></thead><tbody id="list"></tbody></table>
-  </section>
-  <section class="card" style="margin-top:16px">
-   <div class="tools" style="justify-content:space-between;align-items:center;margin:0"><h2 style="margin:0">سجل الدخول (آخر ٢٤ ساعة)</h2><button class="btn ghost sm" id="evB">تحديث</button></div>
-   <div id="ev"><p class="empty">اضغطي «تحديث» لعرض محاولات الدخول.</p></div>
-  </section>
- </div>
-</div>
+  <div class="tools" style="margin-top:14px"><button class="btn ghost" data-door="close">إغلاق الباب</button></div>
+</section>
 </div>
 <div class="toast" id="toast"></div>
 
@@ -137,10 +156,14 @@ $("#mPlan").onchange=calcEnd;$("#mStart").onchange=calcEnd;
 function resetForm(){$("#f").reset();$("#mId").value="";$("#mStart").value=iso(new Date());calcEnd();$("#fT").textContent="إضافة مشتركة";$("#newB").hidden=true}
 resetForm();
 function state(m){const t=iso(new Date());if(m.status==="cancelled")return["c","ملغاة"];if(m.status==="frozen")return["f","مجمّدة"];if(m.end<t)return["x","منتهية"];if(m.start>t)return["w","تبدأ "+m.start];return["a","سارية"]}
-function draw(){const q=$("#q").value.trim();const L=M.filter(m=>!q||(m.name+" "+(m.phone||"")).includes(q)).sort((a,b)=>a.name.localeCompare(b.name,"ar"));
-  $("#list").innerHTML=L.length?L.map(m=>{const[c,t]=state(m);return`<tr><td><b>${esc(m.name)}</b><small dir="ltr">${esc(m.phone||"")} · #${esc(m.id)}</small></td><td>${esc(PLAN[m.plan]||m.plan)}<br><small>${esc(m.start)} ← ${esc(m.end)}</small></td><td><span class="st ${c}">${t}</span>${m.allowed?"":"<br><small>الباب مغلق أمامها</small>"}</td>
-   <td><div class="acts"><button class="btn ghost sm" data-ed="${esc(m.id)}">تعديل</button><button class="btn ghost sm" data-face="${esc(m.id)}">الوجه</button>${m.status==="active"?`<button class="btn ghost sm" data-st="frozen" data-id="${esc(m.id)}">تجميد</button>`:`<button class="btn ghost sm" data-st="active" data-id="${esc(m.id)}">تفعيل</button>`}<button class="btn ghost sm" data-del="${esc(m.id)}">حذف</button></div></td></tr>`}).join("")
-  :`<tr><td colspan="4" class="empty">لا توجد مشتركات بعد. أضيفي أول مشتركة من النموذج.</td></tr>`}
+function tab(t){document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));document.querySelectorAll(".pane").forEach(p=>p.hidden=p.dataset.p!==t)}
+document.querySelector(".tabs").onclick=e=>{const b=e.target.closest(".tab");if(b){if(b.dataset.t==="add"&&!$("#mId").value)resetForm();tab(b.dataset.t)}};
+function stats(){const c={a:0,x:0,f:0};M.forEach(m=>{const k=state(m)[0];if(k==="a")c.a++;else if(k==="f")c.f++;else if(k==="x"||k==="c")c.x++});
+  $("#stats").innerHTML=`<div class="stat"><b>${M.length}</b><small>الكل</small></div><div class="stat a"><b>${c.a}</b><small>سارية</small></div><div class="stat f"><b>${c.f}</b><small>مجمّدة</small></div><div class="stat x"><b>${c.x}</b><small>منتهية</small></div>`}
+function draw(){stats();const q=$("#q").value.trim();const L=M.filter(m=>!q||(m.name+" "+(m.phone||"")).includes(q)).sort((a,b)=>a.name.localeCompare(b.name,"ar"));
+  $("#list").innerHTML=L.length?L.map(m=>{const[c,t]=state(m);return`<div class="mrow"><div><b>${esc(m.name)}</b><small dir="ltr" style="text-align:right">${esc(m.phone||"")} · #${esc(m.id)}</small><small>${esc(PLAN[m.plan]||m.plan)} · من <bdi dir="ltr">${esc(m.start)}</bdi> إلى <bdi dir="ltr">${esc(m.end)}</bdi></small></div><div><span class="st ${c}">${t}</span>${m.allowed?"":"<small>الباب مغلق أمامها</small>"}</div>
+   <div class="acts"><button class="btn ghost sm" data-ed="${esc(m.id)}">تعديل</button><button class="btn ghost sm" data-face="${esc(m.id)}">الوجه</button>${m.status==="active"?`<button class="btn ghost sm" data-st="frozen" data-id="${esc(m.id)}">تجميد</button>`:`<button class="btn ghost sm" data-st="active" data-id="${esc(m.id)}">تفعيل</button>`}<button class="btn ghost sm" data-del="${esc(m.id)}">حذف</button></div></div>`}).join("")
+  :`<p class="empty">لا توجد مشتركات بعد. أضيفيها من تبويب «إضافة مشتركة»، أو تأتي من لوحة الإدارة بعد الربط بالموقع.</p>`}
 async function load(){try{M=await api("/api/members");draw()}catch(e){toast(e.message)}}
 $("#q").oninput=draw;
 async function device(){const d=$("#dev");try{const j=await api("/api/device");d.classList.add("on");d.querySelector("span").textContent=`متصل · ${j.model||"الجهاز"}`}catch(e){d.classList.remove("on");d.querySelector("span").textContent="الجهاز غير متصل"}}
@@ -148,10 +171,10 @@ async function cfg(){try{const c=await api("/api/config");$("#cIp").value=c.ip||
 $("#cf").onsubmit=async e=>{e.preventDefault();try{await api("/api/config",{ip:$("#cIp").value.trim(),user:$("#cUser").value.trim(),pass:$("#cPass").value,door:+$("#cDoor").value||1,https:false,cloudUrl:$("#kUrl").value.trim(),cloudKey:$("#kKey").value.trim(),token:$("#kTok").value.trim()});$("#kKey").value="";$("#kTok").value="";$("#cPass").value="";toast("حُفظت الإعدادات ✓");cfg();device()}catch(x){toast(x.message)}};
 $("#f").onsubmit=async e=>{e.preventDefault();const b={id:$("#mId").value||undefined,name:$("#mName").value.trim(),phone:$("#mPhone").value.trim(),plan:$("#mPlan").value,start:$("#mStart").value,end:$("#mEnd").value,card:$("#mCard").value.trim(),status:$("#mStatus").value};
   if(!b.name||!b.start||!b.end){toast("أكملي الاسم والتاريخين");return}if(b.end<b.start){toast("تاريخ النهاية قبل البداية");return}
-  $("#saveB").disabled=true;try{const j=await api("/api/members/save",b);toast(j.msg==="saved+device"?"حُفظت وأُرسلت إلى الجهاز ✓":"حُفظت هنا، ولم يصل الجهاز: "+j.msg);const fresh=!b.id;resetForm();await load();if(fresh&&j.id)faceDlg(j.id)}catch(x){toast(x.message)}$("#saveB").disabled=false};
+  $("#saveB").disabled=true;try{const j=await api("/api/members/save",b);toast(j.msg==="saved+device"?"حُفظت وأُرسلت إلى الجهاز ✓":"حُفظت هنا، ولم يصل الجهاز: "+j.msg);const fresh=!b.id;resetForm();await load();tab("mem");if(fresh&&j.id)faceDlg(j.id)}catch(x){toast(x.message)}$("#saveB").disabled=false};
 $("#newB").onclick=resetForm;
 document.addEventListener("click",async e=>{const t=e.target;
-  const ed=t.closest("[data-ed]");if(ed){const m=M.find(x=>x.id===ed.dataset.ed);if(!m)return;$("#mId").value=m.id;$("#mName").value=m.name;$("#mPhone").value=m.phone||"";$("#mPlan").value=m.plan;$("#mStart").value=m.start;$("#mEnd").value=m.end;$("#mCard").value=m.card||"";$("#mStatus").value=m.status;$("#fT").textContent="تعديل: "+m.name;$("#newB").hidden=false;scrollTo({top:0,behavior:"smooth"});return}
+  const ed=t.closest("[data-ed]");if(ed){const m=M.find(x=>x.id===ed.dataset.ed);if(!m)return;$("#mId").value=m.id;$("#mName").value=m.name;$("#mPhone").value=m.phone||"";$("#mPlan").value=m.plan;$("#mStart").value=m.start;$("#mEnd").value=m.end;$("#mCard").value=m.card||"";$("#mStatus").value=m.status;$("#fT").textContent="تعديل: "+m.name;$("#newB").hidden=false;tab("add");scrollTo({top:0,behavior:"smooth"});return}
   const st=t.closest("[data-st]");if(st){const m=M.find(x=>x.id===st.dataset.id);if(!m)return;try{const j=await api("/api/members/save",{...m,allowed:undefined,status:st.dataset.st});toast(st.dataset.st==="frozen"?"جُمّدت، والباب مغلق أمامها ✓":"فُعّلت ✓");load()}catch(x){toast(x.message)}return}
   const dl=t.closest("[data-del]");if(dl){if(dl.dataset.sure!=="1"){dl.dataset.sure="1";dl.textContent="متأكدة؟";setTimeout(()=>{dl.dataset.sure="";dl.textContent="حذف"},3000);return}try{await api("/api/members/delete",{id:dl.dataset.del});toast("حُذفت من القائمة والجهاز");load()}catch(x){toast(x.message)}return}
   const fc=t.closest("[data-face]");if(fc){faceDlg(fc.dataset.face);return}

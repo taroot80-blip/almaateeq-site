@@ -1519,5 +1519,12 @@ input,select,textarea{font-size:max(16px,min(1rem,18px))!important;min-width:0;m
 .fv[aria-pressed=true] .hv{fill:#e2557a;stroke:#e2557a}
 .fv.big .hv,.fv.in .hv{stroke:#e2557a}
 </style>
+<style>
+/* الشعار يتبدّل مع الواجهة: في الليلي توقيعة ذهبية على أسود، وفي النهاري سوداء على أبيض */
+.logo img{transition:filter .6s ease}
+html[data-mode=dark] .logo,html[data-mode=dark] .logo span{background:#0d0a06!important}html[data-mode=dark] .logo img{background:#fff!important}
+html[data-mode=dark] .logo img{filter:invert(1) sepia(1) saturate(4.2) hue-rotate(-10deg) brightness(.86) contrast(1.15)}
+html[data-mode=dark] .logo span{color:#F2B632}
+</style>
 </body>
 </html>

@@ -77,6 +77,8 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;bo
 .pdh{flex:none;width:34px;height:48px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;cursor:grab;touch-action:none;border-radius:10px;-webkit-user-select:none;user-select:none}
 .pdh i{display:block;width:20px;height:3px;border-radius:2px;background:var(--gold2,var(--gold));opacity:.8}.pdh:active{background:rgba(242,182,50,.12)}
 #app .list .item[data-pid]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}body.pdrag{overscroll-behavior:none}body.pdrag *{-webkit-user-select:none!important;user-select:none!important}
+#imgs .imw{touch-action:pan-y;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;cursor:grab}#imgs .imw img{-webkit-user-drag:none;pointer-events:none}#imgs .imt.imdrag{position:relative;z-index:20;transition:none!important;filter:drop-shadow(0 12px 20px rgba(0,0,0,.35))}#imgs .imt.imover .imw{outline:3px dashed var(--gold);outline-offset:3px}
+.imc button svg{display:block;margin:auto;width:24px;height:24px}.imc button{font-size:20px}
 #app .list .item{transition:transform .18s ease}#app .list .item.dragging{transition:none;z-index:9;position:relative;box-shadow:0 14px 30px rgba(0,0,0,.28);border-color:var(--gold);transform-origin:center}
 .pcats{display:flex;gap:6px;overflow-x:auto;padding:4px 0 10px;margin-top:10px;scrollbar-width:none}.pcats::-webkit-scrollbar{display:none}.pcats .btn{flex:none;gap:6px}.pcats .btn b{opacity:.75;font-size:.8em}
 .pcadd{width:100%;margin-bottom:10px}.pcbar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:8px}.pcbar .btn{padding:0 4px;font-size:.8rem}
@@ -262,7 +264,7 @@ confirm3($("#outB"),out);
 db.auth.onAuthStateChange(ev=>{if(ev==="PASSWORD_RECOVERY")sheet(`<h2>كلمة مرور جديدة</h2><form id="np"><div class="fld"><label for="p1">كلمة المرور الجديدة</label><input id="p1" type="password" dir="ltr" autocomplete="new-password" minlength="8" required></div><button class="btn">حفظ</button></form>`)||($("#np").onsubmit=async e=>{e.preventDefault();const{error}=await db.auth.updateUser({password:$("#p1").value});toast(error?"لم تُحفظ: "+error.message:"حُفظت كلمة المرور");if(!error){close();boot()}})});
 
 document.addEventListener("click",e=>{const t=e.target.closest("[data-t]");if(t){show(t.dataset.t)}});
-function show(t){tab=t;document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));({orders,customers,members,indicators,products,importer,engage,carts,deals,site,invoices,feedback}[t==="import"?"importer":t])()}
+function show(t){tab=t;document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));({orders,customers,members,indicators,products,importer,engage,carts,deals,site,invoices,feedback}[t==="import"?"importer":t])();window.__tabsHold&&window.__tabsHold()}
 const loading=()=>app.innerHTML=`<div class="panel"><p class="hint">جارٍ التحميل…</p></div>`;
 const fail=e=>app.innerHTML=`<div class="panel"><div class="msg bad">تعذّر الاتصال بالقاعدة: ${esc(e.message||e)}</div><button class="btn ghost" onclick="location.reload()">أعد المحاولة</button></div>`;
 
@@ -550,7 +552,7 @@ async function products(){
 function editP(p){
   let imgs=(p.images||[]).slice();
   const drawImgs=()=>$("#imgs").innerHTML=imgs.length?imgs.map((u,i)=>`<div class="imt${i?"":" main"}"><div class="imw"><img src="${esc(u)}" alt=""><b class="imn num">${i+1}</b>${i?"":`<span class="imm">الرئيسية</span>`}<button type="button" class="imx" data-ri="${i}" aria-label="حذف الصورة">✕</button></div>
-    <div class="imc"><button type="button" data-im="${i}|-1" aria-label="قدّم الصورة" ${i?"":"disabled"}>›</button><button type="button" data-im0="${i}" aria-label="اجعلها الرئيسية" ${i?"":"disabled"}>★</button><button type="button" data-im="${i}|1" aria-label="أخّر الصورة" ${i<imgs.length-1?"":"disabled"}>‹</button></div></div>`).join(""):`<span class="hint">لا صور بعد</span>`;
+    <div class="imc"><button type="button" data-im="${i}|-1" aria-label="قدّم الصورة" ${i?"":"disabled"}><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" data-im0="${i}" aria-label="اجعلها الرئيسية" ${i?"":"disabled"}>★</button><button type="button" data-im="${i}|1" aria-label="أخّر الصورة" ${i<imgs.length-1?"":"disabled"}><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>`).join(""):`<span class="hint">لا صور بعد</span>`;
   sheet(`<h2>${p.id?"تعديل منتج":"منتج جديد"}</h2><form id="pf">
   <div class="fld"><label>الصور</label><p class="hint" style="margin:0 0 6px">الصورة الأولى هي التي تظهر في بطاقة المنتج. رتّب بالسهمين، أو اضغط ★ لتجعل الصورة رئيسية.</p><div class="imgs" id="imgs"></div><label class="btn sm" style="margin-top:8px;width:100%">＋ رفع صورة<input type="file" id="pu" accept="image/*" multiple hidden></label><p class="hint" id="upm"></p></div>
   <div class="fld"><label for="pn">الاسم</label><input id="pn" value="${esc(p.name)}" required></div>
@@ -560,11 +562,28 @@ function editP(p){
   <div class="fld"><label for="po">الخيارات أو التصاميم</label><textarea id="po" placeholder="سطر لكل خيار: الاسم | السعر الإضافي">${esc((p.options||[]).map(o=>o.name+" | "+o.price).join("\n"))}</textarea><p class="hint">مثال: سنا الزهراء | 1.400 — يُضاف السعر إلى السعر الأساسي.</p></div>
   <div class="fld"><label for="pd">الوصف</label><textarea id="pd">${esc(p.description||"")}</textarea></div>
   <div class="g2"><div class="fld"><label for="pw">الوزن بالكيلوغرام (اختياري)</label><input id="pw" inputmode="decimal" dir="ltr" value="${esc(p.weight??"")}" placeholder="0.250"></div><div class="fld"><label>&nbsp;</label><label class="pill"><input type="checkbox" id="pns" ${p.needs_shipping===false?"":"checked"}> يحتاج توصيلًا أو شحنًا</label></div></div>
-  ${(()=>{const B=p.badge||"",pre=["طلب مسبق","جاهز للاستلام"],k=!B?"":pre.includes(B)?B:"__";return `<div class="fld"><label for="pbg">علامة المنتج على صورته</label><select class="in" id="pbg"><option value="" ${k===""?"selected":""}>تلقائية (متبقٍ · نفدت الكمية)</option>${pre.map(x=>`<option ${k===x?"selected":""}>${x}</option>`).join("")}<option value="__" ${k==="__"?"selected":""}>نص خاص…</option></select>
+  ${(()=>{const B=p.badge||"",pre=["طلب مسبق","جاهز للاستلام"],k=!B?"":pre.includes(B)?B:"__";return `<div class="fld"><label for="pbg">علامة المنتج على صورته</label><input type="hidden" id="pbg" value="${k}"><div class="bgc" role="radiogroup">${[["","تلقائية"],...pre.map(x=>[x,x]),["__","نص خاص ✎"]].map(([v,t])=>`<button type="button" role="radio" data-bgv="${v}" aria-checked="${k===v}">${t}</button>`).join("")}</div>
    <input class="in" id="pbgt" maxlength="24" placeholder="اكتب العلامة، مثل: إصدار محدود" value="${k==="__"?esc(B):""}" style="margin-top:8px" ${k==="__"?"":"hidden"}><p class="hint">«نفدت الكمية» تظهر وحدها حين تنفد، و«متبقٍ» تظهر وحدها إن كانت العلامة تلقائية.</p></div>`})()}
   <div class="row" style="margin-bottom:12px"><label class="pill"><input type="checkbox" id="pa" ${p.active?"checked":""}> ظاهر في المتجر</label><label class="pill"><input type="checkbox" id="pft" ${p.featured?"checked":""}> في الواجهة الكبيرة</label></div>
   <div class="row"><button class="btn">حفظ</button><button type="button" class="btn ghost" id="px">إلغاء</button>${p.id?`<button type="button" class="btn red" id="pdel">حذف</button>`:""}</div></form>`);
   drawImgs();$("#px").onclick=close;
+  (()=>{const box=$("#imgs");let D=null;
+    const pt=e=>e.touches&&e.touches[0]?e.touches[0]:e.changedTouches&&e.changedTouches[0]?e.changedTouches[0]:e;
+    const begin=(tile,x,y)=>{const from=[...box.querySelectorAll(".imt")].indexOf(tile);D={tile,from,x,y};tile.classList.add("imdrag");try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}};
+    const move=e=>{if(!D)return;const p=pt(e);if(e.cancelable)e.preventDefault();D.tile.style.transform=`translate(${p.clientX-D.x}px,${p.clientY-D.y}px) scale(1.06)`;
+      box.querySelectorAll(".imt").forEach(t=>t.classList.remove("imover"));D.tile.style.pointerEvents="none";const o=document.elementFromPoint(p.clientX,p.clientY);D.tile.style.pointerEvents="";const ov=o&&o.closest&&o.closest("#imgs .imt");if(ov&&ov!==D.tile)ov.classList.add("imover");D.to=ov&&ov!==D.tile?[...box.querySelectorAll(".imt")].indexOf(ov):null};
+    const end=()=>{if(!D)return;const{tile,from,to}=D;D=null;tile.classList.remove("imdrag");tile.style.transform="";box.querySelectorAll(".imover").forEach(t=>t.classList.remove("imover"));
+      if(to!=null&&to!==from){imgs.splice(to,0,imgs.splice(from,1)[0]);drawImgs();toast(to===0?"صارت الصورة الرئيسية":"تغيّر ترتيب الصور")}};
+    box.addEventListener("touchstart",e=>{const im=e.target.closest(".imw");if(!im||e.target.closest("button"))return;const tile=im.closest(".imt"),p=e.touches[0],x=p.clientX,y=p.clientY,tg=e.target;let ok=1;
+      const mv=ev=>{const q=ev.touches[0];if(!D&&q&&Math.hypot(q.clientX-x,q.clientY-y)>9){ok=0;clearTimeout(tm)}};
+      const st=()=>{ok=0;clearTimeout(tm);tg.removeEventListener("touchmove",mv);tg.removeEventListener("touchend",st)};
+      tg.addEventListener("touchmove",mv,{passive:true});tg.addEventListener("touchend",st);
+      const tm=setTimeout(()=>{if(ok)begin(tile,x,y)},260);
+      const tmv=ev=>move(ev),ten=()=>{end();tg.removeEventListener("touchmove",tmv);tg.removeEventListener("touchend",ten);tg.removeEventListener("touchcancel",ten)};
+      tg.addEventListener("touchmove",tmv,{passive:false});tg.addEventListener("touchend",ten);tg.addEventListener("touchcancel",ten)},{passive:false});
+    box.onpointerdown=e=>{if(e.pointerType==="touch")return;const im=e.target.closest(".imw");if(!im||e.target.closest("button"))return;e.preventDefault();begin(im.closest(".imt"),e.clientX,e.clientY);
+      const pm=ev=>move(ev),pu=()=>{end();removeEventListener("pointermove",pm);removeEventListener("pointerup",pu)};addEventListener("pointermove",pm);addEventListener("pointerup",pu)};
+  })();
   $("#imgs").onclick=e=>{let b;
     if(b=e.target.closest("[data-ri]")){imgs.splice(+b.dataset.ri,1);drawImgs();return}
     if(b=e.target.closest("[data-im]")){const[i,d]=b.dataset.im.split("|").map(Number),j=i+d;if(j<0||j>=imgs.length)return;[imgs[i],imgs[j]]=[imgs[j],imgs[i]];drawImgs();return}
@@ -1025,9 +1044,16 @@ html[data-font=markazi] body{font-family:"KB Markazi",Tajawal,serif}
 .tab{transition:background .3s,color .3s,transform .2s}.tab:active{transform:scale(.95)}
 </style>
 <script>
-/* شريط التبويبات ثابت: لا يتحرك وحده، ويتحرك فقط بسحب مريم، والتبويب المختار يتوسط الشريط */
+/* شريط التبويبات ثابت: لا يتحرك وحده، ويتحرك فقط بسحب مريم، ويبقى حيث تركته عند اختيار تبويب */
 (()=>{const sc=document.getElementById("tabs");if(!sc)return;
-  sc.addEventListener("click",e=>{const b=e.target.closest(".tab");if(b)b.scrollIntoView({behavior:"smooth",inline:"center",block:"nearest"})})})();
+  let keep=null,user=0;
+  const mark=()=>{user=1;clearTimeout(mark.t);mark.t=setTimeout(()=>{user=0;keep=sc.scrollLeft},400)};
+  ["touchstart","touchmove","wheel","pointerdown"].forEach(ev=>sc.addEventListener(ev,mark,{passive:true}));
+  sc.addEventListener("scroll",()=>{if(user)keep=sc.scrollLeft;else if(keep!==null&&Math.abs(sc.scrollLeft-keep)>1)sc.scrollLeft=keep},{passive:true});
+  const hold=()=>{if(keep===null)return;[0,60,200,450].forEach(d=>setTimeout(()=>{if(!user&&Math.abs(sc.scrollLeft-keep)>1)sc.scrollLeft=keep},d))};
+  sc.addEventListener("click",()=>{keep=sc.scrollLeft;hold()});
+  new ResizeObserver(hold).observe(sc);new MutationObserver(hold).observe(document.querySelector("header")||sc,{attributes:true,attributeFilter:["class"]});
+  window.__tabsHold=hold})();
 </script>
 <style>
 /* الأزرار والخانات: يكبر خطها إلى حد ثم يقف، ولا يخرج نصها من إطاره */
@@ -1136,5 +1162,10 @@ body.pdrag{touch-action:none;-webkit-user-select:none;user-select:none}.hgrip{di
 #app .item[data-pid] small{display:block;line-height:1.6;font-size:.82rem}
 @media (min-width:700px){#app .item[data-pid]>.row{grid-template-columns:auto auto minmax(0,1fr) auto;grid-template-areas:"h i t e"}}
 </style>
+<script>
+document.addEventListener("click",e=>{const b=e.target.closest("[data-bgv]");if(!b)return;const g=b.parentNode,v=b.dataset.bgv,h=document.getElementById("pbg"),t=document.getElementById("pbgt");
+  g.querySelectorAll("[data-bgv]").forEach(x=>x.setAttribute("aria-checked",x===b));if(h)h.value=v;if(t){t.hidden=v!=="__";if(!t.hidden)t.focus()}});
+</script>
+<style>.bgc{display:flex;flex-wrap:wrap;gap:8px}.bgc button{flex:1 1 auto;min-height:46px;padding:8px 14px;border-radius:14px;border:1.5px solid #e3d3ad;background:#fbf5e8;color:#6b5226;font:inherit;font-weight:700;cursor:pointer;transition:transform .15s,background .2s}.bgc button:active{transform:scale(.96)}.bgc button[aria-checked=true]{background:linear-gradient(180deg,#d9ac4c,#b98a2f);color:#fff;border-color:#b98a2f;box-shadow:0 4px 12px rgba(185,138,47,.35)}</style>
 </body>
 </html>

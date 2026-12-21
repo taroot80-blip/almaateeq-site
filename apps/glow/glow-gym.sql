@@ -50,6 +50,11 @@ create table if not exists entries (
 create table if not exists gate_settings (k text primary key, v text);
 
 -- ===== الصلاحيات =====
+-- صلاحية الوصول عبر الواجهة البرمجية (تلزم إن لم يُفعَّل «Grant API access to new tables automatically»)؛ والحماية الفعلية بسياسات RLS أدناه
+grant usage on schema public to anon, authenticated;
+grant insert on requests to anon, authenticated;
+grant select, insert, update, delete on admins, requests, members, entries, gate_settings to authenticated;
+grant usage, select on sequence member_no to authenticated;
 alter table admins enable row level security;
 alter table requests enable row level security;
 alter table members enable row level security;

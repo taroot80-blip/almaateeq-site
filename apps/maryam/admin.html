@@ -509,7 +509,7 @@ function editP(p){
   sheet(`<h2>${p.id?"تعديل منتج":"منتج جديد"}</h2><form id="pf">
   <div class="fld"><label>الصور</label><p class="hint" style="margin:0 0 6px">الصورة الأولى هي التي تظهر في بطاقة المنتج. رتّب بالسهمين، أو اضغط ★ لتجعل الصورة رئيسية.</p><div class="imgs" id="imgs"></div><label class="btn sm" style="margin-top:8px;width:100%">＋ رفع صورة<input type="file" id="pu" accept="image/*" multiple hidden></label><p class="hint" id="upm"></p></div>
   <div class="fld"><label for="pn">الاسم</label><input id="pn" value="${esc(p.name)}" required></div>
-  <div class="g2"><div class="fld"><label for="pc">القسم</label><input id="pc" list="cats" value="${esc(p.category||"")}"><datalist id="cats">${[...new Set(cache.products.map(x=>x.category))].map(c=>`<option value="${esc(c)}">`).join("")}</datalist></div>
+  <div class="g2"><div class="fld"><label for="pc">القسم</label>${(()=>{const C=[...new Set([...(cache.products||[]).map(x=>x.category),p.category].filter(Boolean))],cur=p.category||C[0]||"أخرى";return `<select id="pcs">${(C.length?C:["أخرى"]).map(c=>`<option ${c===cur?"selected":""}>${esc(c)}</option>`).join("")}<option value="__new">＋ قسم جديد…</option></select><input id="pc" type="hidden" value="${esc(cur)}"><input id="pcn" placeholder="اسم القسم الجديد" style="margin-top:8px" hidden>`})()}</div>
   <div class="fld"><label for="pp">السعر الأساسي (د.ك)</label><input id="pp" inputmode="decimal" dir="ltr" value="${esc(p.price??0)}"></div></div>
   <div class="g2"><div class="fld"><label for="ps">الكمية المتوفرة</label><input id="ps" inputmode="numeric" dir="ltr" value="${esc(p.stock??"")}"><small class="hint">فارغ = بلا حد · 0 = نفدت</small></div><div class="fld"><label for="pr">الترتيب</label><input id="pr" inputmode="numeric" dir="ltr" value="${esc(p.sort??100)}"></div></div>
   <div class="fld"><label for="po">الخيارات أو التصاميم</label><textarea id="po" placeholder="سطر لكل خيار: الاسم | السعر الإضافي">${esc((p.options||[]).map(o=>o.name+" | "+o.price).join("\n"))}</textarea><p class="hint">مثال: سنا الزهراء | 1.400 — يُضاف السعر إلى السعر الأساسي.</p></div>
@@ -529,6 +529,7 @@ function editP(p){
     imgs.push(db.storage.from("maryam-products").getPublicUrl(path).data.publicUrl);drawImgs()}$("#upm").textContent="رُفعت الصور ✓"};
   $("#pf").onsubmit=async e=>{e.preventDefault();
     const num=v=>{const x=parseFloat(digits(v).replace("٫","."));return isNaN(x)?0:x};
+    if($("#pcs")){$("#pc").value=$("#pcs").value==="__new"?$("#pcn").value.trim():$("#pcs").value}
     const r={name:$("#pn").value.trim(),category:$("#pc").value.trim()||"أخرى",price:num($("#pp").value),description:$("#pd").value.trim(),
       options:$("#po").value.split("\n").map(l=>l.trim()).filter(Boolean).map(l=>{const[a,b]=l.split("|");return{name:a.trim(),price:num(b||"0")}}),
       stock:$("#ps").value.trim()===""?null:parseInt(digits($("#ps").value)),sort:parseInt(digits($("#pr").value))||100,active:$("#pa").checked,featured:$("#pft").checked,images:imgs};
@@ -1032,6 +1033,6 @@ th,td{font-size:min(.9rem,16px)}
 [data-skin=beige] .aset .sr>span,[data-skin=beige] .aset .fzb b,[data-skin=beige] .aset .hint{color:#fff}
 [data-skin=beige] .ind h3,[data-skin=beige] .kpi b{color:#1f6f50}
 </style>
-<script>document.addEventListener("change",e=>{if(e.target.id==="pbg"){const t=document.getElementById("pbgt");if(t){t.hidden=e.target.value!=="__";if(!t.hidden)t.focus()}}});</script>
+<script>document.addEventListener("change",e=>{if(e.target.id==="pcs"){const n=document.getElementById("pcn");n.hidden=e.target.value!=="__new";if(!n.hidden)n.focus()}if(e.target.id==="pbg"){const t=document.getElementById("pbgt");if(t){t.hidden=e.target.value!=="__";if(!t.hidden)t.focus()}}});</script>
 </body>
 </html>

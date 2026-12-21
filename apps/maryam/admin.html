@@ -61,6 +61,8 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;bo
 .kpis.ivk{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px;margin:6px 0 12px}.ivk div{border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center}.ivk span{display:block;font-size:.78rem;color:var(--mute)}.ivk b{font-size:1rem}
 .fbg{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}.fbg img{width:84px;height:84px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
 #sheet .inv{background:#fff;border-radius:14px;padding:14px}
+.gzi{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}.gzf{position:relative;width:100%;border-radius:14px;overflow:hidden;background:#fff;border:1.5px dashed var(--gold);box-shadow:inset 0 0 0 1px rgba(0,0,0,.04)}.gzf img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transition:transform .12s linear}
+.gzr{display:flex;align-items:center;gap:10px}.gzr input{flex:1;accent-color:var(--gold);height:32px}.gzr b{min-width:52px;text-align:center;font-weight:800;color:var(--gold)}.gzr span{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--gold);color:#1a120b;font-weight:800;font-size:.8rem}
 .imgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
 .imt{display:flex;flex-direction:column;gap:6px}.imw{position:relative;aspect-ratio:1;border-radius:14px;overflow:hidden;border:1.5px solid var(--line);background:var(--fld)}
 .imt.main .imw{border:2px solid var(--gold);box-shadow:0 0 0 3px rgba(242,182,50,.18)}
@@ -552,10 +554,11 @@ async function products(){
 }
 function editP(p){
   let imgs=(p.images||[]).slice();
-  const drawImgs=()=>$("#imgs").innerHTML=imgs.length?imgs.map((u,i)=>`<div class="imt${i?"":" main"}"><div class="imw"><img src="${esc(u)}" alt=""><b class="imn num">${i+1}</b>${i?"":`<span class="imm">الرئيسية</span>`}<button type="button" class="imx" data-ri="${i}" aria-label="حذف الصورة">✕</button></div>
+  let drawImgs=()=>$("#imgs").innerHTML=imgs.length?imgs.map((u,i)=>`<div class="imt${i?"":" main"}"><div class="imw"><img src="${esc(u)}" alt=""><b class="imn num">${i+1}</b>${i?"":`<span class="imm">الرئيسية</span>`}<button type="button" class="imx" data-ri="${i}" aria-label="حذف الصورة">✕</button></div>
     <div class="imc"><button type="button" data-im="${i}|-1" aria-label="قدّم الصورة" ${i?"":"disabled"}><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" data-im0="${i}" aria-label="اجعلها الرئيسية" ${i?"":"disabled"}>★</button><button type="button" data-im="${i}|1" aria-label="أخّر الصورة" ${i<imgs.length-1?"":"disabled"}><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>`).join(""):`<span class="hint">لا صور بعد</span>`;
   sheet(`<h2>${p.id?"تعديل منتج":"منتج جديد"}</h2><form id="pf">
   <div class="fld"><label>الصور</label><p class="hint" style="margin:0 0 6px">الصورة الأولى هي التي تظهر في بطاقة المنتج. رتّب بالسهمين، أو اضغط ★ لتجعل الصورة رئيسية.</p><div class="imgs" id="imgs"></div><label class="btn sm" style="margin-top:8px;width:100%">＋ رفع صورة<input type="file" id="pu" accept="image/*" multiple hidden></label><p class="hint" id="upm"></p></div>
+  <div class="fld gzs" id="gzs" hidden><label>تكبير تصاميم بطاقة الهدايا</label><p class="hint" style="margin:0 0 8px">حرّك الشريط يمينًا ويسارًا لترى التصميم يكبر ويصغر داخل إطاره. أقصى التكبير: المستطيلة حتى يلمس طرفاها الأيمن والأيسر الإطار، والمربعة حتى تملأ مربعها. وما تراه هنا هو ما يراه الزائر.</p><div id="gz"></div></div>
   <div class="fld"><label for="pn">الاسم</label><input id="pn" value="${esc(p.name)}" required></div>
   <div class="g2"><div class="fld"><label for="pc">القسم</label>${(()=>{const C=[...new Set([...(cache.products||[]).map(x=>x.category),p.category].filter(Boolean))],cur=p.category||C[0]||"أخرى";return `<select id="pcs">${(C.length?C:["أخرى"]).map(c=>`<option ${c===cur?"selected":""}>${esc(c)}</option>`).join("")}<option value="__new">＋ قسم جديد…</option></select><input id="pc" type="hidden" value="${esc(cur)}"><input id="pcn" placeholder="اسم القسم الجديد" style="margin-top:8px" hidden>`})()}</div>
   <div class="fld"><label for="pp">السعر الأساسي (د.ك)</label><input id="pp" inputmode="decimal" dir="ltr" value="${esc(p.price??0)}"></div></div>
@@ -568,6 +571,23 @@ function editP(p){
   <div class="row" style="margin-bottom:12px"><label class="pill"><input type="checkbox" id="pa" ${p.active?"checked":""}> ظاهر في المتجر</label><label class="pill"><input type="checkbox" id="pft" ${p.featured?"checked":""}> في الواجهة الكبيرة</label></div>
   <div class="row"><button class="btn">حفظ</button><button type="button" class="btn ghost" id="px">إلغاء</button>${p.id?`<button type="button" class="btn red" id="pdel">حذف</button>`:""}</div></form>`);
   drawImgs();$("#px").onclick=close;
+  /* تكبير تصاميم بطاقة الهدايا: شريط لكل تصميم، وحدّه الأقصى يُحسب من حواف التصميم داخل صورته */
+  const isG=()=>/بطاقة\s*(ال)?هدايا|gift\s*card/i.test($("#pn").value)||/بطاقة\s*(ال)?هدايا/.test($("#pc")?$("#pc").value:"");
+  let GZ={},GZok=false,GZmax={};
+  db.from("store_settings").select("value").eq("key","gift_zoom").maybeSingle().then(({data})=>{try{GZ=data&&data.value?(typeof data.value==="string"?JSON.parse(data.value):data.value):{}}catch(e){GZ={}}GZok=true;drawGz()});
+  const edges=u=>new Promise(res=>{if(GZmax[u])return res(GZmax[u]);const im=new Image();im.crossOrigin="anonymous";im.onload=()=>{let r={ar:im.naturalWidth/im.naturalHeight||1,max:1.3};
+    try{const W=200,H=Math.max(1,Math.round(W/r.ar)),c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");x.drawImage(im,0,0,W,H);const d=x.getImageData(0,0,W,H).data;let x0=W,x1=-1,y0=H,y1=-1;
+      for(let y=0;y<H;y++)for(let i=0;i<W;i++){const k=(y*W+i)*4;if(d[k+3]>30&&(d[k]<232||d[k+1]<232||d[k+2]<232)){if(i<x0)x0=i;if(i>x1)x1=i;if(y<y0)y0=y;if(y>y1)y1=y}}
+      if(x1>x0&&y1>y0){const sx=W/(x1-x0+1),sy=H/(y1-y0+1),sq=Math.abs(r.ar-1)<.12;r.max=Math.max(1,Math.min(2.5,sq?Math.min(sx,sy):sx));r.sq=sq}}catch(e){}
+    GZmax[u]=r;res(r)};im.onerror=()=>res({ar:1.6,max:1.3});im.src=u});
+  const drawGz=async()=>{const on=isG()&&imgs.length;$("#gzs").hidden=!on;if(!on||!GZok)return;const box=$("#gz");
+    const R=await Promise.all(imgs.map(edges));
+    box.innerHTML=imgs.map((u,i)=>{const r=R[i],z=Math.min(r.max,Math.max(.5,+GZ[u]||1));return `<div class="gzi"><div class="gzf" style="aspect-ratio:${r.ar}"><img src="${esc(u)}" alt="" style="transform:scale(${z})"></div>
+      <div class="gzr"><span class="num">${i+1}</span><input type="range" min="0.5" max="${r.max.toFixed(3)}" step="0.005" value="${z}" data-gz="${i}" aria-label="تكبير التصميم ${i+1}"><b class="num" data-gzv="${i}">${Math.round(z*100)}٪</b></div>
+      <small class="hint">${r.sq?"مربعة: أقصاها حتى تملأ مربعها":"مستطيلة: أقصاها حتى يلمس طرفاها الأيمن والأيسر الإطار"}</small></div>`}).join("")};
+  $("#gz").oninput=e=>{const t=e.target.closest("[data-gz]");if(!t)return;const i=+t.dataset.gz,z=+t.value;GZ[imgs[i]]=z;t.closest(".gzi").querySelector("img").style.transform=`scale(${z})`;$(`[data-gzv="${i}"]`).textContent=Math.round(z*100)+"٪"};
+  $("#pn").addEventListener("input",()=>{clearTimeout(drawGz.t);drawGz.t=setTimeout(drawGz,300)});
+  {const di=drawImgs;drawImgs=()=>{di();drawGz()}}
   (()=>{const box=$("#imgs");let D=null;
     const pt=e=>e.touches&&e.touches[0]?e.touches[0]:e.changedTouches&&e.changedTouches[0]?e.changedTouches[0]:e;
     const begin=(tile,x,y)=>{const from=[...box.querySelectorAll(".imt")].indexOf(tile);D={tile,from,x,y};tile.classList.add("imdrag");try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}};
@@ -604,7 +624,9 @@ function editP(p){
     let{error}=await(p.id?db.from("products").update(r).eq("id",p.id):db.from("products").insert(r));
     if(error&&/weight|needs_shipping/.test(error.message)){delete r.weight;delete r.needs_shipping;({error}=await(p.id?db.from("products").update(r).eq("id",p.id):db.from("products").insert(r)));if(!error)toast("حُفظ دون الوزن: شغّل ملف maryam-reports.sql")}
     if(error&&/badge/.test(error.message)){delete r.badge;({error}=await(p.id?db.from("products").update(r).eq("id",p.id):db.from("products").insert(r)));if(!error)r.__warn="حُفظ المنتج، لكن العلامة لم تُحفظ: شغّل ملف maryam-extra.sql مرة واحدة في Supabase لتثبت العلامة"}
-    if(error){toast("لم يُحفظ: "+error.message);return}close();products();setTimeout(()=>{toast(r.__warn||"حُفظ المنتج");if(r.__warn){clearTimeout(toast.t);toast.t=setTimeout(()=>$("#toast").classList.remove("on"),7000)}},50)};
+    if(error){toast("لم يُحفظ: "+error.message);return}
+    if(isG()&&GZok){const o={};Object.keys(GZ).forEach(k=>o[k]=GZ[k]);imgs.forEach(u=>{if(o[u]==null)o[u]=1});const{error:ge}=await db.from("store_settings").upsert({key:"gift_zoom",value:o});if(ge)r.__warn="حُفظ المنتج، لكن التكبير لم يُحفظ: "+ge.message}
+    close();products();setTimeout(()=>{toast(r.__warn||"حُفظ المنتج");if(r.__warn){clearTimeout(toast.t);toast.t=setTimeout(()=>$("#toast").classList.remove("on"),7000)}},50)};
   if(p.id)$("#pdel").onclick=()=>{const b=$("#pdel");if(b.dataset.sure){db.from("products").delete().eq("id",p.id).then(({error})=>{toast(error?"لم يُحذف":"حُذف المنتج");close();products()})}else{b.dataset.sure=1;b.textContent="اضغط مرة أخرى لتأكيد الحذف"}};
 }
 

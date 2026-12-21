@@ -456,6 +456,12 @@ function renderGrid(){
   if(q){const n=norm(q),EN={sticker:"ملصق",stickers:"ملصق",poster:"ملصق",pin:"دبوس",pins:"دبوس",badge:"دبوس",frame:"لوح",frames:"لوح",painting:"لوح",board:"لوح",offer:"عرض",offers:"عرض",light:"مضي",glow:"مضي",metal:"معدني",ghadir:"الغدير",hussain:"الحسين",hussein:"الحسين"},alt=n.split(/\s+/).map(w=>EN[w]).filter(Boolean);L=L.filter(p=>{const h=norm(p.name+" "+p.category+" "+(p.description||"")+" "+(p.options||[]).map(o=>o.name).join(" "));return h.includes(n)||alt.some(a=>h.includes(norm(a)))})}
   /* ما نفدت كميته ينزل تلقائيًا إلى آخر القائمة */
   L=[...L.filter(p=>stockOf(p.id)!==0),...L.filter(p=>stockOf(p.id)===0)];
+  /* ثلاثة صفوف أولًا، والباقي خلف «عرض المزيد» */
+  const gk=cat+"|"+q;if(renderGrid.k!==gk){renderGrid.k=gk;renderGrid.all=false}
+  const gEl=$("#grid"),cols=Math.max(1,getComputedStyle(gEl).gridTemplateColumns.split(" ").filter(Boolean).length),lim=cols*3,hid=renderGrid.all||q?0:Math.max(0,L.length-lim);
+  if(hid)L=L.slice(0,lim);
+  {let m=$("#gMore");if(!m){m=document.createElement("div");m.id="gMore";m.className="gmore";gEl.after(m);m.onclick=e=>{if(!e.target.closest("button"))return;renderGrid.all=true;const y=scrollY;renderGrid();scrollTo(0,y);}}
+   m.hidden=!hid;m.innerHTML=hid?`<button type="button"><span>عرض المزيد</span><small>${hid===1?"منتج واحد آخر":hid===2?"منتجان آخران":ar(hid).split(/[٫.]/)[0]+(hid<=10?" منتجات أخرى":" منتجًا آخر")}</small><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>`:"";gEl.classList.toggle("clip",!!hid)}
   $("#gridT").textContent=q?`نتائج «${q}»`:(cat==="الكل"?(SET.site_shop_title||"كل المنتجات"):cat);
   $("#grid").innerHTML=L.length?L.map((p,i)=>`<button class="card" data-p="${esc(p.id)}" style="animation-delay:${Math.min(i,10)*50}ms">
     <div class="ctop"><span class="pr">${priceLabel(p)}</span>${stockOf(p.id)===0?"":`<span class="qadd" data-qadd="${esc(p.id)}" role="button" tabindex="0" aria-label="أضف إلى السلة"><svg viewBox="0 0 24 24"><path d="M6 8h12l-1 12H7z"/><path d="M9 8a3 3 0 0 1 6 0"/><path d="M12 11.5v5M9.5 14h5"/></svg></span>`}</div>
@@ -473,9 +479,13 @@ const isGift=p=>!!p&&(/بطاقة\s*(ال)?هدايا|gift\s*card/i.test(p.name|
 const GIFT=()=>P.find(isGift);
 function giftAmounts(g){const A=(g&&g.options||[]).map(o=>(+g.price||0)+(+o.price||0)).filter(v=>v>0);return A.length?[...new Set(A)].sort((a,b)=>a-b):[5,10,15,20,30,50]}
 function showGift(){const g=GIFT();if(!g){toast("بطاقة الهدايا غير متاحة الآن");return}
-  const A=giftAmounts(g);let amt=A[Math.min(1,A.length-1)],custom=false;
+  const A=giftAmounts(g);let amt=A[Math.min(1,A.length-1)],custom=false,dz=0;
+  const GI=(g.images||[]).filter(Boolean);let ZM={};try{ZM=typeof SET.gift_zoom==="string"?JSON.parse(SET.gift_zoom):(SET.gift_zoom||{})}catch(e){}
+  const zf=u=>Math.max(.5,Math.min(2.5,+ZM[u]||1));
   open(`<h2 id="shT">بطاقة الهدايا 🎁</h2>
-   <div class="gcard" id="gcv"><div class="gcl"><span class="gcm">مريم المعاتيق</span><span class="gcs">بطاقة هدية</span></div><div class="gca"><b id="gcA"></b><small>د.ك</small></div><div class="gct" id="gcT">إلى: …</div></div>
+   ${GI.length?`<div class="gdz" id="gdz"><div class="gdf" id="gdf"><img id="gdi" src="${esc(GI[0])}" alt="تصميم بطاقة الهدية" style="transform:scale(${zf(GI[0])})"></div><div class="gdl"><b id="gcA2"></b> د.ك · <span id="gcT2">إلى: …</span></div>
+    ${GI.length>1?`<div class="gdp" role="radiogroup" aria-label="اختر التصميم">${GI.map((u,i)=>`<button type="button" data-gd="${i}" aria-pressed="${!i}"><img src="${esc(u)}" alt="التصميم ${i+1}" style="transform:scale(${zf(u)})"></button>`).join("")}</div>`:""}</div>`:""}
+   <div class="gcard" id="gcv" ${GI.length?"hidden":""}><div class="gcl"><span class="gcm">مريم المعاتيق</span><span class="gcs">بطاقة هدية</span></div><div class="gca"><b id="gcA"></b><small>د.ك</small></div><div class="gct" id="gcT">إلى: …</div></div>
    <div class="fld"><label>اختر المبلغ</label><div class="gam" id="gam">${A.map(v=>`<button type="button" class="opt" data-ga="${v}">${kd(v)}</button>`).join("")}<button type="button" class="opt" data-ga="c">مبلغ آخر</button></div>
     <div class="gcw" id="gcw" hidden><input id="gcI" inputmode="decimal" dir="ltr" placeholder="اكتب المبلغ" autocomplete="off"><span>د.ك</span></div><span class="cmsg" id="gcM"></span></div>
    <div class="fld"><label for="gTo">اسم المُهدى إليه</label><input id="gTo" dir="auto" maxlength="40" placeholder="مثال: أم علي"></div>
@@ -485,18 +495,20 @@ function showGift(){const g=GIFT();if(!g){toast("بطاقة الهدايا غي�
    <p class="note">بطاقة رقمية تصل المُهدى إليه برسالة، ويستعملها في شراء أي منتج من المتجر، ولا تحتاج شحنًا.</p>
    <button class="btn" id="gAdd">أضف البطاقة إلى السلة</button>`);
   const draw=()=>{document.querySelectorAll("#gam [data-ga]").forEach(b=>b.setAttribute("aria-pressed",custom?b.dataset.ga==="c":+b.dataset.ga===amt));$("#gcw").hidden=!custom;$("#gcA").textContent=amt?(Number.isInteger(amt)?ar(amt).split(/[٫.]/)[0]:ar(amt)):"—";
-    const to=$("#gTo").value.trim();$("#gcT").textContent=to?"إلى: "+to:"إلى: …"};
+    const to=$("#gTo").value.trim();$("#gcT").textContent=to?"إلى: "+to:"إلى: …";if($("#gcA2")){$("#gcA2").textContent=$("#gcA").textContent;$("#gcT2").textContent=$("#gcT").textContent}};
   draw();
+  {const im=$("#gdi");if(im){const fit=()=>{if(im.naturalWidth)$("#gdf").style.aspectRatio=im.naturalWidth+"/"+im.naturalHeight};im.onload=fit;fit()}}
   $("#shBody").oninput=e=>{if(e.target.id==="gcI"){const v=parseFloat(String(e.target.value).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[^\d.]/g,""));amt=isFinite(v)?v:0;$("#gcM").textContent="";}draw()};
-  $("#shBody").onclick=e=>{const b=e.target.closest("[data-ga]");if(b){custom=b.dataset.ga==="c";if(!custom)amt=+b.dataset.ga;else{amt=parseFloat($("#gcI").value)||0;setTimeout(()=>$("#gcI").focus(),50)}draw();return}
+  $("#shBody").onclick=e=>{const dd=e.target.closest("[data-gd]");if(dd){dz=+dd.dataset.gd;const u=GI[dz],im=$("#gdi");im.src=u;im.style.transform=`scale(${zf(u)})`;$("#gdf").style.aspectRatio="";document.querySelectorAll("[data-gd]").forEach(x=>x.setAttribute("aria-pressed",+x.dataset.gd===dz));return}
+    const b=e.target.closest("[data-ga]");if(b){custom=b.dataset.ga==="c";if(!custom)amt=+b.dataset.ga;else{amt=parseFloat($("#gcI").value)||0;setTimeout(()=>$("#gcI").focus(),50)}draw();return}
     if(e.target.closest("#gAdd")){const M=$("#gcM");M.className="cmsg";
       if(!(amt>=3&&amt<=500)){M.textContent="اختر مبلغًا من ٣ إلى ٥٠٠ د.ك";M.classList.add("bad");return}
       const to=$("#gTo").value.trim(),ph=$("#gPh").value.trim(),msg=$("#gMsg").value.trim(),fr=$("#gFr").value.trim();
       if(!to){$("#gTo").focus();toast("اكتب اسم المُهدى إليه");return}
       if(!ph){$("#gPh").focus();toast("اكتب رقمه أو إيميله لنرسل له البطاقة");return}
       amt=Math.round(amt*1000)/1000;
-      const opt=`${kd(amt)} · إلى: ${to} (${ph})${fr?" · من: "+fr:""}${msg?" · الرسالة: "+msg:""}`;
-      cart.push({key:"gift|"+Date.now(),id:g.id,name:"بطاقة هدايا",option:opt,unit:amt,qty:1,img:g.images&&g.images[0]||"",at:Date.now(),gift:1});
+      const opt=`${kd(amt)}${GI.length>1?" · التصميم "+(dz+1):""} · إلى: ${to} (${ph})${fr?" · من: "+fr:""}${msg?" · الرسالة: "+msg:""}`;
+      cart.push({key:"gift|"+Date.now(),id:g.id,name:"بطاقة هدايا",option:opt,unit:amt,qty:1,img:GI[dz]||g.images&&g.images[0]||"",at:Date.now(),gift:1});
       save();badge();close();trk("cart",g.id);toast("أُضيفت بطاقة الهدايا إلى السلة 🎁");try{window.SFX&&SFX.add&&SFX.add()}catch(x){}}}}
 function showProduct(id){if(isGift(P.find(x=>String(x.id)===String(id)))){showGift();return}
   const p=P.find(x=>String(x.id)===String(id));if(!p)return;trk("view",p.id);
@@ -1090,6 +1102,7 @@ async function myOrders(){const b=$("#aBody");if(!b)return;b.innerHTML=`<p class
   b.onclick=e=>{const k=e.target.closest("[data-inv]");if(!k)return;const o=data.find(x=>String(x.id)===k.dataset.inv);if(!o)return;const a=o.address||{},it=o.items||[],sub=o.subtotal!=null?+o.subtotal:it.reduce((s,i)=>s+(+i.unit||0)*(+i.qty||1),0);
     saveInvoice({no:o.id,date:new Date(o.created_at),name:(prof&&prof.name)||"",phone:(prof&&prof.phone)||"",addr:addrTxt(a),items:it,sub,fee:+o.delivery_fee||0,off:+o.discount||0,code:o.discount_code,total:+o.total,need:o.need_by?new Date(o.need_by).toLocaleString("ar-KW",{dateStyle:"long",timeStyle:"short",timeZone:"Asia/Kuwait"}):""})}}
 
+addEventListener("resize",()=>{clearTimeout(renderGrid.r);renderGrid.r=setTimeout(()=>{if(!renderGrid.all)renderGrid()},250)});
 function renderAll(){{const gs=document.getElementById("giftSec");if(gs)gs.hidden=!GIFT()}renderHero();renderCats();renderGrid();badge();favBadge()}
 renderAll();renderHello();
 /* ===== التطبيق على الهاتف، والعمل دون إنترنت، وسهولة الوصول ===== */
@@ -1637,6 +1650,11 @@ html[data-skin=maktabi] .lgs .lg-g,html[data-skin=maktabi] .lgs .lg-l{opacity:0}
 <style>
 /* بطاقة الهدايا */
 .gifts{margin-top:18px}
+.grid.clip{-webkit-mask:linear-gradient(#000 calc(100% - 170px),transparent);mask:linear-gradient(#000 calc(100% - 170px),transparent)}
+.gmore[hidden]{display:none}.gmore{display:flex;justify-content:center;margin:-70px 0 10px;position:relative;z-index:2}
+.gmore button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 34px 8px;border-radius:999px;border:1.5px solid var(--gold);background:var(--hdbg,var(--bg2));color:var(--cink,var(--ink));font-weight:800;font-size:1.05rem;box-shadow:0 10px 26px rgba(0,0,0,.18);animation:gmb 2.4s ease-in-out infinite}
+.gmore small{font-size:.78rem;font-weight:600;opacity:.75}.gmore svg{width:22px;height:22px;fill:none;stroke:var(--gold);stroke-width:2.4;stroke-linecap:round}
+.gmore button:active{transform:scale(.95)}@keyframes gmb{50%{transform:translateY(4px)}}
 .gfb{width:100%;display:flex;align-items:center;gap:14px;text-align:start;padding:16px 18px;border-radius:22px;border:1.5px solid var(--gold);background:linear-gradient(120deg,rgba(242,182,50,.20),rgba(242,182,50,.05) 60%,rgba(226,85,122,.10));box-shadow:0 10px 26px rgba(0,0,0,.12);position:relative;overflow:hidden}
 .gfb::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.35) 45%,transparent 60%);transform:translateX(-120%);animation:gfs 4.5s ease-in-out infinite}
 @keyframes gfs{55%,100%{transform:translateX(120%)}}
@@ -1649,6 +1667,11 @@ html[data-skin=maktabi] .lgs .lg-g,html[data-skin=maktabi] .lgs .lg-l{opacity:0}
 .gcl{display:flex;flex-direction:column}.gcm{font-family:Amiri,serif;font-size:1.35rem;font-weight:700;color:#ffd978}.gcs{font-size:.8rem;opacity:.8}
 .gca{position:absolute;inset-inline-end:20px;top:50%;transform:translateY(-50%);display:flex;align-items:baseline;gap:6px}.gca b{font-size:3rem;line-height:1;color:#fff;text-shadow:0 2px 14px rgba(255,200,90,.45)}.gca small{font-size:1rem;color:#ffd978}
 .gct{position:absolute;bottom:16px;inset-inline-start:20px;font-weight:700;font-size:.95rem}
+.gdz{margin:6px 0 16px}.gdf{position:relative;aspect-ratio:2/1;border-radius:18px;overflow:hidden;background:#fff;box-shadow:0 16px 36px rgba(0,0,0,.25)}
+.gdf img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transition:transform .3s var(--ease)}
+.gdl{text-align:center;margin-top:10px;font-weight:700}.gdl b{font-size:1.3rem;color:var(--gold2,var(--gold))}
+.gdp{display:flex;gap:8px;justify-content:center;margin-top:10px}.gdp button{position:relative;width:76px;aspect-ratio:1;border-radius:12px;overflow:hidden;background:#fff;border:2px solid transparent;opacity:.7}
+.gdp button img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}.gdp button[aria-pressed=true]{border-color:var(--gold);opacity:1;box-shadow:0 0 0 3px rgba(242,182,50,.25)}
 .gam{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.gam .opt{justify-content:center;min-height:48px;font-weight:800}
 .gcw{display:flex;align-items:center;gap:8px;margin-top:10px}.gcw input{flex:1;font-size:1.2rem!important;text-align:center;font-weight:800}.gcw span{font-weight:800;color:var(--gold2,var(--gold))}
 </style>

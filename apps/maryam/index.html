@@ -1496,8 +1496,8 @@ input,select,textarea{font-size:max(16px,min(1rem,18px))!important;min-width:0;m
   const apply=(drag)=>{if(!im)return;im.classList.toggle("drag",!!drag);im.style.transform=`translate(${tx}px,${ty}px) scale(${sc})`};
   const show=i=>{k=(i+L.length)%L.length;sc=1;tx=ty=0;st.innerHTML=`<img src="${L[k].replace(/"/g,"&quot;")}" alt="" draggable="false">`;im=st.firstChild;apply();
     dots.innerHTML=L.length>1?L.map((_,j)=>`<i class="${j===k?"on":""}"></i>`).join(""):"";bp.hidden=bn.hidden=L.length<2};
-  window.openViewer=(list,i,name)=>{L=list;pv.hidden=false;pv.setAttribute("aria-label",name?"صورة "+name:"عرض الصورة");show(i||0);document.documentElement.style.overflow="hidden"};
-  const shut=()=>{pv.hidden=true;st.innerHTML="";im=null;document.documentElement.style.overflow=""};
+  window.openViewer=(list,i,name,secure)=>{L=list;pv.classList.toggle("secure",!!secure);pv.hidden=false;pv.setAttribute("aria-label",name?"صورة "+name:"عرض الصورة");show(i||0);document.documentElement.style.overflow="hidden"};
+  const shut=()=>{pv.hidden=true;pv.classList.remove("secure","veil");st.innerHTML="";im=null;document.documentElement.style.overflow=""};
   document.getElementById("pvx").onclick=shut;bp.onclick=()=>show(k-1);bn.onclick=()=>show(k+1);
   document.addEventListener("keydown",e=>{if(pv.hidden)return;if(e.key==="Escape")shut();if(e.key==="ArrowLeft")show(k+1);if(e.key==="ArrowRight")show(k-1)});
   pv.addEventListener("pointerdown",e=>{if(e.target.closest("button"))return;pv.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
@@ -1614,7 +1614,7 @@ html[data-skin=maktabi] .lgs .lg-g,html[data-skin=maktabi] .lgs .lg-l{opacity:0}
 .fdoc:active{transform:scale(.92)}
 .fdl{margin:8px 0 4px}.fdl .lnk{background:none;border:0;padding:0;color:var(--gold2,var(--gold));font-weight:700;font-size:.9rem;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
 </style>
-<script>document.addEventListener("click",e=>{if(e.target.closest("#fdocB,[data-fdoc]")&&window.openViewer)openViewer([new URL("freelance-doc.jpg",location.href).href],0,"وثيقة العمل الحر")});</script>
+<script>document.addEventListener("click",e=>{if(e.target.closest("#fdocB,[data-fdoc]")&&window.openViewer)openViewer([new URL("freelance-doc.jpg",location.href).href],0,"وثيقة العمل الحر",true)});</script>
 <style>.card:has(.st.out) .im img{filter:grayscale(.55) brightness(.92)}.card .st.out{background:#8C2F1E!important;color:#fff!important;border-color:#8C2F1E!important;font-weight:800}</style>
 <style>
 /* بطاقة الهدايا */
@@ -1635,5 +1635,23 @@ html[data-skin=maktabi] .lgs .lg-g,html[data-skin=maktabi] .lgs .lg-l{opacity:0}
 .gcw{display:flex;align-items:center;gap:8px;margin-top:10px}.gcw input{flex:1;font-size:1.2rem!important;text-align:center;font-weight:800}.gcw span{font-weight:800;color:var(--gold2,var(--gold))}
 </style>
 <style>#toast:not(.on){opacity:0!important;visibility:hidden!important;pointer-events:none}</style>
+<style>
+/* حماية الوثيقة: لا حفظ ولا نسخ ولا سحب، وتُحجب عند الخروج من الصفحة أو زر تصوير الشاشة */
+.pv.secure img,.fdoc img{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none;user-drag:none}
+.pv.secure{-webkit-user-select:none;user-select:none}
+.pv.secure::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:transparent;transition:background .15s,backdrop-filter .15s}
+.pv.secure.veil::after{background:rgba(10,7,4,.96);-webkit-backdrop-filter:blur(30px);backdrop-filter:blur(30px)}
+.pv.secure .pvh{display:none}
+@media print{.pv.secure,.fdoc{display:none!important}}
+</style>
+<script>
+(()=>{const pv=document.getElementById("pv");if(!pv)return;const sec=()=>pv.classList.contains("secure")&&!pv.hidden;
+  ["contextmenu","copy","cut","dragstart","selectstart"].forEach(ev=>document.addEventListener(ev,e=>{if(sec()||e.target.closest&&e.target.closest(".fdoc")){e.preventDefault();if(ev==="copy"&&e.clipboardData)e.clipboardData.setData("text/plain","")}},true));
+  const veil=on=>{if(sec())pv.classList.toggle("veil",on)};
+  document.addEventListener("visibilitychange",()=>veil(document.hidden));addEventListener("blur",()=>veil(true));addEventListener("focus",()=>veil(false));addEventListener("pagehide",()=>veil(true));
+  addEventListener("keydown",e=>{if(!sec())return;const k=(e.key||"").toLowerCase();if(k==="printscreen"||((e.ctrlKey||e.metaKey)&&["s","p","c"].includes(k))||(e.metaKey&&e.shiftKey&&["3","4","5"].includes(k))){e.preventDefault();veil(true);try{navigator.clipboard&&navigator.clipboard.writeText("")}catch(x){}setTimeout(()=>veil(false),1500)}},true);
+  addEventListener("keyup",e=>{if(sec()&&(e.key||"").toLowerCase()==="printscreen"){try{navigator.clipboard&&navigator.clipboard.writeText("")}catch(x){}}},true);
+})();
+</script>
 </body>
 </html>

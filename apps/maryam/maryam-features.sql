@@ -105,3 +105,6 @@ begin
     end if;
   end loop;
 end $$;
+
+-- 4) بطاقة الهدايا رقمية: لا تحتاج شحنًا، ولا حدًّا للكمية
+update public.products set needs_shipping = false, stock = null where name ~ 'بطاقة\s*(ال)?هدايا';

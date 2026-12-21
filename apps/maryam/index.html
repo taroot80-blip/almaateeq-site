@@ -249,6 +249,9 @@ header{position:sticky;top:0;z-index:20;background:var(--hdbg);backdrop-filter:b
 .empty{grid-column:1/-1;text-align:center;color:var(--cmute);padding:40px 10px}
 .noimg{width:100%;height:100%;display:grid;place-items:center;font:700 2.5rem Amiri;color:rgba(242,182,50,.5)}
 </style>
+<section class="wrap gifts" id="giftSec" hidden>
+  <button type="button" class="gfb" data-gift><span class="gfi">🎁</span><span class="gft"><b>بطاقة الهدايا</b><small>أهدِ من تحب بطاقة بالمبلغ الذي تختاره، يشتري بها ما يحب من المتجر</small></span><span class="gfc">أهدِ الآن ‹</span></button>
+</section>
 <section class="sec wrap" id="shop">
   <h2 class="t" id="gridT">كل المنتجات</h2>
   <div class="cats" id="cats" role="toolbar" aria-label="الأقسام"></div>
@@ -427,7 +430,7 @@ function heroList(){
   if(SET.site_hero_mode==="one"){const o=by(SET.site_hero_one)||(Array.isArray(ids)&&ids.map(by).find(Boolean));if(o)return[o]}
   if(SET.site_hero_mode==="multi"&&Array.isArray(ids)&&ids.length){const L=ids.map(by).filter(Boolean);if(L.length)return L}
   /* التلقائي: أحدث المنتجات المضافة */
-  const n=Math.max(1,Math.min(10,+SET.site_hero_n||5));return [...P].sort((a,b)=>(Date.parse(b.created_at)||0)-(Date.parse(a.created_at)||0)).slice(0,n)}
+  const n=Math.max(1,Math.min(10,+SET.site_hero_n||5));return P.filter(p=>!isGift(p)).sort((a,b)=>(Date.parse(b.created_at)||0)-(Date.parse(a.created_at)||0)).slice(0,n)}
 function renderHero(){
   const list=heroList();const hs=document.getElementById("heroSec");if(hs)hs.classList.toggle("solo",list.length===1);
   $("#hero").innerHTML=list.map((p,i)=>`<article class="slide" style="animation-delay:${i*80}ms">
@@ -441,7 +444,7 @@ function renderCats(){
   $("#cats").innerHTML=cs.map(c=>`<button class="chip" data-c="${esc(c)}" aria-pressed="${c===cat}">${esc(c)}</button>`).join("");
 }
 function renderGrid(){
-  let L=P.filter(p=>cat==="الكل"||p.category===cat);
+  let L=P.filter(p=>!isGift(p)&&(cat==="الكل"||p.category===cat));
   if(q){const n=norm(q),EN={sticker:"ملصق",stickers:"ملصق",poster:"ملصق",pin:"دبوس",pins:"دبوس",badge:"دبوس",frame:"لوح",frames:"لوح",painting:"لوح",board:"لوح",offer:"عرض",offers:"عرض",light:"مضي",glow:"مضي",metal:"معدني",ghadir:"الغدير",hussain:"الحسين",hussein:"الحسين"},alt=n.split(/\s+/).map(w=>EN[w]).filter(Boolean);L=L.filter(p=>{const h=norm(p.name+" "+p.category+" "+(p.description||"")+" "+(p.options||[]).map(o=>o.name).join(" "));return h.includes(n)||alt.some(a=>h.includes(norm(a)))})}
   /* ما نفدت كميته ينزل تلقائيًا إلى آخر القائمة */
   L=[...L.filter(p=>stockOf(p.id)!==0),...L.filter(p=>stockOf(p.id)===0)];
@@ -457,7 +460,37 @@ const cartTotal=()=>cart.reduce((a,c)=>a+c.qty*c.unit,0);
 function badge(){const b=$("#cartN");b.textContent=cartCount()||"";b.classList.remove("bump");void b.offsetWidth;b.classList.add("bump")}
 
 /* ===== المنتج ===== */
-function showProduct(id){
+/* ===== بطاقة الهدايا: قسم مستقل، يختار الزبون مبلغًا جاهزًا أو يكتب مبلغه ===== */
+const isGift=p=>!!p&&(/بطاقة\s*(ال)?هدايا|gift\s*card/i.test(p.name||"")||/بطاقة\s*(ال)?هدايا/.test(p.category||""));
+const GIFT=()=>P.find(isGift);
+function giftAmounts(g){const A=(g&&g.options||[]).map(o=>(+g.price||0)+(+o.price||0)).filter(v=>v>0);return A.length?[...new Set(A)].sort((a,b)=>a-b):[5,10,15,20,30,50]}
+function showGift(){const g=GIFT();if(!g){toast("بطاقة الهدايا غير متاحة الآن");return}
+  const A=giftAmounts(g);let amt=A[Math.min(1,A.length-1)],custom=false;
+  open(`<h2 id="shT">بطاقة الهدايا 🎁</h2>
+   <div class="gcard" id="gcv"><div class="gcl"><span class="gcm">مريم المعاتيق</span><span class="gcs">بطاقة هدية</span></div><div class="gca"><b id="gcA"></b><small>د.ك</small></div><div class="gct" id="gcT">إلى: …</div></div>
+   <div class="fld"><label>اختر المبلغ</label><div class="gam" id="gam">${A.map(v=>`<button type="button" class="opt" data-ga="${v}">${kd(v)}</button>`).join("")}<button type="button" class="opt" data-ga="c">مبلغ آخر</button></div>
+    <div class="gcw" id="gcw" hidden><input id="gcI" inputmode="decimal" dir="ltr" placeholder="اكتب المبلغ" autocomplete="off"><span>د.ك</span></div><span class="cmsg" id="gcM"></span></div>
+   <div class="fld"><label for="gTo">اسم المُهدى إليه</label><input id="gTo" dir="auto" maxlength="40" placeholder="مثال: أم علي"></div>
+   <div class="fld"><label for="gPh">رقمه أو إيميله (لنرسل له البطاقة)</label><input id="gPh" dir="ltr" maxlength="60" placeholder="9XXXXXXX أو email@…"></div>
+   <div class="fld"><label for="gMsg">رسالتك (اختياري)</label><textarea id="gMsg" rows="3" maxlength="200" dir="auto" placeholder="كل عام وأنت بخير 🌸"></textarea></div>
+   <div class="fld"><label for="gFr">من (اسمك)</label><input id="gFr" dir="auto" maxlength="40" value="${esc((prof&&prof.name)||"")}"></div>
+   <p class="note">بطاقة رقمية تصل المُهدى إليه برسالة، ويستعملها في شراء أي منتج من المتجر، ولا تحتاج شحنًا.</p>
+   <button class="btn" id="gAdd">أضف البطاقة إلى السلة</button>`);
+  const draw=()=>{document.querySelectorAll("#gam [data-ga]").forEach(b=>b.setAttribute("aria-pressed",custom?b.dataset.ga==="c":+b.dataset.ga===amt));$("#gcw").hidden=!custom;$("#gcA").textContent=amt?(Number.isInteger(amt)?ar(amt).split(/[٫.]/)[0]:ar(amt)):"—";
+    const to=$("#gTo").value.trim();$("#gcT").textContent=to?"إلى: "+to:"إلى: …"};
+  draw();
+  $("#shBody").oninput=e=>{if(e.target.id==="gcI"){const v=parseFloat(String(e.target.value).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[^\d.]/g,""));amt=isFinite(v)?v:0;$("#gcM").textContent="";}draw()};
+  $("#shBody").onclick=e=>{const b=e.target.closest("[data-ga]");if(b){custom=b.dataset.ga==="c";if(!custom)amt=+b.dataset.ga;else{amt=parseFloat($("#gcI").value)||0;setTimeout(()=>$("#gcI").focus(),50)}draw();return}
+    if(e.target.closest("#gAdd")){const M=$("#gcM");M.className="cmsg";
+      if(!(amt>=3&&amt<=500)){M.textContent="اختر مبلغًا من ٣ إلى ٥٠٠ د.ك";M.classList.add("bad");return}
+      const to=$("#gTo").value.trim(),ph=$("#gPh").value.trim(),msg=$("#gMsg").value.trim(),fr=$("#gFr").value.trim();
+      if(!to){$("#gTo").focus();toast("اكتب اسم المُهدى إليه");return}
+      if(!ph){$("#gPh").focus();toast("اكتب رقمه أو إيميله لنرسل له البطاقة");return}
+      amt=Math.round(amt*1000)/1000;
+      const opt=`${kd(amt)} · إلى: ${to} (${ph})${fr?" · من: "+fr:""}${msg?" · الرسالة: "+msg:""}`;
+      cart.push({key:"gift|"+Date.now(),id:g.id,name:"بطاقة هدايا",option:opt,unit:amt,qty:1,img:g.images&&g.images[0]||"",at:Date.now(),gift:1});
+      save();badge();close();trk("cart",g.id);toast("أُضيفت بطاقة الهدايا إلى السلة 🎁");try{window.SFX&&SFX.add&&SFX.add()}catch(x){}}}}
+function showProduct(id){if(isGift(P.find(x=>String(x.id)===String(id)))){showGift();return}
   const p=P.find(x=>String(x.id)===String(id));if(!p)return;trk("view",p.id);
   let opt=p.options&&p.options.length===1?0:-1,qty=1;
   const draw=()=>{
@@ -620,7 +653,7 @@ function checkout(){
   const m=Object.assign({},me,prof||{},{email:(prof&&prof.email)||(user&&user.email)||me.email}),del="توصيل"; /* الاستلام متوقف حاليًا */
   if(!ADDR.length&&m.area){ADDR=[{gov:m.gov||govOf(m.area),area:m.area,block:m.block||"",street:m.street||"",avenue:m.avenue||"",house:m.house||""}];saveAddr()}
   let sel=ADDR.length?0:-1,code="",off=0,ctry=(()=>{try{const c=localStorage.getItem("mm-ctry");if(c&&c!=="__abroad")return c;if(c==="__abroad")return m.country&&m.country!=="الكويت"?m.country:"السعودية"}catch(e){}return m.country||"الكويت"})(),shipSel=null,paySel=null,F=0;const CL={H:4,M:0,AP:"pm"},sub=cartTotal();
-  const PR=id=>P.find(x=>String(x.id)===String(id))||{},WT=cart.reduce((a,c)=>a+(+PR(c.id).weight||0)*c.qty,0),NOSHIP=cart.length&&cart.every(c=>PR(c.id).needs_shipping===false);
+  const PR=id=>P.find(x=>String(x.id)===String(id))||{},WT=cart.reduce((a,c)=>a+(+PR(c.id).weight||0)*c.qty,0),NOSHIP=cart.length&&cart.every(c=>c.gift||PR(c.id).needs_shipping===false);
   const kt=new Date(Date.now()+3*36e5).toISOString().slice(0,10); /* اليوم بتوقيت الكويت */
   open(`<h2 id="shT">بيانات الطلب</h2><p class="note">${user?"تُحفظ بياناتك في حسابك.":"تُحفظ بياناتك على هذا الجهاز. سجّل حسابًا لتحفظها وتتابع طلباتك."}</p>
   <form id="cf" novalidate>
@@ -811,8 +844,8 @@ function bindFont(){const dd=$("#fdd"),b=$("#fdb");if(!dd)return;
 /* ===== الترس: الإعدادات والقائمة ===== */
 function showMenu(){
   const cs=[...new Set(P.map(p=>p.category).filter(Boolean))];
-  const L=[["#account","","حسابي"],["#shop","الكل","كل المنتجات"],...cs.map(c=>["#shop",c,c]),["#fav","","المفضلة"],["#ship","","الشحن الدولي"],...(STANDALONE()?[]:[["#install","","ثبّت المتجر على هاتفك"]]),["#about","","من هي مريم"],["#contact","","التواصل"],["#suggest","","اقترح منتجًا"],["#report","","بلّغ عن مشكلة"]];
-  const at={"#account":"data-acc","#skins":"data-skins","#fav":"data-favs","#ship":"data-ship","#install":"data-install","#suggest":"data-suggest","#report":"data-report"};
+  const L=[["#account","","حسابي"],["#shop","الكل","كل المنتجات"],...cs.map(c=>["#shop",c,c]),["#fav","","المفضلة"],...(GIFT()?[["#gift","","بطاقة الهدايا 🎁"]]:[]),["#ship","","الشحن الدولي"],...(STANDALONE()?[]:[["#install","","ثبّت المتجر على هاتفك"]]),["#about","","من هي مريم"],["#contact","","التواصل"],["#suggest","","اقترح منتجًا"],["#report","","بلّغ عن مشكلة"]];
+  const at={"#account":"data-acc","#skins":"data-skins","#fav":"data-favs","#ship":"data-ship","#install":"data-install","#suggest":"data-suggest","#gift":"data-gift","#report":"data-report"};
   open(`<h2 id="shT">الإعدادات والقائمة</h2>
    <div class="setp"><div class="sr lsr"><div class="lng" role="group" aria-label="اللغة"><button type="button" data-lang="ar" data-ntr lang="ar" aria-pressed="${window.LANG!=="en"}">العربية</button><button type="button" data-lang="en" aria-pressed="${window.LANG==="en"}" lang="en">English</button></div><button type="button" id="sndB" class="bell${window.SFX&&!SFX.on?" off":""}" aria-pressed="${!(window.SFX&&!SFX.on)}" aria-label="${window.SFX&&!SFX.on?"تشغيل الأصوات":"كتم الأصوات"}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/><path class="x" d="M4 4l16 16"/></svg></button></div><div class="sr"><span>حجم الخط</span><div class="fzb"><button type="button" id="fsDown" aria-label="تصغير الخط">أ−</button><b id="fsV"></b><button type="button" id="fsUp" aria-label="تكبير الخط">أ+</button></div></div>
    <div class="sr"><span>الخط</span><div class="fdd" id="fdd"><button type="button" class="fdb" id="fdb" aria-haspopup="listbox" aria-expanded="false"><b></b><i>▾</i></button><div class="fdl" role="listbox" id="fdl">${FONTS.map(([k,n])=>`<button type="button" role="option" data-fn="${k}" style="font-family:${FFAM[k]}">${n}</button>`).join("")}</div></div></div>
@@ -837,6 +870,7 @@ document.addEventListener("click",e=>{
   const qa=t.closest("[data-qadd]");if(qa){e.preventDefault();e.stopPropagation();quickAdd(qa.dataset.qadd,qa);return}
   const fv=t.closest("[data-fav]");if(fv){e.preventDefault();togFav(fv.dataset.fav);if(fv.classList.contains("in"))showFavs();return}
   if(t.closest("[data-favs]")){e.preventDefault();showFavs();return}
+  if(t.closest("[data-gift]")){e.preventDefault();showGift();return}
   if(t.closest("[data-suggest]")){e.preventDefault();showFeedback("suggest");return}
   if(t.closest("[data-report]")){e.preventDefault();showFeedback("report");return}
   if(t.closest("[data-ship]")){e.preventDefault();showShip();return}
@@ -1037,7 +1071,7 @@ async function myOrders(){const b=$("#aBody");if(!b)return;b.innerHTML=`<p class
   b.onclick=e=>{const k=e.target.closest("[data-inv]");if(!k)return;const o=data.find(x=>String(x.id)===k.dataset.inv);if(!o)return;const a=o.address||{},it=o.items||[],sub=o.subtotal!=null?+o.subtotal:it.reduce((s,i)=>s+(+i.unit||0)*(+i.qty||1),0);
     saveInvoice({no:o.id,date:new Date(o.created_at),name:(prof&&prof.name)||"",phone:(prof&&prof.phone)||"",addr:addrTxt(a),items:it,sub,fee:+o.delivery_fee||0,off:+o.discount||0,code:o.discount_code,total:+o.total,need:o.need_by?new Date(o.need_by).toLocaleString("ar-KW",{dateStyle:"long",timeStyle:"short",timeZone:"Asia/Kuwait"}):""})}}
 
-function renderAll(){renderHero();renderCats();renderGrid();badge();favBadge()}
+function renderAll(){{const gs=document.getElementById("giftSec");if(gs)gs.hidden=!GIFT()}renderHero();renderCats();renderGrid();badge();favBadge()}
 renderAll();renderHello();
 /* ===== التطبيق على الهاتف، والعمل دون إنترنت، وسهولة الوصول ===== */
 if("serviceWorker" in navigator&&location.protocol==="https:")addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
@@ -1581,5 +1615,23 @@ html[data-skin=maktabi] .lgs .lg-g,html[data-skin=maktabi] .lgs .lg-l{opacity:0}
 </style>
 <script>document.addEventListener("click",e=>{if(e.target.closest("#fdocB,[data-fdoc]")&&window.openViewer)openViewer([new URL("freelance-doc.jpg",location.href).href],0,"وثيقة العمل الحر")});</script>
 <style>.card:has(.st.out) .im img{filter:grayscale(.55) brightness(.92)}.card .st.out{background:#8C2F1E!important;color:#fff!important;border-color:#8C2F1E!important;font-weight:800}</style>
+<style>
+/* بطاقة الهدايا */
+.gifts{margin-top:18px}
+.gfb{width:100%;display:flex;align-items:center;gap:14px;text-align:start;padding:16px 18px;border-radius:22px;border:1.5px solid var(--gold);background:linear-gradient(120deg,rgba(242,182,50,.20),rgba(242,182,50,.05) 60%,rgba(226,85,122,.10));box-shadow:0 10px 26px rgba(0,0,0,.12);position:relative;overflow:hidden}
+.gfb::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.35) 45%,transparent 60%);transform:translateX(-120%);animation:gfs 4.5s ease-in-out infinite}
+@keyframes gfs{55%,100%{transform:translateX(120%)}}
+.gfi{font-size:2.2rem;flex:none;animation:gfj 2.8s ease-in-out infinite}@keyframes gfj{50%{transform:rotate(-8deg) scale(1.08)}}
+.gft{flex:1;display:flex;flex-direction:column;gap:2px}.gft b{font-size:1.1rem}.gft small{color:var(--mute);font-size:.82rem;line-height:1.5}
+.gfc{flex:none;font-weight:800;color:var(--gold2,var(--gold));font-size:.9rem;white-space:nowrap}
+.gcard{position:relative;aspect-ratio:1.6;border-radius:20px;padding:18px 20px;margin:6px 0 16px;color:#fff6dc;overflow:hidden;
+  background:radial-gradient(120% 90% at 100% 0%,rgba(255,214,120,.35),transparent 55%),linear-gradient(135deg,#2a1d0c,#5a3e14 55%,#a8781c);box-shadow:0 18px 40px rgba(0,0,0,.3)}
+.gcard::before{content:"🎁";position:absolute;inset-inline-start:-10px;bottom:-26px;font-size:7rem;opacity:.12;transform:rotate(-12deg)}
+.gcl{display:flex;flex-direction:column}.gcm{font-family:Amiri,serif;font-size:1.35rem;font-weight:700;color:#ffd978}.gcs{font-size:.8rem;opacity:.8}
+.gca{position:absolute;inset-inline-end:20px;top:50%;transform:translateY(-50%);display:flex;align-items:baseline;gap:6px}.gca b{font-size:3rem;line-height:1;color:#fff;text-shadow:0 2px 14px rgba(255,200,90,.45)}.gca small{font-size:1rem;color:#ffd978}
+.gct{position:absolute;bottom:16px;inset-inline-start:20px;font-weight:700;font-size:.95rem}
+.gam{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.gam .opt{justify-content:center;min-height:48px;font-weight:800}
+.gcw{display:flex;align-items:center;gap:8px;margin-top:10px}.gcw input{flex:1;font-size:1.2rem!important;text-align:center;font-weight:800}.gcw span{font-weight:800;color:var(--gold2,var(--gold))}
+</style>
 </body>
 </html>

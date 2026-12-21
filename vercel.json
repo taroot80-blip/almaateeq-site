@@ -505,6 +505,11 @@
       "source": "/terms/macro",
       "destination": "/apps/macro/terms.html",
       "permanent": false
+    },
+    {
+      "source": "/privacy/khira",
+      "destination": "/apps/khira/privacy.html",
+      "permanent": false
     }
   ],
   "headers": [

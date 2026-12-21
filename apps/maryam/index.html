@@ -794,12 +794,28 @@ function checkout(){
       <p class="note">${no?`وصل طلبك رقم <b>${esc(no)}</b> إلى مريم.`:"طلبك جاهز للإرسال إلى مريم."}${need?`<br>⏱ طلب مستعجل: قبل ${esc(needTxt)}`:""}</p>
       <div class="pay"><b data-ntr>${esc(PM?PM.name:"الدفع أونلاين")}</b><p data-ntr>${esc(PM?PM.info||"":(SET.payment_info||"بعد أن تؤكد مريم طلبك يصلك رابط الدفع الإلكتروني (كي نت أو بطاقة) على واتساب، ويبدأ تجهيز طلبك بعد الدفع."))}</p></div>
       <div class="sum">${items.map(i=>`<div><span><bdi data-ntr>${esc(i.name)}</bdi>${i.option?" ("+esc(i.option)+")":""} × ${ar(i.qty).split(/[٫.]/)[0]}</span><b>${kd(i.unit*i.qty)}</b></div>`).join("")}<div><span data-ntr>${esc(SM.name||"التوصيل")}</span><b>${F?kd(F):"مجانًا"}</b></div>${off?`<div class="dis"><span>الخصم</span><b>− ${kd(off)}</b></div>`:""}<div class="tot"><span>المجموع</span><b>${kd(total)}</b></div></div>
+      ${PM&&PM.id==="paypal"&&PM.client_id?`<div class="ppbox" id="ppBox"><b>ادفع الآن عبر PayPal</b><small>المجموع ${kd(total)} ≈ <span dir="ltr">$${(Math.round(total*(+PM.usd||3.26)*100)/100).toFixed(2)}</span></small><div id="ppBtns"><p class="note">جارٍ تحميل PayPal…</p></div></div>`:""}
       <a class="btn wa" href="${esc(url)}" target="_blank" rel="noopener">أرسل الطلب لمريم على واتساب</a>
       <button class="btn ghost" id="invB">تحميل الفاتورة</button><button class="btn ghost" data-close>العودة إلى المتجر</button></div>`);
     $("#invB").onclick=()=>saveInvoice(INV);
+    if(PM&&PM.id==="paypal"&&PM.client_id)payPal(PM,no,total,url);
   };
 }
 
+
+/* ===== PayPal: يُحصَّل بالدولار (PayPal لا يقبل الدينار)، ثم يُسجَّل رقم العملية على الطلب ===== */
+function payPal(PM,no,total,waUrl){
+  const box=document.getElementById("ppBtns");if(!box)return;const usd=(Math.round(total*(+PM.usd||3.26)*100)/100).toFixed(2);
+  const go=()=>{try{box.innerHTML="";window.paypal.Buttons({style:{layout:"vertical",shape:"pill",label:"pay"},
+    createOrder:(d,a)=>a.order.create({purchase_units:[{reference_id:String(no||"web"),description:"متجر مريم المعاتيق"+(no?" · طلب "+no:""),amount:{currency_code:"USD",value:usd}}]}),
+    onApprove:(d,a)=>a.order.capture().then(det=>{const cap=(((det.purchase_units||[])[0]||{}).payments||{}).captures,id=(cap&&cap[0]&&cap[0].id)||det.id;
+      box.innerHTML=`<div class="ppok">✓ تمّ الدفع عبر PayPal<br><small dir="ltr">${esc(id)}</small></div>`;
+      try{if(db&&no)db.rpc("paypal_mark",{p_order:Number(no),p_capture:String(id),p_usd:Number(usd)}).then(()=>{},()=>{})}catch(e){}
+      const wa=document.querySelector(".done .btn.wa");if(wa)wa.href=waUrl+encodeURIComponent("\n✓ دُفع عبر PayPal: $"+usd+" · رقم العملية "+id);toast("شكرًا لك، تمّ الدفع 🌸")}),
+    onError:e=>{box.insertAdjacentHTML("beforeend",`<p class="note">تعذّر الدفع عبر PayPal، جرّب مرة أخرى أو أرسل الطلب على واتساب.</p>`);console.warn(e)}}).render(box)}catch(e){box.innerHTML=`<p class="note">تعذّر تحميل PayPal</p>`}};
+  if(window.paypal&&window.paypal.Buttons)return go();
+  const sc=document.createElement("script");sc.src="https://www.paypal.com/sdk/js?client-id="+encodeURIComponent(PM.client_id)+"&currency=USD&intent=capture&components=buttons&enable-funding=card";
+  sc.onload=go;sc.onerror=()=>{box.innerHTML=`<p class="note">تعذّر تحميل PayPal، تحقق من الاتصال أو من الـ Client ID.</p>`};document.head.appendChild(sc)}
 /* ===== الفاتورة: صورة PNG تُحمَّل أو تُحفظ في التطبيق ===== */
 async function invoiceCanvas(o){
   try{await Promise.all(["700 60px Amiri","800 30px Tajawal","500 26px Tajawal"].map(f=>document.fonts.load(f)))}catch(e){}
@@ -1766,5 +1782,6 @@ html[data-skin=maktabi] .lgs .lg-b{opacity:0!important}html[data-skin=maktabi] .
 </style>
 <style>/* رأس أيقونة الحساب دائرة كاملة: النقطة لا تظهر إلا بحالة، وفي الزاوية بعيدًا عن الرأس */#accBtn .adot{display:none;top:5px!important;inset-inline-end:3px!important;box-shadow:0 0 0 2px var(--bg)}#accBtn.u .adot,#accBtn.g .adot{display:block}</style>
 <style>/* وميض خفيف لأيقونة الحساب للمسجّل باسمه والأدمن فقط، لا للضيف */@keyframes accBlink{0%{transform:perspective(240px) rotateY(0) scale(1);opacity:1;filter:none}10%{transform:perspective(240px) rotateY(0) scale(1.16);opacity:1;filter:drop-shadow(0 0 5px #2eaf5d)}20%{transform:perspective(240px) rotateY(0) scale(1.16);opacity:1;filter:drop-shadow(0 0 5px #2eaf5d)}30%{transform:perspective(240px) rotateY(0) scale(.9);opacity:.4;filter:none}40%{transform:perspective(240px) rotateY(0) scale(1.16);opacity:1;filter:drop-shadow(0 0 5px #2eaf5d)}50%{transform:perspective(240px) rotateY(0) scale(1);opacity:1;filter:none}75%{transform:perspective(240px) rotateY(180deg) scale(1.1);opacity:1;filter:drop-shadow(0 0 5px #2eaf5d)}100%{transform:perspective(240px) rotateY(360deg) scale(1);opacity:1;filter:none}}#accBtn.u svg,#accBtn.u .adot{transform-origin:center;animation:accBlink 6s ease-in-out infinite}#accBtn.g svg,#accBtn.g .adot{animation:none}</style>
+<style>.ppbox{margin:12px 0;padding:14px;border:1.5px solid var(--gold);border-radius:18px;background:rgba(242,182,50,.07);text-align:center}.ppbox>b{display:block;font-size:1.05rem}.ppbox>small{display:block;margin:2px 0 10px;color:var(--cmute)}#ppBtns{background:#fff;border-radius:14px;padding:10px;min-height:56px}.ppok{color:#2b7a4b;font-weight:800;padding:8px}</style>
 </body>
 </html>

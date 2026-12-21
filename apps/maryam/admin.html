@@ -6,7 +6,7 @@
 <title>لوحة مريم المعاتيق</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#1a120b">
-<script>try{const d=document.documentElement,g=k=>localStorage.getItem('mm-a-'+k);const m=g('look')||'dark',h=new Date().getHours(),dk=m==='auto'?(matchMedia('(prefers-color-scheme: dark)').matches||h<6||h>=18):m!=='light'&&m!=='beige';d.dataset.skin=m==='bardi'?'maktabi':m==='light'?'tasweeq':dk?'gold':'beige';d.dataset.font=g('font')||'tajawal';const f=g('fs');if(f)d.style.setProperty('--fs',f+'px')}catch(e){}</script>
+<script>try{const d=document.documentElement,g=k=>localStorage.getItem('mm-a-'+k);const m=g('look')||'auto',h=new Date().getHours(),dk=m==='auto'?(matchMedia('(prefers-color-scheme: dark)').matches||h<6||h>=18):m!=='light'&&m!=='beige';d.dataset.skin=m==='bardi'?'maktabi':m==='light'?'tasweeq':dk?'gold':'beige';d.dataset.font=g('font')||'markazi';const f=g('fs');if(f)d.style.setProperty('--fs',f+'px')}catch(e){}</script>
 <script src="i18n-admin.js"></script>
 <script src="i18n.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -159,11 +159,11 @@ $("#fsU").onclick=()=>setFs(curFs()+1);$("#fsD").onclick=()=>setFs(curFs()-1);se
 {const LK=[["auto","التلقائي"],["dark","واجهة ١"],["light","واجهة ٢"],["bardi","واجهة ٣"],["beige","واجهة ٤"]],FN=[["tajawal","الخط ١"],["cairo","الخط ٢"],["naskh","الخط ٣"],["markazi","الخط ٤"]];
  const FF={tajawal:"Tajawal",cairo:"'KB Cairo'",naskh:"'KB Naskh'",markazi:"'KB Markazi'"};const d=document.documentElement;
  const g=k=>{try{return localStorage.getItem("mm-a-"+k)}catch(e){return null}};
- const look=()=>g("look")||"dark";
+ const look=()=>g("look")||"auto";
  const apply=()=>{const m=look(),h=new Date().getHours(),dk=m==="auto"?(matchMedia("(prefers-color-scheme: dark)").matches||h<6||h>=18):m!=="light"&&m!=="beige",sk=m==="bardi"?"maktabi":m==="light"?"tasweeq":dk?"gold":"beige";
-   const go=()=>{d.dataset.skin=sk;d.dataset.font=g("font")||"tajawal"};if(d.dataset.skin!==sk&&document.startViewTransition)document.startViewTransition(go);else go();draw()};
+   const go=()=>{d.dataset.skin=sk;d.dataset.font=g("font")||"markazi"};if(d.dataset.skin!==sk&&document.startViewTransition)document.startViewTransition(go);else go();draw()};
  const draw=()=>{$(".lk").innerHTML=LK.map(([k,t])=>`<button type="button" data-lk="${k}" aria-pressed="${k===look()}">${t}</button>`).join("");
-   $(".fnt").innerHTML=FN.map(([k,t])=>`<button type="button" data-fn="${k}" style="font-family:${FF[k]}" aria-pressed="${k===(g("font")||"tajawal")}">${t}</button>`).join("")};
+   $(".fnt").innerHTML=FN.map(([k,t])=>`<button type="button" data-fn="${k}" style="font-family:${FF[k]}" aria-pressed="${k===(g("font")||"markazi")}">${t}</button>`).join("")};
  $("#aset").addEventListener("click",e=>{const lg=e.target.closest("[data-lang]");if(lg){if((lg.dataset.lang==="en")!==(window.LANG==="en"))setLang(lg.dataset.lang);return}const a=e.target.closest("[data-lk]"),b=e.target.closest("[data-fn]");
    if(a){try{localStorage.setItem("mm-a-look",a.dataset.lk)}catch(x){}apply()}if(b){try{localStorage.setItem("mm-a-font",b.dataset.fn)}catch(x){}apply()}});
  $("#setB").onclick=()=>{const p=$("#aset"),on=p.hidden;p.hidden=!on;$("#setB").setAttribute("aria-expanded",on)};
@@ -514,8 +514,8 @@ async function site(){
   const rad=(k,L,def)=>`<div class="md segw">${L.map(([v,t])=>`<button type="button" data-rk="${k}" data-rv="${v}" aria-pressed="${(g(k)||def)===v}">${t}</button>`).join("")}</div>`;
   const drawSec=()=>$("#secs").innerHTML=ord.map((k,i)=>`<div class="item secr${hide.includes(k)?" off":""}"><b style="flex:1">${SEC[k]}</b><label class="pill"><input type="checkbox" data-shw="${k}" ${hide.includes(k)?"":"checked"}> ظاهر</label><button type="button" class="btn ghost sm" data-smv="${i}|-1" aria-label="أعلى">▲</button><button type="button" class="btn ghost sm" data-smv="${i}|1" aria-label="أسفل">▼</button></div>`).join("");
   app.innerHTML=`<div class="panel"><h2>الشكل</h2><p class="hint">يراه كل زائر جديد. ومن غيّر الواجهة أو الخط من ترس المتجر يبقى على اختياره.</p>
-   <div class="g2"><div class="fld"><label for="sLook">الواجهة الأولى للزائر</label><select class="in" id="sLook">${opt("site_look",[["auto","التلقائي"],["dark","واجهة ١"],["light","واجهة ٢"],["bardi","واجهة ٣"],["beige","واجهة ٤"]],"dark")}</select></div>
-   <div class="fld"><label for="sFont">الخط الأول للزائر</label><select class="in" id="sFont">${opt("site_font",[["tajawal","الخط ١"],["cairo","الخط ٢"],["naskh","الخط ٣"],["markazi","الخط ٤"]],"tajawal")}</select></div></div>
+   <div class="g2"><div class="fld"><label for="sLook">الواجهة الأولى للزائر</label><select class="in" id="sLook">${opt("site_look",[["auto","التلقائي"],["dark","واجهة ١"],["light","واجهة ٢"],["bardi","واجهة ٣"],["beige","واجهة ٤"]],"auto")}</select></div>
+   <div class="fld"><label for="sFont">الخط الأول للزائر</label><select class="in" id="sFont">${opt("site_font",[["tajawal","الخط ١"],["cairo","الخط ٢"],["naskh","الخط ٣"],["markazi","الخط ٤"]],"markazi")}</select></div></div>
    <div class="fld"><label>حجم صور المنتجات في الهاتف</label>${rad("site_grid",[["s","صغير · ٣ في السطر"],["m","متوسط · ٢"],["l","كبير · ١"]],"m")}</div>
    <div class="fld"><label>شكل صور المنتجات</label>${rad("site_ratio",[["square","مربع"],["tall","طولي"],["wide","عرضي"]],"square")}</div>
    <div class="fld"><label>شكل صورة العرض العلوي</label>${rad("site_hero_ratio",[["wide","عرضي"],["square","مربع"],["tall","طولي"]],"wide")}</div></div>

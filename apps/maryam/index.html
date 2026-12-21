@@ -114,7 +114,7 @@ main,header,footer,.ann{position:relative;z-index:1}
 [data-skin=maktabi] .about h2{color:#4A2F1D}
 
 </style>
-<script>try{const d=document.documentElement,s=localStorage.getItem('mm-skin'),f=localStorage.getItem('mm-fs');d.dataset.font=localStorage.getItem('mm-font')||'tajawal';const m=localStorage.getItem('mm-look')||'dark',h=new Date().getHours(),dk=m==='auto'&&(matchMedia('(prefers-color-scheme: dark)').matches||h<6||h>=18);d.dataset.pref=m;d.dataset.skin=m==='light'?'tasweeq':m==='bardi'?'maktabi':'gold';d.dataset.mode=m==='light'||m==='beige'||(m==='auto'&&!dk)?'light':'dark';if(f)d.style.setProperty('--fs',f+'px')}catch(e){}</script>
+<script>try{const d=document.documentElement,s=localStorage.getItem('mm-skin'),f=localStorage.getItem('mm-fs');d.dataset.font=localStorage.getItem('mm-font')||'markazi';const m=localStorage.getItem('mm-look')||'auto',h=new Date().getHours(),dk=m==='auto'&&(matchMedia('(prefers-color-scheme: dark)').matches||h<6||h>=18);d.dataset.pref=m;d.dataset.skin=m==='light'?'tasweeq':m==='bardi'?'maktabi':'gold';d.dataset.mode=m==='light'||m==='beige'||(m==='auto'&&!dk)?'light':'dark';if(f)d.style.setProperty('--fs',f+'px')}catch(e){}</script>
 <script src="i18n.js"></script>
 <script src="sfx.js" defer></script>
 <style>
@@ -706,7 +706,7 @@ function showShip(){const t=String(SET.shipping_info||"نشحن منتجاتنا
 /* تبديل الألوان دفعة واحدة بتلاشٍ ناعم للصفحة كلها، بلا ارتجاف */
 function swapTheme(fn){window.SFX&&SFX.glass();try{if(document.startViewTransition&&!document.hidden){document.startViewTransition(fn);return}}catch(e){}fn()}
 /* ===== الإضاءة: تلقائي (إضاءة المكان ووضع الهاتف والوقت) أو فاتح أو داكن ===== */
-let MODE="dark",LUX=null;try{MODE=localStorage.getItem("mm-look")||"dark"}catch(e){}
+let MODE="auto",LUX=null;try{MODE=localStorage.getItem("mm-look")||"auto"}catch(e){}
 const MQ=matchMedia("(prefers-color-scheme: dark)");
 function applyMode(){const d=document.documentElement,h=new Date().getHours();let dk;
   if(MODE!=="auto")dk=MODE!=="light"&&MODE!=="beige";else if(LUX!=null)dk=LUX<25?true:LUX>70?false:d.dataset.mode==="dark";else dk=MQ.matches||h<6||h>=18;
@@ -723,7 +723,7 @@ applyMode();
 const FONTS=[["tajawal","الخط ١"],["cairo","الخط ٢"],["naskh","الخط ٣"],["markazi","الخط ٤"]];
 const FFAM={tajawal:"Tajawal",cairo:"'KB Cairo'",naskh:"'KB Naskh'",markazi:"'KB Markazi'"};
 function bindFont(){const dd=$("#fdd"),b=$("#fdb");if(!dd)return;
-  const cur=()=>document.documentElement.dataset.font||"tajawal";
+  const cur=()=>document.documentElement.dataset.font||"markazi";
   const draw=(k=cur())=>{b.querySelector("b").textContent=(FONTS.find(x=>x[0]===k)||FONTS[0])[1];b.querySelector("b").style.fontFamily=FFAM[k];dd.querySelectorAll("[data-fn]").forEach(o=>o.setAttribute("aria-selected",o.dataset.fn===k))};
   const tog=on=>{dd.classList.toggle("on",on);b.setAttribute("aria-expanded",on)};
   b.onclick=e=>{e.stopPropagation();tog(!dd.classList.contains("on"))};

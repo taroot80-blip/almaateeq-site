@@ -2,6 +2,7 @@
 window.I18N_KEY="mm-a-lang";
 window.I18N_TITLE="Maryam Almaateeq · Admin";
 window.I18N_EXTRA={
+"افتح في خرائط Google":"Open in Google Maps",
 "الزوار والمبيعات":"Visitors & sales","الزوار بالسنة":"Visitors by year","مشاهدات المنتجات بالسنة":"Product views by year","الطلبات بالسنة":"Orders by year","الإيرادات بالسنة":"Revenue by year","قمع المبيعات":"Sales funnel","آخر 30 يومًا":"Last 30 days","منذ البداية":"Lifetime","الزوار":"Visitors","شاهدوا منتجًا":"Viewed a product","أضافوا إلى السلة":"Added to cart","فتحوا صفحة الطلب":"Opened checkout","أرسلوا طلبًا":"Placed an order","أكثر المنتجات مشاهدة":"Most viewed products","الزوار بالشهر (آخر 12 شهرًا)":"Visitors by month (last 12 months)","الوزن بالكيلوغرام (اختياري)":"Weight in kg (optional)","يحتاج توصيلًا أو شحنًا":"Requires shipping","حسب وزن الطلب":"By order weight","جدول الأسعار حسب وزن الطلب (كغ)":"Rates by order weight (kg)","حُفظ دون الوزن: شغّل ملف maryam-reports.sql":"Saved without weight: run maryam-reports.sql",
 "الدفع والشحن والخصم":"Payment, shipping & discounts","تصميم الموقع":"Site design","طرق التوصيل والشحن":"Delivery & shipping methods","طرق الدفع":"Payment methods","نصوص الدفع والشحن":"Payment & shipping texts",
 "مفعّلة":"Enabled","تشمل":"Covers","داخل الكويت":"Inside Kuwait","دولًا محددة":"Specific countries","كل الدول خارج الكويت":"All countries outside Kuwait","طريقة حساب السعر":"Rate calculation","سعر ثابت":"Flat rate","حسب مجموع الطلب":"By order subtotal",

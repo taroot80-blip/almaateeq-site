@@ -43,6 +43,7 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;bo
 <style>.item.off{opacity:.6}.rr{align-items:center;gap:6px;margin-bottom:6px;flex-wrap:nowrap}.rr .in{width:5.5em;flex:none}.rr span{font-size:.85rem;color:var(--mute);white-space:nowrap}.sp .fld{margin-bottom:8px}</style>
 <style>.segw{display:flex;flex-wrap:wrap;gap:4px;padding:4px;border-radius:12px;border:1px solid var(--line)}.segw button{flex:1 1 0;min-width:0;min-height:44px;padding:4px 6px;border-radius:9px;font-weight:800;font-size:.85rem;line-height:1.3;color:var(--ink);white-space:normal;overflow-wrap:anywhere}.segw button[aria-pressed=true]{background:var(--gold);color:var(--bg)}.secr{display:flex;align-items:center;gap:8px;flex-wrap:wrap}</style>
 <style>.funnel{display:grid;gap:8px}.fr{display:grid;grid-template-columns:8.5em minmax(0,1fr) auto 3em;gap:8px;align-items:center;font-size:.9rem}.fr i{height:14px;border-radius:7px;background:rgba(128,128,128,.15);overflow:hidden}.fr b{display:block;height:100%;background:linear-gradient(90deg,var(--gold2),var(--gold));border-radius:7px}.fr small{color:var(--mute)}.fh{margin:12px 0 6px;font-size:.95rem;color:var(--mute)}</style>
+<style>.maplink{color:inherit;text-decoration:underline;text-decoration-color:var(--gold);text-underline-offset:4px;text-decoration-thickness:2px}.maplink:active{opacity:.7}</style>
 </head>
 <body>
 
@@ -215,6 +216,9 @@ const loading=()=>app.innerHTML=`<div class="panel"><p class="hint">جارٍ ا�
 const fail=e=>app.innerHTML=`<div class="panel"><div class="msg bad">تعذّر الاتصال بالقاعدة: ${esc(e.message||e)}</div><button class="btn ghost" onclick="location.reload()">أعد المحاولة</button></div>`;
 
 /* ===== الطلبات ===== */
+/* رابط العنوان إلى خرائط Google: المنطقة والقطعة والشارع والجادة والمنزل، ثم الكويت */
+const mapQ=a=>{const kw=!a.country||a.country==="الكويت";const q=kw?[a.house&&"منزل "+a.house,a.avenue&&"جادة "+a.avenue,a.street&&"شارع "+a.street,a.block&&"قطعة "+a.block,a.area,a.gov,"الكويت"]:[a.line,a.city,a.zip,a.country];return "https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(q.filter(Boolean).join("، "))};
+const mapA=(a,txt)=>txt&&txt!=="استلام"?`<a class="maplink" href="${mapQ(a)}" target="_blank" rel="noopener" title="افتح في خرائط Google">📍 ${esc(txt)}</a>`:esc(txt||"");
 const STS=["جديد","قيد التجهيز","تم الشحن","خرج للتوصيل","تم التسليم","مُرجَع","ملغي"];
 async function orders(){
   loading();
@@ -229,7 +233,7 @@ async function orders(){
    <ul class="lines">${(o.items||[]).map(i=>`<li>${esc(i.name)}${i.option?" ("+esc(i.option)+")":""} × ${+i.qty||1} = <span class="num">${kd((+i.unit||0)*(+i.qty||1))}</span></li>`).join("")}</ul>
    ${o.need_by?`<div class="urgt">⏱ مستعجل: تحتاجه قبل ${esc(new Date(o.need_by).toLocaleString((window.LOC||"ar-KW"),{weekday:"long",day:"numeric",month:"long",hour:"numeric",minute:"2-digit",timeZone:"Asia/Kuwait"}))}</div>`:""}
    ${o.subtotal!=null?`<small>المنتجات <span class="num">${kd(o.subtotal)}</span> · التوصيل <span class="num">${kd(o.delivery_fee||0)}</span>${+o.discount?` · الخصم${o.discount_code?" ("+esc(o.discount_code)+")":""} <span class="num">−${kd(o.discount)}</span>`:""}</small><br>`:""}
-   ${o.ship_method||o.pay_method?`<small>${o.ship_method?"🚚 "+esc(o.ship_method):""}${o.ship_method&&o.pay_method?" · ":""}${o.pay_method?"💳 "+esc(o.pay_method):""}</small><br>`:""}<div><b>المجموع: <span class="num">${kd(o.total)}</span></b> · ${esc(ad)}${o.notes?`<br><span class="mute">ملاحظات: ${esc(o.notes)}</span>`:""}</div>
+   ${o.ship_method||o.pay_method?`<small>${o.ship_method?"🚚 "+esc(o.ship_method):""}${o.ship_method&&o.pay_method?" · ":""}${o.pay_method?"💳 "+esc(o.pay_method):""}</small><br>`:""}<div><b>المجموع: <span class="num">${kd(o.total)}</span></b> · ${mapA({...a,country:o.country||a.country},ad)}${o.notes?`<br><span class="mute">ملاحظات: ${esc(o.notes)}</span>`:""}</div>
    <div class="row" style="margin-top:10px"><select class="in" style="width:auto" data-os="${o.id}" aria-label="حالة الطلب">${STS.map(s=>`<option ${s===o.status?"selected":""}>${s}</option>`).join("")}</select>
    <button class="btn ${o.paid_at?"":"ghost"} sm" data-paid="${o.id}" data-v="${o.paid_at?1:0}">${o.paid_at?"مدفوع ✓":"تم الدفع؟"}</button>
    <input class="in" style="width:auto;flex:1;min-width:150px" dir="ltr" data-trk="${o.id}" value="${esc(o.tracking||"")}" placeholder="رقم التتبع" aria-label="رقم التتبع">
@@ -249,7 +253,7 @@ async function customers(){
     const n=norm(cq),L=n?data.filter(c=>norm([c.name,c.phone,c.email,c.area,c.address].join(" ")).includes(n)):data;
     app.innerHTML=`<div class="panel"><h2>الزبائن (${data.length})</h2>
     <div class="row"><input class="in" id="cs" type="search" placeholder="ابحث بالاسم أو الرقم أو البريد" value="${esc(cq)}" style="flex:1;min-width:200px"><button class="btn sm" id="addC">زبون جديد</button><button class="btn ghost sm" id="expC">تصدير CSV</button></div>
-    ${L.length?`<div class="scroll"><table class="stack"><thead><tr><th>الاسم</th><th>الهاتف</th><th>البريد</th><th>العنوان</th><th>المصدر</th><th></th></tr></thead><tbody>${L.slice(0,400).map(c=>`<tr><td data-l="الاسم">${esc(c.name)}</td><td data-l="الهاتف" dir="ltr" class="num">${esc(c.phone)}</td><td data-l="البريد">${esc(c.email)}</td><td data-l="العنوان">${esc([c.gov,c.area,c.block&&"ق"+c.block,c.street&&"ش"+c.street,c.house&&"م"+c.house,c.address].filter(Boolean).join("، "))}</td><td data-l="المصدر">${esc(c.source)}${c.user_id?` <span class="tag st-تم">مسجّل</span>`:""}</td><td><button class="btn ghost sm" data-ce="${c.id}">تعديل</button></td></tr>`).join("")}</tbody></table></div>${L.length>400?`<p class="hint">يظهر أول ٤٠٠؛ استعمل البحث للوصول إلى غيرهم.</p>`:""}`
+    ${L.length?`<div class="scroll"><table class="stack"><thead><tr><th>الاسم</th><th>الهاتف</th><th>البريد</th><th>العنوان</th><th>المصدر</th><th></th></tr></thead><tbody>${L.slice(0,400).map(c=>`<tr><td data-l="الاسم">${esc(c.name)}</td><td data-l="الهاتف" dir="ltr" class="num">${esc(c.phone)}</td><td data-l="البريد">${esc(c.email)}</td><td data-l="العنوان">${(()=>{const t=[c.gov,c.area,c.block&&"ق"+c.block,c.street&&"ش"+c.street,c.house&&"م"+c.house,c.address].filter(Boolean).join("، ");return t?mapA(c.address&&!c.area?{line:c.address,country:"الكويت",area:c.address}:{gov:c.gov,area:c.area,block:c.block,street:c.street,house:c.house},t):""})()}</td><td data-l="المصدر">${esc(c.source)}${c.user_id?` <span class="tag st-تم">مسجّل</span>`:""}</td><td><button class="btn ghost sm" data-ce="${c.id}">تعديل</button></td></tr>`).join("")}</tbody></table></div>${L.length>400?`<p class="hint">يظهر أول ٤٠٠؛ استعمل البحث للوصول إلى غيرهم.</p>`:""}`
     :`<p class="hint">${cq?"لا أحد بهذا الاسم أو الرقم.":"لا يوجد زبائن بعد. استورد ملف زبائن متجرك القديم من تبويب «استيراد ملف»."}</p>`}</div>`;
     $("#cs").oninput=e=>{cq=e.target.value;const p=e.target.selectionStart;draw();const i=$("#cs");i.focus();i.setSelectionRange(p,p)};
     $("#addC").onclick=()=>editC({});

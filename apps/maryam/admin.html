@@ -602,8 +602,8 @@ function editP(p){
     if(!r.name){toast("اكتب اسم المنتج");return}
     let{error}=await(p.id?db.from("products").update(r).eq("id",p.id):db.from("products").insert(r));
     if(error&&/weight|needs_shipping/.test(error.message)){delete r.weight;delete r.needs_shipping;({error}=await(p.id?db.from("products").update(r).eq("id",p.id):db.from("products").insert(r)));if(!error)toast("حُفظ دون الوزن: شغّل ملف maryam-reports.sql")}
-    if(error&&/badge/.test(error.message)){delete r.badge;({error}=await(p.id?db.from("products").update(r).eq("id",p.id):db.from("products").insert(r)));if(!error)toast("حُفظ دون العلامة: شغّل ملف maryam-extra.sql")}
-    if(error){toast("لم يُحفظ: "+error.message);return}close();toast("حُفظ المنتج");products()};
+    if(error&&/badge/.test(error.message)){delete r.badge;({error}=await(p.id?db.from("products").update(r).eq("id",p.id):db.from("products").insert(r)));if(!error)r.__warn="حُفظ المنتج، لكن العلامة لم تُحفظ: شغّل ملف maryam-extra.sql مرة واحدة في Supabase لتثبت العلامة"}
+    if(error){toast("لم يُحفظ: "+error.message);return}close();products();setTimeout(()=>{toast(r.__warn||"حُفظ المنتج");if(r.__warn){clearTimeout(toast.t);toast.t=setTimeout(()=>$("#toast").classList.remove("on"),7000)}},50)};
   if(p.id)$("#pdel").onclick=()=>{const b=$("#pdel");if(b.dataset.sure){db.from("products").delete().eq("id",p.id).then(({error})=>{toast(error?"لم يُحذف":"حُذف المنتج");close();products()})}else{b.dataset.sure=1;b.textContent="اضغط مرة أخرى لتأكيد الحذف"}};
 }
 

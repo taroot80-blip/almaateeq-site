@@ -779,6 +779,9 @@ async function site(){
   <div class="panel" style="margin-top:14px"><h2>النصوص</h2><p class="hint">اترك الخانة فارغة ليبقى النص الأصلي.</p>
    <div class="fld"><label for="sAnn">الشريط العلوي</label><input class="in" id="sAnn" value="${esc(g("site_ann"))}" placeholder="صُنِعَ بِحُبِّ الحسين عليه السلام"></div>
    <div class="fld"><label for="sShop">عنوان قسم المنتجات</label><input class="in" id="sShop" value="${esc(g("site_shop_title"))}" placeholder="كل المنتجات"></div>
+   <div class="fld"><label for="sGT">بطاقة الهدايا: العنوان</label><input class="in" id="sGT" value="${esc(g("site_gift_title"))}" placeholder="بطاقة الهدايا"></div>
+   <div class="fld"><label for="sGS">بطاقة الهدايا: العبارة بجانب الهدية</label><textarea class="in" id="sGS" rows="2" placeholder="حدد مبلغ الهدية ليشتري به ما يحب">${esc(g("site_gift_sub"))}</textarea></div>
+   <div class="fld"><label for="sGB">بطاقة الهدايا: نص الزر</label><input class="in" id="sGB" value="${esc(g("site_gift_btn"))}" placeholder="أهدِ الآن من تحب"></div>
    <div class="fld"><label for="sAT">عنوان «من أنا»</label><input class="in" id="sAT" value="${esc(g("site_about_title"))}" placeholder="من هي مريم المعاتيق؟"></div>
    <div class="fld"><label for="sAX">نص «من أنا» (كل سطر فقرة)</label><textarea class="in" id="sAX" rows="5" placeholder="هاوية لعدّة فنون…">${esc(g("site_about_text"))}</textarea></div>
    <div class="fld"><label>صورة «من أنا»</label><div class="row" id="aimgB">${aimg?`<img src="${esc(aimg)}" alt="" style="width:84px;height:84px;object-fit:cover;border-radius:14px">`:""}</div>
@@ -810,7 +813,7 @@ async function site(){
     if(t.closest("#sAD")){aimg="";$("#aimgB").innerHTML="";$("#sAM").textContent="أُزيلت الصورة، اضغط «حفظ»";return}
     if(t.closest("#sSave")){const v=id=>$("#"+id).value.trim();
       const rows=[["site_look",v("sLook")],["site_font",v("sFont")],["site_grid",R.site_grid||"m"],["site_ratio",R.site_ratio||"square"],["site_hero_ratio",R.site_hero_ratio||"wide"],
-        ["site_ann",v("sAnn")],["site_shop_title",v("sShop")],["site_about_title",v("sAT")],["site_about_text",$("#sAX").value.trim()],["site_about_img",aimg||""],
+        ["site_ann",v("sAnn")],["site_shop_title",v("sShop")],["site_gift_title",v("sGT")],["site_gift_sub",$("#sGS").value.trim()],["site_gift_btn",v("sGB")],["site_about_title",v("sAT")],["site_about_text",$("#sAX").value.trim()],["site_about_img",aimg||""],
         ["site_phone",v("sPh")],["site_whatsapp",v("sWa")],["site_email",v("sEm")],["site_instagram",v("sIg")],["site_order",ord],["site_hide",hide],["site_hero",hero],["site_hero_mode",R.site_hero_mode||"new"],["site_hero_n",+$("#hN").value||5],["site_hero_one",hOne]].map(([key,value])=>({key,value}));
       const{error}=await db.from("store_settings").upsert(rows);toast(error?"لم يُحفظ: "+error.message:"حُفظ تصميم الموقع، ويظهر عند فتح المتجر من جديد")}};
 }

@@ -257,7 +257,7 @@ header{position:sticky;top:0;z-index:20;background:var(--hdbg);backdrop-filter:b
 .noimg{width:100%;height:100%;display:grid;place-items:center;font:700 2.5rem Amiri;color:rgba(242,182,50,.5)}
 </style>
 <section class="wrap gifts" id="giftSec" hidden>
-  <button type="button" class="gfb" data-gift><span class="gfi">🎁</span><span class="gft"><b>بطاقة الهدايا</b><small>أهدِ من تحب بطاقة بالمبلغ الذي تختاره، يشتري بها ما يحب من المتجر</small></span><span class="gfc">أهدِ الآن من تحب<svg class="gfa" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></span></button>
+  <button type="button" class="gfb" data-gift><span class="gfi">🎁</span><span class="gft"><b>بطاقة الهدايا</b><small>حدد مبلغ الهدية ليشتري به ما يحب</small></span><span class="gfc">أهدِ الآن من تحب<svg class="gfa" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></span></button>
 </section>
 <section class="sec wrap" id="shop">
   <h2 class="t" id="gridT">كل المنتجات</h2>
@@ -1004,6 +1004,8 @@ function applySite(fresh){
   const R={square:"1/1",tall:"3/4",wide:"4/3"};d.style.setProperty("--pr",R[g("site_ratio")]||"1/1");d.style.setProperty("--hr",R[g("site_hero_ratio")]||"4/3");
   txt($("#annBar"),g("site_ann"));
   if(g("site_shop_title")&&cat==="الكل"&&!q)txt($("#gridT"),g("site_shop_title"));
+  {const gb=$("#giftSec .gfb");if(gb){if(g("site_gift_title"))txt(gb.querySelector(".gft b"),g("site_gift_title"));if(g("site_gift_sub"))txt(gb.querySelector(".gft small"),g("site_gift_sub"));
+    if(g("site_gift_btn")){const c=gb.querySelector(".gfc");if(c&&c.firstChild&&c.firstChild.nodeType===3)c.firstChild.nodeValue=g("site_gift_btn")}}}
   const ab=$("#about");if(ab){txt(ab.querySelector("h2"),g("site_about_title"));
     if(g("site_about_text")){const hb=ab.querySelector("h2"),box=(hb.closest(".abt")||hb).parentNode;box.querySelectorAll(":scope>p:not(.fdl),.abt>p").forEach(p=>p.remove());String(g("site_about_text")).split(/\n+/).filter(x=>x.trim()).forEach(t=>{const p=document.createElement("p");p.textContent=t;p.setAttribute("data-ntr","");box.appendChild(p)})}
     if(g("site_about_img")){const o=$("#ownerImg");if(o){o.src=g("site_about_img");o.hidden=false}}}
@@ -1753,6 +1755,12 @@ html .logo img,html .logo span{background:transparent!important}
 html .logo::before{opacity:.55}
 html[data-skin=maktabi] .lgs .lg-b{opacity:0!important}html[data-skin=maktabi] .lgs .lg-l{opacity:1!important}
 .lgs .lg{inset:26%!important;width:48%!important;height:48%!important;filter:drop-shadow(0 1px 2px rgba(0,0,0,.12))}
+</style>
+<style>/* بطاقة الهدايا: العنوان والعبارة بجانب الهدية، والزر في سطر تحتهما على الهاتف */
+.gfb{flex-wrap:wrap;row-gap:12px}
+.gft{min-width:0}.gft b{font-size:1.25rem;line-height:1.3}
+.gft small{display:block;margin-top:4px;font-size:.98rem;line-height:1.65;color:var(--cmute,#7a6a50);opacity:.95;text-wrap:balance}
+@media(max-width:560px){.gfb{padding:16px}.gft{flex:1 1 calc(100% - 64px)}.gfc{flex:1 1 100%;justify-content:center;padding:11px 16px;font-size:.98rem}}
 </style>
 </body>
 </html>

@@ -45,6 +45,12 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;bo
 #cform .span2{margin-top:4px}
 #cform .cdate{width:100%;min-width:0;max-width:100%;box-sizing:border-box;-webkit-appearance:none;appearance:none;display:block;text-align:center}
 #cform .cdate::-webkit-date-and-time-value{text-align:center}
+#cform .cdw{position:relative;display:block}
+#cform .cdate:not(.has){color:transparent}
+#cform .cdate:not(.has)::-webkit-datetime-edit{color:transparent}
+#cform .cdate.has+.cdp{display:none}
+#cform .cdp{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;color:#8a7a5e;font-size:.95em}
+#cform .cdate::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
 #cform .fld{min-width:0}#cform .cnote{align-self:center}#cform .cnote small{color:var(--mute);font-size:.82rem}
 .hrow{display:grid;grid-template-columns:48px 1fr 26px 40px 40px 40px;align-items:center;gap:8px;padding:8px 10px}
 .hth{width:48px;height:48px;object-fit:cover;border-radius:10px;background:var(--fld)}
@@ -613,8 +619,8 @@ async function deals(){
     <div class="fld"><label for="ck">النوع</label><select id="ck"><option value="percent">نسبة ٪</option><option value="amount">مبلغ د.ك</option></select></div>
     <div class="fld"><label for="cv">القيمة</label><input id="cv" inputmode="decimal" dir="ltr" placeholder="10" required></div>
     <div class="fld"><label for="cm">أقل مجموع للطلب</label><input id="cm" inputmode="decimal" dir="ltr" placeholder="0"></div>
-    <div class="fld"><label for="cs">يبدأ في</label><input id="cs" class="cdate" type="date" min="${today}"></div>
-    <div class="fld"><label for="ce">ينتهي في</label><input id="ce" class="cdate" type="date" min="${today}"></div>
+    <div class="fld"><label for="cs">يبدأ في</label><span class="cdw"><input id="cs" class="cdate" type="date" dir="ltr" min="${today}" onchange="this.classList.toggle('has',!!this.value)"><span class="cdp">اختر التاريخ 📅</span></span></div>
+    <div class="fld"><label for="ce">ينتهي في</label><span class="cdw"><input id="ce" class="cdate" type="date" dir="ltr" min="${today}" onchange="this.classList.toggle('has',!!this.value)"><span class="cdp">اختر التاريخ 📅</span></span></div>
     <div class="fld"><label for="cx">مرات الاستعمال</label><input id="cx" inputmode="numeric" dir="ltr" placeholder="بلا حد"></div><div class="fld cnote"><small>ما بعد «القيمة» اختياري. وبلا تاريخين يعمل الكود من الآن وبلا نهاية.</small></div>
     <div id="cmsg" class="span2"></div><button class="btn span2">أضف الكود</button></form>
    <div class="list" style="margin-top:12px">${C.length?C.map(c=>`<article class="item" style="${c.active?"":"opacity:.55"}"><div class="top"><h3 dir="ltr" class="num">${esc(c.code)}</h3><span class="tag">${c.kind==="percent"?esc(+c.value)+"٪":kd(c.value)}</span></div>

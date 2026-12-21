@@ -55,6 +55,15 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;bo
 .kpis.ivk{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px;margin:6px 0 12px}.ivk div{border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center}.ivk span{display:block;font-size:.78rem;color:var(--mute)}.ivk b{font-size:1rem}
 .fbg{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}.fbg img{width:84px;height:84px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
 #sheet .inv{background:#fff;border-radius:14px;padding:14px}
+.imgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
+.imt{display:flex;flex-direction:column;gap:6px}.imw{position:relative;aspect-ratio:1;border-radius:14px;overflow:hidden;border:1.5px solid var(--line);background:var(--fld)}
+.imt.main .imw{border:2px solid var(--gold);box-shadow:0 0 0 3px rgba(242,182,50,.18)}
+.imw img{width:100%;height:100%;object-fit:cover;display:block}
+.imn{position:absolute;top:5px;inset-inline-start:5px;min-width:22px;height:22px;border-radius:11px;background:rgba(0,0,0,.65);color:#fff;font-size:.75rem;display:grid;place-items:center;padding:0 6px}
+.imm{position:absolute;bottom:0;inset-inline:0;background:linear-gradient(transparent,rgba(0,0,0,.7));color:#ffd978;font-size:.72rem;font-weight:800;text-align:center;padding:10px 0 4px}
+.imx{position:absolute;top:5px;inset-inline-end:5px;width:26px;height:26px;border-radius:50%;background:rgba(160,30,30,.85);color:#fff;font-size:.75rem;display:grid;place-items:center}
+.imc{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}.imc button{height:34px;border-radius:10px;background:var(--fld);border:1px solid var(--line);font-weight:900;font-size:1rem;color:var(--gold2)}
+.imc button:disabled{opacity:.3}
 </style>
 
 <style>.lng{min-width:230px}.lng [data-lang]{flex:1;white-space:nowrap}html.lswap body{opacity:0;transition:opacity .2s}[dir=ltr] .tabs{direction:ltr}input,textarea,[data-ntr]{unicode-bidi:plaintext}</style>
@@ -434,7 +443,8 @@ async function products(){
 }
 function editP(p){
   let imgs=(p.images||[]).slice();
-  const drawImgs=()=>$("#imgs").innerHTML=imgs.map((u,i)=>`<span class="pill"><img class="pimg" src="${esc(u)}" alt=""><button type="button" class="btn ghost sm" data-ri="${i}" aria-label="إزالة الصورة">✕</button></span>`).join("")||`<span class="hint">لا صور بعد</span>`;
+  const drawImgs=()=>$("#imgs").innerHTML=imgs.length?imgs.map((u,i)=>`<div class="imt${i?"":" main"}"><div class="imw"><img src="${esc(u)}" alt=""><b class="imn num">${i+1}</b>${i?"":`<span class="imm">الرئيسية</span>`}<button type="button" class="imx" data-ri="${i}" aria-label="حذف الصورة">✕</button></div>
+    <div class="imc"><button type="button" data-im="${i}|-1" aria-label="قدّم الصورة" ${i?"":"disabled"}>›</button><button type="button" data-im0="${i}" aria-label="اجعلها الرئيسية" ${i?"":"disabled"}>★</button><button type="button" data-im="${i}|1" aria-label="أخّر الصورة" ${i<imgs.length-1?"":"disabled"}>‹</button></div></div>`).join(""):`<span class="hint">لا صور بعد</span>`;
   sheet(`<h2>${p.id?"تعديل منتج":"منتج جديد"}</h2><form id="pf">
   <div class="fld"><label for="pn">الاسم</label><input id="pn" value="${esc(p.name)}" required></div>
   <div class="g2"><div class="fld"><label for="pc">القسم</label><input id="pc" list="cats" value="${esc(p.category||"")}"><datalist id="cats">${[...new Set(cache.products.map(x=>x.category))].map(c=>`<option value="${esc(c)}">`).join("")}</datalist></div>
@@ -446,10 +456,13 @@ function editP(p){
   ${(()=>{const B=p.badge||"",pre=["طلب مسبق","جاهز للاستلام"],k=!B?"":pre.includes(B)?B:"__";return `<div class="fld"><label for="pbg">علامة المنتج على صورته</label><select class="in" id="pbg"><option value="" ${k===""?"selected":""}>تلقائية (متبقٍ · نفدت الكمية)</option>${pre.map(x=>`<option ${k===x?"selected":""}>${x}</option>`).join("")}<option value="__" ${k==="__"?"selected":""}>نص خاص…</option></select>
    <input class="in" id="pbgt" maxlength="24" placeholder="اكتب العلامة، مثل: إصدار محدود" value="${k==="__"?esc(B):""}" style="margin-top:8px" ${k==="__"?"":"hidden"}><p class="hint">«نفدت الكمية» تظهر وحدها حين تنفد، و«متبقٍ» تظهر وحدها إن كانت العلامة تلقائية.</p></div>`})()}
   <div class="row" style="margin-bottom:12px"><label class="pill"><input type="checkbox" id="pa" ${p.active?"checked":""}> ظاهر في المتجر</label><label class="pill"><input type="checkbox" id="pft" ${p.featured?"checked":""}> في الواجهة الكبيرة</label></div>
-  <div class="fld"><label>الصور</label><div class="row" id="imgs"></div><label class="btn ghost sm" style="margin-top:6px">رفع صورة<input type="file" id="pu" accept="image/*" multiple hidden></label><p class="hint" id="upm"></p></div>
+  <div class="fld"><label>الصور</label><p class="hint" style="margin:0 0 6px">الصورة الأولى هي التي تظهر في بطاقة المنتج. رتّب بالسهمين، أو اضغط ★ لتجعل الصورة رئيسية.</p><div class="imgs" id="imgs"></div><label class="btn ghost sm" style="margin-top:6px">رفع صورة<input type="file" id="pu" accept="image/*" multiple hidden></label><p class="hint" id="upm"></p></div>
   <div class="row"><button class="btn">حفظ</button><button type="button" class="btn ghost" id="px">إلغاء</button>${p.id?`<button type="button" class="btn red" id="pdel">حذف</button>`:""}</div></form>`);
   drawImgs();$("#px").onclick=close;
-  $("#imgs").onclick=e=>{const b=e.target.closest("[data-ri]");if(b){imgs.splice(+b.dataset.ri,1);drawImgs()}};
+  $("#imgs").onclick=e=>{let b;
+    if(b=e.target.closest("[data-ri]")){imgs.splice(+b.dataset.ri,1);drawImgs();return}
+    if(b=e.target.closest("[data-im]")){const[i,d]=b.dataset.im.split("|").map(Number),j=i+d;if(j<0||j>=imgs.length)return;[imgs[i],imgs[j]]=[imgs[j],imgs[i]];drawImgs();return}
+    if(b=e.target.closest("[data-im0]")){const i=+b.dataset.im0;imgs.unshift(imgs.splice(i,1)[0]);drawImgs();toast("صارت الصورة الرئيسية")}};
   $("#pu").onchange=async e=>{for(const f of e.target.files){$("#upm").textContent="جارٍ رفع "+f.name+"…";const path=Date.now()+"-"+Math.random().toString(36).slice(2,7)+"."+(f.name.split(".").pop()||"jpg");
     const{error}=await db.storage.from("maryam-products").upload(path,f,{contentType:f.type});if(error){$("#upm").textContent="تعذّر الرفع: "+error.message;return}
     imgs.push(db.storage.from("maryam-products").getPublicUrl(path).data.publicUrl);drawImgs()}$("#upm").textContent="رُفعت الصور ✓"};

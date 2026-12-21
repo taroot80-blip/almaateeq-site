@@ -1101,5 +1101,17 @@ header.cmp .tabs{padding-top:8px}
   document.getElementById("setB")&&document.getElementById("setB").addEventListener("click",()=>{if(!A.hidden){H.classList.remove("cmp");lock=Date.now()+900}});
 })();
 </script>
+<style>
+/* بطاقة المنتج في اللوحة: الاسم والوصف لا يتقطعان، والمسافة تكفيهما مع أي حجم خط */
+.item,.item h3,.item small,.item p{overflow-wrap:normal!important;word-break:normal!important;hyphens:none}
+#app .item[data-pid]>.row{display:grid!important;grid-template-columns:auto auto minmax(0,1fr);grid-template-areas:"h i t" "h i e";align-items:center;column-gap:12px;row-gap:8px}
+#app .item[data-pid]>.row>.pdh,#app .item[data-pid]>.row>.pck{grid-area:h}
+#app .item[data-pid]>.row>.pimg{grid-area:i;width:64px;height:64px}
+#app .item[data-pid]>.row>div{grid-area:t;min-width:0}
+#app .item[data-pid]>.row>[data-pe]{grid-area:e;justify-self:start;min-height:36px;padding:0 16px}
+#app .item[data-pid] h3{font-size:clamp(.95rem,4vw,1.1rem);line-height:1.45;margin:0 0 4px}
+#app .item[data-pid] small{display:block;line-height:1.6;font-size:.82rem}
+@media (min-width:700px){#app .item[data-pid]>.row{grid-template-columns:auto auto minmax(0,1fr) auto;grid-template-areas:"h i t e"}}
+</style>
 </body>
 </html>

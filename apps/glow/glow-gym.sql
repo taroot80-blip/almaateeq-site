@@ -2,7 +2,7 @@
 -- الجداول: المديرون، طلبات الاشتراك من الموقع، المشتركات، سجل الدخول من جهاز البصمة، والإعدادات.
 -- برنامج البوابة على حاسوب النادي لا يحمل مفتاحًا سريًا لقاعدة البيانات، بل «رمز بوابة» يُنشأ من لوحة الإدارة.
 
-create extension if not exists pgcrypto;
+create extension if not exists pgcrypto with schema extensions;
 
 create table if not exists admins (email text primary key);
 
@@ -61,7 +61,7 @@ alter table members enable row level security;
 alter table entries enable row level security;
 alter table gate_settings enable row level security;
 
-create or replace function is_admin() returns boolean language sql stable security definer set search_path = public as
+create or replace function is_admin() returns boolean language sql stable security definer set search_path = public, extensions as
 $$ select exists(select 1 from admins where lower(email) = lower(coalesce(auth.jwt()->>'email',''))) $$;
 
 drop policy if exists "admins read self" on admins;
@@ -85,7 +85,7 @@ drop trigger if exists members_touch on members;
 create trigger members_touch before update on members for each row execute function touch();
 
 -- ===== رمز البوابة: تنشئه المديرة من اللوحة، ويُكتب في برنامج البوابة =====
-create or replace function new_gate_token() returns text language plpgsql security definer set search_path = public as $$
+create or replace function new_gate_token() returns text language plpgsql security definer set search_path = public, extensions as $$
 declare t text := encode(gen_random_bytes(24), 'hex');
 begin
   if not is_admin() then raise exception 'not allowed'; end if;
@@ -94,18 +94,18 @@ begin
   return t;
 end $$;
 
-create or replace function gate_ok(token text) returns boolean language sql stable security definer set search_path = public as
+create or replace function gate_ok(token text) returns boolean language sql stable security definer set search_path = public, extensions as
 $$ select exists(select 1 from gate_settings where k = 'token_hash' and v = encode(digest(coalesce(token,''), 'sha256'), 'hex')) $$;
 
 -- البرنامج يقرأ المشتركات
-create or replace function gate_members(token text) returns setof members language plpgsql stable security definer set search_path = public as $$
+create or replace function gate_members(token text) returns setof members language plpgsql stable security definer set search_path = public, extensions as $$
 begin
   if not gate_ok(token) then raise exception 'bad gate token'; end if;
   return query select * from members order by id;
 end $$;
 
 -- البرنامج يحفظ مشتركة أضافتها الإدارة من حاسوب النادي
-create or replace function gate_save_member(token text, m jsonb) returns bigint language plpgsql security definer set search_path = public as $$
+create or replace function gate_save_member(token text, m jsonb) returns bigint language plpgsql security definer set search_path = public, extensions as $$
 declare nid bigint;
 begin
   if not gate_ok(token) then raise exception 'bad gate token'; end if;
@@ -121,14 +121,14 @@ begin
   return nid;
 end $$;
 
-create or replace function gate_delete_member(token text, mid bigint) returns void language plpgsql security definer set search_path = public as $$
+create or replace function gate_delete_member(token text, mid bigint) returns void language plpgsql security definer set search_path = public, extensions as $$
 begin
   if not gate_ok(token) then raise exception 'bad gate token'; end if;
   delete from members where id = mid;
 end $$;
 
 -- البرنامج يرفع سجل الدخول من الجهاز
-create or replace function gate_entries(token text, rows jsonb) returns int language plpgsql security definer set search_path = public as $$
+create or replace function gate_entries(token text, rows jsonb) returns int language plpgsql security definer set search_path = public, extensions as $$
 declare n int;
 begin
   if not gate_ok(token) then raise exception 'bad gate token'; end if;

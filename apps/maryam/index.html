@@ -193,6 +193,7 @@ header{position:sticky;top:0;z-index:20;background:var(--hdbg);backdrop-filter:b
     <div class="end st"><button class="ib" id="menuBtn" aria-label="الإعدادات والقائمة"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/><circle cx="12" cy="12" r="6.6"/></svg><span class="dot" id="accDot" hidden></span></button><button class="ib" id="searchBtn" aria-label="البحث"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button></div>
     <a class="logo" href="#top" aria-label="مريم المعاتيق"><span id="logoBox">م</span></a>
     <div class="end">
+      <button class="ib" id="accBtn" aria-label="حسابي" aria-expanded="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.8 20a7.2 7.2 0 0 1 14.4 0"/></svg><i class="adot"></i></button>
       <button class="ib" id="favBtn" aria-label="المفضلة"><svg viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.3a4.3 4.3 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20z"/></svg><span class="badge" id="favN"></span></button>
       <button class="ib" id="cartBtn" aria-label="السلة"><svg viewBox="0 0 24 24"><path d="M6 8h12l-1 12H7z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg><span class="badge" id="cartN"></span></button>
     </div>
@@ -798,7 +799,7 @@ async function pingV(name,phone){if(!db||!window.__meReady)return;const k=user?"
 function showBlocked(){if(document.getElementById("blkV"))return;const d=document.createElement("div");d.id="blkV";d.setAttribute("role","alertdialog");
   d.innerHTML=`<div><h2>عذرًا، دخولك إلى المتجر موقوف</h2><p>أوقفت إدارة متجر مريم المعاتيق دخولك إلى المتجر. إن كان في الأمر خطأ فتواصل مع المتجر.</p></div>`;document.body.append(d);document.body.style.overflow="hidden"}
 /* الترحيب: حسابي أو ضيف، ثم «أهلًا وسهلًا» بالاسم أو البريد أو بضيفنا العزيز */
-function renderHello(){pingV();const h=document.getElementById("hello");if(!h)return;
+function renderHello(){pingV();const h=document.getElementById("hello");if(!h)return;window.helloPop&&helloPop.mark();
   if(user){const n=(prof&&prof.name)||user.email||"";h.innerHTML=`<div class="hb u"><span><span class="top"><b>أهلًا وسهلًا يا 🌸</b><small>أنت داخل حسابك</small></span><bdi class="nm" dir="auto">${esc(n)}</bdi></span><span class="hbs"><button type="button" data-acc2>حسابي</button><button type="button" id="uOut">خروج</button></span></div>`}
   else if(GUEST())h.innerHTML=`<div class="hb"><span><b>أهلًا وسهلًا بضيفنا العزيز 🌸</b><small>تتصفّح كضيف</small></span><button type="button" id="gOut">خروج</button></div>`;
   else h.innerHTML=`<div class="two"><button type="button" data-acc2>حسابي · تسجيل الدخول</button><button type="button" data-guest2>تصفّح كضيف</button></div>`;
@@ -1401,6 +1402,39 @@ input,select,textarea{font-size:max(16px,min(1rem,18px))!important;min-width:0;m
         if(Math.abs(dx)>60&&L.length>1){show(k+(dx<0?1:-1));return}tx=ty=0;apply()}}
     start=null};
   pv.addEventListener("pointerup",end);pv.addEventListener("pointercancel",end);
+})();
+</script>
+<style>
+/* الترحيب: بطاقة تظهر في البداية ثم تنطوي داخل زر «حسابي» في الأعلى، وتعود بالضغط عليه */
+#hello{position:fixed!important;z-index:45;top:calc(var(--hdrH,96px) + 6px);left:50%;width:min(92vw,440px);margin:0!important;padding:0!important;transform:translateX(-50%);opacity:0;pointer-events:none;visibility:hidden}
+#hello.show{opacity:1;pointer-events:auto;visibility:visible}
+#hello>div{box-shadow:0 18px 44px rgba(0,0,0,.28);background:var(--sheet,var(--bg))}
+#accBtn svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round}
+#accBtn .adot{position:absolute;top:9px;inset-inline-end:9px;width:9px;height:9px;border-radius:50%;background:transparent;box-shadow:0 0 0 2px var(--bg)}
+#accBtn.u .adot{background:#2eaf5d}#accBtn.g .adot{background:var(--gold)}
+#accBtn.pulse{animation:accPulse .6s ease}
+@keyframes accPulse{40%{transform:scale(1.22)}}
+</style>
+<script>
+(()=>{const h=document.getElementById("hello"),b=document.getElementById("accBtn"),hd=document.querySelector("header");if(!h||!b)return;
+  document.body.appendChild(h);
+  const top=()=>{const r=hd.getBoundingClientRect();document.documentElement.style.setProperty("--hdrH",Math.max(0,r.bottom)+"px")};
+  let open=false,t=0;
+  const toBtn=()=>{const a=h.getBoundingClientRect(),c=b.getBoundingClientRect();return `translate(calc(-50% + ${(c.left+c.width/2)-(a.left+a.width/2)}px), ${(c.top+c.height/2)-(a.top+a.height/2)}px) scale(.08)`};
+  const show=(auto)=>{top();clearTimeout(t);h.classList.add("show");open=true;b.setAttribute("aria-expanded","true");
+    h.animate([{transform:toBtn(),opacity:0},{transform:"translateX(-50%) scale(1)",opacity:1}],{duration:420,easing:"cubic-bezier(.2,.9,.2,1)"});
+    if(auto)t=setTimeout(()=>hide(),3400)};
+  const hide=()=>{if(!open)return;clearTimeout(t);open=false;b.setAttribute("aria-expanded","false");
+    const an=h.animate([{transform:"translateX(-50%) scale(1)",opacity:1},{transform:toBtn(),opacity:0}],{duration:520,easing:"cubic-bezier(.5,0,.2,1)"});
+    an.onfinish=()=>{if(!open)h.classList.remove("show");b.classList.remove("pulse");void b.offsetWidth;b.classList.add("pulse")}};
+  window.helloPop={mark(){const u=typeof user!=="undefined"&&user,g=!u&&localStorage.getItem("mm-guest");b.classList.toggle("u",!!u);b.classList.toggle("g",!!g)},show,hide};
+  b.addEventListener("click",e=>{e.stopPropagation();window.__hdrLock=Date.now()+1500;open?hide():show(false)});
+  document.addEventListener("click",e=>{if(open&&!h.contains(e.target)&&e.target!==b)hide()});
+  addEventListener("scroll",()=>{if(open)hide()},{passive:true});
+  window.helloPop.mark();
+  /* الترحيب مرة في كل جلسة، بعد تحميل الحساب */
+  let shown=false;try{shown=sessionStorage.getItem("mm-hi")==="1"}catch(e){}
+  if(!shown)setTimeout(()=>{if(scrollY<60){show(true);try{sessionStorage.setItem("mm-hi","1")}catch(e){}}},1400);
 })();
 </script>
 </body>

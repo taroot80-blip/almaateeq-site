@@ -115,7 +115,7 @@ var P=[
 [/^نتائج «(.+)»$/,"Results for “$1”"],[/^(.+?) تصاميم للاختيار$/,"$1 designs to choose from"],[/^الشريحة (.+)$/,"Slide $1"],
 [/^أضف إلى السلة · (.+)$/,"Add to cart · $1"],[/^شكرًا لك يا (.+?)( 🌸)?$/,"Thank you, $1$2"],[/^وصل طلبك رقم (.+?) إلى مريم\.?$/,"Your order #$1 reached Maryam."],
 [/^طلب رقم (.+)$/,"Order #$1"],[/^طلب مستعجل: قبل (.+)$/,"Urgent order: before $1"],[/^مستعجل: قبل (.+)$/,"Urgent: before $1"],[/^(.+)، الساعة (.+)$/,"$1, at $2"],
-[/^نفدت الكمية: (.+)$/,"Sold out: $1"],[/^المتوفر من «(.+)» (.+) فقط$/,"Only $2 of “$1” available"],[/^(.+) \(بعد ما في سلّتك\)$/,"$1 (after what's in your cart)"],
+[/^نفدت الكمية: (.+)$/,"Sold out: $1"],[/^تغيّر سعر «(.+)»\. حدّثنا سلّتك، فراجعها$/,"The price of “$1” changed. Your cart is updated, please review it"],[/^المنتج «(.+)» غير متاح الآن( بهذا التصميم)?\. حدّثنا سلّتك، فراجعها$/,"“$1” is not available now. Your cart is updated, please review it"],[/^المتوفر من «(.+)» (.+) فقط$/,"Only $2 of “$1” available"],[/^(.+) \(بعد ما في سلّتك\)$/,"$1 (after what's in your cart)"],
 [/^المتوفر الآن (.+)$/,"Available now: $1"],[/^طُبّق الخصم: (.+)$/,"Discount applied: $1"],[/^الفاتورة: صورة (.+)$/,"Invoice: $1 image"]
 ];
 /* جُمل جزئية تُستبدل داخل النص الأطول (الأطول أولًا) */

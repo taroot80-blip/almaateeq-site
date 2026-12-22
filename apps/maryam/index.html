@@ -622,6 +622,12 @@ function fsBar(base,ctry){const o=FSHIP();if(!o)return "";if(ctry==null?!ABROAD(
 function fsAnim(){document.querySelectorAll(".fsb[data-fsw]").forEach(b=>requestAnimationFrame(()=>requestAnimationFrame(()=>b.style.setProperty("--w",b.dataset.fsw+"%"))))}
 const stockOf=id=>{const p=P.find(x=>String(x.id)===String(id));return p&&p.stock!=null&&p.stock!==""?+p.stock:null};
 const inCart=(id,skip)=>cart.reduce((a,c,i)=>a+(String(c.id)===String(id)&&i!==skip?c.qty:0),0);
+/* السعر المعتمد سعر القاعدة: إن تغيّر بعد إضافة المنتج إلى السلة نحدّثه، ونحذف ما لم يعد متاحًا */
+async function repriceCart(){if(!db)return;try{const{data,error}=await db.from("products").select("*").eq("active",true).order("sort");if(error||!data)return;P=data;
+  cart=cart.filter(c=>{const p=P.find(x=>String(x.id)===String(c.id));if(!p)return false;if(isGift(p))return true;
+    const O=p.options||[];if(!O.length){c.unit=+p.price||0;c.option="";return true}
+    const o=O.find(x=>x.name===c.option);if(!o)return false;c.unit=(+p.price||0)+(+o.price||0);return true});
+  save();badge();renderGrid()}catch(e){console.warn(e)}}
 async function refreshStock(){if(!db||!cart.length)return;try{const{data,error}=await db.from("products").select("id,stock").in("id",[...new Set(cart.map(c=>String(c.id)))]);if(error||!data)return;data.forEach(r=>{const p=P.find(x=>String(x.id)===String(r.id));if(p)p.stock=r.stock});renderGrid()}catch(e){}}
 const soldOut=()=>{const ids=[...new Set(cart.map(c=>String(c.id)))];return ids.filter(id=>{const s=stockOf(id);return s!=null&&inCart(id)>s})};
 function showCart(fresh){
@@ -783,6 +789,8 @@ function checkout(){
       catch(x){const t=String(x.message||"");if(/طريقة الشحن/.test(t)){btn.disabled=false;btn.textContent="أرسل الطلب";toast(t);return}if(/نفدت|المتوفر/.test(t)){btn.disabled=false;btn.textContent="أرسل الطلب";
         const nm0=(t.match(/«(.+?)»|: (.+)$/)||[]).slice(1).find(Boolean);
         P.forEach(p=>{if(nm0&&p.name===nm0&&/نفدت/.test(t))p.stock=0});await refreshStock();toast(t);showCart(1);return}
+        if(/تغيّر سعر|غير متاح الآن/.test(t)){btn.disabled=false;btn.textContent="أرسل الطلب";await repriceCart();toast(t+". حدّثنا سلّتك، فراجعها");showCart(1);return}
+        if(x.code==="P0001"){btn.disabled=false;btn.textContent="أرسل الطلب";toast(t);return}
         console.warn(x)}}
     const addr=k?addrTxt(A):[ctry,A.city,A.line,A.zip].filter(Boolean).join("، ");
     const msg=`طلب جديد${no?" رقم "+no:""} من متجر مريم المعاتيق\n\n`+items.map(i=>`• ${i.name}${i.option?" ("+i.option+")":""} × ${i.qty} = ${(i.unit*i.qty).toFixed(3)} د.ك`).join("\n")+`\n\nالمنتجات: ${sub.toFixed(3)} د.ك\n${SM.name||"التوصيل"}: ${F.toFixed(3)} د.ك${off?`\nالخصم (${code}): ${off.toFixed(3)} د.ك`:""}\nالمجموع: ${total.toFixed(3)} د.ك${need?"\n⏱ مستعجل: تحتاجه قبل "+needTxt:""}\nالاسم: ${c.name}\nالهاتف: ${c.phone}${c.email?"\nالبريد: "+c.email:""}\nالعنوان: ${addr}${PM?"\nطريقة الدفع: "+PM.name:""}${notes?"\nملاحظات: "+notes:""}`;

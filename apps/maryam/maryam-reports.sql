@@ -125,7 +125,7 @@ begin
   if code is not null then
     off := public.discount_for(code, sub);
     if off is null or off < 0 then off := 0; code := null;
-    else update discount_codes set used = used + 1 where discount_codes.code = place_order.code; end if;
+    else update discount_codes set used = used + 1 where discount_codes.code = upper(trim(payload->>'code')); end if;
   end if;
   if not needship then fee := 0;
   elsif sid is not null then

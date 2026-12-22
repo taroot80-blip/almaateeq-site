@@ -645,12 +645,13 @@ async function engage(){
   const S={};SW.forEach(([k])=>S[k]=true);a.data.forEach(r=>S[r.key]=r.value!==false&&r.value!=="false");
   if(!cache.products.length){const{data}=await db.from("products").select("id,name");cache.products=data||[]}
   const pn=id=>(cache.products.find(p=>String(p.id)===String(id))||{}).name||"منتج";
-  const R=b.data||[];
+  const R=b.data||[],RP={};try{const{data:rp}=await db.from("review_reports").select("review_id");(rp||[]).forEach(x=>RP[x.review_id]=(RP[x.review_id]||0)+1)}catch(x){}
+  R.sort((x,y)=>(y.hidden?0:RP[y.id]||0)-(x.hidden?0:RP[x.id]||0));
   app.innerHTML=`<div class="panel"><h2>ما يظهر للزبائن</h2><p class="hint">اضغط المفتاح لإظهار العنصر في المتجر أو إخفائه.</p>
   <div class="sw">${SW.map(([k,l])=>`<label class="swi"><span>${l}</span><input type="checkbox" data-sw="${k}" ${S[k]?"checked":""}><i></i></label>`).join("")}</div></div>
   <div class="panel" style="margin-top:14px"><h2>التقييمات والتعليقات (${R.length})</h2>
   <div class="list">${R.length?R.map(r=>`<article class="item" style="${r.hidden?"opacity:.55":""}"><div class="top"><h3>${esc(pn(r.product_id))}</h3><span class="num" style="color:#d89c18">${"★".repeat(r.rating)}<span style="color:#ccc">${"★".repeat(5-r.rating)}</span></span></div>
-   ${r.comment?`<p style="margin:6px 0">${esc(r.comment)}</p>`:`<p class="hint">بلا تعليق</p>`}<small>${esc(r.name||"زبون")} · ${when(r.created_at)}${r.hidden?" · <b>مخفي</b>":""}</small>
+   ${r.comment?`<p style="margin:6px 0">${esc(r.comment)}</p>`:`<p class="hint">بلا تعليق</p>`}<small>${esc(r.name||"زبون")} · ${when(r.created_at)}${r.hidden?" · <b>مخفي</b>":""}${RP[r.id]?` · <b style="color:#c0392b">بلاغات: ${RP[r.id]}</b>`:""}</small>
    <div class="row" style="margin-top:8px"><button class="btn ghost sm" data-hide="${r.id}" data-v="${r.hidden?0:1}">${r.hidden?"إظهار":"إخفاء"}</button><button class="btn red sm" data-del="${r.id}">حذف</button></div></article>`).join(""):`<p class="hint">لا تقييمات بعد.</p>`}</div></div>`;
   app.onchange=async e=>{const c=e.target.closest("[data-sw]");if(!c)return;const{error}=await db.from("store_settings").upsert({key:c.dataset.sw,value:c.checked});toast(error?"لم يُحفظ: "+error.message:(c.checked?"صار ظاهرًا في المتجر":"صار مخفيًا من المتجر"))};
   app.onclick=async e=>{const h=e.target.closest("[data-hide]"),d=e.target.closest("[data-del]");

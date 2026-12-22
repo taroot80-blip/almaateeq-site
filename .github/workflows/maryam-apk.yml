@@ -20,9 +20,13 @@ jobs:
         working-directory: android/maryam
         run: |
           mkdir -p app/src/main/assets
-          cp ../../apps/maryam/index.html ../../apps/maryam/config.js ../../apps/maryam/products.js app/src/main/assets/
-          gradle :app:assembleRelease --no-daemon --stacktrace
+          cd ../../apps/maryam && cp index.html config.js products.js i18n.js sfx.js logo-*.png privacy.html delete-account.html ../../android/maryam/app/src/main/assets/ && cd ../../android/maryam
+          gradle :app:assembleRelease :app:bundleRelease --no-daemon --stacktrace
           mkdir -p ../../out && cp app/build/outputs/apk/release/app-release.apk ../../out/maryam.apk
+          # حزمة Play بلا مفتاح الرفع: تُوقَّع به خارج GitHub
+          cp app/build/outputs/bundle/release/app-release.aab ../../out/maryam-unsigned.aab
+          zip -qd ../../out/maryam-unsigned.aab "META-INF/*" || true
+          cp app/build/outputs/mapping/release/mapping.txt ../../out/ || true
       - name: Build Play bundle (AAB) with the upload key
         if: ${{ env.HAS_KEY == 'yes' }}
         working-directory: android/maryam

@@ -327,7 +327,8 @@ footer b{color:var(--gold)}
   </div>
 </section>
 <footer>© <b>مريم المعاتيق</b>
-  <div class="dev"><span>إشراف وتصميم وإعداد</span><span>المطوّر: <a href="mailto:maateeq80@gmail.com" dir="ltr">maateeq80@gmail.com</a></span><small>تصميم مواقع ومنصات وتطبيقات</small></div></footer>
+  <div class="dev"><span>إشراف وتصميم وإعداد</span><span>المطوّر: <a href="mailto:maateeq80@gmail.com" dir="ltr">maateeq80@gmail.com</a></span><small>تصميم مواقع ومنصات وتطبيقات</small></div>
+  <p class="legal"><a href="privacy.html">سياسة الخصوصية</a> · <a href="delete-account.html">حذف الحساب</a></p></footer>
 
 <style>
 .scrim{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:40;opacity:0;pointer-events:none;transition:opacity .16s}
@@ -806,6 +807,7 @@ function checkout(){
       <a class="btn wa" href="${esc(url)}" target="_blank" rel="noopener">أرسل الطلب لمريم على واتساب</a>
       <button class="btn ghost" id="invB">تحميل الفاتورة</button><button class="btn ghost" data-close>العودة إلى المتجر</button></div>`);
     $("#invB").onclick=()=>saveInvoice(INV);
+    try{if(no&&window.MaryamApp&&MaryamApp.orderDone)MaryamApp.orderDone()}catch(x){}
     if(PM&&PM.id==="paypal"&&PM.client_id)payPal(PM,no,total,url);
   };
 }
@@ -1046,7 +1048,7 @@ function applySite(fresh){
   Object.entries(SEC).forEach(([k,el])=>{if(el)el.hidden=Array.isArray(hide)&&hide.includes(k)});
 }
 try{const c=JSON.parse(localStorage.getItem("mm-site")||"null");if(c){Object.assign(SET,c);addEventListener("DOMContentLoaded",()=>applySite(false));if(document.readyState!=="loading")setTimeout(()=>applySite(false))}}catch(e){}
-async function loadReviews(){if(!db)return;try{const[a,b,c,d]=await Promise.all([db.from("product_reviews").select("product_id,rating,comment,name,device,created_at").order("created_at",{ascending:false}).limit(2000),db.from("product_likes").select("*"),db.from("store_settings").select("*"),db.rpc("product_sales")]);if(a.error||b.error)return;if(!c.error)c.data.forEach(r=>SET[r.key]=r.value==="false"?false:r.value==="true"?true:r.value);SOLD={};if(!d.error)(d.data||[]).forEach(r=>SOLD[r.product_id]=+r.sold);RV={};a.data.forEach(r=>(RV[r.product_id]=RV[r.product_id]||[]).push(r));LK={};b.data.forEach(r=>LK[r.product_id]=r.likes);rvOn=true;renderGrid()}catch(e){}}
+async function loadReviews(){if(!db)return;try{const[a,b,c,d]=await Promise.all([db.from("product_reviews").select("id,product_id,rating,comment,name,device,created_at").order("created_at",{ascending:false}).limit(2000),db.from("product_likes").select("*"),db.from("store_settings").select("*"),db.rpc("product_sales")]);if(a.error||b.error)return;if(!c.error)c.data.forEach(r=>SET[r.key]=r.value==="false"?false:r.value==="true"?true:r.value);SOLD={};if(!d.error)(d.data||[]).forEach(r=>SOLD[r.product_id]=+r.sold);RV={};a.data.forEach(r=>(RV[r.product_id]=RV[r.product_id]||[]).push(r));LK={};b.data.forEach(r=>LK[r.product_id]=r.likes);rvOn=true;renderGrid()}catch(e){}}
 function reviewsHTML(p){
   if(!rvOn||!(SET.show_likes||SET.show_ratings||SET.show_comments||SET.show_sales))return"";const id=String(p.id),s=stat(id),L=RV[id]||[],mine=L.find(r=>user&&r.device===user.id),liked=!!MYL[id];
   return `<div class="rv" id="rv">
@@ -1056,7 +1058,7 @@ function reviewsHTML(p){
    ${(SET.show_ratings||SET.show_comments)&&!user&&db?`<button type="button" class="btn ghost" id="rvLogin">سجّل الدخول لتقييم المنتج والتعليق</button>`:""}
    ${(SET.show_ratings||SET.show_comments)&&user?`<div class="rate" id="rateBox">${SET.show_ratings?`<label>قيّم المنتج</label><div class="pick" role="radiogroup" aria-label="عدد النجوم">${[1,2,3,4,5].map(i=>`<button type="button" data-star="${i}" aria-label="${i} من 5" class="${mine&&mine.rating>=i?"on":""}">★</button>`).join("")}</div>`:""}
    <div class="cline"><input id="rvC" maxlength="140" ${SET.show_comments?"":"hidden"} placeholder="سطر تعليق (اختياري)" value="${esc(mine&&mine.comment)}"><button type="button" class="btn sm" id="rvSend">${mine?"تعديل":"إرسال"}</button></div><span class="rvmsg" id="rvMsg"></span></div>`:""}
-   ${!SET.show_comments?"":L.filter(r=>r.comment).slice(0,6).map(r=>`<p class="cm">${stars(r.rating,"sm")}<span>${esc(r.comment)}</span><small>${esc(r.name||"زبون")}</small></p>`).join("")}
+   ${!SET.show_comments?"":L.filter(r=>r.comment).slice(0,6).map(r=>`<p class="cm">${stars(r.rating,"sm")}<span>${esc(r.comment)}</span><small>${esc(r.name||"زبون")}${r.id&&!(user&&r.device===user.id)?` · <button type="button" class="rpt" data-rpt="${r.id}">إبلاغ</button>`:""}</small></p>`).join("")}
   </div>`}
 function bindReviews(p){
   if(!rvOn)return;const id=String(p.id),L=RV[id]||[],mine=L.find(r=>user&&r.device===user.id);let pick=mine?mine.rating:0;
@@ -1066,6 +1068,8 @@ function bindReviews(p){
     if(on)MYL[id]=1;else delete MYL[id];try{localStorage.setItem("mm-likes",JSON.stringify(MYL))}catch(x){}
     LK[id]=Math.max(0,(LK[id]||0)+(on?1:-1));btn.querySelector("b").textContent=ar(LK[id]).split(/[٫.]/)[0];renderGrid();
     try{let{data,error}=await db.rpc("like_product",{p:id,d:on?1:-1,dev:user?user.id:DEV});if(error)({data}=await db.rpc("like_product",{p:id,d:on?1:-1}));if(typeof data==="number"){LK[id]=data;btn.querySelector("b").textContent=ar(data).split(/[٫.]/)[0]}}catch(x){}};
+  document.querySelectorAll("[data-rpt]").forEach(b=>b.onclick=async e=>{e.stopPropagation();if(!b.dataset.sure){b.dataset.sure=1;b.textContent="اضغط مرة أخرى للإبلاغ";setTimeout(()=>{if(b.isConnected&&!b.disabled){delete b.dataset.sure;b.textContent="إبلاغ"}},4000);return}
+    b.disabled=true;const{error}=await db.rpc("report_review",{p_id:+b.dataset.rpt,dev:DEV});if(error){b.disabled=false;delete b.dataset.sure;b.textContent="إبلاغ";toast("لم يُرسل البلاغ، حاول مرة أخرى");return}b.textContent="وصل البلاغ، شكرًا لك"});
   if($("#rvLogin"))$("#rvLogin").onclick=e=>{e.stopPropagation();showAccount()};
   if(!$("#rvSend"))return;
   if(!SET.show_ratings)pick=pick||5;
@@ -1111,10 +1115,23 @@ function showAccount(){
        await loadMe();renderHello();toast("أهلًا بك، دخلتَ إلى حسابك");if(!prof||!prof.name||!prof.phone)profile(true);else showAccount();renderGrid()}};
     step1();return}
   open(`<h2 id="shT">حسابي</h2><p class="note" dir="ltr" style="text-align:right">${esc(user.email||"")}</p>
-   <div class="acct"><button class="btn ghost" id="aProf">بياناتي وعنواني</button><button class="btn ghost" id="aOrd">طلباتي</button><button class="btn ghost" id="aOut">تسجيل الخروج</button></div><div id="aBody"></div>`);
+   <div class="acct"><button class="btn ghost" id="aProf">بياناتي وعنواني</button><button class="btn ghost" id="aOrd">طلباتي</button><button class="btn ghost" id="aOut">تسجيل الخروج</button></div><div id="aBody"></div><p class="adel"><button type="button" class="rpt" id="aDel">حذف حسابي نهائيًا</button></p>`);
+  $("#aDel").onclick=delAccount;
   $("#aProf").onclick=()=>profile(false);$("#aOrd").onclick=myOrders;
   confirm3($("#aOut"),async()=>{await db.auth.signOut();user=null;prof=null;window.IS_ADMIN=false;$("#accDot").hidden=true;close();toast("خرجتَ من الحساب");renderGrid();renderHello()});
   myOrders();
+}
+/* حذف الحساب من داخل المتجر والتطبيق (maryam-play.sql) */
+function delAccount(){
+  open(`<h2 id="shT">حذف حسابي نهائيًا</h2><p class="note">يُحذف بريدك واسمك ورقمك وعناوينك وسلتك وتقييماتك، ولا يمكن التراجع عن ذلك.</p><p class="note">تبقى المنتجات والمبالغ في الطلبات المنتهية للحسابات، بلا اسم ولا عنوان. وإن كان لك طلب جارٍ بقي ما يلزم لتوصيله، ثم يُمسح.</p>
+   <button class="btn" id="dNo">أبقِ حسابي</button><button class="btn ghost" id="dYes" style="margin-top:10px;color:#c0392b">احذف حسابي</button><p class="rvmsg" id="dMsg"></p>`);
+  $("#dNo").onclick=showAccount;const y=$("#dYes");
+  y.onclick=async()=>{if(!y.dataset.sure){y.dataset.sure=1;y.textContent="اضغط مرة أخرى لتأكيد الحذف";return}
+    y.disabled=true;y.textContent="جارٍ الحذف…";const{error}=await db.rpc("delete_my_account");
+    if(error){y.disabled=false;delete y.dataset.sure;y.textContent="احذف حسابي";$("#dMsg").textContent=error.code==="P0001"?error.message:"تعذّر الحذف الآن. حاول مرة أخرى، أو راسلنا من صفحة حذف الحساب.";$("#dMsg").className="rvmsg bad";return}
+    try{await db.auth.signOut({scope:"local"})}catch(x){}
+    ["mm-me","mm-cart","mm-guest","mm-entry","mm-likes","mm-addrs","mm-addr"].forEach(k=>{try{localStorage.removeItem(k)}catch(x){}});
+    toast("حُذف حسابك");setTimeout(()=>location.reload(),1200)};
 }
 function profile(first){const m=Object.assign({},me,prof||{});
   {let pa=m.addrs;if(typeof pa==="string")try{pa=JSON.parse(pa)}catch(e){pa=null}if(Array.isArray(pa))pa.forEach(a=>{if(!ADDR.some(x=>addrTxt(x)===addrTxt(a)))ADDR.push(a)})}
@@ -1233,6 +1250,7 @@ if(db){loadSettings();setTimeout(()=>trk("visit"),1500);db.from("products").sele
 .rvmsg{font-size:.85rem}.rvmsg.ok{color:#16a34a}.rvmsg.bad{color:var(--bad)}
 .cm{margin:0;padding:10px 12px;border-radius:12px;background:var(--fld);border:1px solid var(--line);display:grid;gap:2px;font-size:.92rem}
 .cm small{color:var(--cmute);font-size:.75rem}
+.rpt{background:none;border:0;padding:10px 6px;margin:-8px 0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer}.adel{text-align:center;margin:14px 0 0;color:var(--cmute);font-size:.88rem}.legal{margin:10px 0 0;font-size:.85rem}.legal a{color:inherit}
 </style>
 <style>
 .dot{position:absolute;top:8px;inset-inline-end:8px;width:9px;height:9px;border-radius:50%;background:#22C55E;box-shadow:0 0 0 2px var(--hdbg)}

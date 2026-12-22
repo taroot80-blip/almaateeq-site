@@ -8,6 +8,10 @@ import android.hardware.SensorEventListener;
 import android.hardware.SensorManager;
 import android.os.Build;
 import android.os.Environment;
+import android.view.WindowInsets;
+import android.widget.FrameLayout;
+import com.google.android.play.core.review.ReviewManager;
+import com.google.android.play.core.review.ReviewManagerFactory;
 import android.provider.MediaStore;
 import android.util.Base64;
 import android.webkit.JavascriptInterface;
@@ -49,7 +53,16 @@ public class MainActivity extends Activity implements SensorEventListener {
     getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
     web = new WebView(this);
     web.setBackgroundColor(Color.WHITE);
-    setContentView(web);
+    FrameLayout root = new FrameLayout(this);
+    root.setBackgroundColor(Color.WHITE);
+    root.addView(web, new FrameLayout.LayoutParams(-1, -1));
+    // أندرويد 15 فما فوق يمدّ الشاشة تحت الشريطين: نحجز مكانهما ومكان لوحة المفاتيح حتى لا يُغطّى شيء من المتجر
+    if (Build.VERSION.SDK_INT >= 35) root.setOnApplyWindowInsetsListener((v, in) -> {
+      android.graphics.Insets i = in.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime());
+      v.setPadding(i.left, i.top, i.right, i.bottom);
+      return WindowInsets.CONSUMED;
+    });
+    setContentView(root);
     WebSettings s = web.getSettings();
     s.setJavaScriptEnabled(true);
     s.setDomStorageEnabled(true);
@@ -62,7 +75,7 @@ public class MainActivity extends Activity implements SensorEventListener {
     sm = (SensorManager) getSystemService(SENSOR_SERVICE);
     light = sm == null ? null : sm.getDefaultSensor(Sensor.TYPE_LIGHT);
     web.setWebViewClient(new WebViewClient() {
-      @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) { return external(r.getUrl()); }
+      @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) { return r.isForMainFrame() && external(r.getUrl()); }
       @Override public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) {
         if (r.isForMainFrame() && !LOCAL.equals(String.valueOf(r.getUrl()))) v.loadUrl(LOCAL);
       }
@@ -90,8 +103,11 @@ public class MainActivity extends Activity implements SensorEventListener {
   private boolean external(Uri u) {
     if (u == null) return false;
     String sc = u.getScheme(), host = u.getHost();
-    if ("file".equals(sc)) return false;
-    if ("https".equals(sc) && host != null && (host.equals("almaateeq.com") || host.equals("www.almaateeq.com"))) return false;
+    // لوحة الإدارة ليست جزءًا من تطبيق الزبائن: تُفتح في متصفح الهاتف
+    boolean admin = u.getPath() != null && u.getPath().endsWith("/admin.html");
+    if ("file".equals(sc) && admin) u = Uri.parse(LIVE + "admin.html");
+    else if ("file".equals(sc)) return false;
+    if (!admin && "https".equals(sc) && host != null && (host.equals("almaateeq.com") || host.equals("www.almaateeq.com"))) return false;
     try { startActivity(new Intent(Intent.ACTION_VIEW, u)); } catch (Exception e) { }
     return true;
   }
@@ -115,7 +131,24 @@ public class MainActivity extends Activity implements SensorEventListener {
     if (web != null) web.evaluateJavascript("window.mmLux&&mmLux(" + lux + ")", null);
   }
 
+  /** نافذة التقييم الرسمية من Google Play: بعد نجاح الطلب فقط، ومرة كل 60 يومًا على الأكثر. */
+  private void askReview() {
+    android.content.SharedPreferences p = getSharedPreferences("review", MODE_PRIVATE);
+    long now = System.currentTimeMillis();
+    if (now - p.getLong("at", 0) < 60L * 86400000L) return;
+    ReviewManager rm = ReviewManagerFactory.create(this);
+    rm.requestReviewFlow().addOnSuccessListener(info -> {
+      if (isFinishing() || isDestroyed()) return;
+      p.edit().putLong("at", now).apply();
+      rm.launchReviewFlow(this, info);
+    });
+  }
+
   private class Bridge {
+    /** يناديها المتجر حين يصل الطلب بنجاح. */
+    @JavascriptInterface public void orderDone() {
+      runOnUiThread(() -> web.postDelayed(() -> { try { askReview(); } catch (Throwable ignored) { } }, 2500));
+    }
     @JavascriptInterface public void saveImage(String b64, String name) {
       try {
         byte[] data = Base64.decode(b64, Base64.DEFAULT);

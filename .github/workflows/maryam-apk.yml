@@ -51,4 +51,5 @@ jobs:
           gh release delete maryam-latest --yes --cleanup-tag 2>/dev/null || true
           gh release create maryam-latest out/maryam.apk --title "متجر مريم المعاتيق — أحدث نسخة" \
             --notes "تطبيق أندرويد لمتجر مريم المعاتيق (صُنع بحب الحسين): المنتجات والسلة ونموذج الطلب وواتساب، ويفتح المتجر الحي فيتحدث وحده." --latest=false
+          gh release upload maryam-latest out/maryam-unsigned.aab --clobber
           if [ -f out/maryam.aab ]; then gh release upload maryam-latest out/maryam.aab --clobber; fi

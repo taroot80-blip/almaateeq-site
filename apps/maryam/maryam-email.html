@@ -1,0 +1,20 @@
+<!-- رسالتا الدخول في Supabase (Authentication ← Emails ← Templates)، وتحتاجان ربط Resend في SMTP Settings أولًا -->
+<!-- Confirm sign up، العنوان: أهلًا بك في متجر مريم المعاتيق -->
+<div dir="rtl" style="font-family:Tahoma,Arial,sans-serif;font-size:18px;line-height:1.8;max-width:480px;margin:auto;padding:28px;background:#1b1209;color:#f7ecd6;border-radius:16px;text-align:right">
+<h2 style="color:#f2b632;margin:0 0 12px">متجر مريم المعاتيق</h2>
+<p>أهلًا بك. اضغط الزر لتفتح حسابك أول مرة:</p>
+<p><a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#f2b632;color:#1a120b;padding:12px 28px;border-radius:12px;text-decoration:none;font-weight:bold">افتح حسابي</a></p>
+<p>أو اكتب هذا الرمز في صفحة المتجر:</p>
+<p dir="ltr" style="font-size:30px;font-weight:bold;letter-spacing:6px;color:#f2b632;text-align:center;margin:8px 0">{{ .Token }}</p>
+<p style="font-size:14px;color:#cdb891">استعمل الزر أو الرمز، لا كليهما؛ فهما لمرة واحدة ومدتهما قصيرة. إن لم تطلب الدخول بنفسك فلا تضغط الزر، ولا تعطِ الرمز لأحد.</p>
+</div>
+
+<!-- Magic link or OTP، العنوان: دخولك إلى متجر مريم المعاتيق -->
+<div dir="rtl" style="font-family:Tahoma,Arial,sans-serif;font-size:18px;line-height:1.8;max-width:480px;margin:auto;padding:28px;background:#1b1209;color:#f7ecd6;border-radius:16px;text-align:right">
+<h2 style="color:#f2b632;margin:0 0 12px">متجر مريم المعاتيق</h2>
+<p>اضغط الزر لتدخل إلى حسابك:</p>
+<p><a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#f2b632;color:#1a120b;padding:12px 28px;border-radius:12px;text-decoration:none;font-weight:bold">ادخل إلى المتجر</a></p>
+<p>أو اكتب هذا الرمز في صفحة المتجر:</p>
+<p dir="ltr" style="font-size:30px;font-weight:bold;letter-spacing:6px;color:#f2b632;text-align:center;margin:8px 0">{{ .Token }}</p>
+<p style="font-size:14px;color:#cdb891">استعمل الزر أو الرمز، لا كليهما؛ فهما لمرة واحدة ومدتهما قصيرة. إن لم تطلب الدخول بنفسك فلا تضغط الزر، ولا تعطِ الرمز لأحد.</p>
+</div>

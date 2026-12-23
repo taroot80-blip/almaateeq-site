@@ -6,7 +6,7 @@
 <title>Glow Fitness | لوحة الإدارة</title>
 <meta name="robots" content="noindex,nofollow">
 <script>{let k="";try{k=localStorage.getItem("gf-admin-look")||""}catch(e){}document.documentElement.dataset.skin=k==="bunni"||k==="gold"?"bunni":"bardi"}</script>
-<script src="i18n-staff.js?v=473103a4"></script>
+<script src="i18n-staff.js?v=c55e5abf"></script>
 <script type="speculationrules">{"prerender":[{"urls":["./"],"eagerness":"moderate"}]}</script>
 <link rel="preconnect" href="https://vgjefkcizxhzmpvuodfw.supabase.co" crossorigin>
 <link rel="icon" type="image/png" href="icons/favicon-64.png?v=1">
@@ -106,6 +106,7 @@ html[data-skin=bunni] .st.a{background:#1f4a33;color:#b9f3cd}html[data-skin=bunn
 html[dir=ltr] small[dir=ltr]{text-align:left!important}
 /* إضاءة خفيفة تدور حول الشعار ويتبدّل لونها */
 html .logo{position:relative}
+.rfB{width:46px;min-height:46px!important;height:46px;padding:0!important;border-radius:50%!important}.rfB svg{width:23px;height:23px}.rfB.go svg{animation:haloSpin .7s linear infinite}@media(hover:hover){.rfB svg{transition:transform .35s var(--ease)}.rfB:hover svg{transform:rotate(60deg)}}
 /* التوهج: دوران وتبدّل شفافية فقط، بلا مرشّحات تعيد الرسم في كل إطار */
 html .logo::before,html .logo::after{content:""!important;display:block!important;position:absolute;inset:-9px;border-radius:50%;pointer-events:none;filter:none!important;opacity:1;will-change:transform,opacity;-webkit-mask:radial-gradient(closest-side,transparent calc(100% - 9px),#000 calc(100% - 7px),#000 calc(100% - 1.5px),transparent);mask:radial-gradient(closest-side,transparent calc(100% - 9px),#000 calc(100% - 7px),#000 calc(100% - 1.5px),transparent)}html .logo::after{background:conic-gradient(from 0deg,transparent 0 8%,#ffcf5a 26%,#ff8f6b 40%,transparent 50% 58%,#58d6c4 76%,#7fb4ff 90%,transparent 100%);animation:haloSpin 7s linear infinite!important}html .logo::before{z-index:1;background:conic-gradient(from 0deg,transparent 0 8%,#8fd66a 26%,#35c49a 40%,transparent 50% 58%,#e58ac8 76%,#ff9a62 90%,transparent 100%);animation:haloSpin 7s linear infinite,haloMix 9s ease-in-out infinite!important}
 @keyframes haloSpin{to{transform:rotate(360deg)}}@keyframes haloMix{0%,12%{opacity:0}50%,62%{opacity:1}100%{opacity:0}}
@@ -123,7 +124,7 @@ html #skB{width:46px;min-height:46px;height:46px;padding:0;border-radius:50%}#sk
 <header>
   <div class="logo"><svg viewBox="44 26 284 262" fill="none" stroke="currentColor" stroke-width="19" stroke-linecap="round" stroke-linejoin="round"><path d="M300 76 L306 52 H168 A104 104 0 0 0 176 262" stroke-linecap="butt" stroke-linejoin="miter"/><circle cx="141" cy="158" r="10.5" fill="currentColor" stroke="none"/><path d="M176 124 V194"/><path d="M205 110 V208"/><path d="M238 102 V212"/><path d="M238 152 H278 Q290 152 290 164 V262" stroke-linecap="butt"/></svg></div>
   <div><h1>لوحة الإدارة</h1><small>Glow Fitness · المشتركات والاشتراكات</small></div>
-  <div class="who"><button class="btn ghost sm" id="lgB" type="button" data-ntr></button><button class="btn ghost" id="skB" type="button"></button><span id="whoBox" hidden><span id="whoE"></span> <button class="btn ghost sm" id="outB">خروج</button></span></div>
+  <div class="who"><button class="btn ghost sm" id="lgB" type="button" data-ntr></button><button class="btn ghost" id="skB" type="button"></button><button class="btn ghost rfB" id="rfB" type="button" title="تحديث الصفحة" aria-label="تحديث الصفحة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.3"/><path d="M20.5 4.5V11H14"/></svg></button><span id="whoBox" hidden><span id="whoE"></span> <button class="btn ghost sm" id="outB">خروج</button></span></div>
 </header>
 <main id="app"></main>
 </div>
@@ -179,6 +180,8 @@ function ask({title,what,back,yes,danger,extra,read}){return new Promise(done=>{
   document.addEventListener("keydown",key,true);document.body.appendChild(w);const y=w.querySelector("[data-yes]");
   w.addEventListener("click",e=>{e.stopPropagation();if(e.target===w||e.target.closest("[data-no]"))end(null);else if(e.target.closest("[data-yes]")&&!y.disabled){const v=read?read(w):true;if(v)end(v)}});
   w.querySelector("[data-no]").focus();if(danger)setTimeout(()=>{y.disabled=false},1500)})}
+/* تحديث الصفحة بدل Ctrl+F5: يمسح نسخ الموقع المحفوظة، ثم يعيد التحميل. الدخول والإعدادات تبقى */
+$("#rfB").onclick=async e=>{const b=e.currentTarget;b.disabled=true;b.classList.add("go");const w=new Promise(r=>setTimeout(r,2500));try{await Promise.race([w,(async()=>{const r=await navigator.serviceWorker?.getRegistration();if(r)await r.update();for(const k of await caches.keys())if(k.startsWith("gf-"))await caches.delete(k)})()])}catch(x){}location.reload()};
 const lgB=$("#lgB");lgB.textContent=LANG==="en"?"العربية":"English";lgB.lang=LANG==="en"?"ar":"en";lgB.onclick=()=>setLang(LANG==="en"?"ar":"en");
 /* برنامج البوابة يعمل على كمبيوتر النادي وحده (ويندوز)، فلا يُفتح من هاتف */
 $("#navGate").onclick=e=>{if(!/Windows/i.test(navigator.userAgent)){e.preventDefault();toast("بوابة الدخول تُفتح من كمبيوتر النادي فقط")}};
@@ -289,6 +292,10 @@ function memberForm(m,req){
 /* ===== إيصال الاشتراك: يُصدر من هنا، وتضغط الموظفة «إرسال» في واتساب أو البريد. للمشتركة رابط سري يعرض إيصالها وحده ===== */
 const MAILOK=/^[^@\s]+@[^@\s]+\.[^@\s]+$/,PAYS=["مدى","نقدًا","بطاقة ائتمان","تحويل بنكي","رابط دفع"],RURL=r=>"https://www.almaateeq.com/glow/r#"+r.token;
 const rcpText=r=>`أهلًا ${r.name}،\nسجّلنا اشتراككِ في Glow Fitness.\n\nالباقة: ${r.plan_name}\nالمبلغ: ${num(r.price)} ر.س شامل الضريبة\nمن ${r.start_date} إلى ${r.end_date}\n${r.member_id?"رقم العضوية: "+r.member_id+"\n":""}\nإيصالكِ:\n${RURL(r)}\n\nحياكِ الله في النادي.`;
+const MAILMSG={ok:"أُرسل الإيميل ✓",wait:"أُرسل قبل لحظات. انتظري نصف دقيقة ثم أعيدي",no_key:"خدمة الإيميل لم تُفعَّل بعد. استعملي «نسخ الرسالة»",no_email:"لا إيميل محفوظ لها",slow:"أُرسل الطلب، ولم يصل التأكيد بعد. تأكدي منها أن الإيميل وصل"};
+/* تُرسله القاعدة عبر خدمة البريد، ثم نسألها هل قبلته الخدمة */
+async function sendMail(id){const{data,error}=await db.rpc("send_receipt",{rid:id});if(error)return error.code||"db";if(data!=="sent")return data;
+  for(let i=0;i<8;i++){await new Promise(r=>setTimeout(r,1200));const x=await db.rpc("receipt_mail",{rid:id});if(x.data&&x.data!=="wait")return x.data}return"slow"}
 async function receiptDlg(m,d={}){
   const{data,error}=await db.from("receipts").select("*").eq("member_id",m.id).order("id",{ascending:false}).limit(5);if(error){toast("تعذّر فتح الإيصالات: "+error.message);return}
   const mail=m.email||"";let L=data||[];const S0=d.from||m.start_date,fresh=()=>L.some(r=>!r.void&&r.end_date===m.end_date);
@@ -299,11 +306,11 @@ async function receiptDlg(m,d={}){
      <div class="row"><div><label for="rcS">من</label><input id="rcS" type="date" value="${S0}"></div><div><label for="rcE">إلى</label><input id="rcE" type="date" value="${m.end_date}"></div></div>
      <button class="btn ok full" id="rcB" type="button">إصدار الإيصال</button></details>`,w=>{const q=s=>w.querySelector(s),price=()=>(PK.find(p=>p.id===q("#rcK").value)||{}).price||"";
     q("#rcA").value=d.price||price();q("#rcK").onchange=()=>{q("#rcA").value=price()};if(PAYS.includes(d.pay))q("#rcP").value=d.pay;
-    const list=()=>{q("#rcN").open=!fresh();q("#rcL").innerHTML=L.map((r,i)=>`<div class="rcp${r.void?" off":""}"><b>إيصال رقم <bdi dir="ltr">${r.id}</bdi>${r.void?` <span class="st c">ملغى</span>`:""}</b><small>${esc(r.plan_name)} · ${num(r.price)} ر.س · من <bdi dir="ltr">${r.start_date}</bdi> إلى <bdi dir="ltr">${r.end_date}</bdi></small>
-      <div class="acts">${r.void||!(m.phone||mail)?"":`<button class="btn ok sm" type="button" data-snd="${i}">${m.phone&&mail?"إرسال على واتساب والإيميل":m.phone?"إرسال على واتساب":"إرسال بالإيميل"}</button>`}<a class="btn ghost sm" target="_blank" rel="noopener" href="${RURL(r)}">عرض</a>${r.void?"":`<button class="btn ghost sm" type="button" data-cp="${i}">نسخ الرسالة</button><button class="btn ghost sm red" type="button" data-vd="${i}">إلغاء الإيصال</button>`}</div></div>`).join("")+(L.length?`<p class="note">${m.phone&&mail?"تُفتح محادثتها في واتساب، ورسالة في برنامج البريد. اضغطي «إرسال» في كل منهما.":m.phone||mail?"تُفتح الرسالة جاهزة. اضغطي «إرسال» فيها.":"لا جوال لها ولا إيميل. أضيفي أحدهما من «تعديل»."}</p>`:"")};list();
+    const list=()=>{q("#rcN").open=!fresh();q("#rcL").innerHTML=L.map((r,i)=>`<div class="rcp${r.void?" off":""}"><b>إيصال رقم <bdi dir="ltr">${r.id}</bdi>${r.void?` <span class="st c">ملغى</span>`:""}</b><small>${esc(r.plan_name)} · ${num(r.price)} ر.س · من <bdi dir="ltr">${r.start_date}</bdi> إلى <bdi dir="ltr">${r.end_date}</bdi>${r.mail_at&&r.mail_to?` · أُرسل إلى <bdi dir="ltr">${esc(r.mail_to)}</bdi>`:""}</small>
+      <div class="acts">${r.void||!(m.phone||mail)?"":`<button class="btn ok sm" type="button" data-snd="${i}">${m.phone&&mail?"إرسال على واتساب والإيميل":m.phone?"إرسال على واتساب":"إرسال بالإيميل"}</button>`}<a class="btn ghost sm" target="_blank" rel="noopener" href="${RURL(r)}">عرض</a>${r.void?"":`<button class="btn ghost sm" type="button" data-cp="${i}">نسخ الرسالة</button><button class="btn ghost sm red" type="button" data-vd="${i}">إلغاء الإيصال</button>`}</div></div>`).join("")+(L.length?`<p class="note">${m.phone&&mail?"الإيميل يُرسل وحده. وتُفتح محادثتها في واتساب، فاضغطي «إرسال» فيها.":m.phone?"تُفتح محادثتها في واتساب، فاضغطي «إرسال» فيها.":mail?"الإيميل يُرسل وحده.":"لا جوال لها ولا إيميل. أضيفي أحدهما من «تعديل»."}</p>`:"")};list();
     w.addEventListener("click",async e=>{const g=a=>e.target.closest(`[data-${a}]`);let b;
-      if(b=g("snd")){const r=L[+b.dataset.snd],tx=rcpText(r);if(m.phone)window.open("https://wa.me/966"+m.phone.slice(1)+"?text="+encodeURIComponent(tx),"_blank","noopener");
-        if(mail)location.href="mailto:"+encodeURIComponent(mail).replace("%40","@")+"?subject="+encodeURIComponent("إيصال اشتراككِ في Glow Fitness رقم "+r.id)+"&body="+encodeURIComponent(tx.replace(/\n/g,"\r\n"));return}
+      if(b=g("snd")){const r=L[+b.dataset.snd];if(m.phone)window.open("https://wa.me/966"+m.phone.slice(1)+"?text="+encodeURIComponent(rcpText(r)),"_blank","noopener");
+        if(mail){b.disabled=true;const x=await sendMail(r.id);b.disabled=false;if(x==="ok"){r.mail_to=mail;r.mail_at=new Date().toISOString();list()}toast(MAILMSG[x]||"لم يُرسل الإيميل. جرّبي «نسخ الرسالة»، أو أخبري الفني بالرمز "+x)}return}
       if(b=g("cp")){try{await navigator.clipboard.writeText(rcpText(L[+b.dataset.cp]));toast("نُسخت الرسالة ✓ الصقيها في محادثة المشتركة نفسها")}catch(x){toast("تعذّر النسخ")}return}
       if(b=g("vd")){const r=L[+b.dataset.vd];if(!await ask({danger:true,title:"إلغاء الإيصال رقم "+r.id,what:["يظهر عليه «ملغى» لمن تفتح رابطه.","لا يتغير اشتراكها، ولا يُعاد أي مبلغ تلقائيًا."],back:"لا يمكن التراجع. وإن أُلغي بالخطأ، فأصدري إيصالًا جديدًا.",yes:"إلغاء الإيصال"}))return;const{error}=await db.from("receipts").update({void:true}).eq("id",r.id);if(error){toast(error.message);return}r.void=true;list()}});
     q("#rcB").onclick=async()=>{const k=q("#rcK").value,a=q("#rcA").value,row={member_id:m.id,name:m.name,plan:k,plan_name:PLAN[k]||k,price:+a,pay:q("#rcP").value,start_date:q("#rcS").value,end_date:q("#rcE").value};

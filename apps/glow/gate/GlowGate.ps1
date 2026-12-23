@@ -12,7 +12,7 @@ $LogFile = Join-Path $Here 'gate-log.txt'
 $Utf8 = New-Object System.Text.UTF8Encoding($false)
 [Net.ServicePointManager]::Expect100Continue = $false
 try { [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor 3072 } catch {}  # TLS 1.2
-$Version = '1.1'
+$Version = '1.2'
 
 function Log($m) { $l = "{0}  {1}" -f (Get-Date -Format 'yyyy-MM-dd HH:mm:ss'), $m; Add-Content -Path $LogFile -Value $l -Encoding UTF8; Write-Host $l }
 

@@ -1204,7 +1204,7 @@ function subscribe(p){const t=new Date(),iso=d=>d.toISOString().slice(0,10);
     <div class="fld"><label for="sM">ملاحظة أو حالة صحية تودّين إخبار المدرّبة بها (اختياري)</label><textarea id="sM" rows="3" maxlength="300" dir="auto"></textarea></div>
     <label class="agree"><input type="checkbox" id="sA"> <span>قرأت <button type="button" class="lnk" data-terms>الشروط والأحكام</button> وأوافق عليها</span></label>
     <button class="btn wa" id="sGo" type="submit">أرسلي الطلب على واتساب</button></form>`);
-  let pay="في النادي";$("#sE").oninput=e=>e.target.parentNode.classList.remove("bad");
+  let pay="في النادي";$("#sE").oninput=$("#sP").oninput=()=>["#sE","#sP"].forEach(k=>$(k).parentNode.classList.remove("bad"));
   $("#shBody").onclick=e=>{const b=e.target.closest("[data-sp]");if(b){pay=b.dataset.sp;document.querySelectorAll("#sPay [data-sp]").forEach(x=>x.setAttribute("aria-pressed",x===b))}};
   $("#sf").onsubmit=e=>{e.preventDefault();
     const n=$("#sN").value.trim(),ph=$("#sP").value.replace(/[٠-٩]/g,c=>"٠١٢٣٤٥٦٧٨٩".indexOf(c)).replace(/\D/g,""),d=$("#sD").value,m=$("#sM").value.trim();

@@ -311,7 +311,7 @@ header{position:sticky;top:0;z-index:20;background:var(--hdbg);backdrop-filter:b
 </section>
 <section class="sec wrap" id="shop">
   <h2 class="t" id="gridT">الباقات والأسعار</h2>
-  <p class="sub">الأسعار بالريال السعودي شاملة الضريبة.</p>
+  <p class="sub vat"><span>الأسعار بالريال السعودي شاملة الضريبة.</span></p>
   <div class="cats" id="cats" role="toolbar" aria-label="الأقسام"></div>
   <div class="grid" id="grid"></div>
 </section>
@@ -1854,11 +1854,11 @@ html[data-mode=dark] .logo::before,html[data-mode=dark] .logo::after{content:""!
 html[data-skin=maktabi] #shBody .btn.ghost{color:#4A2F1D;background:#E6D5B3}</style>
 <style>/* السطر التوضيحي تحت عناوين الأقسام يقع على الخشب الداكن */
 html[data-skin=maktabi][data-mode=dark] section.sec>.sub{color:#D8C7A8}</style>
-<style>#dnB svg{stroke-width:2;color:#ffd77a;stroke:#ffd77a}html[data-mode=light] #dnB svg{color:#2b3f66;stroke:#2b3f66}@media(max-width:420px){.hd .st{gap:0}.hd .st .ib{width:38px}}@media(max-width:359px){.hd .st .ib{width:33px}}#rfB svg{width:25px;height:25px}#rfB.go svg{animation:rfSpin .7s linear infinite}@keyframes rfSpin{to{transform:rotate(360deg)}}@media(max-width:420px){.hd .end:not(.st){gap:0}.hd .end:not(.st) .ib{width:38px}}@media(max-width:359px){.hd .end:not(.st) .ib{width:33px}}</style>
-<script>/* خطوط الرفوف في الخلفية تتكرر كل 226px (آخر 16 منها هي الخط). العنوان الذي يقع عليها ينزل تحتها بمسافة */
+<style>.sub.vat span{display:inline-block;padding:7px 16px;border-radius:10px;background:#FFE08A;color:#3a2410;font-weight:700;line-height:1.6;box-shadow:inset 0 0 0 1px #e0b03c}#dnB svg{stroke-width:2;color:#ffd77a;stroke:#ffd77a}html[data-mode=light] #dnB svg{color:#2b3f66;stroke:#2b3f66}@media(max-width:420px){.hd .st{gap:0}.hd .st .ib{width:38px}}@media(max-width:359px){.hd .st .ib{width:33px}}#rfB svg{width:25px;height:25px}#rfB.go svg{animation:rfSpin .7s linear infinite}@keyframes rfSpin{to{transform:rotate(360deg)}}@media(max-width:420px){.hd .end:not(.st){gap:0}.hd .end:not(.st) .ib{width:38px}}@media(max-width:359px){.hd .end:not(.st) .ib{width:33px}}</style>
+<script>/* خطوط الرفوف في الخلفية تتكرر كل 226px (آخر 16 منها هي الخط). العنوان الذي يقع عليها، ومعه السطر الذي تحته، ينزل تحتها بمسافة. وكذلك كل نص بلا خلفية */
 (()=>{const P=226,B=210,GAP=16;let t=0;const run=()=>{t=0;const on=document.documentElement.dataset.skin==="maktabi";
-document.querySelectorAll(".sec h2.t,.reach h2,.reach h3").forEach(h=>{h.style.paddingTop="";if(!on||!h.offsetHeight)return;const y=h.getBoundingClientRect().top+scrollY,e=y+h.offsetHeight,n=Math.floor((e+8)/P)*P,k=n+P;
-/* الخط السابق ينتهي عند n، والتالي يبدأ عند n+B */let to=0;if(y<n+GAP&&e>n-(P-B))to=n+GAP;else if(e+4>n+B)to=k+GAP;if(to>y)h.style.paddingTop=Math.round(to-y)+"px"})};
+document.querySelectorAll(".sec h2.t,.reach h2,.reach h3,.sched,footer").forEach(h=>{h.style.paddingTop="";if(!on||!h.offsetHeight)return;const p=parseFloat(getComputedStyle(h).paddingTop)||0,nx=h.nextElementSibling,l=h.matches("h2.t")&&nx&&nx.matches(".sub")?nx:h,y=h.getBoundingClientRect().top+scrollY+p,e=l.getBoundingClientRect().bottom+scrollY,n=Math.floor((e+8)/P)*P,k=n+P;
+/* الخط السابق ينتهي عند n، والتالي يبدأ عند n+B */let to=0;if(y<n+GAP&&e>n-(P-B))to=n+GAP;else if(e+4>n+B)to=k+GAP;if(to>y)h.style.paddingTop=Math.ceil(to-y+p)+"px"})};
 const go=()=>{if(!t)t=requestAnimationFrame(run)};addEventListener("load",go);addEventListener("resize",go);document.fonts&&document.fonts.ready.then(go);
 const w=()=>{const m=document.querySelector("main");if(m&&window.ResizeObserver)new ResizeObserver(go).observe(m);new MutationObserver(go).observe(document.documentElement,{attributes:true,attributeFilter:["data-skin","data-mode"]});go()};document.readyState==="loading"?addEventListener("DOMContentLoaded",w):w()})();</script>
 <script>/* تحديث الصفحة: يجلب آخر نسخة من الموقع. HEAD لا يمر بالمحفوظ، فإن انقطع الاتصال بقيت النسخة المحفوظة */

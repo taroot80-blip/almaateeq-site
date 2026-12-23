@@ -182,7 +182,7 @@ function Get-Web([string]$name, [int]$ms) {
   return , $m.ToArray()
 }
 function Check-Update {
-  $script:UpdNext = (Get-Date).AddHours(6)
+  $script:UpdNext = (Get-Date).AddMinutes(10)
   $script:Upd = $Utf8.GetString((Get-Web 'version.json' 6000)).TrimStart([char]0xFEFF) | ConvertFrom-Json
 }
 function Upd-Info {

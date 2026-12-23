@@ -200,7 +200,7 @@ html[data-look=night] .logo::before,html[data-look=night] .logo::after{content:"
 <header>
   <div class="logo"><svg viewBox="44 26 284 262" fill="none" stroke="currentColor" stroke-width="19" stroke-linecap="round" stroke-linejoin="round"><path d="M300 76 L306 52 H168 A104 104 0 0 0 176 262" stroke-linecap="butt" stroke-linejoin="miter"/><circle cx="141" cy="158" r="10.5" fill="currentColor" stroke="none"/><path d="M176 124 V194"/><path d="M205 110 V208"/><path d="M238 102 V212"/><path d="M238 152 H278 Q290 152 290 164 V262" stroke-linecap="butt"/></svg></div>
   <div class="ttl"><div><h1>بوابة الدخول</h1><small>Glow Fitness</small></div><span class="sw"><a class="btn ghost" id="hmB" href="https://www.almaateeq.com/apps/glow/admin.html" title="رجوع إلى لوحة الإدارة" aria-label="رجوع إلى لوحة الإدارة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4M10.5 5.5 4 12l6.5 6.5"/></svg></a><button class="btn ghost sm" type="button" id="lgB" data-ntr></button><button class="btn ghost" type="button" id="lkB"></button></span></div>
-  <div class="dvw"><div class="dev" id="dev"><i></i><span>جارٍ فحص الجهاز…</span></div><button class="btn ghost rfB" id="rfB" type="button" title="تحديث الصفحة" aria-label="تحديث الصفحة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.3"/><path d="M20.5 4.5V11H14"/></svg></button></div>
+  <div class="dvw"><button class="btn ghost rfB" id="rfB" type="button" title="تحديث الصفحة" aria-label="تحديث الصفحة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.3"/><path d="M20.5 4.5V11H14"/></svg></button><div class="dev" id="dev"><i></i><span>جارٍ فحص الجهاز…</span></div></div>
   <button class="btn ok door" data-door="open"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V4a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v17"/><path d="M4 21h16"/><circle cx="14" cy="12" r="1"/></svg>افتح الباب</button>
 </header>
 <div class="upd" id="upd" role="status" hidden><div><b>يوجد تحديث جديد للبرنامج</b><small id="updN" data-ntr></small></div><button class="btn" type="button" data-upd>تحديث الآن</button></div>
@@ -281,7 +281,7 @@ function ask({title,what,back,yes,danger,extra,read}){return new Promise(done=>{
   w.addEventListener("click",e=>{e.stopPropagation();if(e.target===w||e.target.closest("[data-no]"))end(null);else if(e.target.closest("[data-yes]")&&!y.disabled){const v=read?read(w):true;if(v)end(v)}});
   w.querySelector("[data-no]").focus();if(danger)setTimeout(()=>{y.disabled=false},1500)})}
 /* تحديث الصفحة: ينبه أولًا إن كان في النموذج اسم لم يُحفظ */
-$("#rfB").onclick=async e=>{const b=e.currentTarget;if($("#mName").value.trim()&&!await ask({title:"تحديث الصفحة",what:["يُمسح ما كُتب في نموذج المشتركة ولم يُحفظ."],back:"لا يتغير شيء من البيانات المحفوظة.",yes:"تحديث"}))return;b.disabled=true;b.classList.add("go");location.reload()};
+$("#rfB").onclick=async e=>{const b=e.currentTarget;if($("#mName").value.trim()&&!await ask({title:"تحديث الصفحة",what:["يُمسح ما كُتب في نموذج المشتركة ولم يُحفظ."],back:"لا يتغير شيء من البيانات المحفوظة.",yes:"تحديث"}))return;b.disabled=true;b.classList.add("go");/* ومعه البحث عن نسخة جديدة من البرنامج */try{await Promise.race([api("/api/update?check=1"),new Promise(r=>setTimeout(r,3000))])}catch(x){}location.reload()};
 const lgB=$("#lgB");lgB.textContent=LANG==="en"?"العربية":"English";lgB.lang=LANG==="en"?"ar":"en";lgB.onclick=()=>setLang(LANG==="en"?"ar":"en");
 const look=n=>{const d=document.documentElement;if(n)d.dataset.look=n;const day=d.dataset.look==="day",b=$("#lkB"),t=T(day?"الواجهة الليلية":"الواجهة النهارية");b.title=t;b.setAttribute("aria-label",t);b.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${day?'<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z" fill="currentColor"/>':'<circle cx="12" cy="12" r="4.4" fill="currentColor"/><path d="M12 2v2.4M12 19.6V22M2 12h2.4M19.6 12H22M4.9 4.9l1.7 1.7M17.4 17.4l1.7 1.7M4.9 19.1l1.7-1.7M17.4 6.6l1.7-1.7"/>'}</svg>`};look();
 $("#lkB").onclick=()=>{const n=document.documentElement.dataset.look==="day"?"night":"day";look(n);try{localStorage.setItem("gf-gate-look",n)}catch(e){}};
@@ -361,7 +361,7 @@ document.querySelectorAll("[data-upd]").forEach(b=>b.onclick=async()=>{
   try{await api("/api/update",{})}catch(x){toast("لم يتم التحديث، ولم يتغير شيء: "+x.message);document.querySelectorAll("[data-upd]").forEach(x=>x.disabled=false);return}
   for(let i=0;i<40;i++){await new Promise(r=>setTimeout(r,1500));try{await api("/api/config");location.reload();return}catch(x){}}
   toast("لم يعد البرنامج بعد. أغلقي النافذة السوداء، وشغّليه من أيقونته")});
-setInterval(upd,6e5);
+setInterval(upd,3e5);
 /* القائمة أولًا: البرنامج يجيب طلبًا بعد طلب، وفحص جهاز غائب يستغرق ثانية ونصفًا */
 Promise.all([load(),cfg()]).then(()=>{upd();device()});setInterval(device,30000);setInterval(load,60000);
 </script>

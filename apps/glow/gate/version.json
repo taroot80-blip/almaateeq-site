@@ -1,6 +1,6 @@
 {
  "version": "1.4",
- "sha256": "fb5f8154a3f6a0277c37c5e3a4b57804f61d634cc7a8a93f8c16ffb62455db1f",
- "notes": "زر تحديث الصفحة بجانب حال الجهاز، وخانة الإيميل في إضافة مشتركة، وتسجيل وسيلة الدخول",
- "notesEn": "Refresh button beside the terminal status, an email field when adding a member, and the entry method"
+ "sha256": "9ecfbff86f7b9d6452190fcc3b70fdf2c06990829b7611370f1e475fd6041741",
+ "notes": "زر تحديث بجانب حال الجهاز، وظهور التحديثات خلال دقائق، وخانة الإيميل في إضافة مشتركة، وتسجيل وسيلة الدخول",
+ "notesEn": "A refresh button beside the terminal status, updates show within minutes, an email field when adding a member, and the entry method"
 }

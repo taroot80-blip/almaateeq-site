@@ -82,7 +82,7 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;bo
 #imgs .imw{touch-action:pan-y;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;cursor:grab}#imgs .imw img{-webkit-user-drag:none;pointer-events:none}#imgs .imt.imdrag{position:relative;z-index:20;transition:none!important;filter:drop-shadow(0 12px 20px rgba(0,0,0,.35))}#imgs .imt.imover .imw{outline:3px dashed var(--gold);outline-offset:3px}
 .fsrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:8px}.fsin{position:relative;display:block}.fsin .in{padding-left:118px;text-align:right}.fscur{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:.85em;color:#8a6a2a;pointer-events:none}
 .imc button svg{display:block;margin:auto;width:24px;height:24px}.imc button{font-size:20px}
-#app .list .item{transition:transform .22s cubic-bezier(.2,.8,.2,1)}.pdrop{position:fixed;top:0;z-index:8;pointer-events:none;border-radius:14px;border:2px dashed var(--gold,#F2B632);background:rgba(242,182,50,.14);opacity:0;transition:transform .22s cubic-bezier(.2,.8,.2,1),opacity .15s}.pdrop.on{opacity:1}
+#app .list .item{transition:transform .22s cubic-bezier(.2,.8,.2,1)}.pdrop{position:fixed;top:0;z-index:8;pointer-events:none;border-radius:14px;border:2px dashed var(--gold,#F2B632);background:rgba(242,182,50,.14);opacity:0;transition:transform .22s cubic-bezier(.2,.8,.2,1),opacity .15s}.pdrop.on{opacity:1}#app.still .item,#app.still .panel{animation:none!important}
 /* حركة الظهور (pop) تثبّت موضع البطاقة وتمنعها من اتباع الإصبع، فتُوقف أثناء السحب */
 body.pdrag #app .list .item{animation:none!important}#app .list .item.dragging{transition:none;z-index:9;position:relative;box-shadow:0 14px 30px rgba(0,0,0,.28);border-color:var(--gold);transform-origin:center}
 .pcats{display:flex;gap:6px;overflow-x:auto;padding:4px 0 10px;margin-top:10px;scrollbar-width:none}.pcats::-webkit-scrollbar{display:none}.pcats .btn{flex:none;gap:6px}.pcats .btn b{opacity:.75;font-size:.8em}
@@ -270,7 +270,15 @@ db.auth.onAuthStateChange(ev=>{if(ev==="PASSWORD_RECOVERY")sheet(`<h2>كلمة �
 
 document.addEventListener("click",e=>{const t=e.target.closest("[data-t]");if(t){show(t.dataset.t)}});
 function show(t){tab=t;document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));({orders,customers,members,indicators,products,importer,engage,carts,deals,site,invoices,feedback}[t==="import"?"importer":t])();window.__tabsHold&&window.__tabsHold()}
-const loading=()=>app.innerHTML=`<div class="panel"><p class="hint">جارٍ التحميل…</p></div>`;
+/* إعادة تحميل التبويب نفسه (بعد تغيير حالة أو حفظ) لا تمسح الصفحة ولا تصعد بها إلى البداية:
+   يبقى المحتوى ظاهرًا بطوله حتى يصل الجديد، ثم تعود الصفحة إلى الموضع الذي كانت مريم تعمل عنده */
+const loading=()=>{if(app.__t===tab&&app.firstElementChild&&!app.querySelector("[data-ld]")){holdY();return}
+  app.innerHTML=`<div class="panel" data-ld><p class="hint">جارٍ التحميل…</p></div>`};
+function holdY(){const y=scrollY;clearTimeout(holdY.t);app.style.minHeight=app.offsetHeight+"px";
+  const mo=new MutationObserver(()=>{mo.disconnect();requestAnimationFrame(()=>{app.style.minHeight="";if(Math.abs(scrollY-y)>2)scrollTo(0,y)})});
+  mo.observe(app,{childList:true});holdY.t=setTimeout(()=>{mo.disconnect();app.style.minHeight=""},10000)}
+/* حركة الظهور للبطاقات تعمل أول مرة يُفتح فيها التبويب فقط، لا عند كل تحديث فلا تومض الصفحة */
+new MutationObserver(()=>{if(app.querySelector("[data-ld]"))return;if(app.__t===tab)app.classList.add("still");else{app.__t=tab;app.classList.remove("still")}}).observe(app,{childList:true});
 const fail=e=>app.innerHTML=`<div class="panel"><div class="msg bad">تعذّر الاتصال بالقاعدة: ${esc(e.message||e)}</div><button class="btn ghost" onclick="location.reload()">أعد المحاولة</button></div>`;
 
 /* ===== الطلبات ===== */

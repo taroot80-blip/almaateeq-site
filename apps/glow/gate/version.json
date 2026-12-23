@@ -1,6 +1,6 @@
 {
- "version": "1.3",
- "sha256": "45e05b8cf5ddac6ad9bad80a6a90ea838ff76d51c2a171d580728edcc9e5a480",
- "notes": "خانة الإيميل في إضافة مشتركة، وأيقونة لتحديث الصفحة، وتسجيل وسيلة الدخول (وجه أو بصمة أو بطاقة)",
- "notesEn": "An email field when adding a member, a refresh button, and the entry method (face, fingerprint or card)"
+ "version": "1.4",
+ "sha256": "fb5f8154a3f6a0277c37c5e3a4b57804f61d634cc7a8a93f8c16ffb62455db1f",
+ "notes": "زر تحديث الصفحة بجانب حال الجهاز، وخانة الإيميل في إضافة مشتركة، وتسجيل وسيلة الدخول",
+ "notesEn": "Refresh button beside the terminal status, an email field when adding a member, and the entry method"
 }

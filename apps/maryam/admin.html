@@ -1115,7 +1115,19 @@ html[data-font=markazi] body{font-family:"KB Markazi",Tajawal,serif}
   const hold=()=>{if(keep===null)return;[0,60,200,450].forEach(d=>setTimeout(()=>{if(!live&&Math.abs(sc.scrollLeft-keep)>1)sc.scrollLeft=keep},d))};
   sc.addEventListener("click",()=>{if(!live){keep=sc.scrollLeft;hold()}});
   new ResizeObserver(hold).observe(sc);new MutationObserver(hold).observe(document.querySelector("header")||sc,{attributes:true,attributeFilter:["class"]});
+  /* يبقى الشريط حيث تركته مريم حتى بعد إغلاق اللوحة وفتحها */
+  let sv=null;try{sv=+localStorage.getItem("mm-a-tabsx")}catch(e){}
+  if(sv){const go=()=>{if(!live&&sc.offsetParent){sc.scrollLeft=sv;keep=sc.scrollLeft}};requestAnimationFrame(go);setTimeout(go,300);setTimeout(go,1200)}
+  sc.addEventListener("scroll",()=>{clearTimeout(sc.__sv);sc.__sv=setTimeout(()=>{try{localStorage.setItem("mm-a-tabsx",String(sc.scrollLeft))}catch(e){}},300)},{passive:true});
   window.__tabsHold=hold})();
+/* شريط الأقسام في المنتجات وكل جدول يُمرَّر أفقيًا: يثبت حيث ضُغط منه، فلا يرجع إلى أوله عند اختيار قسم أو حفظ أو الرجوع إلى التبويب */
+(()=>{const app=document.getElementById("app");if(!app)return;const SEL=".pcats,.scroll",X={};
+  try{Object.assign(X,JSON.parse(localStorage.getItem("mm-a-stripx")||"{}"))}catch(e){}
+  const key=el=>(typeof tab!=="undefined"?tab:"")+":"+(el.matches(".pcats")?"pcats":"scroll"+[...app.querySelectorAll(".scroll")].indexOf(el));
+  document.addEventListener("scroll",e=>{const el=e.target;if(!(el instanceof Element)||!el.matches(SEL)||!app.contains(el))return;
+    X[key(el)]=el.scrollLeft;clearTimeout(X.__t);X.__t=setTimeout(()=>{try{const o={...X};delete o.__t;localStorage.setItem("mm-a-stripx",JSON.stringify(o))}catch(x){}},300)},{capture:true,passive:true});
+  const put=()=>app.querySelectorAll(SEL).forEach(el=>{const v=X[key(el)];if(v!=null&&Math.abs(el.scrollLeft-v)>1)el.scrollLeft=v});
+  new MutationObserver(()=>{put();requestAnimationFrame(put)}).observe(app,{childList:true,subtree:true})})();
 </script>
 <style>
 /* الأزرار والخانات: يكبر خطها إلى حد ثم يقف، ولا يخرج نصها من إطاره */

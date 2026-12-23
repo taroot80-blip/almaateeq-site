@@ -1,10 +1,6 @@
 name: مفتاح الإعلانات (للمطوّرين) — بناء APK
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'android/miftah/**'
-      - '.github/workflows/miftah-apk.yml'
+  # البناء عند الطلب فقط (Run workflow)، لا مع كل رفع للكود
   workflow_dispatch:
 permissions:
   contents: write

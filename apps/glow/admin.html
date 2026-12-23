@@ -134,7 +134,7 @@ html #skB{width:46px;min-height:46px;height:46px;padding:0;border-radius:50%}#sk
 </div>
 <div class="toast" id="toast" role="status"></div>
 <template id="stSrc"><script src="admin-stats.js?v=15235cf5"></script></template>
-<script src="config.js?v=62e8419e"></script>
+<script src="config.js?v=08ad405a"></script>
 <script src="products.js?v=3936229d"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
@@ -206,7 +206,7 @@ async function start(){
   const all=loadAll().then(()=>0,e=>e);/* القاعدة لا تعطي غير المديرة شيئًا، فلا ضرر من الطلب معًا */
   const{data:ad}=await db.from("admins").select("email");
   if(!ad||!ad.length){await db.auth.signOut();loginView("هذا البريد ليس من مديرات النادي.");return}
-  staff(1);$("#whoBox").hidden=false;/* إيميل الدخول لا يُعرض على الشاشة */
+  staff(1);$("#whoBox").hidden=false;if(S.email)$("#whoE").textContent=S.email;/* إيميل النادي العام، لا إيميل الدخول */
   const bad=await all;if(bad)throw bad;if(pack()!==shown)draw();
   db.channel("glow").on("postgres_changes",{event:"INSERT",schema:"public",table:"requests"},async()=>{await loadAll();draw();toast("وصل طلب اشتراك جديد 🔔")}).subscribe();
 }

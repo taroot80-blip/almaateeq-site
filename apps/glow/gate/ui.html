@@ -148,7 +148,7 @@ const $=s=>document.querySelector(s),esc=v=>String(v??"").replace(/[&<>"']/g,c=>
 const PLAN={"g1":"اشتراك شهر","g3":"اشتراك ٣ أشهر","g6":"اشتراك ٦ أشهر","g12":"اشتراك سنة","pt12":"تدريب شخصي ١٢ حصة","pt16":"تدريب شخصي ١٦ حصة","pt20":"تدريب شخصي ٢٠ حصة"};
 let M=[];
 const toast=t=>{const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),3200)};
-async function api(p,b){const r=await fetch(p,b===undefined?{}:{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||"خطأ "+r.status);return j}
+async function api(p,b){const r=await fetch(p,b===undefined?{}:{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(/members_phone_key/.test(j.error||"")?"رقم الجوال مسجّل لمشتركة أخرى":/Cannot reach the terminal/.test(j.error||"")?"جهاز البصمة غير متصل":j.error||"خطأ "+r.status);return j}
 const iso=d=>new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
 function calcEnd(){const s=$("#mStart").value;if(!s)return;const v=$("#mPlan").value,d=new Date(s+"T00:00");
   d.setMonth(d.getMonth()+({g1:1,g3:3,g6:6,g12:12}[v]||3));d.setDate(d.getDate()-1);$("#mEnd").value=iso(d)}
@@ -180,7 +180,7 @@ document.addEventListener("click",async e=>{const t=e.target;
   const fc=t.closest("[data-face]");if(fc){faceDlg(fc.dataset.face);return}
   const dr=t.closest("[data-door]");if(dr){try{await api("/api/door",{cmd:dr.dataset.door});toast(dr.dataset.door==="open"?"فُتح الباب ✓":"أُغلق الباب")}catch(x){toast(x.message)}return}
 });
-$("#syncB").onclick=async()=>{try{const j=await api("/api/sync",{});toast(`تمت مزامنة ${j.ok} مشتركة${(j.failed||[]).length?"، وتعذّرت "+j.failed.length:""}`)}catch(x){toast(x.message)}};
+$("#syncB").onclick=async()=>{try{const j=await api("/api/sync",{});toast(`تمت مزامنة ${j.ok} مشتركة${(j.failed||[]).length?"، وتعذّرت "+j.failed.length:""}`)}catch(x){toast(x.message)}load()};
 $("#evB").onclick=async()=>{const b=$("#ev");b.innerHTML=`<p class="empty">جارٍ التحميل…</p>`;try{const L=await api("/api/events");
   b.innerHTML=L.length?L.slice().reverse().map(v=>{const ok=[1,38,75].includes(+v.minor);return`<div class="ev"><span><b class="${ok?"ok":"no"}">${ok?"دخلت":"رُفضت"}</b> ${esc(v.name||("#"+(v.id||"؟")))}</span><small dir="ltr">${esc(String(v.time||"").replace("T"," ").slice(0,16))}</small></div>`}).join(""):`<p class="empty">لا محاولات دخول في آخر ٢٤ ساعة.</p>`}catch(x){b.innerHTML=`<p class="empty">${esc(x.message)}</p>`}};
 
@@ -196,7 +196,7 @@ function faceDlg(id){const m=M.find(x=>x.id===id)||{name:""};const w=document.cr
   w.querySelector("input").onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>take(im);im.src=URL.createObjectURL(f)};
   w.onclick=async e=>{if(e.target.closest("[data-shot]")&&!v.hidden)take(v);if(e.target.closest("[data-x]")||e.target===w)end();
     if(e.target.closest("[data-send]")&&jpg){try{await api("/api/face",{id,jpg});toast("سُجّل الوجه في الجهاز ✓");end()}catch(x){toast("تعذّر: "+x.message)}}}}
-cfg();device();load();setInterval(device,30000);
+cfg();device();load();setInterval(device,30000);setInterval(load,60000);
 </script>
 </body>
 </html>

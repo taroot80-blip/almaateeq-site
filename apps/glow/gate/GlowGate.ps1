@@ -41,7 +41,18 @@ function Save-Members($list) { [IO.File]::WriteAllText($MemFile, (ConvertTo-Json
 
 # ---------- ISAPI ----------
 function Base-Url { $s = if ($Cfg.https) { 'https' } else { 'http' }; return "${s}://$($Cfg.ip)" }
+# Quick reachability check (1.5 s, remembered for 20 s when the terminal is off) so an unplugged terminal never freezes this program
+$script:OffUntil = [datetime]::MinValue
+function Assert-Terminal {
+  if ((Get-Date) -lt $script:OffUntil) { throw "Cannot reach the terminal at $($Cfg.ip)" }
+  $h = [string]$Cfg.ip; $pt = if ($Cfg.https) { 443 } else { 80 }
+  if ($h -match '^(.+):(\d+)$') { $h = $Matches[1]; $pt = [int]$Matches[2] }
+  $tc = New-Object Net.Sockets.TcpClient; $up = $false
+  try { $up = $tc.ConnectAsync($h, $pt).Wait(1500) -and $tc.Connected } catch {} finally { $tc.Close() }
+  if (-not $up) { $script:OffUntil = (Get-Date).AddSeconds(20); throw "Cannot reach the terminal at $($Cfg.ip)" }
+}
 function Isapi([string]$method, [string]$path, $body = $null, [string]$ctype = 'application/json', [byte[]]$raw = $null) {
+  Assert-Terminal
   $req = [Net.HttpWebRequest]::Create((Base-Url) + $path)
   $req.Method = $method; $req.Timeout = 15000; $req.ReadWriteTimeout = 15000
   $cc = New-Object Net.CredentialCache
@@ -68,7 +79,7 @@ function Short([string]$s, [int]$n) { if ($s.Length -gt $n) { return $s.Substrin
 function Is-Allowed($m) { if ($m.status -ne 'active') { return $false }; $now = Get-Date; return ($now -ge [datetime]$m.start -and $now -le ([datetime]$m.end).Date.AddDays(1).AddSeconds(-1)) }
 
 function User-Body($m) {
-  $allowed = Is-Allowed $m
+  $allowed = $m.status -eq 'active'
   $b = [datetime]$m.start
   $e = if ($allowed) { ([datetime]$m.end).Date.AddDays(1).AddSeconds(-1) } else { (Get-Date).Date.AddSeconds(-1) }  # closed: validity ends before today
   if ($e -lt $b) { $b = $e.Date }
@@ -191,7 +202,7 @@ while ($L.IsListening) {
           if ($null -ne $body.cloudUrl) { $Cfg.cloudUrl = ([string]$body.cloudUrl).Trim() }
           if ($null -ne $body.cloudKey -and $body.cloudKey) { $Cfg.cloudKey = ([string]$body.cloudKey).Trim() }
           if ($body.token) { $Cfg.token = ConvertTo-SecureString ([string]$body.token).Trim() -AsPlainText -Force | ConvertFrom-SecureString }
-          Save-Cfg $Cfg; Log "Settings saved (terminal $($Cfg.ip))"
+          Save-Cfg $Cfg; $script:OffUntil = [datetime]::MinValue; Log "Settings saved (terminal $($Cfg.ip))"
         }
         Send $ctx @{ ip = $Cfg.ip; user = $Cfg.user; door = $Cfg.door; https = $Cfg.https; hasPass = [bool]$Cfg.pass; cloudUrl = $Cfg.cloudUrl; hasKey = [bool]$Cfg.cloudKey; hasToken = [bool]$Cfg.token; cloud = (Cloud-On) }
       }

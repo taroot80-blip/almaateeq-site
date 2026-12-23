@@ -9,6 +9,7 @@ var H=document.documentElement;
 window.setLang=function(l){try{localStorage.setItem(KEY,l)}catch(e){}
   try{sessionStorage.setItem("gf-relang","1")}catch(e){}
   H.classList.add("lswap");setTimeout(function(){location.reload()},220)};
+window.T=function(s){return s};
 if(LANG!=="en")return;
 H.lang="en";H.dir="ltr";
 document.title=window.I18N_TITLE||"Glow Fitness · Women's gym";
@@ -118,6 +119,7 @@ var P=[
 [/^نفدت الكمية: (.+)$/,"Sold out: $1"],[/^المتوفر من «(.+)» (.+) فقط$/,"Only $2 of “$1” available"],[/^(.+) \(بعد ما في سلّتك\)$/,"$1 (after what's in your cart)"],
 [/^المتوفر الآن (.+)$/,"Available now: $1"],[/^طُبّق الخصم: (.+)$/,"Discount applied: $1"],[/^الفاتورة: صورة (.+)$/,"Invoice: $1 image"]
 ];
+if(window.I18N_P)P=window.I18N_P.concat(P);
 /* جُمل جزئية تُستبدل داخل النص الأطول (الأطول أولًا) */
 var FR=Object.keys(D).filter(function(s){return s.length>5&&/\s/.test(s)}).sort(function(a,b){return b.length-a.length});
 
@@ -130,6 +132,7 @@ function tr(s){
   var o=D[t];
   if(o==null){var td=digits(t);o=D[td];
     if(o==null)for(var i=0;i<P.length;i++){if(P[i][0].test(td)){o=td.replace(P[i][0],P[i][1]);o=o.replace(/[\u0600-\u06FF][^A-Za-z0-9]*/g,function(m){var x=D[m.trim()];return x!=null?x+(/\s$/.test(m)?" ":""):m});break}}
+    if(o==null&&t.indexOf("·")>-1)o=t.split("·").map(function(x){return tr(x)}).join("·");
     if(o==null){o=td;for(var j=0;j<FR.length;j++)if(o.indexOf(FR[j])>-1)o=o.split(FR[j]).join(D[FR[j]])}
   }
   return lead+digits(o)+tail;

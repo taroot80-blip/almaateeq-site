@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Glow Fitness | لوحة الإدارة</title>
 <meta name="robots" content="noindex,nofollow">
-<script>try{document.documentElement.dataset.skin=localStorage.getItem("gf-admin-look")||"maktabi"}catch(e){document.documentElement.dataset.skin="maktabi"}</script>
+<script>{let k="";try{k=localStorage.getItem("gf-admin-look")||""}catch(e){}document.documentElement.dataset.skin=k==="bunni"||k==="gold"?"bunni":"bardi"}</script>
+<script src="i18n-staff.js"></script>
 <link rel="icon" type="image/png" href="icons/favicon-64.png?v=1">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
@@ -61,33 +62,59 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold);bo
 @media(max-width:640px){.item{grid-template-columns:1fr}.acts{justify-content:flex-start}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
-/* واجهة ٣ (البردي): الابتدائية للوحة، وتبقى واجهة كل مديرة كما حفظتها على جهازها */
-html[data-skin=maktabi]{--card:#F1E6CF;--ink:#2A1F16;--mute:#54432F;--gold:#8A6A2E;--gold2:#4A2F1D;--line:#CDB58C}
-html[data-skin=maktabi] body{color:#2A1F16;background:radial-gradient(700px 420px at 90% 0%,rgba(255,196,110,.16),transparent 60%),repeating-linear-gradient(180deg,#191209 0 210px,#2b1d10 210px 222px,#120c06 222px 226px)}
-html[data-skin=maktabi] header h1{color:#F4EAD6}html[data-skin=maktabi] header small,html[data-skin=maktabi] .who{color:#CBB99C}
-html[data-skin=maktabi] .card,html[data-skin=maktabi] .stat{box-shadow:0 2px 0 #CDB58C,0 10px 24px rgba(0,0,0,.35);border-radius:8px}
-html[data-skin=maktabi] .btn{background:linear-gradient(180deg,#2F5A46,#1F4032);color:#F8F1E1;box-shadow:0 3px 0 #142a20;border-radius:6px}
-html[data-skin=maktabi] .btn::after{display:none}
-html[data-skin=maktabi] .btn.ghost{background:#E6D5B3;color:#4A2F1D;box-shadow:inset 0 0 0 1px #CDB58C}
-html[data-skin=maktabi] header .btn.ghost{background:rgba(241,230,207,.1);color:#F4EAD6}
-html[data-skin=maktabi] .btn.ok{background:linear-gradient(180deg,#2F5A46,#1F4032)}
-html[data-skin=maktabi] .tab{background:rgba(241,230,207,.08);color:#F4EAD6;box-shadow:inset 0 0 0 1px rgba(205,181,140,.4);border-radius:6px}
-html[data-skin=maktabi] .tab[aria-selected=true]{background:#F1E6CF;color:#4A2F1D;box-shadow:none}
-html[data-skin=maktabi] input,html[data-skin=maktabi] select,html[data-skin=maktabi] textarea{background:#F8F1E1;color:#2A1F16;border-color:#CDB58C}
-html[data-skin=maktabi] select option{background:#F8F1E1}
-html[data-skin=maktabi] .logo{background:#8A6A2E;box-shadow:0 0 22px rgba(255,196,110,.3);animation:none}html[data-skin=maktabi] .logo svg{color:#F1E6CF}
-html[data-skin=maktabi] .st.a{background:#dcefe2;color:#1F4032}html[data-skin=maktabi] .st.n,html[data-skin=maktabi] .st.w{background:#efe0bd;color:#6b4e1c}html[data-skin=maktabi] .st.c,html[data-skin=maktabi] .st.x{background:#f3d9d2;color:#8C2F1E}html[data-skin=maktabi] .st.f{background:#d8ebf3;color:#1d5a73}
-html[data-skin=maktabi] .modal .card{background:#F8F1E1}html[data-skin=maktabi] .toast{background:#F8F1E1;color:#2A1F16;border-color:#8A6A2E}
-html[data-skin=maktabi] .tok{background:#E6D5B3;border-color:#8A6A2E}html[data-skin=maktabi] .err{color:#8C2F1E}
-html[data-skin=maktabi] .item{border-color:rgba(138,106,46,.25)}
+/* واجهتان للوحة: البردي الأصفر، والبني. ولكل مديرة ما اختارته على جهازها */
+html[data-skin=bardi]{--page:#EADBA8;--card:#FBF3DA;--field:#FFFBEE;--ink:#2A1F16;--mute:#5a4630;--gold:#8A6A2E;--gold2:#4A2F1D;--line:#cdb678;--soft:#EFE0B4;--softink:#4A2F1D;--main:#2F5A46;--main2:#1F4032;--maink:#FFF8E6;--edge:#142a20;--askb:#F1E2B4;--shade:rgba(90,66,22,.18);--errc:#8C2F1E}
+html[data-skin=bunni]{--page:#2b1a10;--card:#432B1B;--field:#53382580;--ink:#F8EDD8;--mute:#DAC4A0;--gold:#D9A441;--gold2:#FFDF9A;--line:#7d5a3b;--soft:#5b3d28;--softink:#FBEBCB;--main:#E3AE45;--main2:#C98F2A;--maink:#24150b;--edge:#7f581a;--askb:#5b3d28;--shade:rgba(0,0,0,.38);--errc:#ffb4a6}
+html[data-skin=bardi] body{background:radial-gradient(900px 520px at 85% -5%,#FFF6D2,transparent 62%),repeating-linear-gradient(92deg,rgba(138,106,46,.05) 0 2px,transparent 2px 7px),var(--page)}
+html[data-skin=bunni] body{background:radial-gradient(800px 460px at 85% -5%,rgba(255,196,110,.2),transparent 62%),linear-gradient(180deg,#24150b,#3a2416 50%,#24150b)}
+html[data-skin] .card,html[data-skin] .stat{box-shadow:0 8px 22px var(--shade);border-radius:10px}
+html[data-skin] .btn{background:linear-gradient(180deg,var(--main),var(--main2));color:var(--maink);box-shadow:0 3px 0 var(--edge);border-radius:8px}
+html[data-skin] .btn::after{display:none}
+html[data-skin] .btn:active{transform:translateY(2px) scale(.97);box-shadow:0 1px 0 var(--edge)}
+html[data-skin] .btn.ghost{background:var(--soft);color:var(--softink);box-shadow:inset 0 0 0 1px var(--line)}
+html[data-skin] .btn.red{color:var(--errc)}
+html[data-skin] .tab{background:var(--soft);color:var(--softink);box-shadow:inset 0 0 0 1px var(--line);border-radius:8px}
+html[data-skin] .tab[aria-selected=true]{background:linear-gradient(180deg,var(--main),var(--main2));color:var(--maink);box-shadow:none}
+html[data-skin] input,html[data-skin] select,html[data-skin] textarea{background:var(--field);color:var(--ink);border-color:var(--line)}
+html[data-skin] input::placeholder{color:var(--mute);opacity:.85}
+html[data-skin] .logo{background:var(--gold);box-shadow:0 0 22px var(--shade);animation:none}
+html[data-skin] .logo svg{color:#FFF6DF}
+html[data-skin] .toast{background:var(--card);color:var(--ink);border-color:var(--gold)}
+html[data-skin] .tok{background:var(--soft);border-color:var(--gold)}
+html[data-skin] .err{color:var(--errc)}
+html[data-skin] .item{border-color:var(--line)}
+html[data-skin] :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+html[data-skin=bardi] select option{background:#FFFBEE}html[data-skin=bunni] select option{background:#432B1B}html[data-skin=bunni]{color-scheme:dark}
+html[data-skin=bardi] .st.a{background:#d5ead9;color:#1F4032}html[data-skin=bardi] .st.n,html[data-skin=bardi] .st.w{background:#eed9a0;color:#5f430f}html[data-skin=bardi] .st.c,html[data-skin=bardi] .st.x{background:#f3d3ca;color:#8C2F1E}html[data-skin=bardi] .st.f{background:#cfe5ee;color:#1d5267}
+html[data-skin=bunni] .st.a{background:#1f4a33;color:#b9f3cd}html[data-skin=bunni] .st.n,html[data-skin=bunni] .st.w{background:#6b4a16;color:#ffe2a3}html[data-skin=bunni] .st.c,html[data-skin=bunni] .st.x{background:#6b2620;color:#ffd0c6}html[data-skin=bunni] .st.f{background:#1f4a5c;color:#c4ecfb}
+.yes{color:#1f7a45}.nope{color:#a5342a}html[data-skin=bunni] .yes{color:#86e5a9}html[data-skin=bunni] .nope{color:#ffb4a6}
+.who{flex-wrap:wrap;justify-content:flex-end}#whoBox{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}#whoE{max-width:46vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* نافذة التحذير قبل كل فعل يغيّر شيئًا */
+.ask{z-index:15}.ask .card{border-top:5px solid var(--askc,#d99a1c)}.ask.danger{--askc:#d6453a}
+.ask h2{display:flex;align-items:center;gap:10px;font-size:1.25rem}.ask h2 svg{width:34px;height:34px;flex:none;color:var(--askc,#d99a1c)}
+.ask ul{margin:12px 0;padding-inline-start:22px}.ask li{margin:7px 0}.ask .back{font-weight:700;border-radius:10px;padding:10px 12px;background:var(--askb);margin:0 0 6px}
+.ask .two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.ask .two .btn{width:100%;padding:8px 10px}
+.ask .go{background:#b8322a!important;color:#fff!important;box-shadow:0 3px 0 #7c1f19!important}.ask:not(.danger) .go{background:#2F5A46!important;box-shadow:0 3px 0 #1a3629!important}
+.ask .go::after{display:none}
+.nav{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;margin-bottom:14px;padding:5px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.nav a{display:grid;place-items:center;min-height:44px;padding:4px 8px;border-radius:8px;font-weight:700;font-size:.95rem;text-align:center;color:var(--ink);text-decoration:none;line-height:1.3}
+.nav a[aria-current]{background:linear-gradient(180deg,var(--main),var(--main2));color:var(--maink)}
+html[dir=ltr] small[dir=ltr]{text-align:left!important}
+/* إضاءة خفيفة تدور حول الشعار ويتبدّل لونها */
+html .logo{position:relative}
+html .logo::after{content:""!important;display:block!important;position:absolute;inset:-9px;border-radius:50%;pointer-events:none;background:conic-gradient(from 0deg,transparent 0 8%,#ffcf5a 26%,#ff8f6b 40%,transparent 50% 58%,#58d6c4 76%,#7fb4ff 90%,transparent 100%);-webkit-mask:radial-gradient(closest-side,transparent calc(100% - 9px),#000 calc(100% - 7px));mask:radial-gradient(closest-side,transparent calc(100% - 9px),#000 calc(100% - 7px));opacity:.75;animation:haloSpin 7s linear infinite,haloHue 16s linear infinite!important}
+@keyframes haloSpin{to{transform:rotate(360deg)}}@keyframes haloHue{from{filter:blur(1.6px) hue-rotate(0)}to{filter:blur(1.6px) hue-rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){html .logo::after{animation:none!important;filter:blur(1.6px)}}
 </style>
 </head>
 <body>
 <div class="wrap">
+<nav class="nav" aria-label="التنقل"><a href="./">الموقع</a><a href="admin.html" aria-current="page">لوحة الإدارة</a><a href="http://localhost:8787/" id="navGate">بوابة الدخول</a></nav>
 <header>
   <div class="logo"><svg viewBox="44 26 284 262" fill="none" stroke="currentColor" stroke-width="19" stroke-linecap="round" stroke-linejoin="round"><path d="M300 76 L306 52 H168 A104 104 0 0 0 176 262" stroke-linecap="butt" stroke-linejoin="miter"/><circle cx="141" cy="158" r="10.5" fill="currentColor" stroke="none"/><path d="M176 124 V194"/><path d="M205 110 V208"/><path d="M238 102 V212"/><path d="M238 152 H278 Q290 152 290 164 V262" stroke-linecap="butt"/></svg></div>
   <div><h1>لوحة الإدارة</h1><small>Glow Fitness · المشتركات والاشتراكات</small></div>
-  <div class="who"><button class="btn ghost sm" id="skB" type="button" aria-label="تبديل الواجهة">الواجهة</button><span id="whoBox" hidden><span id="whoE"></span> <button class="btn ghost sm" id="outB">خروج</button></span></div>
+  <div class="who"><button class="btn ghost sm" id="lgB" type="button" data-ntr></button><button class="btn ghost sm" id="skB" type="button"></button><span id="whoBox" hidden><span id="whoE"></span> <button class="btn ghost sm" id="outB">خروج</button></span></div>
 </header>
 <main id="app"></main>
 </div>
@@ -98,7 +125,7 @@ html[data-skin=maktabi] .item{border-color:rgba(138,106,46,.25)}
 <script>
 const S=window.STORE||{},$=s=>document.querySelector(s),app=$("#app");
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const toast=t=>{const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),3200)};
+const toast=t=>{const e=$("#toast");e.textContent=T(t);e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),3200)};
 const num=n=>new Intl.NumberFormat("en-US").format(n);
 const iso=d=>new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
 const TODAY=()=>iso(new Date());
@@ -133,15 +160,30 @@ function loginView(msg){
 }
 db.auth.onAuthStateChange((ev)=>{if(ev==="PASSWORD_RECOVERY")setTimeout(newPass,200)});
 function newPass(){modal(`<h2>كلمة سر جديدة</h2><label for="nP">كلمة السر الجديدة (٨ أحرف على الأقل)</label><input id="nP" type="password" dir="ltr" autocomplete="new-password"><button class="btn full" id="nB">حفظ</button>`,w=>{
-  w.querySelector("#nB").onclick=async()=>{const p=w.querySelector("#nP").value;if(p.length<8){toast("٨ أحرف على الأقل");return}const{error}=await db.auth.updateUser({password:p});if(error){toast(error.message);return}w.remove();toast("حُفظت كلمة السر ✓");start()}})}
-$("#skB").onclick=()=>{const d=document.documentElement,n=d.dataset.skin==="maktabi"?"gold":"maktabi";d.dataset.skin=n;try{localStorage.setItem("gf-admin-look",n)}catch(e){}toast(n==="maktabi"?"واجهة ٣: البردي":"واجهة ١: الذهبية الداكنة")};
-$("#outB").onclick=async()=>{await db.auth.signOut();loginView()};
+  w.querySelector("#nB").onclick=async()=>{const p=w.querySelector("#nP").value;if(p.length<8){toast("٨ أحرف على الأقل");return}if(!await ask({title:"تغيير كلمة السر",what:["تتوقف كلمة السر القديمة فورًا.","يصير الدخول إلى اللوحة بالكلمة الجديدة وحدها."],yes:"تغيير كلمة السر"}))return;const{error}=await db.auth.updateUser({password:p});if(error){toast(error.message);return}w.remove();toast("حُفظت كلمة السر ✓");start()}})}
+
+const dt=v=>esc(v).replace(/\d{4}-\d\d-\d\d/g,'<bdi dir="ltr">$&</bdi>');
+/* نافذة التحذير: تذكر ما سيحدث، وهل يمكن التراجع. الخروج منها بلا ضغط على زر الفعل لا يغيّر شيئًا */
+function ask({title,what,back,yes,danger,extra,read}){return new Promise(done=>{const w=document.createElement("div");w.className="modal ask"+(danger?" danger":"");
+  w.innerHTML=`<div class="card" role="alertdialog" aria-modal="true" aria-labelledby="askT"><h2 id="askT"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2.5 20h19z"/><path d="M12 10v4M12 17v.1"/></svg><span data-ntr>${esc(T("انتبهي: "+title))}</span></h2>${extra||""}<b>إذا أكملتِ سيحدث هذا:</b><ul>${what.map(x=>`<li data-ntr>${dt(T(x))}</li>`).join("")}</ul>${back?`<p class="back" data-ntr>${dt(T(back))}</p>`:""}<div class="two"><button class="btn ghost" type="button" data-no>تراجع</button><button class="btn go" type="button" data-yes ${danger?"disabled":""}>${esc(yes)}</button></div></div>`;
+  const last=document.activeElement,end=v=>{document.removeEventListener("keydown",key,true);w.remove();try{last&&last.focus()}catch(e){}done(v)},key=e=>{if(e.key==="Escape"){e.preventDefault();e.stopPropagation();end(null)}};
+  document.addEventListener("keydown",key,true);document.body.appendChild(w);const y=w.querySelector("[data-yes]");
+  w.addEventListener("click",e=>{e.stopPropagation();if(e.target===w||e.target.closest("[data-no]"))end(null);else if(e.target.closest("[data-yes]")&&!y.disabled){const v=read?read(w):true;if(v)end(v)}});
+  w.querySelector("[data-no]").focus();if(danger)setTimeout(()=>{y.disabled=false},1500)})}
+const lgB=$("#lgB");lgB.textContent=LANG==="en"?"العربية":"English";lgB.lang=LANG==="en"?"ar":"en";lgB.onclick=()=>setLang(LANG==="en"?"ar":"en");
+/* برنامج البوابة يعمل على كمبيوتر النادي وحده (ويندوز)، فلا يُفتح من هاتف */
+$("#navGate").onclick=e=>{if(!/Windows/i.test(navigator.userAgent)){e.preventDefault();toast("بوابة الدخول تُفتح من كمبيوتر النادي فقط")}};
+const staff=v=>{try{v?sessionStorage.setItem("gf-staff","1"):sessionStorage.removeItem("gf-staff")}catch(e){}};
+/* الزر يحمل اسم الواجهة الأخرى التي ينتقل إليها */
+const skin=n=>{const d=document.documentElement;if(n)d.dataset.skin=n;$("#skB").textContent=d.dataset.skin==="bardi"?"الواجهة البنية":"الواجهة الصفراء"};skin();
+$("#skB").onclick=()=>{const n=document.documentElement.dataset.skin==="bardi"?"bunni":"bardi";skin(n);try{localStorage.setItem("gf-admin-look",n)}catch(e){}};
+$("#outB").onclick=async()=>{if(!await ask({title:"الخروج من لوحة الإدارة",what:["تُغلق اللوحة على هذا الجهاز.","ستحتاجين إلى البريد وكلمة السر للدخول مرة أخرى."],back:"لا يُحذف شيء من البيانات.",yes:"خروج"}))return;staff(0);await db.auth.signOut();loginView()};
 
 async function start(){
   const{data:{session}}=await db.auth.getSession();if(!session){loginView();return}
   const{data:ad}=await db.from("admins").select("email");
   if(!ad||!ad.length){await db.auth.signOut();loginView("هذا البريد ليس من مديرات النادي.");return}
-  $("#whoBox").hidden=false;$("#whoE").textContent=session.user.email;
+  staff(1);$("#whoBox").hidden=false;$("#whoE").textContent=session.user.email;
   await loadAll();draw();
   db.channel("glow").on("postgres_changes",{event:"INSERT",schema:"public",table:"requests"},async()=>{await loadAll();draw();toast("وصل طلب اشتراك جديد 🔔")}).subscribe();
 }
@@ -163,19 +205,19 @@ function draw(){
 app.addEventListener("click",e=>{const t=e.target.closest("[data-tab]");if(t){TAB=t.dataset.tab;draw()}});
 
 function drawReq(){const L=REQ;
-  $("#pane").innerHTML=`<div class="card">${L.length?L.map(r=>`<div class="item"><div><b>${esc(r.name)}<span class="st ${r.status==="new"?"n":r.status==="approved"?"a":"c"}">${r.status==="new"?"جديد":r.status==="approved"?"مقبول":"مرفوض"}</span></b>
-     <small>${esc(r.package_name)} · ${num(r.price||0)} ر.س · الدفع: ${esc(r.pay||"—")}</small><small dir="ltr" style="text-align:end">${esc(r.phone)} · يبدأ <bdi dir="ltr">${esc(r.start_date||"—")}</bdi></small>${r.note?`<small>ملاحظة: ${esc(r.note)}</small>`:""}<small>${new Date(r.created_at).toLocaleString("ar-SA")}</small></div>
-     <div class="acts"><a class="btn ghost sm" href="https://wa.me/966${esc(r.phone.slice(1))}" target="_blank" rel="noopener">واتساب</a>${r.status==="new"?`<button class="btn ok sm" data-ok="${r.id}">قبول وإضافتها</button><button class="btn ghost sm" data-no="${r.id}">رفض</button>`:""}</div></div>`).join(""):`<p class="empty">لا طلبات بعد. تصل هنا طلبات «اشتركي الآن» من الموقع.</p>`}</div>`;
+  $("#pane").innerHTML=`<div class="card">${L.length?L.map(r=>`<div class="item"><div><b><span data-ntr>${esc(r.name)}</span><span class="st ${r.status==="new"?"n":r.status==="approved"?"a":"c"}">${r.status==="new"?"جديد":r.status==="approved"?"مقبول":"مرفوض"}</span></b>
+     <small>${esc(r.package_name)} · ${num(r.price||0)} ر.س · الدفع: ${esc(r.pay||"—")}</small><small dir="ltr" style="text-align:end">${esc(r.phone)} · يبدأ <bdi dir="ltr">${esc(r.start_date||"—")}</bdi></small>${r.note?`<small>ملاحظة: ${esc(r.note)}</small>`:""}<small>${new Date(r.created_at).toLocaleString(LOC)}</small></div>
+     <div class="acts"><a class="btn ghost sm" href="https://wa.me/966${esc(r.phone.slice(1))}" target="_blank" rel="noopener">واتساب</a>${r.status==="new"?`<button class="btn ok sm" data-ok="${r.id}">قبول وإضافتها</button><button class="btn ghost sm red" data-rej="${r.id}">رفض</button>`:""}</div></div>`).join(""):`<p class="empty">لا طلبات بعد. تصل هنا طلبات «اشتركي الآن» من الموقع.</p>`}</div>`;
 }
 function drawMem(){
   $("#pane").innerHTML=`<div class="card"><div class="tools"><input id="q" type="search" placeholder="ابحثي بالاسم أو الجوال"><select id="fs"><option value="">الكل</option><option value="a">سارية</option><option value="soon">تنتهي قريبًا</option><option value="x">منتهية</option><option value="f">مجمّدة</option><option value="c">ملغاة</option></select><button class="btn" id="addB">مشتركة جديدة</button></div><div id="ml"></div></div>`;
   const list=()=>{const q=$("#q").value.trim(),f=$("#fs").value;const L=MEM.filter(m=>(!q||(m.name+" "+(m.phone||"")).includes(q))&&(!f||(f==="soon"?state(m)[0]==="a"&&daysLeft(m)<=7:state(m)[0]===f)));
-    $("#ml").innerHTML=L.length?L.map(m=>{const[c,t]=state(m),dl=daysLeft(m);return`<div class="item"><div><b>${esc(m.name)}<span class="st ${c}">${t}</span></b><small>${esc(PLAN[m.plan]||m.plan)} · من <bdi dir="ltr">${esc(m.start_date)}</bdi> إلى <bdi dir="ltr">${esc(m.end_date)}</bdi>${c==="a"?` · باقٍ ${num(dl)} يومًا`:""}</small><small dir="ltr" style="text-align:end">#${m.id} · ${esc(m.phone||"")}</small></div>
-      <div class="acts"><button class="btn ghost sm" data-ed="${m.id}">تعديل</button><button class="btn ghost sm" data-renew="${m.id}">تجديد</button>${m.status==="active"?`<button class="btn ghost sm" data-fz="${m.id}">تجميد</button>`:`<button class="btn ghost sm" data-act="${m.id}">تفعيل</button>`}${m.status!=="cancelled"?`<button class="btn ghost sm" data-cn="${m.id}">إلغاء</button>`:""}</div></div>`}).join(""):`<p class="empty">لا مشتركات هنا.</p>`};
+    $("#ml").innerHTML=L.length?L.map(m=>{const[c,t]=state(m),dl=daysLeft(m);return`<div class="item"><div><b><span data-ntr>${esc(m.name)}</span><span class="st ${c}">${dt(t)}</span></b><small>${esc(PLAN[m.plan]||m.plan)} · من <bdi dir="ltr">${esc(m.start_date)}</bdi> إلى <bdi dir="ltr">${esc(m.end_date)}</bdi>${c==="a"?` · باقٍ ${num(dl)} يومًا`:""}</small><small dir="ltr" style="text-align:end">#${m.id} · ${esc(m.phone||"")}</small></div>
+      <div class="acts"><button class="btn ghost sm" data-ed="${m.id}">تعديل</button><button class="btn ghost sm" data-renew="${m.id}">تجديد</button>${m.status==="active"?`<button class="btn ghost sm" data-fz="${m.id}">تجميد</button>`:`<button class="btn ghost sm" data-act="${m.id}">تفعيل</button>`}${m.status!=="cancelled"?`<button class="btn ghost sm red" data-cn="${m.id}">إلغاء</button>`:""}</div></div>`}).join(""):`<p class="empty">لا مشتركات هنا.</p>`};
   $("#q").oninput=list;$("#fs").onchange=list;$("#addB").onclick=()=>memberForm({});list();
 }
 function drawEnt(){
-  $("#pane").innerHTML=`<div class="card"><p class="note">يرفع برنامج البوابة على حاسوب النادي محاولات الدخول من جهاز البصمة كل خمس دقائق.</p>${ENT.length?ENT.map(e=>`<div class="item"><div><b style="color:${e.allowed?"#4ade80":"#f87171"}">${e.allowed?"دخلت":"رُفضت"}</b> ${esc(e.name||("#"+(e.member_id||"؟")))}</div><small dir="ltr">${new Date(e.at).toLocaleString("ar-SA")}</small></div>`).join(""):`<p class="empty">لا سجل دخول بعد.</p>`}</div>`;
+  $("#pane").innerHTML=`<div class="card"><p class="note">يرفع برنامج البوابة على حاسوب النادي محاولات الدخول من جهاز البصمة كل خمس دقائق.</p>${ENT.length?ENT.map(e=>`<div class="item"><div><b class="${e.allowed?"yes":"nope"}">${e.allowed?"دخلت":"رُفضت"}</b> <span data-ntr>${esc(e.name||("#"+(e.member_id||"؟")))}</span></div><small dir="ltr">${new Date(e.at).toLocaleString(LOC)}</small></div>`).join(""):`<p class="empty">لا سجل دخول بعد.</p>`}</div>`;
 }
 function drawGate(){
   $("#pane").innerHTML=`<div class="card"><h2>ربط برنامج البوابة</h2>
@@ -184,11 +226,17 @@ function drawGate(){
    <p class="note">رابط المشروع: <span dir="ltr">${esc(S.gymUrl)}</span></p>
    <button class="btn" id="tkB">إنشاء رمز بوابة جديد</button><div id="tk"></div>
    <p class="note">إنشاء رمز جديد يُبطل الرمز السابق، فيتوقف البرنامج حتى يُكتب فيه الرمز الجديد.</p></div>`;
-  $("#tkB").onclick=async()=>{const{data,error}=await db.rpc("new_gate_token");if(error){toast(error.message);return}$("#tk").innerHTML=`<div class="tok">${esc(data)}</div><button class="btn ghost sm" id="cpB">نسخ الرمز</button><p class="note">يظهر الرمز هذه المرة فقط.</p>`;$("#cpB").onclick=()=>navigator.clipboard.writeText(data).then(()=>toast("نُسخ ✓"))};
+  $("#tkB").onclick=async()=>{if(!await ask({danger:true,title:"إنشاء رمز بوابة جديد",what:["يتوقف الرمز الحالي فورًا.","ينقطع كمبيوتر النادي عن الموقع: لا تصل إليه المشتركات الجديدات ولا التعديلات، حتى يُكتب فيه الرمز الجديد.","يظهر الرمز الجديد مرة واحدة فقط."],back:"لا يمكن استرجاع الرمز القديم. لا تفعلي هذا إلا بطلب من المسؤولة.",yes:"إنشاء الرمز"}))return;const{data,error}=await db.rpc("new_gate_token");if(error){toast(error.message);return}$("#tk").innerHTML=`<div class="tok">${esc(data)}</div><button class="btn ghost sm" id="cpB">نسخ الرمز</button><p class="note">يظهر الرمز هذه المرة فقط.</p>`;$("#cpB").onclick=async()=>{if(!await ask({title:"نسخ رمز البوابة",what:["يُنسخ الرمز إلى ذاكرة هذا الجهاز لتلصقيه في برنامج البوابة.","من يحصل على هذا الرمز يستطيع رؤية بيانات المشتركات وتعديلها وحذفها."],back:"الصقيه في برنامج البوابة فقط، ولا ترسليه في واتساب ولا غيره.",yes:"نسخ الرمز"}))return;navigator.clipboard.writeText(data).then(()=>toast("نُسخ ✓"))}};
 }
 
 /* ===== النوافذ ===== */
 function modal(html,bind){const w=document.createElement("div");w.className="modal";w.innerHTML=`<div class="card">${html}<button class="btn ghost full" data-x>إغلاق</button></div>`;document.body.appendChild(w);w.addEventListener("click",e=>{if(e.target===w||e.target.closest("[data-x]"))w.remove()});bind&&bind(w);return w}
+const nextDay=d=>{const x=new Date(d+"T00:00");x.setDate(x.getDate()+1);return iso(x)};
+const ST={active:"سارية",frozen:"مجمّدة",cancelled:"ملغاة"};
+/* ما الذي سيتغير بالضبط عند الحفظ */
+function changes(o,r){const L=[],c=(k,t,f=x=>x||"فارغ")=>{if(String(o[k]??"")!==String(r[k]??""))L.push(`${t}: من «${f(o[k])}» إلى «${f(r[k])}»`)};
+  c("name","الاسم");c("phone","الجوال");c("plan","الباقة",x=>PLAN[x]||x);c("start_date","البداية");c("end_date","النهاية");c("status","الحالة",x=>ST[x]||x);c("card","بطاقة الباب");c("note","الملاحظة");return L}
+function doorLine(r){const t=TODAY();if(r.status!=="active")return"الباب: يُغلق أمامها لأن حالتها «"+ST[r.status]+"».";if(r.start_date>t)return"الباب: لا يفتح لها قبل "+r.start_date+".";if(r.end_date<t)return"الباب: مغلق أمامها، لأن تاريخ النهاية مضى.";return"الباب: يفتح لها حتى "+r.end_date+"."}
 function memberForm(m,req){
   const plan=m.plan||"g1",st=m.start_date||TODAY();
   const w=modal(`<h2>${m.id?"تعديل: "+esc(m.name):req?"قبول طلب "+esc(req.name):"مشتركة جديدة"}</h2>
@@ -201,13 +249,17 @@ function memberForm(m,req){
     <label>ملاحظة</label><input id="fO" value="${esc(m.note||"")}" dir="auto">
     <button class="btn ok full" id="fB">حفظ</button>`,w=>{
       w.querySelector("#fT").value=m.status||"active";
-      const re=()=>{w.querySelector("#fE").value=endOf(w.querySelector("#fS").value,w.querySelector("#fK").value)};w.querySelector("#fK").onchange=re;w.querySelector("#fS").onchange=re;
+      const re=()=>{w.querySelector("#fE").value=endOf(m.from||w.querySelector("#fS").value,w.querySelector("#fK").value)};w.querySelector("#fK").onchange=re;w.querySelector("#fS").onchange=re;
       w.querySelector("#fB").onclick=async()=>{const v=s=>w.querySelector(s).value.trim();
         const row={name:v("#fN"),phone:v("#fP")||null,plan:v("#fK"),start_date:v("#fS"),end_date:v("#fE"),status:v("#fT"),card:v("#fC")||null,note:v("#fO")||null};
         if(!row.name||!row.start_date||!row.end_date){toast("أكملي الاسم والتاريخين");return}if(row.end_date<row.start_date){toast("تاريخ النهاية قبل البداية");return}
         if(row.phone&&!/^05\d{8}$/.test(row.phone)){toast("الجوال يبدأ بـ 05 ومن ١٠ أرقام");return}
         let id=m.id;
         if(!id&&row.phone){const ex=MEM.find(x=>x.phone===row.phone);if(ex)id=ex.id}  // التجديد لمشتركة موجودة
+        const old=id&&MEM.find(x=>x.id==id),ch=old?changes(old,row):[];
+        if(old&&!ch.length&&!req){toast("لم يتغير شيء");return}
+        if(!await ask(old?{danger:row.status==="cancelled"||row.end_date<old.end_date,title:(m.from?"تجديد اشتراك ":"تغيير بيانات ")+old.name,what:[...(m.id?[]:["هذا الجوال مسجّل من قبل، فستُعدَّل المشتركة الموجودة رقم "+old.id+"، ولن تُضاف جديدة."]),...ch,doorLine(row)],back:"تُستبدل البيانات القديمة ولا تُحفظ نسخة منها. راجعي الأسطر قبل المتابعة.",yes:"حفظ التغيير"}
+          :{title:"إضافة مشتركة جديدة",what:[`${row.name} · ${row.phone||"بلا جوال"}`,`${PLAN[row.plan]||row.plan} · من ${row.start_date} إلى ${row.end_date}`,doorLine(row),...(req?["يصير طلبها «مقبولًا»."]:[])],back:"تأكدي من الدفع ومن صحة الجوال أولًا.",yes:"إضافتها"}))return;
         const r=id?await db.from("members").update(row).eq("id",id).select().single():await db.from("members").insert(row).select().single();
         if(r.error){toast(/duplicate/.test(r.error.message)?"هذا الجوال مسجّل لمشتركة أخرى":r.error.message);return}
         if(req)await db.from("requests").update({status:"approved",member_id:r.data.id}).eq("id",req.id);
@@ -216,14 +268,18 @@ function memberForm(m,req){
 app.addEventListener("click",async e=>{const t=e.target,g=a=>t.closest(`[data-${a}]`);let b;
   if(b=g("ok")){const r=REQ.find(x=>x.id==b.dataset.ok);const ex=MEM.find(x=>x.phone===r.phone);const st=r.start_date&&r.start_date>TODAY()?r.start_date:TODAY();
     memberForm({...(ex||{}),name:r.name,phone:r.phone,plan:r.package_id,start_date:st,end_date:endOf(st,r.package_id),status:"active"},r);return}
-  if(b=g("no")){if(b.dataset.sure!=="1"){b.dataset.sure="1";b.textContent="متأكدة؟";return}await db.from("requests").update({status:"rejected"}).eq("id",b.dataset.no);await loadAll();draw();return}
+  if(b=g("rej")){const r=REQ.find(x=>x.id==b.dataset.rej);if(!await ask({danger:true,title:"رفض طلب "+r.name,what:["يصير الطلب «مرفوضًا»، ويختفي منه زرا القبول والرفض.","لا تُضاف إلى المشتركات، ولا يفتح لها الباب.","لا تصلها رسالة بالرفض، فأخبريها بنفسك."],back:"لا يمكن التراجع من اللوحة. وإن رُفضت بالخطأ، فأضيفيها من «مشتركة جديدة».",yes:"رفض الطلب"}))return;const{error}=await db.from("requests").update({status:"rejected"}).eq("id",r.id);if(error){toast(error.message);return}await loadAll();draw();return}
   if(b=g("ed")){memberForm(MEM.find(x=>x.id==b.dataset.ed));return}
-  if(b=g("renew")){const m=MEM.find(x=>x.id==b.dataset.renew);const st=m.end_date>=TODAY()?iso(new Date(new Date(m.end_date+"T00:00").getTime()+864e5)):TODAY();memberForm({...m,start_date:st,end_date:endOf(st,m.plan),status:"active"});return}
+  if(b=g("renew")){const m=MEM.find(x=>x.id==b.dataset.renew),t=TODAY();
+    // اشتراكها قائم: يبقى الباب مفتوحًا، وتبدأ المدة الجديدة من اليوم التالي للنهاية الحالية. وإن انتهى أو أُلغي بدأت من اليوم
+    const run=m.status!=="cancelled"&&m.end_date>=t,from=run?nextDay(m.end_date):t;memberForm({...m,from,start_date:run?m.start_date:t,end_date:endOf(from,m.plan),status:"active"});return}
   const set=async(id,patch,msg)=>{const{error}=await db.from("members").update(patch).eq("id",id);if(error){toast(error.message);return}toast(msg);await loadAll();draw()};
-  if(b=g("fz")){const m=MEM.find(x=>x.id==b.dataset.fz);const d=prompt("كم يومًا تجميد؟ (يُضاف إلى تاريخ النهاية)","10");const n=parseInt(d);if(!(n>0))return;
-    const e2=new Date(m.end_date+"T00:00");e2.setDate(e2.getDate()+n);set(m.id,{status:"frozen",end_date:iso(e2),freeze_used:(m.freeze_used||0)+n},"جُمّدت، وأُضيفت "+num(n)+" يومًا إلى نهايتها");return}
-  if(b=g("act")){set(b.dataset.act,{status:"active"},"فُعّلت ✓");return}
-  if(b=g("cn")){if(b.dataset.sure!=="1"){b.dataset.sure="1";b.textContent="متأكدة؟";return}set(b.dataset.cn,{status:"cancelled"},"أُلغيت، ويُغلق الباب أمامها");return}
+  if(b=g("fz")){const m=MEM.find(x=>x.id==b.dataset.fz),used=m.freeze_used||0;
+    const n=await ask({danger:true,title:"تجميد اشتراك "+m.name,extra:`<label for="fzN">كم يومًا؟</label><input id="fzN" type="number" min="1" max="60" value="10" dir="ltr" inputmode="numeric">`,read:w=>{const v=+w.querySelector("#fzN").value;if(!Number.isInteger(v)||v<1||v>60){toast("اكتبي عدد أيام من 1 إلى 60");return 0}return v},
+      what:["يُغلق الباب أمامها خلال دقائق، ويبقى مغلقًا حتى تضغطي «تفعيل».","تُضاف الأيام إلى نهاية اشتراكها ("+m.end_date+").",used?"جُمّد اشتراكها من قبل "+num(used)+" يومًا. راجعي حد باقتها قبل المتابعة.":"لم يُجمَّد اشتراكها من قبل."],back:"«تفعيل» يفتح الباب من جديد، لكنه لا يُنقص الأيام التي أُضيفت.",yes:"تجميد"});if(!n)return;
+    const e2=new Date(m.end_date+"T00:00");e2.setDate(e2.getDate()+n);set(m.id,{status:"frozen",end_date:iso(e2),freeze_used:used+n},"جُمّدت، وأُضيفت "+num(n)+" يومًا إلى نهايتها");return}
+  if(b=g("act")){const m=MEM.find(x=>x.id==b.dataset.act);if(!await ask({title:"تفعيل اشتراك "+m.name,what:["تصير حالتها «سارية» بدل «"+ST[m.status]+"».",doorLine({...m,status:"active"}),...(m.status==="cancelled"?["كان اشتراكها ملغى. تأكدي من الدفع قبل تفعيله."]:[])],yes:"تفعيل"}))return;set(m.id,{status:"active"},"فُعّلت ✓");return}
+  if(b=g("cn")){const m=MEM.find(x=>x.id==b.dataset.cn);if(!await ask({danger:true,title:"إلغاء اشتراك "+m.name,what:["يُغلق الباب أمامها خلال دقائق.","تصير حالتها «ملغاة»، ويبقى اسمها في القائمة.","لا يُعاد أي مبلغ تلقائيًا."],back:"يمكن التراجع بزر «تفعيل».",yes:"إلغاء الاشتراك"}))return;set(m.id,{status:"cancelled"},"أُلغيت، ويُغلق الباب أمامها");return}
 });
 start();
 </script>

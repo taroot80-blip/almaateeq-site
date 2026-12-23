@@ -165,8 +165,8 @@ input,textarea,[data-ntr]{unicode-bidi:plaintext}
 </style>
 </head>
 <body>
-<script>/* شريط الموظفات: يظهر لمن جاءت من لوحة الإدارة أو بوابة الدخول، ولا تراه الزائرات */
-try{if(/[?&]staff=1/.test(location.search))sessionStorage.setItem("gf-staff","1");if(sessionStorage.getItem("gf-staff")==="1"){document.write('<nav aria-label="تنقل الموظفات" style="display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;padding:6px;padding-top:max(6px,env(safe-area-inset-top));background:#2b1a10;font-weight:700;text-align:center">'+[["./","الموقع",1],["admin.html","لوحة الإدارة"],["http://localhost:8787/","بوابة الدخول"]].filter(x=>x[1]!=="بوابة الدخول"||/Windows/i.test(navigator.userAgent)).map(x=>'<a href="'+x[0]+'" style="display:grid;place-items:center;min-height:44px;border-radius:8px;text-decoration:none;'+(x[2]?'background:#E3AE45;color:#24150b" aria-current="page':'color:#F8EDD8')+'">'+x[1]+'</a>').join("")+'</nav>')}}catch(e){}</script>
+<script>/* شريط الإدارة: لمن سجّلت دخولها مديرةً في هذا المتصفح وحدها، ويختفي بخروجها. الزائرات لا يرينه */
+try{if(localStorage.getItem("gf-staff")==="1"&&localStorage.getItem("sb-vgjefkcizxhzmpvuodfw-auth-token")){document.write('<nav aria-label="تنقل الموظفات" style="display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;padding:6px;padding-top:max(6px,env(safe-area-inset-top));background:#2b1a10;font-weight:700;text-align:center">'+[["./","الموقع",1],["admin.html","لوحة الإدارة"],["http://localhost:8787/","بوابة الدخول"]].filter(x=>x[1]!=="بوابة الدخول"||/Windows/i.test(navigator.userAgent)).map(x=>'<a href="'+x[0]+'" style="display:grid;place-items:center;min-height:44px;border-radius:8px;text-decoration:none;'+(x[2]?'background:#E3AE45;color:#24150b" aria-current="page':'color:#F8EDD8')+'">'+x[1]+'</a>').join("")+'</nav>')}}catch(e){}</script>
 <div class="lasers" aria-hidden="true"><i style="top:14%"></i><i></i><i></i></div>
 
 <style>
@@ -257,7 +257,7 @@ header{position:sticky;top:0;z-index:20;background:var(--hdbg);backdrop-filter:b
 .pk b{font:800 clamp(2.6rem,12vw,4rem)/1 Tajawal,sans-serif;font-variant-numeric:tabular-nums;position:relative;z-index:1;text-shadow:0 0 24px rgba(242,182,50,.45)}
 .pk.big b{font-size:clamp(4rem,18vw,7rem)}
 .pk small{font-weight:700;font-size:1rem;color:var(--cmute);position:relative;z-index:1}
-.pkm{position:absolute;width:78%;inset-inline-start:-14%;bottom:-18%;color:var(--gold);opacity:.08;transform:rotate(-8deg)}
+.pkm{position:absolute;width:78%;inset-inline-start:-14%;bottom:-18%;color:var(--gold);opacity:.19;transform:rotate(-8deg)}
 .pkl{position:absolute;inset-inline:-30%;top:30%;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);transform:rotate(-14deg);animation:pkl 6s linear infinite;opacity:.7}
 @keyframes pkl{0%{transform:translateY(-80px) rotate(-14deg)}100%{transform:translateY(160px) rotate(-14deg)}}
 .sheetart{aspect-ratio:16/9;height:auto;border-radius:18px;margin-bottom:14px}
@@ -1830,5 +1830,15 @@ html .logo::after{content:""!important;display:block!important;position:absolute
 @keyframes haloSpin{to{transform:rotate(360deg)}}@keyframes haloHue{from{filter:blur(1.6px) hue-rotate(0)}to{filter:blur(1.6px) hue-rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){html .logo::after{animation:none!important;filter:blur(1.6px)}}
 </style>
+<style>/* الأزرار الكبيرة بخط لوحة الإدارة (تجوال عريض) مهما كان خط الصفحة المختار */
+html[data-font] body :is(.btn,.chip,.opt,nav[aria-label] a),html body :is(.btn,.chip,.opt,nav[aria-label] a){font-family:Tajawal,"Segoe UI",sans-serif;font-weight:700}
+</style>
+<style>/* رأس داكن: توهج أعرض وألوانه مضيئة */
+html:not([data-skin=tasweeq]):not([data-skin=abyad]) .logo::after{inset:-13px;opacity:1;background:conic-gradient(from 0deg,transparent 0 5%,#fff3b0 20%,#ffb52e 30%,#ff5fa2 44%,transparent 52% 56%,#4dfff0 72%,#6ab8ff 84%,#c79bff 94%,transparent 100%);-webkit-mask:radial-gradient(closest-side,transparent calc(100% - 12px),#000 calc(100% - 10px));mask:radial-gradient(closest-side,transparent calc(100% - 12px),#000 calc(100% - 10px))}
+</style>
+<style>/* الزر الثانوي داخل النوافذ البردية: كان نصه بلون الورق فلا يُقرأ */
+html[data-skin=maktabi] #shBody .btn.ghost{color:#4A2F1D;background:#E6D5B3}</style>
+<style>/* السطر التوضيحي تحت عناوين الأقسام يقع على الخشب الداكن */
+html[data-skin=maktabi] section.sec>.sub{color:#D8C7A8}</style>
 </body>
 </html>

@@ -23,7 +23,7 @@ header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14p
 header h1{font-size:1.45rem;color:var(--gold2)}header small{display:block;color:var(--mute)}
 .who{margin-inline-start:auto;display:flex;gap:8px;align-items:center;color:var(--mute);font-size:.9rem}
 .tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:10px;scrollbar-width:none;margin-bottom:6px}
-.tab{flex:none;min-height:46px;padding:0 18px;border-radius:999px;border:0;font:700 1rem inherit;background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px var(--line);color:var(--mute);cursor:pointer;transition:transform .12s}
+.tab{flex:none;min-height:46px;padding:0 18px;border-radius:999px;border:0;font:700 1rem Tajawal,"Segoe UI",sans-serif;background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px var(--line);color:var(--mute);cursor:pointer;transition:transform .12s}
 .tab[aria-selected=true]{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#1a120b;box-shadow:0 0 18px rgba(242,182,50,.4)}
 .tab:active{transform:scale(.95)}.tab b{display:inline-grid;place-items:center;min-width:22px;height:22px;border-radius:11px;background:var(--bad);color:#fff;font-size:.75rem;margin-inline-start:6px;padding:0 5px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;animation:pop .4s var(--ease) both;margin-bottom:14px}
@@ -106,11 +106,16 @@ html .logo{position:relative}
 html .logo::after{content:""!important;display:block!important;position:absolute;inset:-9px;border-radius:50%;pointer-events:none;background:conic-gradient(from 0deg,transparent 0 8%,#ffcf5a 26%,#ff8f6b 40%,transparent 50% 58%,#58d6c4 76%,#7fb4ff 90%,transparent 100%);-webkit-mask:radial-gradient(closest-side,transparent calc(100% - 9px),#000 calc(100% - 7px));mask:radial-gradient(closest-side,transparent calc(100% - 9px),#000 calc(100% - 7px));opacity:.75;animation:haloSpin 7s linear infinite,haloHue 16s linear infinite!important}
 @keyframes haloSpin{to{transform:rotate(360deg)}}@keyframes haloHue{from{filter:blur(1.6px) hue-rotate(0)}to{filter:blur(1.6px) hue-rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){html .logo::after{animation:none!important;filter:blur(1.6px)}}
+/* الواجهة الداكنة: التوهج أعرض وألوانه مضيئة ليظهر على الخلفية */
+html[data-skin=bunni] .logo{box-shadow:0 0 0 2px #1a0f07}
+html[data-skin=bunni] .logo::after{inset:-11px;opacity:1;background:conic-gradient(from 0deg,transparent 0 5%,#fff3b0 20%,#ffb52e 30%,#ff5fa2 44%,transparent 52% 56%,#4dfff0 72%,#6ab8ff 84%,#c79bff 94%,transparent 100%);-webkit-mask:radial-gradient(closest-side,transparent calc(100% - 11px),#000 calc(100% - 9px));mask:radial-gradient(closest-side,transparent calc(100% - 11px),#000 calc(100% - 9px));animation:haloSpin 6s linear infinite,haloHueD 16s linear infinite!important}
+@keyframes haloHueD{from{filter:blur(1px) hue-rotate(0) drop-shadow(0 0 7px rgba(255,214,120,.75))}to{filter:blur(1px) hue-rotate(360deg) drop-shadow(0 0 7px rgba(255,214,120,.75))}}
+@media(prefers-reduced-motion:reduce){html[data-skin=bunni] .logo::after{animation:none!important}}
 </style>
 </head>
 <body>
 <div class="wrap">
-<nav class="nav" aria-label="التنقل"><a href="./">الموقع</a><a href="admin.html" aria-current="page">لوحة الإدارة</a><a href="http://localhost:8787/" id="navGate">بوابة الدخول</a></nav>
+<nav class="nav" aria-label="التنقل" hidden><a href="./">الموقع</a><a href="admin.html" aria-current="page">لوحة الإدارة</a><a href="http://localhost:8787/" id="navGate">بوابة الدخول</a></nav>
 <header>
   <div class="logo"><svg viewBox="44 26 284 262" fill="none" stroke="currentColor" stroke-width="19" stroke-linecap="round" stroke-linejoin="round"><path d="M300 76 L306 52 H168 A104 104 0 0 0 176 262" stroke-linecap="butt" stroke-linejoin="miter"/><circle cx="141" cy="158" r="10.5" fill="currentColor" stroke="none"/><path d="M176 124 V194"/><path d="M205 110 V208"/><path d="M238 102 V212"/><path d="M238 152 H278 Q290 152 290 164 V262" stroke-linecap="butt"/></svg></div>
   <div><h1>لوحة الإدارة</h1><small>Glow Fitness · المشتركات والاشتراكات</small></div>
@@ -145,7 +150,7 @@ const db=window.supabase.createClient(S.gymUrl,S.gymKey);
 let TAB="req",REQ=[],MEM=[],ENT=[];
 
 /* ===== الدخول ===== */
-function loginView(msg){
+function loginView(msg){staff(0);
   $("#whoBox").hidden=true;
   app.innerHTML=`<form class="card login" id="lf"><h2>دخول الإدارة</h2>
    <label for="lE">البريد الإلكتروني</label><input id="lE" type="email" dir="ltr" autocomplete="username" required>
@@ -173,11 +178,11 @@ function ask({title,what,back,yes,danger,extra,read}){return new Promise(done=>{
 const lgB=$("#lgB");lgB.textContent=LANG==="en"?"العربية":"English";lgB.lang=LANG==="en"?"ar":"en";lgB.onclick=()=>setLang(LANG==="en"?"ar":"en");
 /* برنامج البوابة يعمل على كمبيوتر النادي وحده (ويندوز)، فلا يُفتح من هاتف */
 $("#navGate").onclick=e=>{if(!/Windows/i.test(navigator.userAgent)){e.preventDefault();toast("بوابة الدخول تُفتح من كمبيوتر النادي فقط")}};
-const staff=v=>{try{v?sessionStorage.setItem("gf-staff","1"):sessionStorage.removeItem("gf-staff")}catch(e){}};
+const staff=v=>{try{v?localStorage.setItem("gf-staff","1"):localStorage.removeItem("gf-staff")}catch(e){}$(".nav").hidden=!v};
 /* الزر يحمل اسم الواجهة الأخرى التي ينتقل إليها */
 const skin=n=>{const d=document.documentElement;if(n)d.dataset.skin=n;$("#skB").textContent=d.dataset.skin==="bardi"?"الواجهة البنية":"الواجهة الصفراء"};skin();
 $("#skB").onclick=()=>{const n=document.documentElement.dataset.skin==="bardi"?"bunni":"bardi";skin(n);try{localStorage.setItem("gf-admin-look",n)}catch(e){}};
-$("#outB").onclick=async()=>{if(!await ask({title:"الخروج من لوحة الإدارة",what:["تُغلق اللوحة على هذا الجهاز.","ستحتاجين إلى البريد وكلمة السر للدخول مرة أخرى."],back:"لا يُحذف شيء من البيانات.",yes:"خروج"}))return;staff(0);await db.auth.signOut();loginView()};
+$("#outB").onclick=async()=>{if(!await ask({title:"الخروج من لوحة الإدارة",what:["تُغلق اللوحة على هذا الجهاز.","ستحتاجين إلى البريد وكلمة السر للدخول مرة أخرى."],back:"لا يُحذف شيء من البيانات.",yes:"خروج"}))return;await db.auth.signOut();loginView()};
 
 async function start(){
   const{data:{session}}=await db.auth.getSession();if(!session){loginView();return}

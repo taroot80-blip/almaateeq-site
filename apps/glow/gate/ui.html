@@ -12,7 +12,7 @@ window.setLang=function(l){try{localStorage.setItem("gf-lang",l)}catch(e){}locat
 if(L!=="en")return;var H=document.documentElement;H.lang="en";H.dir="ltr";
 var D={
 "Glow Fitness | لوحة الإدارة":"Glow Fitness | Admin panel","Glow Fitness | بوابة الدخول":"Glow Fitness | Entry gate","Glow Fitness · المشتركات والاشتراكات":"Glow Fitness · Members & memberships",
-"التنقل":"Navigation","الموقع":"Website","لوحة الإدارة":"Admin panel","بوابة الدخول":"Entry gate","الواجهة البنية":"Brown look","الواجهة الصفراء":"Yellow look","☾ ليلي":"☾ Night","☀ نهاري":"☀ Day","خروج":"Sign out","إغلاق":"Close",
+"التنقل":"Navigation","الموقع":"Website","لوحة الإدارة":"Admin panel","بوابة الدخول":"Entry gate","الواجهة البنية":"Brown look","الواجهة الصفراء":"Yellow look","الشاشة الرئيسية":"Main screen","الواجهة الليلية":"Night look","الواجهة النهارية":"Day look","خروج":"Sign out","إغلاق":"Close",
 "دخول الإدارة":"Admin sign-in","البريد الإلكتروني":"Email","كلمة السر":"Password","دخول":"Sign in","نسيت كلمة السر":"Forgot password","البريد أو كلمة السر غير صحيحة":"Wrong email or password","اكتبي بريدكِ أولًا":"Enter your email first","أرسلنا إلى بريدكِ رابطًا لتعيين كلمة سر جديدة.":"We emailed you a link to set a new password.","هذا البريد ليس من مديرات النادي.":"This email is not one of the gym's admins.",
 "كلمة سر جديدة":"New password","كلمة السر الجديدة (٨ أحرف على الأقل)":"New password (at least 8 characters)","حفظ":"Save","٨ أحرف على الأقل":"At least 8 characters","حُفظت كلمة السر ✓":"Password saved ✓",
 "اشتراك ساري":"Active members","ينتهي خلال ٧ أيام":"Ending within 7 days","طلب جديد":"New requests","دخول اليوم":"Entries today","طلبات الاشتراك":"Requests","المشتركات":"Members","سجل الدخول":"Entry log","البوابة":"Gate","وصل طلب اشتراك جديد 🔔":"New subscription request 🔔",
@@ -68,6 +68,7 @@ document.addEventListener("DOMContentLoaded",function(){walk(H)});
 })();
 </script>
 <script>{let k="";try{k=localStorage.getItem("gf-gate-look")||""}catch(e){}document.documentElement.dataset.look=k==="day"?"day":"night"}</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" media="print" onload="this.media='all'">
 <style>
 :root{--bg:#0b0805;--bg2:#1a120b;--card:rgba(28,19,12,.9);--ink:#f6ead8;--mute:#c9b79c;--gold:#F2B632;--gold2:#ffd77a;--ok:#22C55E;--bad:#EF4444;--sky:#38BDF8;--line:rgba(242,182,50,.28);--ease:cubic-bezier(.23,1,.32,1)}
 *{box-sizing:border-box}[hidden]{display:none!important}
@@ -130,7 +131,7 @@ header .ttl h1{font-size:1.45rem}header .ttl small{display:block;color:var(--mut
 .stat b{display:block;font-size:1.5rem;color:var(--gold2);font-variant-numeric:tabular-nums;line-height:1.2}.stat small{color:var(--mute);font-size:.78rem}
 .stat.a b{color:#4ade80}.stat.x b{color:#f87171}.stat.f b{color:var(--sky)}
 .tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-bottom:12px;padding:4px;border-radius:999px;background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px var(--line)}
-.tab{flex:1 1 0;white-space:nowrap;min-height:44px;padding:0 8px;border:0;border-radius:999px;font:700 .9rem inherit;background:none;color:var(--mute);cursor:pointer;transition:background .2s,color .2s,transform .12s}
+.tab{flex:1 1 0;white-space:nowrap;min-height:44px;padding:0 8px;border:0;border-radius:999px;font:700 .9rem Tajawal,"Segoe UI",sans-serif;background:none;color:var(--mute);cursor:pointer;transition:background .2s,color .2s,transform .12s}
 .tab[aria-selected=true]{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#1a120b;box-shadow:0 0 16px rgba(242,182,50,.35)}
 .tab:active{transform:scale(.96)}
 .pane{animation:pop .35s var(--ease) both}.between{justify-content:space-between;align-items:center}.between h2{margin:0}
@@ -172,14 +173,21 @@ html .logo{position:relative}
 html .logo::after{content:""!important;display:block!important;position:absolute;inset:-9px;border-radius:50%;pointer-events:none;background:conic-gradient(from 0deg,transparent 0 8%,#ffcf5a 26%,#ff8f6b 40%,transparent 50% 58%,#58d6c4 76%,#7fb4ff 90%,transparent 100%);-webkit-mask:radial-gradient(closest-side,transparent calc(100% - 9px),#000 calc(100% - 7px));mask:radial-gradient(closest-side,transparent calc(100% - 9px),#000 calc(100% - 7px));opacity:.75;animation:haloSpin 7s linear infinite,haloHue 16s linear infinite!important}
 @keyframes haloSpin{to{transform:rotate(360deg)}}@keyframes haloHue{from{filter:blur(1.6px) hue-rotate(0)}to{filter:blur(1.6px) hue-rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){html .logo::after{animation:none!important;filter:blur(1.6px)}}
+html :is(#lkB,#hmB){width:46px;min-height:46px;height:46px;padding:0;border-radius:50%}#hmB svg{width:24px;height:24px}#lkB svg{width:24px;height:24px;transition:transform .35s var(--ease)}html[data-look=night] #lkB{color:#ffd77a}html[data-look=day] #lkB{color:#2b3f66}
+@media(hover:hover){#lkB:hover svg{transform:rotate(25deg)}}.sw{align-items:center}
+/* الواجهة الداكنة: التوهج أعرض وألوانه مضيئة ليظهر على الخلفية */
+html[data-look=night] .logo{box-shadow:0 0 0 2px #1a0f07}
+html[data-look=night] .logo::after{inset:-11px;opacity:1;background:conic-gradient(from 0deg,transparent 0 5%,#fff3b0 20%,#ffb52e 30%,#ff5fa2 44%,transparent 52% 56%,#4dfff0 72%,#6ab8ff 84%,#c79bff 94%,transparent 100%);-webkit-mask:radial-gradient(closest-side,transparent calc(100% - 11px),#000 calc(100% - 9px));mask:radial-gradient(closest-side,transparent calc(100% - 11px),#000 calc(100% - 9px));animation:haloSpin 6s linear infinite,haloHueD 16s linear infinite!important}
+@keyframes haloHueD{from{filter:blur(1px) hue-rotate(0) drop-shadow(0 0 7px rgba(255,214,120,.75))}to{filter:blur(1px) hue-rotate(360deg) drop-shadow(0 0 7px rgba(255,214,120,.75))}}
+@media(prefers-reduced-motion:reduce){html[data-look=night] .logo::after{animation:none!important}}
 </style>
 </head>
 <body>
 <div class="wrap">
-<nav class="nav" aria-label="التنقل"><a href="https://www.almaateeq.com/apps/glow/?staff=1">الموقع</a><a href="https://www.almaateeq.com/apps/glow/admin.html">لوحة الإدارة</a><a href="/" aria-current="page">بوابة الدخول</a></nav>
+<nav class="nav" aria-label="التنقل"><a href="https://www.almaateeq.com/apps/glow/">الموقع</a><a href="https://www.almaateeq.com/apps/glow/admin.html">لوحة الإدارة</a><a href="/" aria-current="page">بوابة الدخول</a></nav>
 <header>
   <div class="logo"><svg viewBox="44 26 284 262" fill="none" stroke="currentColor" stroke-width="19" stroke-linecap="round" stroke-linejoin="round"><path d="M300 76 L306 52 H168 A104 104 0 0 0 176 262" stroke-linecap="butt" stroke-linejoin="miter"/><circle cx="141" cy="158" r="10.5" fill="currentColor" stroke="none"/><path d="M176 124 V194"/><path d="M205 110 V208"/><path d="M238 102 V212"/><path d="M238 152 H278 Q290 152 290 164 V262" stroke-linecap="butt"/></svg></div>
-  <div class="ttl"><div><h1>بوابة الدخول</h1><small>Glow Fitness</small></div><span class="sw"><button class="btn ghost sm" type="button" id="lgB" data-ntr></button><button class="btn ghost sm" type="button" id="lkB"></button></span></div>
+  <div class="ttl"><div><h1>بوابة الدخول</h1><small>Glow Fitness</small></div><span class="sw"><button class="btn ghost" type="button" id="hmB" title="الشاشة الرئيسية" aria-label="الشاشة الرئيسية"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 9.8V20h13V9.8"/><path d="M10 20v-5.5h4V20"/></svg></button><button class="btn ghost sm" type="button" id="lgB" data-ntr></button><button class="btn ghost" type="button" id="lkB"></button></span></div>
   <div class="dev" id="dev"><i></i><span>جارٍ فحص الجهاز…</span></div>
   <button class="btn ok door" data-door="open"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V4a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v17"/><path d="M4 21h16"/><circle cx="14" cy="12" r="1"/></svg>افتح الباب</button>
 </header>
@@ -255,7 +263,7 @@ function ask({title,what,back,yes,danger,extra,read}){return new Promise(done=>{
   w.addEventListener("click",e=>{e.stopPropagation();if(e.target===w||e.target.closest("[data-no]"))end(null);else if(e.target.closest("[data-yes]")&&!y.disabled){const v=read?read(w):true;if(v)end(v)}});
   w.querySelector("[data-no]").focus();if(danger)setTimeout(()=>{y.disabled=false},1500)})}
 const lgB=$("#lgB");lgB.textContent=LANG==="en"?"العربية":"English";lgB.lang=LANG==="en"?"ar":"en";lgB.onclick=()=>setLang(LANG==="en"?"ar":"en");
-const look=n=>{const d=document.documentElement;if(n)d.dataset.look=n;$("#lkB").textContent=d.dataset.look==="day"?"☾ ليلي":"☀ نهاري"};look();
+const look=n=>{const d=document.documentElement;if(n)d.dataset.look=n;const day=d.dataset.look==="day",b=$("#lkB"),t=T(day?"الواجهة الليلية":"الواجهة النهارية");b.title=t;b.setAttribute("aria-label",t);b.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${day?'<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z" fill="currentColor"/>':'<circle cx="12" cy="12" r="4.4" fill="currentColor"/><path d="M12 2v2.4M12 19.6V22M2 12h2.4M19.6 12H22M4.9 4.9l1.7 1.7M17.4 17.4l1.7 1.7M4.9 19.1l1.7-1.7M17.4 6.6l1.7-1.7"/>'}</svg>`};look();
 $("#lkB").onclick=()=>{const n=document.documentElement.dataset.look==="day"?"night":"day";look(n);try{localStorage.setItem("gf-gate-look",n)}catch(e){}};
 const ST={active:"سارية",frozen:"مجمّدة",cancelled:"ملغاة"};let LINK=false;
 const doorLine=r=>{const t=iso(new Date());if(r.status!=="active")return"الباب: يُغلق أمامها لأن حالتها «"+ST[r.status]+"».";if(r.start>t)return"الباب: لا يفتح لها قبل "+r.start+".";if(r.end<t)return"الباب: مغلق أمامها، لأن تاريخ النهاية مضى.";return"الباب: يفتح لها حتى "+r.end+"."};
@@ -277,7 +285,7 @@ function draw(){stats();const q=$("#q").value.trim();const L=M.filter(m=>!q||(m.
    <div class="acts"><button class="btn ghost sm" data-ed="${esc(m.id)}">تعديل</button><button class="btn ghost sm" data-face="${esc(m.id)}">الوجه</button>${m.status==="active"?`<button class="btn ghost sm" data-st="frozen" data-id="${esc(m.id)}">تجميد</button>`:`<button class="btn ghost sm" data-st="active" data-id="${esc(m.id)}">تفعيل</button>`}<button class="btn ghost sm red" data-del="${esc(m.id)}">حذف</button></div></div>`}).join("")
   :`<p class="empty">لا توجد مشتركات بعد. أضيفيها من تبويب «إضافة مشتركة»، أو تأتي من لوحة الإدارة بعد الربط بالموقع.</p>`}
 async function load(){try{M=await api("/api/members");draw()}catch(e){toast(e.message)}}
-$("#q").oninput=draw;
+$("#q").oninput=draw;$("#hmB").onclick=()=>{resetForm();$("#q").value="";tab("mem");draw();scrollTo({top:0,behavior:"smooth"})};
 async function device(){const d=$("#dev");try{const j=await api("/api/device");d.classList.add("on");d.querySelector("span").textContent=`متصل · ${j.model||"الجهاز"}`}catch(e){d.classList.remove("on");d.querySelector("span").textContent="الجهاز غير متصل"}}
 async function cfg(){try{const c=await api("/api/config");LINK=!!c.cloud;$("#cIp").value=c.ip||"";$("#cUser").value=c.user||"admin";$("#cDoor").value=c.door||1;$("#kUrl").value=c.cloudUrl||"";$("#kNote").textContent=c.cloud?"البرنامج مربوط بالموقع: المشتركات تأتي من لوحة الإدارة، وتُزامن كل خمس دقائق. اتركي خانتي المفتاح والرمز فارغتين لإبقائهما.":"حين يُربط البرنامج بالموقع تأتي المشتركات من لوحة الإدارة على الموقع، ويُرفع سجل الدخول إليها كل خمس دقائق.";$("#cNote").textContent=c.hasPass?"كلمة السر محفوظة ومشفّرة على هذا الحاسوب. اتركي الخانة فارغة لإبقائها.":"اكتبي كلمة سر الجهاز، وتُحفظ مشفّرة على هذا الحاسوب فقط."}catch(e){}}
 $("#cf").onsubmit=async e=>{e.preventDefault();if(!await ask({danger:true,title:"تغيير إعدادات الجهاز والربط",what:["تُستبدل الإعدادات القديمة بما كُتب في الخانات.","إن كان عنوان الجهاز أو كلمة سره خطأ، انقطع البرنامج عن جهاز الباب.",...($("#kTok").value||$("#kKey").value?["يُستبدل مفتاح الموقع أو رمز البوابة المحفوظ. وإن كان خطأ، توقفت المشتركات الجديدات عن الوصول."]:["المفتاح والرمز وكلمة السر المحفوظة تبقى كما هي إن كانت خاناتها فارغة."])],back:"لا تُحفظ نسخة من الإعدادات القديمة. لا تغيّريها إلا بطلب من المسؤولة.",yes:"حفظ الإعدادات"}))return;try{await api("/api/config",{ip:$("#cIp").value.trim(),user:$("#cUser").value.trim(),pass:$("#cPass").value,door:+$("#cDoor").value||1,https:false,cloudUrl:$("#kUrl").value.trim(),cloudKey:$("#kKey").value.trim(),token:$("#kTok").value.trim()});$("#kKey").value="";$("#kTok").value="";$("#cPass").value="";toast("حُفظت الإعدادات ✓");cfg();device()}catch(x){toast(x.message)}};

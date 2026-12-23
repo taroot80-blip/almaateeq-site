@@ -39,7 +39,7 @@ Function ${un}CheckRunning
   again:
   FindWindow $0 "" "Glow Fitness - Gate"
   ${If} $0 != 0
-    MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION|MB_RTLREADING|MB_RIGHT "برنامج البوابة يعمل الآن. أغلقي نافذته السوداء، ثم اضغطي «إعادة المحاولة»." /SD IDCANCEL IDRETRY again
+    MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "برنامج البوابة يعمل الآن. أغلقي نافذته السوداء من شريط المهام،$\r$\nثم اضغطي «أعد المحاولة»." /SD IDCANCEL IDRETRY again
     Abort
   ${EndIf}
 FunctionEnd
@@ -99,7 +99,7 @@ Section "Uninstall"
   RMDir "$INSTDIR\backup"
   RMDir "$INSTDIR\update-new"
   Delete "$INSTDIR\Uninstall.exe"
-  MessageBox MB_YESNO|MB_ICONQUESTION|MB_DEFBUTTON2|MB_RTLREADING|MB_RIGHT "هل تُحذف أيضًا قائمة المشتركات وإعدادات الربط من هذا الكمبيوتر؟$\r$\nاختاري «لا» إن كنتِ ستثبّتين البرنامج عليه من جديد." /SD IDNO IDNO keep
+  MessageBox MB_YESNO|MB_ICONQUESTION|MB_DEFBUTTON2 "هل تُحذف أيضًا قائمة المشتركات وإعدادات الربط من هذا الكمبيوتر؟$\r$\nاختاري «لا» إن كنتِ ستثبّتين البرنامج عليه من جديد." /SD IDNO IDNO keep
   Delete "$INSTDIR\members.json"
   Delete "$INSTDIR\gate-config.json"
   Delete "$INSTDIR\gate-log.txt"

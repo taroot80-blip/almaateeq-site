@@ -2,6 +2,12 @@
 alter table requests add column if not exists email text check (email is null or (length(email) <= 120 and email ~ '^[^@[:space:]]+@[^@[:space:]]+[.][^@[:space:]]+$'));
 alter table members  add column if not exists email text check (email is null or (length(email) <= 120 and email ~ '^[^@[:space:]]+@[^@[:space:]]+[.][^@[:space:]]+$'));
 
+-- الجوال أو الإيميل: أحدهما لازم في الطلب، ويُقبل الاثنان
+alter table requests alter column phone drop not null;
+do $$ begin
+  alter table requests add constraint requests_contact check (phone is not null or email is not null);
+exception when duplicate_object then null; end $$;
+
 create table if not exists receipts (
   id bigint generated always as identity (start with 1001) primary key,   -- رقم الإيصال
   token text not null unique default encode(extensions.gen_random_bytes(18), 'hex'),  -- الرابط السري

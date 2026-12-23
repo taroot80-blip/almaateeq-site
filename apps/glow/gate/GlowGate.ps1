@@ -12,7 +12,7 @@ $LogFile = Join-Path $Here 'gate-log.txt'
 $Utf8 = New-Object System.Text.UTF8Encoding($false)
 [Net.ServicePointManager]::Expect100Continue = $false
 try { [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor 3072 } catch {}  # TLS 1.2
-$Version = '1.2'
+$Version = '1.3'
 
 function Log($m) { $l = "{0}  {1}" -f (Get-Date -Format 'yyyy-MM-dd HH:mm:ss'), $m; Add-Content -Path $LogFile -Value $l -Encoding UTF8; Write-Host $l }
 
@@ -162,7 +162,7 @@ function Pull-Cloud {
   return $list.Count
 }
 function Push-Entries {
-  $ev = @(Get-Events | ForEach-Object { @{ id = $_.id; name = $_.name; time = $_.time; how = $_.how; allowed = (@(1, 38, 75) -contains [int]$_.minor) } })
+  $ev = @(Get-Events | ForEach-Object { @{ id = $_.id; name = $_.name; time = $_.time; how = $(switch ([int]$_.minor) { 1 { "card" } 38 { "fingerprint" } 75 { "face" } default { [string]$_.how } }); allowed = (@(1, 38, 75) -contains [int]$_.minor) } })
   if ($ev.Count) { Cloud-Rpc 'gate_entries' @{ rows = $ev } | Out-Null }
 }
 function Cloud-Cycle {

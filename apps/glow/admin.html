@@ -6,7 +6,7 @@
 <title>Glow Fitness | لوحة الإدارة</title>
 <meta name="robots" content="noindex,nofollow">
 <script>{let k="";try{k=localStorage.getItem("gf-admin-look")||""}catch(e){}document.documentElement.dataset.skin=k==="bunni"||k==="gold"?"bunni":"bardi"}</script>
-<script src="i18n-staff.js?v=c55e5abf"></script>
+<script src="i18n-staff.js?v=4966235d"></script>
 <script type="speculationrules">{"prerender":[{"urls":["./"],"eagerness":"moderate"}]}</script>
 <link rel="preconnect" href="https://vgjefkcizxhzmpvuodfw.supabase.co" crossorigin>
 <link rel="icon" type="image/png" href="icons/favicon-64.png?v=1">
@@ -129,6 +129,7 @@ html #skB{width:46px;min-height:46px;height:46px;padding:0;border-radius:50%}#sk
 <main id="app"></main>
 </div>
 <div class="toast" id="toast" role="status"></div>
+<template id="stSrc"><script src="admin-stats.js?v=15235cf5"></script></template>
 <script src="config.js?v=90b542b9"></script>
 <script src="products.js?v=3936229d"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -136,6 +137,7 @@ html #skB{width:46px;min-height:46px;height:46px;padding:0;border-radius:50%}#sk
 const S=window.STORE||{},$=s=>document.querySelector(s),app=$("#app");
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const toast=t=>{const e=$("#toast");e.textContent=T(t);e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),3200)};
+window.toast=toast;
 const num=n=>new Intl.NumberFormat("en-US").format(n);
 const iso=d=>new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
 const TODAY=()=>iso(new Date());
@@ -155,7 +157,7 @@ const db=window.supabase.createClient(S.gymUrl,S.gymKey);
 let TAB="req",REQ=[],MEM=[],ENT=[];
 
 /* ===== الدخول ===== */
-function loginView(msg){staff(0);snap.del();
+function loginView(msg){staff(0);snap.del();window.GlowStats&&window.GlowStats.clear&&window.GlowStats.clear();
   $("#whoBox").hidden=true;
   app.innerHTML=`<form class="card login" id="lf"><h2>دخول الإدارة</h2>
    <label for="lE">البريد الإلكتروني</label><input id="lE" type="email" dir="ltr" autocomplete="username" required>
@@ -208,16 +210,17 @@ async function loadAll(){
   const[a,b,c]=await Promise.all([db.from("requests").select("*").order("created_at",{ascending:false}).limit(300),
     db.from("members").select("*").order("id"),db.from("entries").select("*").order("at",{ascending:false}).limit(200)]);
   if(a.error&&/relation|does not exist/i.test(a.error.message)){app.innerHTML=`<div class="card"><h2>شغّلي ملف glow-gym.sql أولًا</h2><p class="note">في Supabase افتحي SQL Editor والصقي محتوى الملف ثم Run.</p></div>`;throw a.error}
-  REQ=a.data||[];MEM=b.data||[];ENT=c.data||[];
+  REQ=a.data||[];MEM=b.data||[];ENT=c.data||[];window.GlowStats&&window.GlowStats.stale&&window.GlowStats.stale();
 }
 
 /* ===== الواجهة ===== */
 function draw(){snap.set();
   const nNew=REQ.filter(r=>r.status==="new").length,act=MEM.filter(m=>state(m)[0]==="a"),soon=act.filter(m=>daysLeft(m)<=7);
-  const T=[["req","طلبات الاشتراك",nNew],["mem","المشتركات",0],["ent","سجل الدخول",0],["gate","البوابة",0]];
+  const T=[["req","طلبات الاشتراك",nNew],["mem","المشتركات",0],["ent","سجل الدخول",0],["st","المؤشرات",0],["gate","البوابة",0]];
   app.innerHTML=`<div class="stats"><div class="stat"><b>${num(act.length)}</b><small>اشتراك ساري</small></div><div class="stat"><b>${num(soon.length)}</b><small>ينتهي خلال ٧ أيام</small></div><div class="stat"><b>${num(nNew)}</b><small>طلب جديد</small></div><div class="stat"><b>${num(ENT.filter(e=>e.allowed&&e.at.slice(0,10)===TODAY()).length)}</b><small>دخول اليوم</small></div></div>
    <div class="tabs" role="tablist">${T.map(([k,t,n])=>`<button class="tab" role="tab" data-tab="${k}" aria-selected="${k===TAB}">${t}${n?`<b>${num(n)}</b>`:""}</button>`).join("")}</div><div id="pane"></div>`;
-  ({req:drawReq,mem:drawMem,ent:drawEnt,gate:drawGate})[TAB]();
+  {const b=app.querySelector(".tabs"),t=b.querySelector("[aria-selected=true]"),p=b.getBoundingClientRect(),q=t.getBoundingClientRect();if(q.left<p.left||q.right>p.right)b.scrollLeft+=q.left<p.left?q.left-p.left-20:q.right-p.right+20}
+  ({req:drawReq,mem:drawMem,ent:drawEnt,st:drawStats,gate:drawGate})[TAB]();
 }
 app.addEventListener("click",e=>{const t=e.target.closest("[data-tab]");if(t){TAB=t.dataset.tab;draw()}});
 
@@ -236,6 +239,9 @@ function drawMem(){
 function drawEnt(){
   $("#pane").innerHTML=`<div class="card"><p class="note">يرفع برنامج البوابة على حاسوب النادي محاولات الدخول من جهاز البصمة كل خمس دقائق.</p>${ENT.length?ENT.map(e=>`<div class="item"><div><b class="${e.allowed?"yes":"nope"}">${e.allowed?"دخلت":"رُفضت"}</b> <span data-ntr>${esc(e.name||("#"+(e.member_id||"؟")))}</span></div><small dir="ltr">${new Date(e.at).toLocaleString(LOC)}</small></div>`).join(""):`<p class="empty">لا سجل دخول بعد.</p>`}</div>`;
 }
+/* المؤشرات: ملفها كبير، فلا يُحمَّل إلا عند فتح التبويب */
+function drawStats(){const p=$("#pane"),go=()=>{if(TAB==="st"&&p.isConnected)window.GlowStats.mount(p,{db,PK})};if(window.GlowStats&&window.GlowStats.mount){go();return}
+  p.innerHTML=`<div class="card empty">جارٍ فتح المؤشرات…</div>`;const s=document.createElement("script");s.src=$("#stSrc").content.querySelector("script").getAttribute("src");s.onload=go;s.onerror=()=>{s.remove();p.innerHTML=`<div class="card empty">تعذّر فتح المؤشرات. تأكدي من الإنترنت ثم اضغطي التبويب مرة أخرى.</div>`};document.head.appendChild(s)}
 function drawGate(){
   $("#pane").innerHTML=`<div class="card"><h2>ربط برنامج البوابة</h2>
    <p class="note">برنامج البوابة على حاسوب النادي (ويندوز) يأخذ المشتركات من هنا ويرسلها إلى جهاز البصمة، ويعيد إلينا سجل الدخول.</p>

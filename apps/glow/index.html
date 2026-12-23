@@ -99,13 +99,13 @@ main,header,footer,.ann{position:relative;z-index:1}
 [data-skin=abyad] .ann b{color:#fff}
 [data-skin=abyad] .dots button{background:#d0d0d0}[data-skin=abyad] .dots button[aria-current=true]{background:#111}
 [data-skin=maktabi]{--bg:#191209;--bg2:#F1E6CF;--card:#F1E6CF;--ink:#F4EAD6;--mute:#CBB99C;--cink:#2A1F16;--cmute:#54432F;--gold:#8A6A2E;--gold2:#E6D5B3;--red:#8C2F1E;--line:#CDB58C;--btnbg:linear-gradient(180deg,#2F5A46,#1F4032);--btnink:#F8F1E1;--btnsh:#142a20;--sheet:#F8F1E1;--imbg:#E6D5B3;--hdbg:rgba(25,18,9,.94);--hdink:#F4EAD6;--annbg:#2a1d12;--annink:#CBB99C;--rad:.2;--fld:#F8F1E1}
-[data-skin=maktabi] body{background:radial-gradient(700px 420px at 90% 0%,rgba(255,196,110,.16),transparent 60%),repeating-linear-gradient(180deg,#191209 0 210px,#2b1d10 210px 222px,#120c06 222px 226px)}
+[data-skin=maktabi] body{background:radial-gradient(700px 420px at 90% 0%,rgba(255,196,110,.16),transparent 60%),repeating-linear-gradient(180deg,#191209 var(--bo,0px) calc(var(--bo,0px) + 210px),#2b1d10 calc(var(--bo,0px) + 210px) calc(var(--bo,0px) + 222px),#120c06 calc(var(--bo,0px) + 222px) calc(var(--bo,0px) + 226px))}
 [data-skin=maktabi] body::before{opacity:.04}
 [data-skin=maktabi] .btn{animation:none;border-radius:5px}
 [data-skin=maktabi] .btn::after{display:none}
 [data-skin=maktabi] .card,[data-skin=maktabi] .slide,[data-skin=maktabi] .about,[data-skin=maktabi] .sheet{box-shadow:0 2px 0 #CDB58C,0 10px 24px rgba(0,0,0,.35);background-image:linear-gradient(180deg,#F8F1E1,#F1E6CF 60%,#E6D5B3)}
 [data-skin=maktabi] .sec h2.t,[data-skin=maktabi] .reach h2{color:#F4EAD6}
-[data-skin=maktabi] .chip{border-radius:5px;background:rgba(241,230,207,.08);color:#F4EAD6}
+[data-skin=maktabi] .chip{border-radius:5px;background:#2a2016;color:#F4EAD6}
 [data-skin=maktabi] .logo{background:#8A6A2E;box-shadow:0 0 22px rgba(255,196,110,.3)}
 [data-skin=maktabi] .pill{color:#8C2F1E;border-color:#CDB58C}
 [data-skin=maktabi] .card .st{background:#F8F1E1;color:#8C2F1E}
@@ -1375,9 +1375,9 @@ html .logo img,html .logo span{background:#fff!important;border:0!important;box-
 
 /* ===== المكتبية الفاتحة: رفوف فاتحة وورق بردي ===== */
 [data-skin=maktabi][data-mode=light]{--bg:#efe4cb;--ink:#2A1F16;--mute:#54432F;--hdbg:rgba(239,228,203,.95);--hdink:#2A1F16;--annbg:#e2d2ad;--annink:#4A2F1D}
-[data-skin=maktabi][data-mode=light] body{background:radial-gradient(700px 420px at 90% 0%,rgba(255,255,255,.5),transparent 60%),repeating-linear-gradient(180deg,#efe4cb 0 210px,#d8c39b 210px 222px,#b89c6c 222px 226px)}
+[data-skin=maktabi][data-mode=light] body{background:radial-gradient(700px 420px at 90% 0%,rgba(255,255,255,.5),transparent 60%),repeating-linear-gradient(180deg,#efe4cb var(--bo,0px) calc(var(--bo,0px) + 210px),#d8c39b calc(var(--bo,0px) + 210px) calc(var(--bo,0px) + 222px),#b89c6c calc(var(--bo,0px) + 222px) calc(var(--bo,0px) + 226px))}
 [data-skin=maktabi][data-mode=light] .sec h2.t,[data-skin=maktabi][data-mode=light] .reach h2{color:#4A2F1D}
-[data-skin=maktabi][data-mode=light] .chip{background:rgba(74,47,29,.08);color:#2A1F16}
+[data-skin=maktabi][data-mode=light] .chip{background:#e2d6be;color:#2A1F16}
 [data-skin=maktabi][data-mode=light] .reach h3,[data-skin=maktabi][data-mode=light] footer{color:#4A2F1D}
 
 /* انتقال ناعم عند تبدّل الإضاءة */
@@ -1855,12 +1855,18 @@ html[data-skin=maktabi] #shBody .btn.ghost{color:#4A2F1D;background:#E6D5B3}</st
 <style>/* السطر التوضيحي تحت عناوين الأقسام يقع على الخشب الداكن */
 html[data-skin=maktabi][data-mode=dark] section.sec>.sub{color:#D8C7A8}</style>
 <style>.sub.vat span{display:inline-block;padding:7px 16px;border-radius:10px;background:#FFE08A;color:#3a2410;font-weight:700;line-height:1.6;box-shadow:inset 0 0 0 1px #e0b03c}#dnB svg{stroke-width:2;color:#ffd77a;stroke:#ffd77a}html[data-mode=light] #dnB svg{color:#2b3f66;stroke:#2b3f66}@media(max-width:420px){.hd .st{gap:0}.hd .st .ib{width:38px}}@media(max-width:359px){.hd .st .ib{width:33px}}#rfB svg{width:25px;height:25px}#rfB.go svg{animation:rfSpin .7s linear infinite}@keyframes rfSpin{to{transform:rotate(360deg)}}@media(max-width:420px){.hd .end:not(.st){gap:0}.hd .end:not(.st) .ib{width:38px}}@media(max-width:359px){.hd .end:not(.st) .ib{width:33px}}</style>
-<script>/* خطوط الرفوف في الخلفية تتكرر كل 226px (آخر 16 منها هي الخط). العنوان الذي يقع عليها، ومعه السطر الذي تحته، ينزل تحتها بمسافة. وكذلك كل نص بلا خلفية */
-(()=>{const P=226,B=210,GAP=16;let t=0;const run=()=>{t=0;const on=document.documentElement.dataset.skin==="maktabi";
-document.querySelectorAll(".sec h2.t,.reach h2,.reach h3,.sched,footer").forEach(h=>{h.style.paddingTop="";if(!on||!h.offsetHeight)return;const p=parseFloat(getComputedStyle(h).paddingTop)||0,nx=h.nextElementSibling,l=h.matches("h2.t")&&nx&&nx.matches(".sub")?nx:h,y=h.getBoundingClientRect().top+scrollY+p,e=l.getBoundingClientRect().bottom+scrollY,n=Math.floor((e+8)/P)*P,k=n+P;
-/* الخط السابق ينتهي عند n، والتالي يبدأ عند n+B */let to=0;if(y<n+GAP&&e>n-(P-B))to=n+GAP;else if(e+4>n+B)to=k+GAP;if(to>y)h.style.paddingTop=Math.ceil(to-y+p)+"px"})};
+<script>/* خطوط الرفوف في الخلفية تتكرر كل 226px (آخر 16 منها هي الخط)، و--bo يزيحها كلها.
+   أولًا: يُختار مكان الخطوط بحيث تكون «الباقات والأسعار» وعبارتها بعيدتين عنها، ويقع الخط بعد أزرار الأقسام.
+   ثانيًا: كل نص آخر بلا خلفية، إن وقع على خط، نزل تحته بمسافة */
+(()=>{const P=226,B=210,W=16,GAP=16,D=document.documentElement;let t=0;const Q=x=>document.querySelector(x),top=e=>e.getBoundingClientRect().top+scrollY,bot=e=>e.getBoundingClientRect().bottom+scrollY,sub=h=>{const n=h.nextElementSibling;return n&&n.matches(".sub")?n:h};
+const run=()=>{t=0;const on=D.dataset.skin==="maktabi",L=[...document.querySelectorAll(".sec h2.t,.reach h2,.reach h3,.sched,footer")];L.forEach(h=>h.style.paddingTop="");if(!on){D.style.removeProperty("--bo");return}
+const g=Q("#gridT"),n=Q("#newsT"),c=Q("#cats");let bo=0,ok=0;
+if(g&&g.offsetHeight){const y=top(g),e=bot(sub(g)),a=n&&n.offsetHeight?top(n):0,z=a?bot(n):0,w=c&&c.offsetHeight?bot(c)-6:e+GAP,hit=s=>{if(!a)return 0;for(let b=s;b>a-P;b-=P)if(b<z+10&&b+W>a-10)return 1;return 0};
+for(let x=0;x<=72&&!ok;x+=6){const lo=e+x+GAP,hi=y+x-GAP-W+P,C=[];for(let s=lo;s<=hi;s+=3)C.push(s);C.sort((p,q)=>Math.abs(p-w-x)-Math.abs(q-w-x));const s=C.find(s=>!hit(s));if(s!=null){ok=1;bo=((s-B)%P+P)%P;if(x)g.style.paddingTop=x+"px"}}}
+D.style.setProperty("--bo",Math.round(bo)+"px");bo=Math.round(bo);
+L.forEach(h=>{if(!h.offsetHeight||(ok&&(h===g||h===n)))return;const p=parseFloat(getComputedStyle(h).paddingTop)||0,y=top(h)+p-bo,e=bot(sub(h))-bo,q=Math.floor((e+8)/P)*P;let to=0;if(y<q+GAP&&e>q-W)to=q+GAP;else if(e+4>q+B)to=q+P+GAP;if(to>y)h.style.paddingTop=Math.ceil(to-y+p)+"px"})};
 const go=()=>{if(!t)t=requestAnimationFrame(run)};addEventListener("load",go);addEventListener("resize",go);document.fonts&&document.fonts.ready.then(go);
-const w=()=>{const m=document.querySelector("main");if(m&&window.ResizeObserver)new ResizeObserver(go).observe(m);new MutationObserver(go).observe(document.documentElement,{attributes:true,attributeFilter:["data-skin","data-mode"]});go()};document.readyState==="loading"?addEventListener("DOMContentLoaded",w):w()})();</script>
+const w=()=>{const m=Q("main");if(m&&window.ResizeObserver)new ResizeObserver(go).observe(m);new MutationObserver(go).observe(D,{attributes:true,attributeFilter:["data-skin","data-mode"]});go()};document.readyState==="loading"?addEventListener("DOMContentLoaded",w):w()})();</script>
 <script>/* تحديث الصفحة: يجلب آخر نسخة من الموقع. HEAD لا يمر بالمحفوظ، فإن انقطع الاتصال بقيت النسخة المحفوظة */
 document.getElementById("rfB").onclick=async e=>{const b=e.currentTarget;b.disabled=true;b.classList.add("go");const w=new Promise(r=>setTimeout(r,2500));try{await Promise.race([w,(async()=>{if(!(await fetch("index.html",{method:"HEAD",cache:"no-store"})).ok)return;const r=await navigator.serviceWorker?.getRegistration();if(r)await r.update();for(const k of await caches.keys())if(k.startsWith("gf-"))await caches.delete(k)})()])}catch(x){}location.reload()};</script>
 <style>html[data-skin=maktabi][data-mode=light] .chip[aria-pressed=true]{background:linear-gradient(180deg,#2F5A46,#1F4032);color:#F8F1E1}</style>

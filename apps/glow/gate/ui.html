@@ -178,6 +178,7 @@ html :is(#lkB,#hmB){width:46px;min-height:46px;height:46px;padding:0;border-radi
 /* الواجهة الداكنة: التوهج أعرض وألوانه مضيئة ليظهر على الخلفية */
 html[data-look=night] .logo{box-shadow:0 0 0 2px #1a0f07}
 html[data-look=night] .logo::after{inset:-11px;opacity:1;background:conic-gradient(from 0deg,transparent 0 5%,#fff3b0 20%,#ffb52e 30%,#ff5fa2 44%,transparent 52% 56%,#4dfff0 72%,#6ab8ff 84%,#c79bff 94%,transparent 100%);-webkit-mask:radial-gradient(closest-side,transparent calc(100% - 11px),#000 calc(100% - 9px));mask:radial-gradient(closest-side,transparent calc(100% - 11px),#000 calc(100% - 9px));animation:haloSpin 6s linear infinite,haloHueD 16s linear infinite!important}
+/* مسافة بين العنوان وتوهج الشعار */header .logo+div{margin-inline-start:clamp(16px,7vw,80px)}
 @keyframes haloHueD{from{filter:blur(1px) hue-rotate(0) drop-shadow(0 0 7px rgba(255,214,120,.75))}to{filter:blur(1px) hue-rotate(360deg) drop-shadow(0 0 7px rgba(255,214,120,.75))}}
 @media(prefers-reduced-motion:reduce){html[data-look=night] .logo::after{animation:none!important}}
 @media(max-width:480px){.tab{font-size:.8rem;padding:0 4px}.tabs{gap:2px}}

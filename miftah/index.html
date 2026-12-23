@@ -648,7 +648,7 @@ function trialEnd() {
   return m.created_at ? new Date(new Date(m.created_at).getTime() + TRIAL_DAYS * 864e5) : new Date(Date.now() + TRIAL_DAYS * 864e5);
 }
 function inTrial() { const e = trialEnd(); return !isPro() && !!e && e > new Date(); }
-function locked() { return !!state.me && !isPro() && !inTrial(); }
+function locked() { return !!state.me && !isOwner() && !isPro() && !inTrial(); }
 function daysLeft() { const e = trialEnd(); return e ? Math.max(1, Math.ceil((e - Date.now()) / 864e5)) : 0; }
 const DAYS_AR = n => LANG === 'en' ? (n === 1 ? '1 day' : `${n} days`) : n === 1 ? 'يوم واحد' : n === 2 ? 'يومان' : n <= 10 ? `${n} أيام` : `${n} يومًا`;
 function limit() { return 100; }
@@ -789,7 +789,7 @@ function appCard(a, i) {
   gl.append(el('small', null, 'حتى لا يزعج المستخدم'));
   const sel = el('select', 'gap-sel'); sel.id = 'g_' + a.id;
   for (const [v, n] of GAPS) { const o = el('option', null, n); o.value = v; if (v === a.gap_sec) o.selected = true; sel.append(o); }
-  if (!GAPS.some(g => g[0] === a.gap_sec)) { const o = el('option', null, a.gap_sec + ' ث'); o.value = a.gap_sec; o.selected = true; sel.append(o); }
+  if (!GAPS.some(g => g[0] === a.gap_sec)) { const o = el('option', null, a.gap_sec + L(' ث', ' s')); o.value = a.gap_sec; o.selected = true; sel.append(o); }
   sel.disabled = locked();
   sel.onchange = () => setField(a, 'gap_sec', Number(sel.value));
   gr.append(gl, sel); sw.append(gr); c.append(sw);

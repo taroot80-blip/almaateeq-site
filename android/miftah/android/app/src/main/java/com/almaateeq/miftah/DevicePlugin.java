@@ -11,6 +11,7 @@ import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.net.ConnectivityManager;
+import android.net.LinkProperties;
 import android.net.Network;
 import android.net.NetworkCapabilities;
 import android.net.Uri;
@@ -59,6 +60,12 @@ public class DevicePlugin extends Plugin {
         }
     }
 
+    /** هل يرى أندرويد هذا التطبيق لنا؟ (ما لا نراه لا نعرضه باسم حزمة مبهم) */
+    private boolean visible(String pkg) {
+        try { ctx().getPackageManager().getApplicationInfo(pkg, 0); return true; }
+        catch (Exception e) { return false; }
+    }
+
     private boolean isSystem(String pkg) {
         try {
             ApplicationInfo ai = ctx().getPackageManager().getApplicationInfo(pkg, 0);
@@ -90,13 +97,23 @@ public class DevicePlugin extends Plugin {
         r.put("usageAccess", hasUsageAccess());
         r.put("sdk", Build.VERSION.SDK_INT);
 
-        // VPN نشط الآن؟
+        // VPN نشط الآن؟ وDNS خاص؟ (من واجهات أندرويد العامة)
         boolean vpn = false;
+        String dnsHost = null;
+        boolean dnsOn = false;
         try {
             ConnectivityManager cm = (ConnectivityManager) ctx().getSystemService(Context.CONNECTIVITY_SERVICE);
             for (Network n : cm.getAllNetworks()) {
                 NetworkCapabilities c = cm.getNetworkCapabilities(n);
-                if (c != null && c.hasTransport(NetworkCapabilities.TRANSPORT_VPN)) { vpn = true; break; }
+                if (c != null && c.hasTransport(NetworkCapabilities.TRANSPORT_VPN)) vpn = true;
+            }
+            Network act = cm.getActiveNetwork();
+            if (act != null && Build.VERSION.SDK_INT >= 28) {
+                LinkProperties lp = cm.getLinkProperties(act);
+                if (lp != null && lp.isPrivateDnsActive()) {
+                    dnsOn = true;
+                    dnsHost = lp.getPrivateDnsServerName(); // null = الوضع التلقائي، لا خادم محدد
+                }
             }
         } catch (Exception ignored) { }
         r.put("vpnActive", vpn);
@@ -128,13 +145,8 @@ public class DevicePlugin extends Plugin {
         r.put("developer", dev);
         r.put("usbDebug", adb);
 
-        // DNS الخاص (بعض حاجبات الإعلانات تعمل به)
-        String dnsMode = null, dnsHost = null;
-        try {
-            dnsMode = Settings.Global.getString(ctx().getContentResolver(), "private_dns_mode");
-            dnsHost = Settings.Global.getString(ctx().getContentResolver(), "private_dns_specifier");
-        } catch (Exception ignored) { }
-        r.put("privateDns", "hostname".equals(dnsMode) && dnsHost != null ? dnsHost : null);
+        // DNS الخاص بخادم محدد (بعض حاجبات الإعلانات تعمل به)؛ الوضع التلقائي العادي لا يُعدّ
+        r.put("privateDns", dnsOn && dnsHost != null && !dnsHost.isEmpty() ? dnsHost : null);
 
         // خدمات إمكانية الوصول المفعّلة (بعض تطبيقات البنوك والهوية ترفض العمل معها)
         JSArray acc = new JSArray();
@@ -199,14 +211,14 @@ public class DevicePlugin extends Plugin {
         Set<String> done = new HashSet<>();
         for (Map.Entry<String, Long> en : svcOn.entrySet()) {
             String p = en.getKey();
-            if (p.equals(me) || p.equals(home) || "android".equals(p) || isSystem(p)) continue;
+            if (p.equals(me) || p.equals(home) || "android".equals(p) || !visible(p) || isSystem(p)) continue;
             JSObject o = new JSObject();
             o.put("package", p); o.put("name", label(p)); o.put("kind", "service"); o.put("since", en.getValue());
             out.add(o); done.add(p);
         }
         for (Map.Entry<String, Long> en : lastBg.entrySet()) {
             String p = en.getKey();
-            if (done.contains(p) || fgNow.contains(p) || p.equals(me) || p.equals(home) || isSystem(p)) continue;
+            if (done.contains(p) || fgNow.contains(p) || p.equals(me) || p.equals(home) || !visible(p) || isSystem(p)) continue;
             JSObject o = new JSObject();
             o.put("package", p); o.put("name", label(p)); o.put("kind", "recent"); o.put("since", en.getValue());
             out.add(o);

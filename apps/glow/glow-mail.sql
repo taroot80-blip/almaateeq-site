@@ -54,3 +54,21 @@ begin
 end $$;
 revoke all on function send_receipt(bigint), receipt_mail(bigint) from public, anon;
 grant execute on function send_receipt(bigint), receipt_mail(bigint) to authenticated;
+
+-- برنامج البوابة يحفظ الإيميل أيضًا. النسخة القديمة من البرنامج لا ترسله، فلا يُمسح الموجود
+create or replace function gate_save_member(token text, m jsonb) returns bigint language plpgsql security definer set search_path = public, extensions as $$
+declare nid bigint; em text := nullif(lower(trim(m->>'email')),'');
+begin
+  if not gate_ok(token) then raise exception 'bad gate token'; end if;
+  if (m->>'id') is not null and exists(select 1 from members where id = (m->>'id')::bigint) then
+    update members set name = m->>'name', phone = nullif(m->>'phone',''), plan = m->>'plan', start_date = (m->>'start')::date,
+      end_date = (m->>'end')::date, status = m->>'status', card = nullif(m->>'card',''),
+      email = case when m ? 'email' then em else email end where id = (m->>'id')::bigint returning id into nid;
+  else
+    insert into members(id, name, phone, plan, start_date, end_date, status, card, email)
+      values (coalesce((m->>'id')::bigint, nextval('member_no')), m->>'name', nullif(m->>'phone',''), m->>'plan', (m->>'start')::date,
+              (m->>'end')::date, coalesce(m->>'status','active'), nullif(m->>'card',''), em)
+      returning id into nid;
+  end if;
+  return nid;
+end $$;

@@ -1,5 +1,6 @@
 /* قاموس Glow Fitness الإنجليزي: يُضاف إلى i18n.js (النص العربي كما يظهر، بأرقام 0-9) */
 window.I18N_EXTRA={
+"تحديث الصفحة":"Refresh page",
 "ديسمبر":"December","الافتتاح الرسمي":"Grand opening","هنا يبدأ التوهّج":"Your glow starts here",
 "الافتتاح الرسمي يوم السبت 26 ديسمبر، الساعة 3:00 عصرًا، في M Square، الدور الثاني.":"Grand opening on Saturday, December 26 at 3:00 PM, M Square, 2nd floor.",
 "السبت، الساعة 3:00 عصرًا، في M Square، الدور الثاني. تعالي وتوهّجي معنا.":"Saturday at 3:00 PM, M Square, 2nd floor. Come and glow with us.",

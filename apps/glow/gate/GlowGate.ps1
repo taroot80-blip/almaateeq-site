@@ -155,7 +155,7 @@ function Cloud-Rpc([string]$fn, $params) {
 function Pull-Cloud {
   $rows = @(Cloud-Rpc 'gate_members' @{} | ForEach-Object { $_ })
   $old = @(Load-Members); $list = @()
-  foreach ($r in $rows) { if ($r -and $r.id) { $list += [pscustomobject]@{ id = [string]$r.id; name = $r.name; phone = $r.phone; plan = $r.plan; start = $r.start_date; end = $r.end_date; status = $r.status; card = $r.card } } }
+  foreach ($r in $rows) { if ($r -and $r.id) { $list += [pscustomobject]@{ id = [string]$r.id; name = $r.name; phone = $r.phone; email = $r.email; plan = $r.plan; start = $r.start_date; end = $r.end_date; status = $r.status; card = $r.card } } }
   Save-Members $list
   $ids = @($list | ForEach-Object { $_.id })
   foreach ($o in $old) { if ($ids -notcontains [string]$o.id) { try { Remove-FromDevice $o.id; Log "Removed $($o.id) from terminal (deleted on website)" } catch {} } }

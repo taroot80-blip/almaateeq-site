@@ -181,7 +181,7 @@ function ask({title,what,back,yes,danger,extra,read}){return new Promise(done=>{
   w.addEventListener("click",e=>{e.stopPropagation();if(e.target===w||e.target.closest("[data-no]"))end(null);else if(e.target.closest("[data-yes]")&&!y.disabled){const v=read?read(w):true;if(v)end(v)}});
   w.querySelector("[data-no]").focus();if(danger)setTimeout(()=>{y.disabled=false},1500)})}
 /* تحديث الصفحة بدل Ctrl+F5: يمسح نسخ الموقع المحفوظة، ثم يعيد التحميل. الدخول والإعدادات تبقى */
-$("#rfB").onclick=async e=>{const b=e.currentTarget;b.disabled=true;b.classList.add("go");const w=new Promise(r=>setTimeout(r,2500));try{await Promise.race([w,(async()=>{const r=await navigator.serviceWorker?.getRegistration();if(r)await r.update();for(const k of await caches.keys())if(k.startsWith("gf-"))await caches.delete(k)})()])}catch(x){}location.reload()};
+$("#rfB").onclick=async e=>{const b=e.currentTarget;b.disabled=true;b.classList.add("go");const w=new Promise(r=>setTimeout(r,2500));try{await Promise.race([w,(async()=>{if(!(await fetch("admin.html",{method:"HEAD",cache:"no-store"})).ok)return;const r=await navigator.serviceWorker?.getRegistration();if(r)await r.update();for(const k of await caches.keys())if(k.startsWith("gf-"))await caches.delete(k)})()])}catch(x){}location.reload()};
 const lgB=$("#lgB");lgB.textContent=LANG==="en"?"العربية":"English";lgB.lang=LANG==="en"?"ar":"en";lgB.onclick=()=>setLang(LANG==="en"?"ar":"en");
 /* برنامج البوابة يعمل على كمبيوتر النادي وحده (ويندوز)، فلا يُفتح من هاتف */
 $("#navGate").onclick=e=>{if(!/Windows/i.test(navigator.userAgent)){e.preventDefault();toast("بوابة الدخول تُفتح من كمبيوتر النادي فقط")}};

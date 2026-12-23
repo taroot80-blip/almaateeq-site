@@ -1,6 +1,6 @@
 {
  "version": "1.2",
- "sha256": "9d3395eec35f9504e47ae14c3fdc8b15f93b1c255bedfe9b5d56f57d729303af",
- "notes": "أيقونة لتحديث الصفحة",
- "notesEn": "A button to refresh the page"
+ "sha256": "c846e310765ad67b82428a04c8f1fe58f27277cec4f91b5baa9c5ebfe5f57ffa",
+ "notes": "خانة الإيميل في إضافة مشتركة، وأيقونة لتحديث الصفحة",
+ "notesEn": "An email field when adding a member, and a refresh button"
 }

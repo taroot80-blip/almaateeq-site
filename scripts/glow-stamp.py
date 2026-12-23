@@ -4,7 +4,7 @@
 import re, sys, hashlib, pathlib
 D = pathlib.Path(__file__).resolve().parent.parent / 'apps/glow'
 old = []
-for n in ('index.html', 'admin.html', 'confirm.html'):
+for n in ('index.html', 'admin.html', 'confirm.html', 'receipt.html'):
     p = D / n; s = p.read_bytes().decode()
     def f(m): return f'<script src="{m[1]}?v={hashlib.sha256((D / m[1]).read_bytes()).hexdigest()[:8]}"'
     t = re.sub(r'<script src="([\w-]+\.js)(?:\?v=\w+)?"', f, s)

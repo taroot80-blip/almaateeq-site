@@ -18,7 +18,7 @@ self.addEventListener("fetch", e => {
   if (r.method !== "GET") return;
   const u = new URL(r.url);
   // قاعدة البيانات والدخول: من الشبكة دائمًا، ولا تُحفظ
-  if (/supabase\.co$/.test(u.hostname) || u.pathname.endsWith("confirm.html") || u.pathname.endsWith("admin.html")) return;
+  if (/supabase\.co$/.test(u.hostname) || u.pathname.endsWith("confirm.html") || u.pathname.endsWith("admin.html") || u.pathname.endsWith("receipt.html")) return;
   // ملف يحمل بصمته في رابطه (?v=): لا يتغير محتواه، فيُؤخذ من المحفوظ فورًا
   if (u.origin === location.origin && /\.js$/.test(u.pathname) && u.searchParams.has("v")) {
     e.respondWith(caches.match(r).then(m => m || fetch(r).then(res => { put(r, res.clone()); return res; })

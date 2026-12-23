@@ -113,8 +113,8 @@ main,header,footer,.ann{position:relative;z-index:1}
 
 </style>
 <script>try{const d=document.documentElement,s=localStorage.getItem('gf-skin'),f=localStorage.getItem('gf-fs');d.dataset.font=localStorage.getItem('gf-font')||'markazi';const m=localStorage.getItem('gf-look')||'bardi',h=new Date().getHours(),dk=m==='auto'&&(matchMedia('(prefers-color-scheme: dark)').matches||h<6||h>=18);d.dataset.pref=m;d.dataset.skin=m==='light'?'tasweeq':m==='bardi'||m==='bardiday'?'maktabi':'gold';d.dataset.mode=m==='light'||m==='beige'||m==='bardiday'||(m==='auto'&&!dk)?'light':'dark';if(f)d.style.setProperty('--fs',f+'px')}catch(e){}</script>
-<script src="i18n-glow.js?v=5f5a1bf1"></script>
-<script src="i18n.js?v=4e0aa928"></script>
+<script src="i18n-glow.js?v=3209329f"></script>
+<script src="i18n.js?v=6334d296"></script>
 <script src="sfx.js?v=5e73d2df" defer></script>
 <style>
 .lsr{gap:10px}.lng{display:flex;flex:1;min-width:0;border:1px solid var(--line);border-radius:999px;padding:3px;gap:3px}
@@ -927,7 +927,7 @@ function showMenu(){
    <div class="sr"><span>الخط</span><div class="fdd" id="fdd"><button type="button" class="fdb" id="fdb" aria-haspopup="listbox" aria-expanded="false"><b></b><i>▾</i></button><div class="fdl" role="listbox" id="fdl">${FONTS.map(([k,n])=>`<button type="button" role="option" data-fn="${k}" style="font-family:${FFAM[k]}">${n}</button>`).join("")}</div></div></div>
    <div class="sr col"><span>الواجهة</span><div class="md" role="radiogroup" aria-label="الإضاءة">${[["auto","التلقائي"],["dark","واجهة ١"],["light","واجهة ٢"],["bardi","واجهة ٣"],["beige","واجهة ٤"]].map(([k,t])=>`<button type="button" data-md="${k}" aria-pressed="${k===MODE||(k==="bardi"&&MODE==="bardiday")}">${t}</button>`).join("")}</div></div>
    <p class="mdn">${MODE==="auto"?"التلقائي: ذهبي مع البيجي في النهار والمكان المضيء، وأسود مع الذهبي في الليل والمكان المظلم.":MODE==="light"?"واجهة ٢: أبيض بلمسات خضراء وذهبية.":MODE==="beige"?"واجهة ٤: بيج هادئ بلمسات ذهبية.":MODE==="bardi"||MODE==="bardiday"?"واجهة ٣: ورق بردي على رفوف المكتبة.":"واجهة ١: أسود دافئ بلمسات ذهبية."}</p></div>
-   <div class="mwrap"><div class="mscroll" id="mscroll"><nav class="menu" id="pmenu">${L.map(([h,c,t],i)=>`<a href="${h}" ${c?`data-mc="${esc(c)}"`:at[h]||"data-close"} style="animation-delay:${i*22}ms">${esc(t)}${h==="#account"?(user?`<span class="mout" data-uout role="button" tabindex="0">خروج بضغطتين</span>`:`<small class="mst">${GUEST()?"ضيف":"تسجيل الدخول"}</small>`):""}</a>`).join("")}</nav></div></div>`);
+   <div class="mwrap"><div class="mscroll" id="mscroll"><nav class="menu" id="pmenu">${L.map(([h,c,t],i)=>`<a href="${h}" ${c?`data-mc="${esc(c)}"`:at[h]||"data-close"} style="animation-delay:${i*22}ms">${esc(t)}${h==="#account"?(user?`<span class="mout" data-uout role="button" tabindex="0">خروج بضغطتين</span>`:`<small class="mst">${GUEST()?"ضيفة":"تسجيل الدخول"}</small>`):""}</a>`).join("")}</nav></div></div>`);
   bindFs();bindFont();
   $("#shBody").onclick=e=>{const lg=e.target.closest("[data-lang]");if(lg){if((lg.dataset.lang==="en")!==(window.LANG==="en")){window.SFX&&SFX.glass();setLang(lg.dataset.lang)}return}
     const sb=e.target.closest("#sndB");if(sb){const v=!(window.SFX&&SFX.on);window.SFX&&SFX.set(v);sb.classList.toggle("off",!v);sb.setAttribute("aria-pressed",v);sb.setAttribute("aria-label",v?"كتم الأصوات":"تشغيل الأصوات");toast(v?"🔔":"🔕");return}
@@ -983,14 +983,14 @@ async function pingV(name,phone){if(!db||!window.__meReady)return;const k=user?"
     if(data.notes&&data.notes.length)setTimeout(()=>open(`<h2 id="shT">رسالة من نادي Glow Fitness 🌸</h2>${data.notes.map(n=>`<div class="vnote"><p>${esc(n.body).replace(/\n/g,"<br>")}</p><small>${new Date(n.at).toLocaleString("ar-KW",{day:"numeric",month:"long",hour:"numeric",minute:"2-digit"})}</small></div>`).join("")}<button class="btn" data-close>شكرًا</button>`),700)}catch(e){}}
 function showBlocked(){if(document.getElementById("blkV"))return;const d=document.createElement("div");d.id="blkV";d.setAttribute("role","alertdialog");
   d.innerHTML=`<div><h2>عذرًا، دخولك إلى النادي موقوف</h2><p>أوقفت إدارة نادي Glow Fitness دخولك إلى النادي. إن كان في الأمر خطأ فتواصل مع النادي.</p></div>`;document.body.append(d);document.body.style.overflow="hidden"}
-/* الترحيب: حسابي أو ضيف، ثم «أهلًا وسهلًا» بالاسم أو البريد أو بضيفنا العزيز */
+/* الترحيب: حسابي أو ضيف، ثم «أهلًا وسهلًا» بالاسم أو البريد أو بضيفتنا العزيزة */
 function renderHello(){pingV();const h=document.getElementById("hello");if(!h)return;window.helloPop&&helloPop.mark();
   if(user){const n=(prof&&prof.name)||user.email||"";h.innerHTML=`<div class="hb u"><span><span class="top"><b>أهلًا وسهلًا يا 🌸</b><small>أنت داخل حسابك</small></span><bdi class="nm" dir="auto">${esc(n)}</bdi></span><span class="hbs"><button type="button" data-acc2>حسابي</button><button type="button" id="uOut">خروج</button></span></div>`}
-  else if(GUEST())h.innerHTML=`<div class="hb"><span><b>أهلًا وسهلًا بضيفنا العزيز 🌸</b><small>تتصفّح كضيف</small></span><button type="button" id="gOut">خروج</button></div>`;
-  else h.innerHTML=`<div class="two"><button type="button" data-acc2>حسابي · تسجيل الدخول</button><button type="button" data-guest2>تصفّح كضيف</button></div>`;
+  else if(GUEST())h.innerHTML=`<div class="hb"><span><b>أهلًا وسهلًا بضيفتنا العزيزة 🌸</b><small>تتصفّح كضيفة</small></span><button type="button" id="gOut">خروج</button></div>`;
+  else h.innerHTML=`<div class="two"><button type="button" data-acc2>حسابي · تسجيل الدخول</button><button type="button" data-guest2>تصفّح كضيفة</button></div>`;
   const uo=document.getElementById("uOut");if(uo){let n=0,t;uo.onclick=()=>{clearTimeout(t);n++;if(n===1){uo.textContent="اضغط مرة أخرى";uo.classList.add("c3a")}if(n>=2){uo.textContent="اخرج من الإعدادات ⚙";uo.classList.add("c3a");toast("الخروج من حسابك من الداخل: الترس ⚙ ← حسابي ← تسجيل الخروج")}t=setTimeout(()=>{n=0;uo.textContent="خروج";uo.classList.remove("c3a")},5000)}}
-  const go=document.getElementById("gOut");if(go)confirm3(go,()=>{try{localStorage.removeItem("gf-guest")}catch(x){}renderHello();toast("خرجتَ من وضع الضيف")},"انتبه! ستخرج من وضع الضيف · اضغط للتأكيد");
-  h.onclick=e=>{if(e.target.closest("#gOut,#uOut"))return;if(e.target.closest("[data-acc2]"))showAccount();else if(e.target.closest("[data-guest2]")){try{localStorage.setItem("gf-guest","1")}catch(x){}renderHello();toast("أهلًا وسهلًا بضيفنا العزيز 🌸")}}}
+  const go=document.getElementById("gOut");if(go)confirm3(go,()=>{try{localStorage.removeItem("gf-guest")}catch(x){}renderHello();toast("خرجتِ من وضع الضيفة")},"انتبهي! ستخرجين من وضع الضيفة · اضغطي للتأكيد");
+  h.onclick=e=>{if(e.target.closest("#gOut,#uOut"))return;if(e.target.closest("[data-acc2]"))showAccount();else if(e.target.closest("[data-guest2]")){try{localStorage.setItem("gf-guest","1")}catch(x){}renderHello();toast("أهلًا وسهلًا بضيفتنا العزيزة 🌸")}}}
 document.addEventListener("click",e=>{if(e.target.closest("[data-guest]"))setTimeout(renderHello,0)});
 {let taps=[];const lg0=document.querySelector(".logo");["pointerdown","touchstart"].forEach(ev=>lg0.addEventListener(ev,()=>{window.__hdrLock=Date.now()+4000},{passive:true}));
 lg0.addEventListener("click",e=>{e.preventDefault();window.__hdrLock=Date.now()+4000;if(user?!window.IS_ADMIN:GUEST()){taps=[];return}const t=Date.now();taps=taps.filter(x=>t-x<3000);taps.push(t);
@@ -1095,14 +1095,14 @@ async function loadMe(){if(!db)return;try{const{data:{session}}=await db.auth.ge
     if(cart.length)save();else{const{data:c}=await db.from("carts").select("items,updated_at").eq("user_id",user.id).maybeSingle();if(c&&c.items&&c.items.length&&Date.now()-new Date(c.updated_at)<3*DAY){cart=c.items.map(i=>({...i,at:+new Date(c.updated_at)}));try{localStorage.setItem("gf-cart",JSON.stringify(cart))}catch(e){}badge()}}}}catch(e){}}
 function showEntry(){open(`<div class="entry"><h2 id="shT">أهلًا بك في نادي Glow Fitness</h2><p class="note">كيف تحب الدخول؟</p>
   <button class="btn" data-go="login">تسجيل الدخول أو حساب جديد</button><p class="note" style="text-align:center;margin:6px 0 12px">تُحفظ بياناتك وعنوانك، وتتابع طلباتك، وتقيّم المنتجات</p>
-  <button class="btn ghost" data-close data-guest>تصفّح كضيف</button></div>`);
+  <button class="btn ghost" data-close data-guest>تصفّح كضيفة</button></div>`);
   $("#shBody").onclick=e=>{if(e.target.closest("[data-go]"))showAccount()};}
 function showAccount(){
   if(!db){open(`<h2 id="shT">حسابي</h2><p class="note">الحسابات غير متاحة الآن.</p>`);return}
   if(!user){let email="",HID=null;const step1=()=>{open(`<h2 id="shT">تسجيل الدخول</h2><p class="note">يصلك على بريدك رابط دخول أو كود. وإن لم يكن لك حساب يُنشأ لك.</p>
      <div class="seg"><button type="button" class="opt" aria-pressed="true">بالإيميل</button><button type="button" class="opt off" disabled>بالهاتف<small>(قريبًا: SMS أو واتساب)</small></button></div>
      <form id="lf" novalidate><div class="fld"><label for="lEm">البريد الإلكتروني</label><input id="lEm" type="email" dir="ltr" autocomplete="email" value="${esc(email||me.email)}"><span class="err">اكتب بريدًا صحيحًا</span></div>
-     <button class="btn" id="lBtn">أرسل الرابط أو الكود</button><p class="rvmsg" id="lMsg"></p></form><button class="btn ghost" data-close style="margin-top:10px" data-guest>متابعة كضيف</button>`);
+     <button class="btn" id="lBtn">أرسل الرابط أو الكود</button><p class="rvmsg" id="lMsg"></p></form><button class="btn ghost" data-close style="margin-top:10px" data-guest>متابعة كضيفة</button>`);
      $("#lf").onsubmit=async e=>{e.preventDefault();email=$("#lEm").value.trim();const ok=/^\S+@\S+\.\S+$/.test(email);$("#lEm").closest(".fld").classList.toggle("bad",!ok);if(!ok)return;
        $("#lBtn").disabled=true;$("#lBtn").textContent="جارٍ الإرسال…";const{error}=await db.auth.signInWithOtp({email,options:{shouldCreateUser:true,emailRedirectTo:"https://www.almaateeq.com/apps/glow/confirm.html?h="+(HID=(crypto.randomUUID?crypto.randomUUID():"10000000-1000-4000-8000-100000000000".replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16))))}});
        if(error){$("#lBtn").disabled=false;$("#lBtn").textContent="أرسل الرابط أو الكود";$("#lMsg").textContent=/rate|seconds/i.test(error.message)?"انتظر دقيقة ثم أعد المحاولة":"لم يُرسل الكود، تأكد من البريد";$("#lMsg").className="rvmsg bad";return}step2()}};
@@ -1198,20 +1198,22 @@ function subscribe(p){const t=new Date(),iso=d=>d.toISOString().slice(0,10);
    <form id="sf" novalidate>
     <div class="fld"><label for="sN">الاسم</label><input id="sN" dir="auto" maxlength="60" autocomplete="name" value="${esc(me.name||"")}"><span class="err">اكتبي اسمكِ</span></div>
     <div class="fld"><label for="sP">رقم الجوال</label><input id="sP" dir="ltr" inputmode="tel" maxlength="14" autocomplete="tel" placeholder="05XXXXXXXX" value="${esc(me.phone||"")}"><span class="err">اكتبي رقم جوال سعوديًا صحيحًا يبدأ بـ 05</span></div>
+    <div class="fld"><label for="sE">الإيميل (اختياري، ليصلكِ إيصال الاشتراك)</label><input id="sE" type="email" dir="ltr" maxlength="120" autocomplete="email" placeholder="name@example.com" value="${esc(me.email||"")}"><span class="err">الإيميل غير صحيح</span></div>
     <div class="fld"><label for="sD">متى تحبين البدء؟</label><input id="sD" type="date" min="${iso(t)}" value="${iso(new Date(Math.max(+t,+OPEN_AT)))}"></div>
     <div class="fld"><label>طريقة الدفع</label><div class="opts" id="sPay"><button type="button" class="opt" data-sp="في النادي" aria-pressed="true">الدفع في النادي</button><button type="button" class="opt" data-sp="رابط دفع" aria-pressed="false">أرسلوا لي رابط دفع</button></div></div>
     <div class="fld"><label for="sM">ملاحظة أو حالة صحية تودّين إخبار المدرّبة بها (اختياري)</label><textarea id="sM" rows="3" maxlength="300" dir="auto"></textarea></div>
     <label class="agree"><input type="checkbox" id="sA"> <span>قرأت <button type="button" class="lnk" data-terms>الشروط والأحكام</button> وأوافق عليها</span></label>
     <button class="btn wa" id="sGo" type="submit">أرسلي الطلب على واتساب</button></form>`);
-  let pay="في النادي";
+  let pay="في النادي";$("#sE").oninput=e=>e.target.parentNode.classList.remove("bad");
   $("#shBody").onclick=e=>{const b=e.target.closest("[data-sp]");if(b){pay=b.dataset.sp;document.querySelectorAll("#sPay [data-sp]").forEach(x=>x.setAttribute("aria-pressed",x===b))}};
   $("#sf").onsubmit=e=>{e.preventDefault();
     const n=$("#sN").value.trim(),ph=$("#sP").value.replace(/[٠-٩]/g,c=>"٠١٢٣٤٥٦٧٨٩".indexOf(c)).replace(/\D/g,""),d=$("#sD").value,m=$("#sM").value.trim();
     $("#sN").parentNode.classList.toggle("bad",!n);const okP=/^(05\d{8}|9665\d{8})$/.test(ph);$("#sP").parentNode.classList.toggle("bad",!okP);
-    if(!n||!okP)return;if(!$("#sA").checked){toast("وافقي على الشروط والأحكام أولًا");return}
-    me.name=n;me.phone=ph;try{localStorage.setItem("gf-me",JSON.stringify(me))}catch(x){}
+    const em=$("#sE").value.trim().toLowerCase(),okE=!em||/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em);$("#sE").parentNode.classList.toggle("bad",!okE);
+    if(!n||!okP||!okE)return;if(!$("#sA").checked){toast("وافقي على الشروط والأحكام أولًا");return}
+    me.name=n;me.phone=ph;if(em)me.email=em;try{localStorage.setItem("gf-me",JSON.stringify(me))}catch(x){}
     const msg=`طلب اشتراك جديد في Glow Fitness\n\nالباقة: ${p.name}\nالسعر: ${kd(p.price)} شامل الضريبة\nالاسم: ${n}\nالجوال: ${ph}\nموعد البدء المفضّل: ${d||"—"}\nالدفع: ${pay}${m?"\nملاحظة: "+m:""}`;
-    trk("order",p.id);if(GDB)GDB.from("requests").insert({package_id:String(p.id),package_name:p.name,price:p.price,name:n,phone:ph.replace(/^966/,"0"),start_date:d||null,pay,note:m||null}).then(r=>{if(r.error)console.warn(r.error)});window.open("https://wa.me/"+WA+"?text="+encodeURIComponent(msg),"_blank","noopener");
+    trk("order",p.id);if(GDB)GDB.from("requests").insert({package_id:String(p.id),package_name:p.name,price:p.price,name:n,phone:ph.replace(/^966/,"0"),start_date:d||null,pay,note:m||null,email:em||null}).then(r=>{if(r.error)console.warn(r.error)});window.open("https://wa.me/"+WA+"?text="+encodeURIComponent(msg),"_blank","noopener");
     open(`<div class="done"><div class="ok"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><h2 id="shT">وصل طلبكِ ✓</h2><p class="note">أُرسل طلب ${esc(p.name)} إلى إدارة النادي على واتساب، وستتواصل معكِ قريبًا لتأكيد الموعد والدفع.</p><p class="note">إن لم يفتح واتساب، فاضغطي الزر.</p><a class="btn wa" href="https://wa.me/${WA}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">افتحي واتساب</a></div>`);
   };
 }

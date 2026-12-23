@@ -6,7 +6,7 @@
 <title>Glow Fitness | لوحة الإدارة</title>
 <meta name="robots" content="noindex,nofollow">
 <script>{let k="";try{k=localStorage.getItem("gf-admin-look")||""}catch(e){}document.documentElement.dataset.skin=k==="bunni"||k==="gold"?"bunni":"bardi"}</script>
-<script src="i18n-staff.js?v=99adeb66"></script>
+<script src="i18n-staff.js?v=66fb78f1"></script>
 <script type="speculationrules">{"prerender":[{"urls":["./"],"eagerness":"moderate"}]}</script>
 <link rel="preconnect" href="https://vgjefkcizxhzmpvuodfw.supabase.co" crossorigin>
 <link rel="icon" type="image/png" href="icons/favicon-64.png?v=1">
@@ -52,6 +52,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold);bo
 .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .st{display:inline-block;padding:1px 10px;border-radius:999px;font-weight:800;font-size:.78rem;margin-inline-start:6px}
 .st.a{background:rgba(34,197,94,.15);color:#4ade80}.st.f{background:rgba(56,189,248,.15);color:var(--sky)}.st.c,.st.x{background:rgba(239,68,68,.15);color:#f87171}.st.w,.st.n{background:rgba(242,182,50,.15);color:var(--gold2)}
+.rcp{border:1px solid var(--line);border-radius:14px;padding:12px;margin:10px 0}.rcp.off{opacity:.65}.rcp small{display:block;color:var(--mute);margin-bottom:8px}.rcp .acts{justify-content:flex-start}.rcp a.btn{text-decoration:none}details#rcN{margin-top:12px}summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;color:var(--gold2)}summary::before{content:"+";width:26px;font-size:1.3rem}details[open]>summary::before{content:"−"}
 .empty{text-align:center;color:var(--mute);padding:26px}
 .note{color:var(--mute);font-size:.9rem;margin:6px 0}
 .tok{direction:ltr;font-family:Consolas,monospace;word-break:break-all;background:rgba(0,0,0,.35);border:1px dashed var(--gold);border-radius:12px;padding:12px;margin:10px 0;user-select:all}
@@ -226,7 +227,7 @@ function drawMem(){
   $("#pane").innerHTML=`<div class="card"><div class="tools"><input id="q" type="search" placeholder="ابحثي بالاسم أو الجوال"><select id="fs"><option value="">الكل</option><option value="a">سارية</option><option value="soon">تنتهي قريبًا</option><option value="x">منتهية</option><option value="f">مجمّدة</option><option value="c">ملغاة</option></select><button class="btn" id="addB">مشتركة جديدة</button></div><div id="ml"></div></div>`;
   const list=()=>{const q=$("#q").value.trim(),f=$("#fs").value;const L=MEM.filter(m=>(!q||(m.name+" "+(m.phone||"")).includes(q))&&(!f||(f==="soon"?state(m)[0]==="a"&&daysLeft(m)<=7:state(m)[0]===f)));
     $("#ml").innerHTML=L.length?L.map(m=>{const[c,t]=state(m),dl=daysLeft(m);return`<div class="item"><div><b><span data-ntr>${esc(m.name)}</span><span class="st ${c}">${dt(t)}</span></b><small>${esc(PLAN[m.plan]||m.plan)} · من <bdi dir="ltr">${esc(m.start_date)}</bdi> إلى <bdi dir="ltr">${esc(m.end_date)}</bdi>${c==="a"?` · باقٍ ${num(dl)} يومًا`:""}</small><small dir="ltr" style="text-align:end">#${m.id} · ${esc(m.phone||"")}</small></div>
-      <div class="acts"><button class="btn ghost sm" data-ed="${m.id}">تعديل</button><button class="btn ghost sm" data-renew="${m.id}">تجديد</button>${m.status==="active"?`<button class="btn ghost sm" data-fz="${m.id}">تجميد</button>`:`<button class="btn ghost sm" data-act="${m.id}">تفعيل</button>`}${m.status!=="cancelled"?`<button class="btn ghost sm red" data-cn="${m.id}">إلغاء</button>`:""}</div></div>`}).join(""):`<p class="empty">لا مشتركات هنا.</p>`};
+      <div class="acts"><button class="btn ghost sm" data-ed="${m.id}">تعديل</button><button class="btn ghost sm" data-renew="${m.id}">تجديد</button><button class="btn ghost sm" data-rcp="${m.id}">الإيصال</button>${m.status==="active"?`<button class="btn ghost sm" data-fz="${m.id}">تجميد</button>`:`<button class="btn ghost sm" data-act="${m.id}">تفعيل</button>`}${m.status!=="cancelled"?`<button class="btn ghost sm red" data-cn="${m.id}">إلغاء</button>`:""}</div></div>`}).join(""):`<p class="empty">لا مشتركات هنا.</p>`};
   $("#q").oninput=list;$("#fs").onchange=list;$("#addB").onclick=()=>memberForm({});list();
 }
 function drawEnt(){
@@ -248,13 +249,14 @@ const nextDay=d=>{const x=new Date(d+"T00:00");x.setDate(x.getDate()+1);return i
 const ST={active:"سارية",frozen:"مجمّدة",cancelled:"ملغاة"};
 /* ما الذي سيتغير بالضبط عند الحفظ */
 function changes(o,r){const L=[],c=(k,t,f=x=>x||"فارغ")=>{if(String(o[k]??"")!==String(r[k]??""))L.push(`${t}: من «${f(o[k])}» إلى «${f(r[k])}»`)};
-  c("name","الاسم");c("phone","الجوال");c("plan","الباقة",x=>PLAN[x]||x);c("start_date","البداية");c("end_date","النهاية");c("status","الحالة",x=>ST[x]||x);c("card","بطاقة الباب");c("note","الملاحظة");return L}
+  c("name","الاسم");c("phone","الجوال");c("email","الإيميل");c("plan","الباقة",x=>PLAN[x]||x);c("start_date","البداية");c("end_date","النهاية");c("status","الحالة",x=>ST[x]||x);c("card","بطاقة الباب");c("note","الملاحظة");return L}
 function doorLine(r){const t=TODAY();if(r.status!=="active")return"الباب: يُغلق أمامها لأن حالتها «"+ST[r.status]+"».";if(r.start_date>t)return"الباب: لا يفتح لها قبل "+r.start_date+".";if(r.end_date<t)return"الباب: مغلق أمامها، لأن تاريخ النهاية مضى.";return"الباب: يفتح لها حتى "+r.end_date+"."}
 function memberForm(m,req){
   const plan=m.plan||"g1",st=m.start_date||TODAY();
   const w=modal(`<h2>${m.id?"تعديل: "+esc(m.name):req?"قبول طلب "+esc(req.name):"مشتركة جديدة"}</h2>
     <label>الاسم</label><input id="fN" value="${esc(m.name||"")}" maxlength="30" dir="auto">
     <label>الجوال</label><input id="fP" value="${esc(m.phone||"")}" dir="ltr" inputmode="tel" placeholder="05XXXXXXXX">
+    <label>الإيميل (اختياري)</label><input id="fM" type="email" value="${esc(m.email||(req&&req.email)||"")}" dir="ltr" maxlength="120" placeholder="name@example.com">
     <label>الباقة</label><select id="fK">${PK.map(p=>`<option value="${p.id}" ${p.id===plan?"selected":""}>${esc(p.name)} · ${num(p.price)} ر.س</option>`).join("")}</select>
     <div class="row"><div><label>من</label><input id="fS" type="date" value="${st}"></div><div><label>إلى</label><input id="fE" type="date" value="${m.end_date||endOf(st,plan)}"></div></div>
     <label>الحالة</label><select id="fT"><option value="active">سارية</option><option value="frozen">مجمّدة</option><option value="cancelled">ملغاة</option></select>
@@ -264,9 +266,10 @@ function memberForm(m,req){
       w.querySelector("#fT").value=m.status||"active";
       const re=()=>{w.querySelector("#fE").value=endOf(m.from||w.querySelector("#fS").value,w.querySelector("#fK").value)};w.querySelector("#fK").onchange=re;w.querySelector("#fS").onchange=re;
       w.querySelector("#fB").onclick=async()=>{const v=s=>w.querySelector(s).value.trim();
-        const row={name:v("#fN"),phone:v("#fP")||null,plan:v("#fK"),start_date:v("#fS"),end_date:v("#fE"),status:v("#fT"),card:v("#fC")||null,note:v("#fO")||null};
+        const row={name:v("#fN"),phone:v("#fP")||null,email:v("#fM").toLowerCase()||null,plan:v("#fK"),start_date:v("#fS"),end_date:v("#fE"),status:v("#fT"),card:v("#fC")||null,note:v("#fO")||null};
         if(!row.name||!row.start_date||!row.end_date){toast("أكملي الاسم والتاريخين");return}if(row.end_date<row.start_date){toast("تاريخ النهاية قبل البداية");return}
         if(row.phone&&!/^05\d{8}$/.test(row.phone)){toast("الجوال يبدأ بـ 05 ومن ١٠ أرقام");return}
+        if(row.email&&!MAILOK.test(row.email)){toast("الإيميل غير صحيح");return}
         let id=m.id;
         if(!id&&row.phone){const ex=MEM.find(x=>x.phone===row.phone);if(ex)id=ex.id}  // التجديد لمشتركة موجودة
         const old=id&&MEM.find(x=>x.id==id),ch=old?changes(old,row):[];
@@ -276,12 +279,40 @@ function memberForm(m,req){
         const r=id?await db.from("members").update(row).eq("id",id).select().single():await db.from("members").insert(row).select().single();
         if(r.error){toast(/duplicate/.test(r.error.message)?"هذا الجوال مسجّل لمشتركة أخرى":r.error.message);return}
         if(req)await db.from("requests").update({status:"approved",member_id:r.data.id}).eq("id",req.id);
-        w.remove();toast("حُفظت ✓ وتصل إلى جهاز البصمة خلال دقائق");await loadAll();draw()}});
+        w.remove();toast("حُفظت ✓ وتصل إلى جهاز البصمة خلال دقائق");await loadAll();draw();
+        if(row.status==="active"&&(!old||req||m.from))receiptDlg(r.data,{price:req&&req.price,pay:req&&req.pay,from:m.from})}});
 }
+/* ===== إيصال الاشتراك: يُصدر من هنا، وتضغط الموظفة «إرسال» في واتساب أو البريد. للمشتركة رابط سري يعرض إيصالها وحده ===== */
+const MAILOK=/^[^@\s]+@[^@\s]+\.[^@\s]+$/,PAYS=["مدى","نقدًا","بطاقة ائتمان","تحويل بنكي","رابط دفع"],RURL=r=>"https://www.almaateeq.com/glow/r#"+r.token;
+const rcpText=r=>`أهلًا ${r.name}،\nسجّلنا اشتراككِ في Glow Fitness.\n\nالباقة: ${r.plan_name}\nالمبلغ: ${num(r.price)} ر.س شامل الضريبة\nمن ${r.start_date} إلى ${r.end_date}\n${r.member_id?"رقم العضوية: "+r.member_id+"\n":""}\nإيصالكِ:\n${RURL(r)}\n\nحياكِ الله في النادي.`;
+async function receiptDlg(m,d={}){
+  const{data,error}=await db.from("receipts").select("*").eq("member_id",m.id).order("id",{ascending:false}).limit(5);if(error){toast("تعذّر فتح الإيصالات: "+error.message);return}
+  let L=data||[],mail=m.email||"";const S0=d.from||m.start_date,fresh=()=>L.some(r=>!r.void&&r.end_date===m.end_date);
+  modal(`<h2>إيصال الاشتراك</h2><p class="note"><span data-ntr>${esc(m.name)}</span> · #${m.id}</p><div id="rcL"></div>
+    <details id="rcN"><summary>إصدار إيصال جديد</summary>
+     <label for="rcK">الباقة</label><select id="rcK">${PK.map(p=>`<option value="${p.id}" ${p.id===m.plan?"selected":""}>${esc(p.name)}</option>`).join("")}</select>
+     <div class="row"><div><label for="rcA">المبلغ المدفوع (ر.س)</label><input id="rcA" type="number" min="0" max="100000" step="any" dir="ltr" inputmode="decimal"></div><div><label for="rcP">طريقة الدفع</label><select id="rcP">${PAYS.map(x=>`<option value="${x}">${x}</option>`).join("")}</select></div></div>
+     <div class="row"><div><label for="rcS">من</label><input id="rcS" type="date" value="${S0}"></div><div><label for="rcE">إلى</label><input id="rcE" type="date" value="${m.end_date}"></div></div>
+     <button class="btn ok full" id="rcB" type="button">إصدار الإيصال</button></details>`,w=>{const q=s=>w.querySelector(s),price=()=>(PK.find(p=>p.id===q("#rcK").value)||{}).price||"";
+    q("#rcA").value=d.price||price();q("#rcK").onchange=()=>{q("#rcA").value=price()};if(PAYS.includes(d.pay))q("#rcP").value=d.pay;
+    const list=()=>{q("#rcN").open=!fresh();q("#rcL").innerHTML=L.map((r,i)=>`<div class="rcp${r.void?" off":""}"><b>إيصال رقم <bdi dir="ltr">${r.id}</bdi>${r.void?` <span class="st c">ملغى</span>`:""}</b><small>${esc(r.plan_name)} · ${num(r.price)} ر.س · من <bdi dir="ltr">${r.start_date}</bdi> إلى <bdi dir="ltr">${r.end_date}</bdi></small>
+      <div class="acts">${r.void?"":`${m.phone?`<a class="btn ok sm" target="_blank" rel="noopener" href="https://wa.me/966${esc(m.phone.slice(1))}?text=${encodeURIComponent(rcpText(r))}">إرسال على واتساب</a>`:""}<button class="btn sm" type="button" data-ml="${i}">إرسال بالإيميل</button>`}<a class="btn ghost sm" target="_blank" rel="noopener" href="${RURL(r)}">عرض</a>${r.void?"":`<button class="btn ghost sm" type="button" data-cp="${i}">نسخ الرسالة</button><button class="btn ghost sm red" type="button" data-vd="${i}">إلغاء الإيصال</button>`}</div></div>`).join("")+(L.length&&!m.phone?`<p class="note">لا جوال لها، فأضيفيه من «تعديل» لتُرسلي على واتساب.</p>`:"")};list();
+    w.addEventListener("click",async e=>{const g=a=>e.target.closest(`[data-${a}]`);let b;
+      if(b=g("ml")){const r=L[+b.dataset.ml];if(!mail){const v=await ask({title:"إيميل "+m.name,extra:`<label for="rcM">الإيميل</label><input id="rcM" type="email" dir="ltr" maxlength="120" placeholder="name@example.com">`,read:x=>{const v=x.querySelector("#rcM").value.trim().toLowerCase();if(!MAILOK.test(v)){toast("الإيميل غير صحيح");return 0}return v},what:["يُحفظ الإيميل في بيانات المشتركة.","تُفتح رسالة جاهزة في برنامج البريد، ولا تُرسل حتى تضغطي «إرسال» فيه."],yes:"حفظ وفتح الرسالة"});if(!v)return;
+          const{error}=await db.from("members").update({email:v}).eq("id",m.id);if(error){toast(error.message);return}mail=v;loadAll().then(draw)}
+        location.href="mailto:"+encodeURIComponent(mail).replace("%40","@")+"?subject="+encodeURIComponent("إيصال اشتراككِ في Glow Fitness رقم "+r.id)+"&body="+encodeURIComponent(rcpText(r).replace(/\n/g,"\r\n"));return}
+      if(b=g("cp")){try{await navigator.clipboard.writeText(rcpText(L[+b.dataset.cp]));toast("نُسخت الرسالة ✓ الصقيها في محادثة المشتركة نفسها")}catch(x){toast("تعذّر النسخ")}return}
+      if(b=g("vd")){const r=L[+b.dataset.vd];if(!await ask({danger:true,title:"إلغاء الإيصال رقم "+r.id,what:["يظهر عليه «ملغى» لمن تفتح رابطه.","لا يتغير اشتراكها، ولا يُعاد أي مبلغ تلقائيًا."],back:"لا يمكن التراجع. وإن أُلغي بالخطأ، فأصدري إيصالًا جديدًا.",yes:"إلغاء الإيصال"}))return;const{error}=await db.from("receipts").update({void:true}).eq("id",r.id);if(error){toast(error.message);return}r.void=true;list()}});
+    q("#rcB").onclick=async()=>{const k=q("#rcK").value,a=q("#rcA").value,row={member_id:m.id,name:m.name,plan:k,plan_name:PLAN[k]||k,price:+a,pay:q("#rcP").value,start_date:q("#rcS").value,end_date:q("#rcE").value};
+      if(a===""||!(row.price>=0)||row.price>1e5){toast("اكتبي المبلغ المدفوع");return}if(!row.start_date||!row.end_date||row.end_date<row.start_date){toast("تاريخ النهاية قبل البداية");return}
+      if(!await ask({title:"إصدار إيصال لـ "+m.name,what:[`${row.plan_name} · ${num(row.price)} ر.س · ${row.pay}`,`من ${row.start_date} إلى ${row.end_date}`,...(row.price!==price()?["المبلغ يختلف عن سعر الباقة ("+num(price())+" ر.س)."]:[]),...(fresh()?["لها إيصال سابق لهذه المدة، فسيصير لها إيصالان."]:[])],back:"تأكدي أن المبلغ دُفع فعلًا. لا يُعدَّل الإيصال بعد إصداره، بل يُلغى ويُصدر غيره.",yes:"إصدار الإيصال"}))return;
+      const b=q("#rcB");b.disabled=true;const r=await db.from("receipts").insert(row).select().single();b.disabled=false;if(r.error){toast(r.error.message);return}L=[r.data,...L];list();toast("صدر الإيصال ✓ أرسليه الآن")};
+  })}
 app.addEventListener("click",async e=>{const t=e.target,g=a=>t.closest(`[data-${a}]`);let b;
   if(b=g("ok")){const r=REQ.find(x=>x.id==b.dataset.ok);const ex=MEM.find(x=>x.phone===r.phone);const st=r.start_date&&r.start_date>TODAY()?r.start_date:TODAY();
     memberForm({...(ex||{}),name:r.name,phone:r.phone,plan:r.package_id,start_date:st,end_date:endOf(st,r.package_id),status:"active"},r);return}
   if(b=g("rej")){const r=REQ.find(x=>x.id==b.dataset.rej);if(!await ask({danger:true,title:"رفض طلب "+r.name,what:["يصير الطلب «مرفوضًا»، ويختفي منه زرا القبول والرفض.","لا تُضاف إلى المشتركات، ولا يفتح لها الباب.","لا تصلها رسالة بالرفض، فأخبريها بنفسك."],back:"لا يمكن التراجع من اللوحة. وإن رُفضت بالخطأ، فأضيفيها من «مشتركة جديدة».",yes:"رفض الطلب"}))return;const{error}=await db.from("requests").update({status:"rejected"}).eq("id",r.id);if(error){toast(error.message);return}await loadAll();draw();return}
+  if(b=g("rcp")){receiptDlg(MEM.find(x=>x.id==b.dataset.rcp));return}
   if(b=g("ed")){memberForm(MEM.find(x=>x.id==b.dataset.ed));return}
   if(b=g("renew")){const m=MEM.find(x=>x.id==b.dataset.renew),t=TODAY();
     // اشتراكها قائم: يبقى الباب مفتوحًا، وتبدأ المدة الجديدة من اليوم التالي للنهاية الحالية. وإن انتهى أو أُلغي بدأت من اليوم

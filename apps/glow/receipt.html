@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>إيصال الاشتراك | Glow Fitness</title>
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<meta property="og:title" content="Glow Fitness"><meta property="og:description" content="إيصال اشتراككِ"><meta property="og:image" content="https://www.almaateeq.com/apps/glow/icons/icon-512.png">
+<link rel="icon" type="image/png" href="icons/favicon-64.png?v=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#2B1A10;--mute:#6B5236;--line:#D9C48F;--paper:#FFF8E6;--gold:#A9761A;--ease:cubic-bezier(.23,1,.32,1)}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;min-height:100dvh;font:16px/1.7 Tajawal,"Segoe UI",Tahoma,sans-serif;color:var(--ink);background:radial-gradient(900px 500px at 50% -10%,rgba(242,182,50,.22),transparent 60%),linear-gradient(180deg,#0b0805,#2a1d12 55%,#1a120b);padding:20px max(14px,env(safe-area-inset-left)) calc(24px + env(safe-area-inset-bottom));overflow-x:hidden}
+.w{width:min(560px,100%);margin:auto}
+.paper{position:relative;background:linear-gradient(180deg,#FFFBEF,var(--paper));border-radius:22px;padding:26px 24px 22px;box-shadow:0 24px 60px rgba(0,0,0,.5);animation:up .6s var(--ease) both;overflow:hidden}
+.paper::before{content:"";position:absolute;inset:0;background:url(logo-black.png) center 58%/62% no-repeat;opacity:.045;pointer-events:none}
+@keyframes up{from{opacity:0;transform:translateY(26px) scale(.97)}}
+.top{display:flex;align-items:center;gap:16px;position:relative}
+.top img{width:76px;height:auto;flex:none}
+.top b{display:block;font-size:1.35rem;line-height:1.3}.top small{color:var(--mute);display:block}
+h1{font-size:1.5rem;margin:20px 0 2px;line-height:1.3;position:relative}
+.no{color:var(--mute);margin:0;position:relative}
+.sum{position:relative;display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:18px 0 6px;padding:16px 18px;border-radius:16px;background:#2B1A10;color:#FFF3D2}
+.sum b{white-space:nowrap;font-size:2.1rem;line-height:1;font-weight:800;color:#FFD77A;font-variant-numeric:tabular-nums}.sum small{display:block;color:#E3CFA4;font-size:.86rem}
+dl{margin:0;position:relative}
+dl div{display:flex;justify-content:space-between;gap:16px;padding:11px 2px;border-bottom:1px dashed var(--line)}dl div:last-child{border:0}
+dt{color:var(--mute);flex:none}dd{margin:0;font-weight:700;text-align:end;overflow-wrap:anywhere}
+.nt{position:relative;margin:10px 0 0;padding-top:12px;border-top:1px solid var(--line);color:var(--mute);font-size:.88rem;line-height:1.75}.nt p{margin:0 0 4px}
+.void{position:absolute;inset-inline-end:18px;top:112px;transform:rotate(-12deg);border:4px solid #B3261E;color:#B3261E;font-weight:800;font-size:1.6rem;padding:2px 18px;border-radius:12px;background:rgba(255,248,230,.85);z-index:2}
+.bar{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.btn{flex:1 1 150px;min-height:52px;border:0;border-radius:14px;font:800 1.02rem Tajawal,"Segoe UI",sans-serif;cursor:pointer;color:#1a120b;background:linear-gradient(180deg,#ffd77a,#F2B632);box-shadow:0 4px 0 #a9761a;transition:transform .13s var(--ease),box-shadow .13s;text-decoration:none;display:grid;place-items:center}
+.btn:active{transform:translateY(3px) scale(.98);box-shadow:0 1px 0 #a9761a}
+.btn.g{background:rgba(242,182,50,.1);color:#FFD77A;box-shadow:inset 0 0 0 1px rgba(242,182,50,.45)}
+.btn:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.msg{text-align:center;padding:40px 10px;position:relative}.sp{width:44px;height:44px;margin:0 auto 12px;border-radius:50%;border:4px solid var(--line);border-top-color:var(--gold);animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.paper{animation:none}}
+@page{size:A5;margin:9mm}
+@media print{body{background:#fff;padding:0;min-height:0}.w{width:100%}.bar{display:none!important}.paper{box-shadow:none;animation:none;border-radius:0;padding:0;background:#fff}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}dl div{padding:7px 2px}}
+</style>
+</head>
+<body>
+<main class="w">
+  <article class="paper" id="p"><div class="msg"><div class="sp"></div><span id="ld"></span></div></article>
+  <div class="bar" id="b" hidden><button class="btn" id="pdf" type="button"></button><button class="btn g" id="sh" type="button"></button><button class="btn g" id="lg" type="button"></button></div>
+</main>
+<script src="config.js?v=90b542b9"></script>
+<script>
+"use strict";
+const $=s=>document.querySelector(s),esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let L="ar";try{L=localStorage.getItem("gf-lang")==="en"?"en":"ar"}catch(e){}
+const D={ar:{t:"إيصال اشتراك",no:"رقم الإيصال",place:"نادٍ رياضي نسائي · M Square، الدور الثاني",amt:"المبلغ المدفوع",vat:"شامل ضريبة القيمة المضافة",cur:"ر.س",name:"المشتركة",mem:"رقم العضوية",plan:"الباقة",from:"يبدأ",to:"ينتهي",pay:"طريقة الدفع",at:"تاريخ الإيصال",
+ n:["الاشتراك شخصي، ولا يجوز تحويله إلى شخص آخر.","لا يُسترد المبلغ بعد التفعيل إلا وفق الأنظمة المعمول بها.","هذا إيصال اشتراك، وليس فاتورة ضريبية."],void:"ملغى",pdf:"حفظ أو طباعة PDF",sh:"مشاركة",lg:"English",ld:"جارٍ فتح الإيصال…",bad:"لم نجد هذا الإيصال",badn:"افتحي الرابط كاملًا كما وصلكِ، أو تواصلي مع إدارة النادي.",net:"تعذّر الاتصال",netn:"تأكدي من الإنترنت، ثم أعيدي المحاولة.",re:"إعادة المحاولة",cp:"نُسخ الرابط ✓"},
+en:{t:"Membership receipt",no:"Receipt no.",place:"Women's gym · M Square, 2nd floor",amt:"Amount paid",vat:"VAT included",cur:"SAR",name:"Member",mem:"Membership no.",plan:"Plan",from:"Starts",to:"Ends",pay:"Payment method",at:"Receipt date",
+ n:["Membership is personal and may not be transferred.","Fees are not refunded after activation, except as the law requires.","This is a membership receipt, not a tax invoice."],void:"VOID",pdf:"Save or print PDF",sh:"Share",lg:"العربية",ld:"Opening the receipt…",bad:"Receipt not found",badn:"Open the full link as you received it, or contact the gym.",net:"No connection",netn:"Check the internet and try again.",re:"Try again",cp:"Link copied ✓"}};
+const EN={g1:"1 month",g3:"3 months",g6:"6 months",g12:"1 year",pt12:"Personal training, 12 sessions",pt16:"Personal training, 16 sessions",pt20:"Personal training, 20 sessions","نقدًا":"Cash","مدى":"mada","بطاقة ائتمان":"Credit card","تحويل بنكي":"Bank transfer","رابط دفع":"Payment link"};
+let R=null,st="ld";
+const tok=()=>(location.hash.match(/^#([0-9a-f]{36})$/)||[])[1];
+const d=v=>{const x=new Date(v.length>10?v:v+"T00:00");return x.toLocaleDateString(L==="en"?"en-GB":"ar-EG-u-nu-latn",{day:"numeric",month:"long",year:"numeric"})};
+function draw(){const t=D[L],H=document.documentElement;H.lang=L;H.dir=L==="en"?"ltr":"rtl";document.title=t.t+(R?" "+R.no:"")+" | Glow Fitness";$("#pdf").textContent=t.pdf;$("#sh").textContent=t.sh;$("#lg").textContent=t.lg;$("#lg").lang=L==="en"?"ar":"en";
+  if(!R){$("#b").hidden=true;$("#p").innerHTML=st==="ld"?`<div class="msg" role="status"><div class="sp"></div>${t.ld}</div>`:`<div class="msg" role="alert"><img src="logo-black.png" alt="" width="84"><h1>${t[st]}</h1><p>${t[st+"n"]}</p>${st==="net"?`<button class="btn" id="re" style="margin:12px auto 0;padding:0 24px">${t.re}</button>`:""}</div>`;const r=$("#re");if(r)r.onclick=load;return}
+  const e=v=>L==="en"?EN[v]||v:v,row=(k,v)=>v==null||v===""?"":`<div><dt>${k}</dt><dd>${v}</dd></div>`,n=new Intl.NumberFormat("en-US").format(R.price);
+  $("#p").innerHTML=`${R.void?`<div class="void">${t.void}</div>`:""}<div class="top"><img src="logo-black.png" alt=""><div><b><bdi dir="ltr">Glow Fitness</bdi></b><small>${t.place}</small></div></div>
+   <h1>${t.t}</h1><p class="no">${t.no} <bdi dir="ltr">${R.no}</bdi></p>
+   <div class="sum"><div><small>${t.amt}</small><small>${t.vat}</small></div><b><bdi dir="ltr">${n}</bdi> <span style="font-size:1rem">${t.cur}</span></b></div>
+   <dl>${row(t.name,`<bdi>${esc(R.name)}</bdi>`)}${row(t.mem,R.member&&`<bdi dir="ltr">${R.member}</bdi>`)}${row(t.plan,esc(L==="en"?EN[R.plan]||R.plan_name:R.plan_name))}${row(t.from,d(R.start))}${row(t.to,d(R.end))}${row(t.pay,esc(e(R.pay)))}${row(t.at,d(R.at))}</dl>
+   <div class="nt">${t.n.map(x=>`<p>${x}</p>`).join("")}</div>`;$("#b").hidden=false}
+async function load(){R=null;const k=tok();if(!k){st="bad";draw();return}st="ld";draw();
+  try{const r=await fetch(STORE.gymUrl+"/rest/v1/rpc/receipt",{method:"POST",headers:{apikey:STORE.gymKey,"Content-Type":"application/json"},body:JSON.stringify({t:k})});if(!r.ok)throw 0;const x=await r.text();R=x?JSON.parse(x):null;if(!R)st="bad"}catch(e){st="net"}draw()}
+$("#pdf").onclick=()=>print();
+$("#lg").onclick=()=>{L=L==="en"?"ar":"en";try{localStorage.setItem("gf-lang",L)}catch(e){}draw()};
+$("#sh").onclick=async()=>{try{if(navigator.share){await navigator.share({title:D[L].t+" · Glow Fitness",url:location.href});return}}catch(e){if(e.name==="AbortError")return}try{await navigator.clipboard.writeText(location.href);const b=$("#sh");b.textContent=D[L].cp;setTimeout(()=>{b.textContent=D[L].sh},1800)}catch(e){}};
+addEventListener("hashchange",load);load();
+</script>
+</body>
+</html>

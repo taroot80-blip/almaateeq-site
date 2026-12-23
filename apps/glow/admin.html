@@ -6,8 +6,9 @@
 <title>Glow Fitness | لوحة الإدارة</title>
 <meta name="robots" content="noindex,nofollow">
 <script>{let k="";try{k=localStorage.getItem("gf-admin-look")||""}catch(e){}document.documentElement.dataset.skin=k==="bunni"||k==="gold"?"bunni":"bardi"}</script>
-<script src="i18n-staff.js"></script>
-<script type="speculationrules">{"prefetch":[{"urls":["./"],"eagerness":"moderate"}]}</script>
+<script src="i18n-staff.js?v=eeb072a0"></script>
+<script type="speculationrules">{"prerender":[{"urls":["./"],"eagerness":"moderate"}]}</script>
+<link rel="preconnect" href="https://vgjefkcizxhzmpvuodfw.supabase.co" crossorigin>
 <link rel="icon" type="image/png" href="icons/favicon-64.png?v=1">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
@@ -126,8 +127,8 @@ html #skB{width:46px;min-height:46px;height:46px;padding:0;border-radius:50%}#sk
 <main id="app"></main>
 </div>
 <div class="toast" id="toast" role="status"></div>
-<script src="config.js"></script>
-<script src="products.js"></script>
+<script src="config.js?v=90b542b9"></script>
+<script src="products.js?v=3936229d"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 const S=window.STORE||{},$=s=>document.querySelector(s),app=$("#app");
@@ -152,7 +153,7 @@ const db=window.supabase.createClient(S.gymUrl,S.gymKey);
 let TAB="req",REQ=[],MEM=[],ENT=[];
 
 /* ===== الدخول ===== */
-function loginView(msg){staff(0);
+function loginView(msg){staff(0);snap.del();
   $("#whoBox").hidden=true;
   app.innerHTML=`<form class="card login" id="lf"><h2>دخول الإدارة</h2>
    <label for="lE">البريد الإلكتروني</label><input id="lE" type="email" dir="ltr" autocomplete="username" required>
@@ -186,13 +187,17 @@ const skin=n=>{const d=document.documentElement;if(n)d.dataset.skin=n;const day=
 $("#skB").onclick=()=>{const n=document.documentElement.dataset.skin==="bardi"?"bunni":"bardi";skin(n);try{localStorage.setItem("gf-admin-look",n)}catch(e){}};
 $("#outB").onclick=async()=>{if(!await ask({title:"الخروج من لوحة الإدارة",what:["تُغلق اللوحة على هذا الجهاز.","ستحتاجين إلى البريد وكلمة السر للدخول مرة أخرى."],back:"لا يُحذف شيء من البيانات.",yes:"خروج"}))return;await db.auth.signOut();loginView()};
 
+/* آخر ما عُرض في هذا التبويب يظهر فورًا عند الرجوع إلى اللوحة، ثم يُستبدل بالجديد. يُمحى بالخروج أو بإغلاق التبويب */
+const SNAP="gf-snap",pack=()=>JSON.stringify([REQ,MEM,ENT]);
+const snap={get(){try{return localStorage.getItem("sb-vgjefkcizxhzmpvuodfw-auth-token")&&localStorage.getItem("gf-staff")==="1"?sessionStorage.getItem(SNAP):null}catch(e){return null}},set(){try{sessionStorage.setItem(SNAP,pack())}catch(e){}},del(){try{sessionStorage.removeItem(SNAP)}catch(e){}}};
 async function start(){
+  let shown=snap.get();if(shown){try{[REQ,MEM,ENT]=JSON.parse(shown);$(".nav").hidden=false;draw()}catch(e){shown=null}}
   const{data:{session}}=await db.auth.getSession();if(!session){loginView();return}
   const all=loadAll().then(()=>0,e=>e);/* القاعدة لا تعطي غير المديرة شيئًا، فلا ضرر من الطلب معًا */
   const{data:ad}=await db.from("admins").select("email");
   if(!ad||!ad.length){await db.auth.signOut();loginView("هذا البريد ليس من مديرات النادي.");return}
   staff(1);$("#whoBox").hidden=false;$("#whoE").textContent=session.user.email;
-  const bad=await all;if(bad)throw bad;draw();
+  const bad=await all;if(bad)throw bad;if(pack()!==shown)draw();
   db.channel("glow").on("postgres_changes",{event:"INSERT",schema:"public",table:"requests"},async()=>{await loadAll();draw();toast("وصل طلب اشتراك جديد 🔔")}).subscribe();
 }
 async function loadAll(){
@@ -203,7 +208,7 @@ async function loadAll(){
 }
 
 /* ===== الواجهة ===== */
-function draw(){
+function draw(){snap.set();
   const nNew=REQ.filter(r=>r.status==="new").length,act=MEM.filter(m=>state(m)[0]==="a"),soon=act.filter(m=>daysLeft(m)<=7);
   const T=[["req","طلبات الاشتراك",nNew],["mem","المشتركات",0],["ent","سجل الدخول",0],["gate","البوابة",0]];
   app.innerHTML=`<div class="stats"><div class="stat"><b>${num(act.length)}</b><small>اشتراك ساري</small></div><div class="stat"><b>${num(soon.length)}</b><small>ينتهي خلال ٧ أيام</small></div><div class="stat"><b>${num(nNew)}</b><small>طلب جديد</small></div><div class="stat"><b>${num(ENT.filter(e=>e.allowed&&e.at.slice(0,10)===TODAY()).length)}</b><small>دخول اليوم</small></div></div>

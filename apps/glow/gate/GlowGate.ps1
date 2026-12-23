@@ -11,6 +11,8 @@ $MemFile = Join-Path $Here 'members.json'
 $LogFile = Join-Path $Here 'gate-log.txt'
 $Utf8 = New-Object System.Text.UTF8Encoding($false)
 [Net.ServicePointManager]::Expect100Continue = $false
+try { [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor 3072 } catch {}  # TLS 1.2
+$Version = '1.1'
 
 function Log($m) { $l = "{0}  {1}" -f (Get-Date -Format 'yyyy-MM-dd HH:mm:ss'), $m; Add-Content -Path $LogFile -Value $l -Encoding UTF8; Write-Host $l }
 
@@ -169,11 +171,62 @@ function Cloud-Cycle {
   Log "Website sync: $n members"; return $r
 }
 
+# ---------- updates: version.json and GlowGate.zip on the website; members, settings and the gate token are never touched ----------
+$UpdBase = if ($env:GLOWGATE_UPDATE) { $env:GLOWGATE_UPDATE } else { 'https://www.almaateeq.com/apps/glow/gate/' }
+$UpdFiles = @('GlowGate.ps1', 'ui.html', 'Start-GlowGate.bat', 'README-AR.txt', 'glow.ico')
+$script:Upd = $null; $script:UpdNext = (Get-Date).AddSeconds(20); $script:Restart = $false
+function Get-Web([string]$name, [int]$ms) {
+  $req = [Net.HttpWebRequest]::Create($UpdBase + $name + '?t=' + [DateTime]::UtcNow.Ticks); $req.Timeout = $ms; $req.ReadWriteTimeout = $ms
+  $res = $req.GetResponse(); $m = New-Object IO.MemoryStream
+  try { $res.GetResponseStream().CopyTo($m) } finally { $res.Close() }
+  return , $m.ToArray()
+}
+function Check-Update {
+  $script:UpdNext = (Get-Date).AddHours(6)
+  $script:Upd = $Utf8.GetString((Get-Web 'version.json' 6000)).TrimStart([char]0xFEFF) | ConvertFrom-Json
+}
+function Upd-Info {
+  $u = $script:Upd; $new = $false; if ($u) { $new = ([version]$u.version) -gt ([version]$Version) }
+  return @{ version = $Version; latest = $(if ($u) { $u.version } else { '' }); available = $new; notes = $(if ($u) { $u.notes } else { '' }); notesEn = $(if ($u) { $u.notesEn } else { '' }) }
+}
+function Install-Update {
+  Check-Update; $u = $script:Upd
+  if (([version]$u.version) -lt ([version]$Version)) { throw 'The website has an older version' }
+  $zip = Get-Web 'GlowGate.zip' 60000
+  $sha = [BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash($zip)).Replace('-', '').ToLower()
+  if ($sha -ne ([string]$u.sha256).ToLower()) { throw 'The downloaded update is not complete' }
+  $tmp = Join-Path $Here 'update-new'; if (Test-Path $tmp) { Remove-Item $tmp -Recurse -Force }; New-Item -ItemType Directory $tmp | Out-Null
+  Add-Type -AssemblyName System.IO.Compression
+  $za = New-Object IO.Compression.ZipArchive((New-Object IO.MemoryStream(, $zip)))
+  foreach ($e in $za.Entries) { if ($UpdFiles -contains $e.FullName) { $m = New-Object IO.MemoryStream; $x = $e.Open(); $x.CopyTo($m); $x.Close(); [IO.File]::WriteAllBytes((Join-Path $tmp $e.FullName), $m.ToArray()) } }
+  $za.Dispose()
+  # refuse a file that PowerShell cannot read, or that is not the announced version
+  $ps = Join-Path $tmp 'GlowGate.ps1'; $err = $null; $tok = $null
+  if (-not (Test-Path $ps) -or -not (Test-Path (Join-Path $tmp 'ui.html'))) { throw 'The update is missing files' }
+  [Management.Automation.Language.Parser]::ParseFile($ps, [ref]$tok, [ref]$err) | Out-Null
+  if ($err.Count) { throw 'The update has an error, nothing was changed' }
+  if ([IO.File]::ReadAllText($ps) -notmatch ("(?m)^\`$Version = '" + [regex]::Escape($u.version) + "'")) { throw 'The update is not the announced version' }
+  $bak = Join-Path $Here 'backup'; New-Item -ItemType Directory $bak -Force | Out-Null
+  foreach ($n in $UpdFiles) { $c = Join-Path $Here $n; if (Test-Path $c) { Copy-Item $c (Join-Path $bak $n) -Force } }
+  try { foreach ($n in $UpdFiles) { $c = Join-Path $tmp $n; if (Test-Path $c) { Copy-Item $c (Join-Path $Here $n) -Force } } } catch { Restore-Backup; throw }
+  Remove-Item $tmp -Recurse -Force -ErrorAction SilentlyContinue
+  Log "Updated from $Version to $($u.version)"
+}
+function Restore-Backup { $bak = Join-Path $Here 'backup'; foreach ($n in $UpdFiles) { $c = Join-Path $bak $n; if (Test-Path $c) { Copy-Item $c (Join-Path $Here $n) -Force } } }
+
 # ---------- local web page ----------
 $port = [int]$Cfg.port; if (-not $port) { $port = 8787 }
+# Started twice (desktop icon): show the page of the program that is already running, then leave
+if (-not $global:GlowRelaunch) {
+  $tc = New-Object Net.Sockets.TcpClient; $busy = $false
+  try { $busy = $tc.ConnectAsync('localhost', $port).Wait(1500) -and $tc.Connected } catch {} finally { $tc.Close() }
+  if ($busy) { Write-Host 'Glow Gate is already running.'; if (-not $env:GLOWGATE_QUIET) { Start-Process "http://localhost:$port" }; exit 0 }
+}
 $L = New-Object Net.HttpListener; $L.Prefixes.Add("http://localhost:$port/"); $L.Start()
-Log "Glow Gate is running: http://localhost:$port  (close this window to stop)"
-Start-Process "http://localhost:$port"
+$global:GlowUp = $true
+Log "Glow Gate $Version is running: http://localhost:$port  (minimize this window, closing it stops the program)"
+if (-not $global:GlowRelaunch -and -not $env:GLOWGATE_QUIET) { Start-Process "http://localhost:$port" }
+$global:GlowRelaunch = $false
 $lastAuto = Get-Date
 
 function Send($ctx, $obj, [int]$code = 200, [string]$type = 'application/json; charset=utf-8') {
@@ -182,15 +235,19 @@ function Send($ctx, $obj, [int]$code = 200, [string]$type = 'application/json; c
   $r.ContentLength64 = $b.Length; $r.OutputStream.Write($b, 0, $b.Length); $r.Close()
 }
 
-while ($L.IsListening) {
+while ($L.IsListening -and -not $script:Restart) {
   $task = $L.GetContextAsync()
   while (-not $task.Wait(1000)) {
+    if ((Get-Date) -ge $script:UpdNext) { try { Check-Update } catch { $script:UpdNext = (Get-Date).AddHours(1) } }
     # linked to the website: every 5 minutes; otherwise every hour (re-writes validity so ended / frozen / cancelled members are closed)
     $every = if (Cloud-On) { 5 } else { 60 }
     if (((Get-Date) - $lastAuto).TotalMinutes -ge $every) { $lastAuto = Get-Date; try { if (Cloud-On) { Cloud-Cycle | Out-Null } else { Sync-All | Out-Null } } catch { Log "Auto sync failed: $($_.Exception.Message)" } }
   }
   $ctx = $task.Result; $q = $ctx.Request; $p = $q.Url.AbsolutePath
   try {
+    # only this program's own page may give orders (another website open in the browser may not)
+    $from = $q.Headers['Origin']
+    if ($q.HttpMethod -ne 'GET' -and $from -and $from -ne "http://localhost:$port") { Send $ctx @{ error = 'not allowed' } 403; continue }
     $body = $null
     if ($q.HasEntityBody) { $t = (New-Object IO.StreamReader($q.InputStream, $Utf8)).ReadToEnd(); if ($t) { $body = $t | ConvertFrom-Json } }
     switch -regex ($p) {
@@ -234,6 +291,10 @@ while ($L.IsListening) {
       }
       '^/api/sync$' { if (Cloud-On) { Send $ctx (Cloud-Cycle) } else { Send $ctx (Sync-All) } }
       '^/api/events$' { Send $ctx @(Get-Events) }
+      '^/api/update$' {
+        if ($q.HttpMethod -eq 'POST') { Install-Update; $script:Restart = $true; Send $ctx @{ ok = $true; version = $script:Upd.version } }
+        else { if ($q.QueryString['check']) { Check-Update }; Send $ctx (Upd-Info) }
+      }
       '^/api/import$' {
         # members exported from the website's admin panel (JSON list)
         $list = [Collections.ArrayList]@(Load-Members); $n = 0
@@ -243,4 +304,14 @@ while ($L.IsListening) {
       default { Send $ctx @{ error = 'not found' } 404 }
     }
   } catch { Log "Error on ${p}: $($_.Exception.Message)"; try { Send $ctx @{ error = $_.Exception.Message } 500 } catch {} }
+}
+
+# ---------- after an update: start the new version in this same window; if it cannot start, go back to the previous one ----------
+if ($script:Restart) {
+  Start-Sleep -Milliseconds 400; try { $L.Stop(); $L.Close() } catch {}
+  $self = Join-Path $Here 'GlowGate.ps1'; $global:GlowRelaunch = $true; $global:GlowUp = $false
+  try { & $self } catch {
+    if ($global:GlowUp) { throw }
+    Log "The new version did not start, going back: $($_.Exception.Message)"; Restore-Backup; $global:GlowRelaunch = $true; & $self
+  }
 }

@@ -22,6 +22,11 @@
       "permanent": false
     },
     {
+      "source": "/glow/setup",
+      "destination": "/apps/glow/gate/GlowGate-Setup.exe",
+      "permanent": false
+    },
+    {
       "source": "/glow/gate",
       "destination": "/apps/glow/gate/GlowGate.zip",
       "permanent": false

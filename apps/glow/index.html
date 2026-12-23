@@ -113,9 +113,9 @@ main,header,footer,.ann{position:relative;z-index:1}
 
 </style>
 <script>try{const d=document.documentElement,s=localStorage.getItem('gf-skin'),f=localStorage.getItem('gf-fs');d.dataset.font=localStorage.getItem('gf-font')||'markazi';const m=localStorage.getItem('gf-look')||'bardi',h=new Date().getHours(),dk=m==='auto'&&(matchMedia('(prefers-color-scheme: dark)').matches||h<6||h>=18);d.dataset.pref=m;d.dataset.skin=m==='light'?'tasweeq':m==='bardi'||m==='bardiday'?'maktabi':'gold';d.dataset.mode=m==='light'||m==='beige'||m==='bardiday'||(m==='auto'&&!dk)?'light':'dark';if(f)d.style.setProperty('--fs',f+'px')}catch(e){}</script>
-<script src="i18n-glow.js"></script>
-<script src="i18n.js"></script>
-<script src="sfx.js" defer></script>
+<script src="i18n-glow.js?v=5f5a1bf1"></script>
+<script src="i18n.js?v=4e0aa928"></script>
+<script src="sfx.js?v=5e73d2df" defer></script>
 <style>
 .lsr{gap:10px}.lng{display:flex;flex:1;min-width:0;border:1px solid var(--line);border-radius:999px;padding:3px;gap:3px}
 .lng button{flex:1;min-width:0;min-height:38px;border:0;border-radius:999px;background:transparent;color:var(--cink);font:inherit;font-weight:700;font-size:15px;cursor:pointer}
@@ -166,7 +166,7 @@ input,textarea,[data-ntr]{unicode-bidi:plaintext}
 </head>
 <body>
 <script>/* شريط الإدارة: لمن سجّلت دخولها مديرةً في هذا المتصفح وحدها، ويختفي بخروجها. الزائرات لا يرينه */
-try{if(localStorage.getItem("gf-staff")==="1"&&localStorage.getItem("sb-vgjefkcizxhzmpvuodfw-auth-token")){document.write('<nav aria-label="تنقل الموظفات" style="display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;padding:6px;padding-top:max(6px,env(safe-area-inset-top));background:#2b1a10;font-weight:700;text-align:center">'+[["./","الموقع",1],["admin.html","لوحة الإدارة"],["http://localhost:8787/","بوابة الدخول"]].filter(x=>x[1]!=="بوابة الدخول"||/Windows/i.test(navigator.userAgent)).map(x=>'<a href="'+x[0]+'" style="display:grid;place-items:center;min-height:44px;border-radius:8px;text-decoration:none;'+(x[2]?'background:#E3AE45;color:#24150b" aria-current="page':'color:#F8EDD8')+'">'+x[1]+'</a>').join("")+'</nav>')}}catch(e){}</script>
+try{if(localStorage.getItem("gf-staff")==="1"&&localStorage.getItem("sb-vgjefkcizxhzmpvuodfw-auth-token")){document.write('<nav aria-label="تنقل الموظفات" style="display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;padding:6px;padding-top:max(6px,env(safe-area-inset-top));background:#2b1a10;font-weight:700;text-align:center">'+[["./","الموقع",1],["admin.html","لوحة الإدارة"],["http://localhost:8787/","بوابة الدخول"]].filter(x=>x[1]!=="بوابة الدخول"||/Windows/i.test(navigator.userAgent)).map(x=>'<a href="'+x[0]+'" style="display:grid;place-items:center;min-height:44px;border-radius:8px;text-decoration:none;'+(x[2]?'background:#E3AE45;color:#24150b" aria-current="page':'color:#F8EDD8')+'">'+x[1]+'</a>').join("")+'</nav><script type="speculationrules">{"prerender":[{"urls":["admin.html"],"eagerness":"moderate"}]}<\/script>')}}catch(e){}</script>
 <div class="lasers" aria-hidden="true"><i style="top:14%"></i><i></i><i></i></div>
 
 <style>
@@ -454,8 +454,8 @@ footer b{color:var(--gold)}
 </style>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="config.js"></script>
-<script src="products.js"></script>
+<script src="config.js?v=90b542b9"></script>
+<script src="products.js?v=3936229d"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 {

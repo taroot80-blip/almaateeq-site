@@ -1,5 +1,5 @@
 /* Glow Fitness: يعمل دون إنترنت بآخر نسخة محفوظة، ويجلب الجديد دائمًا حين يتوفر الاتصال */
-const V = "gf-v2";
+const V = "gf-v3";
 const SHELL = ["./", "index.html", "config.js", "products.js", "manifest.webmanifest",
   "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png", "icons/favicon-64.png"];
 
@@ -19,6 +19,12 @@ self.addEventListener("fetch", e => {
   const u = new URL(r.url);
   // قاعدة البيانات والدخول: من الشبكة دائمًا، ولا تُحفظ
   if (/supabase\.co$/.test(u.hostname) || u.pathname.endsWith("confirm.html") || u.pathname.endsWith("admin.html")) return;
+  // ملف يحمل بصمته في رابطه (?v=): لا يتغير محتواه، فيُؤخذ من المحفوظ فورًا
+  if (u.origin === location.origin && /\.js$/.test(u.pathname) && u.searchParams.has("v")) {
+    e.respondWith(caches.match(r).then(m => m || fetch(r).then(res => { put(r, res.clone()); return res; })
+      .catch(() => caches.match(r, { ignoreSearch: true }))));
+    return;
+  }
   // الصفحة: الشبكة أولًا، وإن انقطعت فآخر نسخة محفوظة
   if (r.mode === "navigate" || (u.origin === location.origin && /\.(html|js|webmanifest)$/.test(u.pathname))) {
     e.respondWith(fetch(r).then(res => { put(r, res.clone()); return res; })

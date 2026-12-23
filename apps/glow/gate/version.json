@@ -1,6 +1,6 @@
 {
- "version": "1.5",
- "sha256": "b0fbf2c6745e6ecebad547352252a1ab44e7576486d7567ca91495fa7a13b870",
- "notes": "اتصال تلقائي بجهاز الباب، وزر الفتح التلقائي للبوابة، وإدارة الوجه وبصمة الإصبع والبطاقة",
- "notesEn": "Automatic connection to the terminal, an automatic opening switch, and face, fingerprint and card management"
+ "version": "1.6",
+ "sha256": "a94cdc1fe39f1e08d24e0bd1223a0fa4356a36ae9b0eab90bb13f330ff7053fa",
+ "notes": "العنوان أقرب إلى الشعار",
+ "notesEn": "The title is closer to the logo"
 }

@@ -22,7 +22,7 @@ header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14p
 .logo{width:54px;height:54px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 0 0 2px var(--gold),0 0 24px rgba(242,182,50,.45);animation:ring 3s ease-in-out infinite;flex:none}
 .logo svg{width:70%;color:#A8814F}
 @keyframes ring{50%{box-shadow:0 0 0 2px var(--gold2),0 0 40px rgba(242,182,50,.7)}}
-header h1{font-size:1.45rem;color:var(--gold2)}header small{display:block;color:var(--mute)}
+header h1{font-size:1.45rem;color:var(--gold2)}header>.logo+div{margin-inline-start:clamp(6px,calc(100vw - 355px),34px)}/* المسافة نفسها في لوحة الإدارة وبوابة الدخول */header small{display:block;color:var(--mute)}
 .who{margin-inline-start:auto;display:flex;gap:8px;align-items:center;color:var(--mute);font-size:.9rem}
 .tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:10px;scrollbar-width:none;margin-bottom:6px}
 .tab{flex:none;min-height:46px;padding:0 18px;border-radius:999px;border:0;font:700 1rem Tajawal,"Segoe UI",sans-serif;background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px var(--line);color:var(--mute);cursor:pointer;transition:transform .12s}

@@ -378,6 +378,7 @@ footer b{color:var(--gold)}
   <div class="links">
     <a id="telLink" href="tel:+966563999742"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><span>الهاتف</span><bdi>0563999742</bdi></a>
     <a id="waLink" href="https://wa.me/966563999742" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/><path d="M9 9.5c.5 2.5 2.5 4.5 5 5l1.2-1.2-2-1-.8.8a5 5 0 0 1-2-2l.8-.8-1-2z"/></svg><span>واتساب</span><bdi>0563999742</bdi></a>
+    <a id="mailLink" class="nolink"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg><bdi dir="ltr">0•0•0•0@hotmail.com</bdi></a>
     <a href="https://www.google.com/maps/search/?api=1&amp;query=EGAA6200" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span>الموقع</span><bdi>M Square · EGAA6200</bdi></a>
     <a href="https://almaateeq.com/glow"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><bdi>almaateeq.com/glow</bdi></a>
   </div>
@@ -454,7 +455,7 @@ footer b{color:var(--gold)}
 </style>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="config.js?v=90b542b9"></script>
+<script src="config.js?v=62e8419e"></script>
 <script src="products.js?v=3936229d"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
@@ -1271,6 +1272,9 @@ addEventListener("offline",()=>toast("لا يوجد اتصال بالإنترن�
 addEventListener("online",()=>toast("عاد الاتصال بالإنترنت ✓"));
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("#sheet").classList.contains("on"))close()});
 {const q=new URLSearchParams(location.search).get("open");if(q==="cart")setTimeout(()=>showCart(),400);else if(q==="fav")setTimeout(showFavs,400)}
+/* إيميل النادي من config.js. وإيميل المطوّر: يفتح مربع الإرسال في تطبيق البريد على الهاتف، وفي Gmail على الكمبيوتر */
+{const m=$("#mailLink"),pc=!/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent),mail=(a,to)=>{const su="Glow Fitness";if(pc){a.href="https://mail.google.com/mail/?view=cm&fs=1&to="+encodeURIComponent(to)+"&su="+encodeURIComponent(su);a.target="_blank";a.rel="noopener"}else a.href="mailto:"+to+"?subject="+encodeURIComponent(su)};
+ if(S.email){m.classList.remove("nolink");m.querySelector("bdi").textContent=S.email;mail(m,S.email)}const d=document.querySelector(".dev a[href^=mailto]");if(d)mail(d,d.getAttribute("href").slice(7))}
 applyNews();loadLayout();
 if(MTK.get()){memSet({email:""});memLoad().then(()=>renderHello())}
 {const hs=()=>{if(location.hash==="#account"){history.replaceState(null,"",location.pathname+location.search);showAccount()}};addEventListener("hashchange",hs);setTimeout(hs,300)}
@@ -1333,6 +1337,7 @@ if(db){loadSettings();setTimeout(()=>trk("visit"),1500);db.from("products").sele
 .acct{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0}.acct .btn{min-height:48px;font-size:.9rem;padding:0 8px;animation:none}
 .myo{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px;border:1px solid var(--line);border-radius:12px;margin-bottom:8px;background:var(--fld)}
 .myo small{display:block;color:var(--cmute)}
+#mailLink.nolink{cursor:default;opacity:.7}
 .acct.two2{grid-template-columns:1fr 1fr}.acl{text-align:center;margin:12px 0 0}.acl a{color:var(--gold);font-weight:700;display:inline-block;padding:10px}.acm{margin:-2px 0 12px;font-weight:700;overflow-wrap:anywhere}
 .acc6{text-align:center;font-size:1.7rem!important;letter-spacing:.35em;font-weight:800}.adel{color:var(--bad)!important}
 .mcard{border:1px solid var(--line);border-radius:16px;padding:14px;margin:0 0 12px;background:var(--fld)}.mct{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:1.1rem}

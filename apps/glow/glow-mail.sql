@@ -22,16 +22,16 @@ begin
   if coalesce(k,'') = '' then return 'no_key'; end if;
   u := 'https://www.almaateeq.com/glow/r#' || r.token;
   b := '<div dir="rtl" lang="ar" style="background:#F6EFDC;padding:24px 12px;font-family:Tahoma,Arial,sans-serif;color:#2B1A10">'
-    || '<table role="presentation" align="center" width="100%" style="max-width:520px;background:#FFFBEF;border-radius:16px" cellpadding="0" cellspacing="0"><tr><td style="padding:26px;text-align:right" align="right">'
-    || '<img src="https://www.almaateeq.com/apps/glow/logo-black.png" width="72" alt="Glow Fitness" style="display:block">'
+    || '<table role="presentation" align="center" width="100%" style="max-width:520px;background:#FFFBEF;color:#2B1A10;border-radius:16px" cellpadding="0" cellspacing="0"><tr><td style="padding:26px;text-align:right" align="right">'
+    || '<img src="https://www.almaateeq.com/apps/glow/icons/mail-logo.png" width="92" height="92" alt="Glow Fitness" style="display:block">'
     || '<h1 style="font-size:20px;margin:16px 0 4px">أهلًا ' || h(r.name) || '،</h1><p style="margin:0 0 16px;font-size:15px;line-height:1.8">سجّلنا اشتراككِ في Glow Fitness.</p>'
-    || '<table role="presentation" width="100%" style="font-size:15px;line-height:2" cellpadding="0" cellspacing="0">'
-    || '<tr><td align="right" style="color:#6B5236">الباقة</td><td align="left"><b>' || h(r.plan_name) || '</b></td></tr>'
-    || '<tr><td align="right" style="color:#6B5236">المبلغ</td><td align="left"><b>' || trim(to_char(r.price,'FM999,990.##'),'.') || ' ر.س</b> شامل الضريبة</td></tr>'
-    || '<tr><td align="right" style="color:#6B5236">يبدأ</td><td align="left"><b><span dir="ltr">' || r.start_date || '</span></b></td></tr>'
-    || '<tr><td align="right" style="color:#6B5236">ينتهي</td><td align="left"><b><span dir="ltr">' || r.end_date || '</span></b></td></tr>'
-    || coalesce('<tr><td align="right" style="color:#6B5236">رقم العضوية</td><td align="left"><b>' || r.member_id || '</b></td></tr>','') || '</table>'
-    || '<p style="margin:22px 0;text-align:center"><a href="' || u || '" style="display:inline-block;background:#F2B632;color:#1a120b;text-decoration:none;font-weight:bold;padding:13px 28px;border-radius:12px">افتحي إيصالكِ رقم ' || r.id || '</a></p>'
+    || '<table role="presentation" width="100%" style="font-size:15px;line-height:2;color:#2B1A10" cellpadding="0" cellspacing="0">'
+    || '<tr><td align="right" style="color:#6B5236;white-space:nowrap">الباقة</td><td align="left"><b>' || h(r.plan_name) || '</b></td></tr>'
+    || '<tr><td align="right" style="color:#6B5236;white-space:nowrap">المبلغ</td><td align="left"><b>' || trim(to_char(r.price,'FM999,990.##'),'.') || ' ر.س</b><br><span style="font-size:13px;color:#6B5236">شامل الضريبة</span></td></tr>'
+    || '<tr><td align="right" style="color:#6B5236;white-space:nowrap">يبدأ</td><td align="left"><b><span dir="ltr">' || r.start_date || '</span></b></td></tr>'
+    || '<tr><td align="right" style="color:#6B5236;white-space:nowrap">ينتهي</td><td align="left"><b><span dir="ltr">' || r.end_date || '</span></b></td></tr>'
+    || coalesce('<tr><td align="right" style="color:#6B5236;white-space:nowrap">رقم العضوية</td><td align="left"><b>' || r.member_id || '</b></td></tr>','') || '</table>'
+    || '<p style="margin:22px 0;text-align:center"><a href="' || u || '" style="display:inline-block;background:#1F4A3A;color:#ffffff;text-decoration:none;font-weight:bold;padding:13px 28px;border-radius:12px">افتحي إيصالكِ رقم ' || r.id || '</a></p>'
     || '<p style="margin:0;font-size:13px;color:#6B5236;line-height:1.8">هذا إيصال اشتراك، وليس فاتورة ضريبية. هذه رسالة آلية، وللتواصل راسلي النادي على واتساب.</p></td></tr></table></div>';
   select net.http_post(url := 'https://api.resend.com/emails',
     headers := jsonb_build_object('Authorization', 'Bearer ' || k, 'Content-Type', 'application/json'),

@@ -82,7 +82,9 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;bo
 #imgs .imw{touch-action:pan-y;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;cursor:grab}#imgs .imw img{-webkit-user-drag:none;pointer-events:none}#imgs .imt.imdrag{position:relative;z-index:20;transition:none!important;filter:drop-shadow(0 12px 20px rgba(0,0,0,.35))}#imgs .imt.imover .imw{outline:3px dashed var(--gold);outline-offset:3px}
 .fsrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:8px}.fsin{position:relative;display:block}.fsin .in{padding-left:118px;text-align:right}.fscur{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:.85em;color:#8a6a2a;pointer-events:none}
 .imc button svg{display:block;margin:auto;width:24px;height:24px}.imc button{font-size:20px}
-#app .list .item{transition:transform .18s ease}#app .list .item.dragging{transition:none;z-index:9;position:relative;box-shadow:0 14px 30px rgba(0,0,0,.28);border-color:var(--gold);transform-origin:center}
+#app .list .item{transition:transform .22s cubic-bezier(.2,.8,.2,1)}.pdrop{position:fixed;top:0;z-index:8;pointer-events:none;border-radius:14px;border:2px dashed var(--gold,#F2B632);background:rgba(242,182,50,.14);opacity:0;transition:transform .22s cubic-bezier(.2,.8,.2,1),opacity .15s}.pdrop.on{opacity:1}
+/* حركة الظهور (pop) تثبّت موضع البطاقة وتمنعها من اتباع الإصبع، فتُوقف أثناء السحب */
+body.pdrag #app .list .item{animation:none!important}#app .list .item.dragging{transition:none;z-index:9;position:relative;box-shadow:0 14px 30px rgba(0,0,0,.28);border-color:var(--gold);transform-origin:center}
 .pcats{display:flex;gap:6px;overflow-x:auto;padding:4px 0 10px;margin-top:10px;scrollbar-width:none}.pcats::-webkit-scrollbar{display:none}.pcats .btn{flex:none;gap:6px}.pcats .btn b{opacity:.75;font-size:.8em}
 .pcadd{width:100%;margin-bottom:10px}.pcbar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:8px}.pcbar .btn{padding:0 4px;font-size:.8rem}
 </style>
@@ -488,15 +490,19 @@ async function products(){
     const it=h.closest(".item"),list=it.parentNode,items=[...list.children],from=items.indexOf(it),r0=it.getBoundingClientRect();let to=from,raf=0,lastY=y0;const sy0=scrollY;
     const gap=parseFloat(getComputedStyle(list).rowGap)||12,H=r0.height+gap;
     const mids=items.map(x=>{const r=x.getBoundingClientRect();return r.top+r.height/2+scrollY});
+    /* مكان النزول: إطار ذهبي يظهر في الفراغ الذي سيستقر فيه المنتج، وينتقل بانسياب مع السحب */
+    const tops=items.map(x=>x.getBoundingClientRect().top+scrollY),hs=items.map(x=>x.getBoundingClientRect().height),lr=list.getBoundingClientRect();
+    const ph=document.createElement("div");ph.className="pdrop";ph.style.cssText=`left:${r0.left}px;width:${r0.width}px;height:${r0.height}px`;document.body.appendChild(ph);
+    const phTop=()=>(to===from?tops[from]:to>from?tops[to]+hs[to]-r0.height:tops[to])-scrollY;
     it.classList.add("dragging");document.body.classList.add("pdrag");try{navigator.vibrate&&navigator.vibrate(12)}catch(x){}
     const place=()=>{const dy=lastY-y0+(scrollY-sy0);it.style.transform=`translateY(${dy}px) scale(1.02)`;const c=r0.top+r0.height/2+sy0+dy;
       to=from;for(let i=0;i<items.length;i++){if(i<from&&c<mids[i])to=Math.min(to,i);if(i>from&&c>mids[i])to=i}
-      items.forEach((x,i)=>{if(x===it)return;x.style.transform=from<to&&i>from&&i<=to?`translateY(${-H}px)`:from>to&&i<from&&i>=to?`translateY(${H}px)`:""})};
+      items.forEach((x,i)=>{if(x===it)return;x.style.transform=from<to&&i>from&&i<=to?`translateY(${-H}px)`:from>to&&i<from&&i>=to?`translateY(${H}px)`:""});ph.style.transform=`translateY(${phTop()}px)`;ph.classList.add("on")};
     const tick=()=>{const top=(document.querySelector("header")||{getBoundingClientRect:()=>({bottom:0})}).getBoundingClientRect().bottom;if(lastY<top+70)scrollBy(0,-12);else if(lastY>innerHeight-90)scrollBy(0,12);place();raf=requestAnimationFrame(tick)};raf=requestAnimationFrame(tick);
     const mvT=ev=>{if(ev.touches&&ev.touches[0]){lastY=ev.touches[0].clientY;if(ev.cancelable)ev.preventDefault()}};const tgt=startDrag.tgt||it;startDrag.tgt=null;
     const mvM=ev=>{lastY=ev.clientY};
     const end=()=>{cancelAnimationFrame(raf);removeEventListener("touchmove",mvT,{passive:false});removeEventListener("touchend",endOnce);removeEventListener("touchcancel",endOnce);tgt.removeEventListener("touchmove",mvT,{passive:false});tgt.removeEventListener("touchend",endOnce);tgt.removeEventListener("touchcancel",endOnce);removeEventListener("pointermove",mvM);removeEventListener("pointerup",end);
-      document.body.classList.remove("pdrag");items.forEach(x=>{x.style.transform="";x.classList.remove("dragging")});
+      ph.remove();document.body.classList.remove("pdrag");items.forEach(x=>{x.style.transform="";x.classList.remove("dragging")});
       if(to!==from){const V=view().slice();const [m]=V.splice(from,1);V.splice(to,0,m);setView(V);draw();saveOrder()}};
     let done=0;const end0=end;const endOnce=()=>{if(done)return;done=1;end0()};
     if(kind==="touch"){addEventListener("touchmove",mvT,{passive:false});addEventListener("touchend",endOnce);addEventListener("touchcancel",endOnce);tgt.addEventListener("touchmove",mvT,{passive:false});tgt.addEventListener("touchend",endOnce);tgt.addEventListener("touchcancel",endOnce)}
@@ -1083,18 +1089,23 @@ html[data-font=markazi] body{font-family:"KB Markazi",Tajawal,serif}
 .c3a{outline:2px solid #F2B632!important;outline-offset:2px}
 .c3b{background:#EF4444!important;color:#fff!important;border-color:#EF4444!important;animation:c3s .35s}
 @keyframes c3s{25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
-.tabs{scroll-behavior:auto;-webkit-mask-image:linear-gradient(90deg,transparent,#000 22px,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(90deg,transparent,#000 22px,#000 calc(100% - 22px),transparent);padding-inline:10px}
+.tabs{scroll-behavior:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;-webkit-mask-image:linear-gradient(90deg,transparent,#000 22px,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(90deg,transparent,#000 22px,#000 calc(100% - 22px),transparent);padding-inline:10px}
 .tab{transition:background .3s,color .3s,transform .2s}.tab:active{transform:scale(.95)}
 </style>
 <script>
-/* شريط التبويبات ثابت: لا يتحرك وحده، ويتحرك فقط بسحب مريم، ويبقى حيث تركته عند اختيار تبويب */
+/* شريط التبويبات ثابت: لا يتحرك وحده، ويتحرك فقط بسحب مريم، ويبقى حيث تركته عند اختيار تبويب.
+   السحب وانزلاقه بعد رفع الإصبع (الزخم) حركة واحدة لمريم: لا يُعاد الشريط إلى مكانه أثناءها، فلا يهتز */
 (()=>{const sc=document.getElementById("tabs");if(!sc)return;
-  let keep=null,user=0;
-  const mark=()=>{user=1;clearTimeout(mark.t);mark.t=setTimeout(()=>{user=0;keep=sc.scrollLeft},400)};
-  ["touchstart","touchmove","wheel","pointerdown"].forEach(ev=>sc.addEventListener(ev,mark,{passive:true}));
-  sc.addEventListener("scroll",()=>{if(user)keep=sc.scrollLeft;else if(keep!==null&&Math.abs(sc.scrollLeft-keep)>1)sc.scrollLeft=keep},{passive:true});
-  const hold=()=>{if(keep===null)return;[0,60,200,450].forEach(d=>setTimeout(()=>{if(!user&&Math.abs(sc.scrollLeft-keep)>1)sc.scrollLeft=keep},d))};
-  sc.addEventListener("click",()=>{keep=sc.scrollLeft;hold()});
+  let keep=null,live=0,quiet=0;
+  const settle=()=>{clearTimeout(settle.t);settle.t=setTimeout(()=>{live=0;keep=sc.scrollLeft;quiet=performance.now()},260)};
+  const touch=()=>{live=1;settle()};
+  ["touchstart","touchmove","wheel","pointerdown"].forEach(ev=>sc.addEventListener(ev,touch,{passive:true}));
+  sc.addEventListener("touchend",settle,{passive:true});
+  /* كل تمرير يأتي في أثناء الحركة أو انزلاقها يمدّها، ولا يُصحَّح إلا قفز لم تصنعه مريم */
+  sc.addEventListener("scroll",()=>{if(live){settle();return}
+    if(keep!==null&&performance.now()-quiet>300&&Math.abs(sc.scrollLeft-keep)>1)sc.scrollLeft=keep},{passive:true});
+  const hold=()=>{if(keep===null)return;[0,60,200,450].forEach(d=>setTimeout(()=>{if(!live&&Math.abs(sc.scrollLeft-keep)>1)sc.scrollLeft=keep},d))};
+  sc.addEventListener("click",()=>{if(!live){keep=sc.scrollLeft;hold()}});
   new ResizeObserver(hold).observe(sc);new MutationObserver(hold).observe(document.querySelector("header")||sc,{attributes:true,attributeFilter:["class"]});
   window.__tabsHold=hold})();
 </script>

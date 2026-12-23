@@ -128,7 +128,7 @@ html #skB{width:46px;min-height:46px;height:46px;padding:0;border-radius:50%}#sk
 <header>
   <div class="logo"><svg viewBox="44 26 284 262" fill="none" stroke="currentColor" stroke-width="19" stroke-linecap="round" stroke-linejoin="round"><path d="M300 76 L306 52 H168 A104 104 0 0 0 176 262" stroke-linecap="butt" stroke-linejoin="miter"/><circle cx="141" cy="158" r="10.5" fill="currentColor" stroke="none"/><path d="M176 124 V194"/><path d="M205 110 V208"/><path d="M238 102 V212"/><path d="M238 152 H278 Q290 152 290 164 V262" stroke-linecap="butt"/></svg></div>
   <div><h1>لوحة الإدارة</h1><small>Glow Fitness · المشتركات والاشتراكات</small></div>
-  <div class="who"><button class="btn ghost sm" id="lgB" type="button" data-ntr></button><button class="btn ghost" id="skB" type="button"></button><button class="btn ghost rfB" id="rfB" type="button" title="تحديث الصفحة" aria-label="تحديث الصفحة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.3"/><path d="M20.5 4.5V11H14"/></svg></button><span id="whoBox" hidden><span id="whoE"></span> <button class="btn ghost sm" id="outB">خروج</button></span></div>
+  <div class="who"><button class="btn ghost sm" id="lgB" type="button" data-ntr></button><button class="btn ghost" id="skB" type="button"></button><button class="btn ghost rfB" id="rfB" type="button" title="تحديث الصفحة" aria-label="تحديث الصفحة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.3"/><path d="M20.5 4.5V11H14"/></svg></button><span id="whoBox" hidden> <button class="btn ghost sm" id="outB">خروج</button></span></div>
 </header>
 <main id="app"></main>
 </div>
@@ -206,7 +206,7 @@ async function start(){
   const all=loadAll().then(()=>0,e=>e);/* القاعدة لا تعطي غير المديرة شيئًا، فلا ضرر من الطلب معًا */
   const{data:ad}=await db.from("admins").select("email");
   if(!ad||!ad.length){await db.auth.signOut();loginView("هذا البريد ليس من مديرات النادي.");return}
-  staff(1);$("#whoBox").hidden=false;$("#whoE").textContent=session.user.email;
+  staff(1);$("#whoBox").hidden=false;/* إيميل الدخول لا يُعرض على الشاشة */
   const bad=await all;if(bad)throw bad;if(pack()!==shown)draw();
   db.channel("glow").on("postgres_changes",{event:"INSERT",schema:"public",table:"requests"},async()=>{await loadAll();draw();toast("وصل طلب اشتراك جديد 🔔")}).subscribe();
 }

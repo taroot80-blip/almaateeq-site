@@ -1703,6 +1703,7 @@ input,select,textarea{font-size:max(16px,min(1rem,18px))!important;min-width:0;m
 #accBtn .adot{position:absolute;top:9px;inset-inline-end:9px;width:9px;height:9px;border-radius:50%;background:transparent;box-shadow:0 0 0 2px var(--bg)}
 #accBtn.u .adot{background:#2eaf5d}#accBtn.g .adot{background:var(--gold)}
 #accBtn.pulse{animation:accPulse .6s ease}
+#accBtn:not(.u):not(.g) .adot{display:none}#accBtn .adot{z-index:1}@media(max-width:420px){#accBtn .adot{top:5px;inset-inline-end:2px;width:8px;height:8px}}
 /* وميض أيقونة الحساب كل ثانيتين */
 #accBtn::before{content:"";position:absolute;inset:0;margin:auto;width:38px;height:38px;border-radius:50%;background:radial-gradient(circle,rgba(255,196,64,.75),rgba(242,178,50,.35) 55%,transparent 72%);box-shadow:0 0 0 2px #f2b632;opacity:0;pointer-events:none;animation:accBlink 2s ease-out infinite}
 #accBtn svg{position:relative;animation:accPop 2s ease-out infinite}

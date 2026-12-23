@@ -111,6 +111,7 @@ html[data-skin=bunni] .logo{box-shadow:0 0 0 2px #1a0f07}
 html[data-skin=bunni] .logo::after{inset:-11px;opacity:1;background:conic-gradient(from 0deg,transparent 0 5%,#fff3b0 20%,#ffb52e 30%,#ff5fa2 44%,transparent 52% 56%,#4dfff0 72%,#6ab8ff 84%,#c79bff 94%,transparent 100%);-webkit-mask:radial-gradient(closest-side,transparent calc(100% - 11px),#000 calc(100% - 9px));mask:radial-gradient(closest-side,transparent calc(100% - 11px),#000 calc(100% - 9px));animation:haloSpin 6s linear infinite,haloHueD 16s linear infinite!important}
 @keyframes haloHueD{from{filter:blur(1px) hue-rotate(0) drop-shadow(0 0 7px rgba(255,214,120,.75))}to{filter:blur(1px) hue-rotate(360deg) drop-shadow(0 0 7px rgba(255,214,120,.75))}}
 @media(prefers-reduced-motion:reduce){html[data-skin=bunni] .logo::after{animation:none!important}}
+html #skB{width:46px;min-height:46px;height:46px;padding:0;border-radius:50%}#skB svg{width:24px;height:24px}html[data-skin=bunni] #skB{color:#ffd77a}html[data-skin=bardi] #skB{color:#2b3f66}
 </style>
 </head>
 <body>
@@ -119,7 +120,7 @@ html[data-skin=bunni] .logo::after{inset:-11px;opacity:1;background:conic-gradie
 <header>
   <div class="logo"><svg viewBox="44 26 284 262" fill="none" stroke="currentColor" stroke-width="19" stroke-linecap="round" stroke-linejoin="round"><path d="M300 76 L306 52 H168 A104 104 0 0 0 176 262" stroke-linecap="butt" stroke-linejoin="miter"/><circle cx="141" cy="158" r="10.5" fill="currentColor" stroke="none"/><path d="M176 124 V194"/><path d="M205 110 V208"/><path d="M238 102 V212"/><path d="M238 152 H278 Q290 152 290 164 V262" stroke-linecap="butt"/></svg></div>
   <div><h1>لوحة الإدارة</h1><small>Glow Fitness · المشتركات والاشتراكات</small></div>
-  <div class="who"><button class="btn ghost sm" id="lgB" type="button" data-ntr></button><button class="btn ghost sm" id="skB" type="button"></button><span id="whoBox" hidden><span id="whoE"></span> <button class="btn ghost sm" id="outB">خروج</button></span></div>
+  <div class="who"><button class="btn ghost sm" id="lgB" type="button" data-ntr></button><button class="btn ghost" id="skB" type="button"></button><span id="whoBox" hidden><span id="whoE"></span> <button class="btn ghost sm" id="outB">خروج</button></span></div>
 </header>
 <main id="app"></main>
 </div>
@@ -180,7 +181,7 @@ const lgB=$("#lgB");lgB.textContent=LANG==="en"?"العربية":"English";lgB.l
 $("#navGate").onclick=e=>{if(!/Windows/i.test(navigator.userAgent)){e.preventDefault();toast("بوابة الدخول تُفتح من كمبيوتر النادي فقط")}};
 const staff=v=>{try{v?localStorage.setItem("gf-staff","1"):localStorage.removeItem("gf-staff")}catch(e){}$(".nav").hidden=!v};
 /* الزر يحمل اسم الواجهة الأخرى التي ينتقل إليها */
-const skin=n=>{const d=document.documentElement;if(n)d.dataset.skin=n;$("#skB").textContent=d.dataset.skin==="bardi"?"الواجهة البنية":"الواجهة الصفراء"};skin();
+const skin=n=>{const d=document.documentElement;if(n)d.dataset.skin=n;const day=d.dataset.skin==="bardi",b=$("#skB"),t=T(day?"الواجهة الليلية":"الواجهة النهارية");b.title=t;b.setAttribute("aria-label",t);b.innerHTML=day?`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z" fill="currentColor"/></svg>`:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.4" fill="currentColor"/><path d="M12 2v2.4M12 19.6V22M2 12h2.4M19.6 12H22M4.9 4.9l1.7 1.7M17.4 17.4l1.7 1.7M4.9 19.1l1.7-1.7M17.4 6.6l1.7-1.7"/></svg>`};skin();
 $("#skB").onclick=()=>{const n=document.documentElement.dataset.skin==="bardi"?"bunni":"bardi";skin(n);try{localStorage.setItem("gf-admin-look",n)}catch(e){}};
 $("#outB").onclick=async()=>{if(!await ask({title:"الخروج من لوحة الإدارة",what:["تُغلق اللوحة على هذا الجهاز.","ستحتاجين إلى البريد وكلمة السر للدخول مرة أخرى."],back:"لا يُحذف شيء من البيانات.",yes:"خروج"}))return;await db.auth.signOut();loginView()};
 

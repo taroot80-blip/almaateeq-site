@@ -112,7 +112,7 @@ main,header,footer,.ann{position:relative;z-index:1}
 [data-skin=maktabi] .about h2{color:#4A2F1D}
 
 </style>
-<script>try{const d=document.documentElement,s=localStorage.getItem('gf-skin'),f=localStorage.getItem('gf-fs');d.dataset.font=localStorage.getItem('gf-font')||'markazi';const m=localStorage.getItem('gf-look')||'bardi',h=new Date().getHours(),dk=m==='auto'&&(matchMedia('(prefers-color-scheme: dark)').matches||h<6||h>=18);d.dataset.pref=m;d.dataset.skin=m==='light'?'tasweeq':m==='bardi'?'maktabi':'gold';d.dataset.mode=m==='light'||m==='beige'||(m==='auto'&&!dk)?'light':'dark';if(f)d.style.setProperty('--fs',f+'px')}catch(e){}</script>
+<script>try{const d=document.documentElement,s=localStorage.getItem('gf-skin'),f=localStorage.getItem('gf-fs');d.dataset.font=localStorage.getItem('gf-font')||'markazi';const m=localStorage.getItem('gf-look')||'bardi',h=new Date().getHours(),dk=m==='auto'&&(matchMedia('(prefers-color-scheme: dark)').matches||h<6||h>=18);d.dataset.pref=m;d.dataset.skin=m==='light'?'tasweeq':m==='bardi'||m==='bardiday'?'maktabi':'gold';d.dataset.mode=m==='light'||m==='beige'||m==='bardiday'||(m==='auto'&&!dk)?'light':'dark';if(f)d.style.setProperty('--fs',f+'px')}catch(e){}</script>
 <script src="i18n-glow.js"></script>
 <script src="i18n.js"></script>
 <script src="sfx.js" defer></script>
@@ -191,7 +191,7 @@ header{position:sticky;top:0;z-index:20;background:var(--hdbg);backdrop-filter:b
 <div class="ann" id="annBar">STRONG · CONFIDENT · <b>GLOWING</b></div>
 <header>
   <div class="wrap hd">
-    <div class="end st"><button class="ib" id="menuBtn" aria-label="الإعدادات والقائمة"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/><circle cx="12" cy="12" r="6.6"/></svg><span class="dot" id="accDot" hidden></span></button><button class="ib" id="searchBtn" aria-label="البحث"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button></div>
+    <div class="end st"><button class="ib" id="menuBtn" aria-label="الإعدادات والقائمة"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/><circle cx="12" cy="12" r="6.6"/></svg><span class="dot" id="accDot" hidden></span></button><button class="ib" id="dnB" type="button" aria-label="الواجهة الليلية"></button><button class="ib" id="searchBtn" aria-label="البحث"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button></div>
     <a class="logo" href="#top" aria-label="Glow Fitness"><span id="logoBox">م</span></a>
     <div class="end">
       <button class="ib" id="accBtn" aria-label="حسابي" aria-expanded="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.8 20a7.2 7.2 0 0 1 14.4 0"/></svg><i class="adot"></i></button>
@@ -257,7 +257,7 @@ header{position:sticky;top:0;z-index:20;background:var(--hdbg);backdrop-filter:b
 .pk b{font:800 clamp(2.6rem,12vw,4rem)/1 Tajawal,sans-serif;font-variant-numeric:tabular-nums;position:relative;z-index:1;text-shadow:0 0 24px rgba(242,182,50,.45)}
 .pk.big b{font-size:clamp(4rem,18vw,7rem)}
 .pk small{font-weight:700;font-size:1rem;color:var(--cmute);position:relative;z-index:1}
-.pkm{position:absolute;width:78%;inset-inline-start:-14%;bottom:-18%;color:var(--gold);opacity:.19;transform:rotate(-8deg)}
+.pkm{position:absolute;width:78%;inset-inline-start:-14%;bottom:-18%;color:var(--gold);opacity:.12;transform:rotate(-8deg)}
 .pkl{position:absolute;inset-inline:-30%;top:30%;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);transform:rotate(-14deg);animation:pkl 6s linear infinite;opacity:.7}
 @keyframes pkl{0%{transform:translateY(-80px) rotate(-14deg)}100%{transform:translateY(160px) rotate(-14deg)}}
 .sheetart{aspect-ratio:16/9;height:auto;border-radius:18px;margin-bottom:14px}
@@ -893,9 +893,13 @@ function swapTheme(fn){window.SFX&&SFX.glass();try{if(document.startViewTransiti
 let MODE="bardi",LUX=null;try{MODE=localStorage.getItem("gf-look")||"bardi"}catch(e){}
 const MQ=matchMedia("(prefers-color-scheme: dark)");
 function applyMode(){const d=document.documentElement,h=new Date().getHours();let dk;
-  if(MODE!=="auto")dk=MODE!=="light"&&MODE!=="beige";else if(LUX!=null)dk=LUX<25?true:LUX>70?false:d.dataset.mode==="dark";else dk=MQ.matches||h<6||h>=18;
-  d.dataset.pref=MODE;const sk=MODE==="bardi"?"maktabi":MODE==="light"?"tasweeq":"gold",v=dk?"dark":"light";
-  if(d.dataset.mode!==v||d.dataset.skin!==sk)swapTheme(()=>{d.dataset.mode=v;d.dataset.skin=sk});const tc=document.querySelector('meta[name="theme-color"]');if(tc)tc.content=sk==="tasweeq"?"#173a2b":sk==="maktabi"?"#191209":v==="light"?"#fbf5e9":"#1a120b"}
+  if(MODE!=="auto")dk=MODE!=="light"&&MODE!=="beige"&&MODE!=="bardiday";else if(LUX!=null)dk=LUX<25?true:LUX>70?false:d.dataset.mode==="dark";else dk=MQ.matches||h<6||h>=18;
+  d.dataset.pref=MODE;const sk=MODE==="bardi"||MODE==="bardiday"?"maktabi":MODE==="light"?"tasweeq":"gold",v=dk?"dark":"light";
+  if(d.dataset.mode!==v||d.dataset.skin!==sk)swapTheme(()=>{d.dataset.mode=v;d.dataset.skin=sk});const tc=document.querySelector('meta[name="theme-color"]');if(tc)tc.content=sk==="tasweeq"?"#173a2b":sk==="maktabi"?(dk?"#191209":"#e2d2ad"):v==="light"?"#fbf5e9":"#1a120b"}
+/* زر الشمس والقمر: ينقل كل واجهة إلى نظيرتها النهارية أو الليلية */
+function dayNight(){const b=$("#dnB"),dk=document.documentElement.dataset.mode==="dark",t=T(dk?"الواجهة النهارية":"الواجهة الليلية");b.title=t;b.setAttribute("aria-label",t);b.innerHTML=dk?`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.4" fill="currentColor"/><path d="M12 2v2.4M12 19.6V22M2 12h2.4M19.6 12H22M4.9 4.9l1.7 1.7M17.4 17.4l1.7 1.7M4.9 19.1l1.7-1.7M17.4 6.6l1.7-1.7"/></svg>`:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z" fill="currentColor"/></svg>`}
+new MutationObserver(dayNight).observe(document.documentElement,{attributes:true,attributeFilter:["data-mode"]});dayNight();
+$("#dnB").onclick=()=>{const sk=document.documentElement.dataset.skin,dk=document.documentElement.dataset.mode==="dark";setMode(dk?(sk==="gold"?"beige":"bardiday"):(sk==="gold"?"dark":"bardi"))};
 function setMode(k){MODE=k;try{localStorage.setItem("gf-look",k)}catch(e){}applyMode()}
 try{MQ.addEventListener("change",applyMode)}catch(e){try{MQ.addListener(applyMode)}catch(x){}}
 setInterval(applyMode,6e4);document.addEventListener("visibilitychange",()=>{if(!document.hidden)applyMode()});
@@ -921,8 +925,8 @@ function showMenu(){
   open(`<h2 id="shT">الإعدادات والقائمة</h2>
    <div class="setp"><div class="sr lsr"><div class="lng" role="group" aria-label="اللغة"><button type="button" data-lang="ar" data-ntr lang="ar" aria-pressed="${window.LANG!=="en"}">العربية</button><button type="button" data-lang="en" aria-pressed="${window.LANG==="en"}" lang="en">English</button></div><button type="button" id="sndB" class="bell${window.SFX&&!SFX.on?" off":""}" aria-pressed="${!(window.SFX&&!SFX.on)}" aria-label="${window.SFX&&!SFX.on?"تشغيل الأصوات":"كتم الأصوات"}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/><path class="x" d="M4 4l16 16"/></svg></button></div><div class="sr"><span>حجم الخط</span><div class="fzb"><button type="button" id="fsDown" aria-label="تصغير الخط">أ−</button><b id="fsV"></b><button type="button" id="fsUp" aria-label="تكبير الخط">أ+</button></div></div>
    <div class="sr"><span>الخط</span><div class="fdd" id="fdd"><button type="button" class="fdb" id="fdb" aria-haspopup="listbox" aria-expanded="false"><b></b><i>▾</i></button><div class="fdl" role="listbox" id="fdl">${FONTS.map(([k,n])=>`<button type="button" role="option" data-fn="${k}" style="font-family:${FFAM[k]}">${n}</button>`).join("")}</div></div></div>
-   <div class="sr col"><span>الواجهة</span><div class="md" role="radiogroup" aria-label="الإضاءة">${[["auto","التلقائي"],["dark","واجهة ١"],["light","واجهة ٢"],["bardi","واجهة ٣"],["beige","واجهة ٤"]].map(([k,t])=>`<button type="button" data-md="${k}" aria-pressed="${k===MODE}">${t}</button>`).join("")}</div></div>
-   <p class="mdn">${MODE==="auto"?"التلقائي: ذهبي مع البيجي في النهار والمكان المضيء، وأسود مع الذهبي في الليل والمكان المظلم.":MODE==="light"?"واجهة ٢: أبيض بلمسات خضراء وذهبية.":MODE==="beige"?"واجهة ٤: بيج هادئ بلمسات ذهبية.":MODE==="bardi"?"واجهة ٣: ورق بردي على رفوف المكتبة.":"واجهة ١: أسود دافئ بلمسات ذهبية."}</p></div>
+   <div class="sr col"><span>الواجهة</span><div class="md" role="radiogroup" aria-label="الإضاءة">${[["auto","التلقائي"],["dark","واجهة ١"],["light","واجهة ٢"],["bardi","واجهة ٣"],["beige","واجهة ٤"]].map(([k,t])=>`<button type="button" data-md="${k}" aria-pressed="${k===MODE||(k==="bardi"&&MODE==="bardiday")}">${t}</button>`).join("")}</div></div>
+   <p class="mdn">${MODE==="auto"?"التلقائي: ذهبي مع البيجي في النهار والمكان المضيء، وأسود مع الذهبي في الليل والمكان المظلم.":MODE==="light"?"واجهة ٢: أبيض بلمسات خضراء وذهبية.":MODE==="beige"?"واجهة ٤: بيج هادئ بلمسات ذهبية.":MODE==="bardi"||MODE==="bardiday"?"واجهة ٣: ورق بردي على رفوف المكتبة.":"واجهة ١: أسود دافئ بلمسات ذهبية."}</p></div>
    <div class="mwrap"><div class="mscroll" id="mscroll"><nav class="menu" id="pmenu">${L.map(([h,c,t],i)=>`<a href="${h}" ${c?`data-mc="${esc(c)}"`:at[h]||"data-close"} style="animation-delay:${i*22}ms">${esc(t)}${h==="#account"?(user?`<span class="mout" data-uout role="button" tabindex="0">خروج بضغطتين</span>`:`<small class="mst">${GUEST()?"ضيف":"تسجيل الدخول"}</small>`):""}</a>`).join("")}</nav></div></div>`);
   bindFs();bindFont();
   $("#shBody").onclick=e=>{const lg=e.target.closest("[data-lang]");if(lg){if((lg.dataset.lang==="en")!==(window.LANG==="en")){window.SFX&&SFX.glass();setLang(lg.dataset.lang)}return}
@@ -930,7 +934,7 @@ function showMenu(){
     const uo=e.target.closest("[data-uout]");if(uo){e.preventDefault();e.stopPropagation();
       if(!uo.dataset.sure){uo.dataset.sure=1;uo.textContent="ستخرج من حسابك · اضغط للتأكيد";uo.classList.add("warn");clearTimeout(uo._t);uo._t=setTimeout(()=>{delete uo.dataset.sure;uo.textContent="خروج بضغطتين";uo.classList.remove("warn")},5000);return}
       (async()=>{try{await db.auth.signOut()}catch(x){}user=null;prof=null;window.IS_ADMIN=false;$("#accDot").hidden=true;close();toast("خرجتَ من الحساب");renderGrid();renderHello()})();return}
-    const md=e.target.closest("[data-md]");if(md){setMode(md.dataset.md);document.querySelectorAll("[data-md]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.md===MODE));const n=$(".mdn");if(n)n.textContent=MODE==="auto"?"التلقائي: ذهبي مع البيجي في النهار والمكان المضيء، وأسود مع الذهبي في الليل والمكان المظلم.":MODE==="light"?"واجهة ٢: أبيض بلمسات خضراء وذهبية.":MODE==="beige"?"واجهة ٤: بيج هادئ بلمسات ذهبية.":MODE==="bardi"?"واجهة ٣: ورق بردي على رفوف المكتبة.":"واجهة ١: أسود دافئ بلمسات ذهبية.";return}
+    const md=e.target.closest("[data-md]");if(md){setMode(md.dataset.md);document.querySelectorAll("[data-md]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.md===MODE));const n=$(".mdn");if(n)n.textContent=MODE==="auto"?"التلقائي: ذهبي مع البيجي في النهار والمكان المضيء، وأسود مع الذهبي في الليل والمكان المظلم.":MODE==="light"?"واجهة ٢: أبيض بلمسات خضراء وذهبية.":MODE==="beige"?"واجهة ٤: بيج هادئ بلمسات ذهبية.":MODE==="bardi"||MODE==="bardiday"?"واجهة ٣: ورق بردي على رفوف المكتبة.":"واجهة ١: أسود دافئ بلمسات ذهبية.";return}
     const a=e.target.closest("[data-mc]");if(a){cat=a.dataset.mc;renderCats();renderGrid();close()}if(e.target.closest("[data-acc]")){e.preventDefault();showAccount()}if(e.target.closest("[data-skins]")){e.preventDefault();showSkins()}};
   /* القائمة عادية: السحب يمرّر الصفحة، والضغط يفتح الزر (أُجّل البيانو لتطبيقات أخرى) */
 }
@@ -1834,11 +1838,13 @@ html .logo::after{content:""!important;display:block!important;position:absolute
 html[data-font] body :is(.btn,.chip,.opt,nav[aria-label] a),html body :is(.btn,.chip,.opt,nav[aria-label] a){font-family:Tajawal,"Segoe UI",sans-serif;font-weight:700}
 </style>
 <style>/* رأس داكن: توهج أعرض وألوانه مضيئة */
-html:not([data-skin=tasweeq]):not([data-skin=abyad]) .logo::after{inset:-13px;opacity:1;background:conic-gradient(from 0deg,transparent 0 5%,#fff3b0 20%,#ffb52e 30%,#ff5fa2 44%,transparent 52% 56%,#4dfff0 72%,#6ab8ff 84%,#c79bff 94%,transparent 100%);-webkit-mask:radial-gradient(closest-side,transparent calc(100% - 12px),#000 calc(100% - 10px));mask:radial-gradient(closest-side,transparent calc(100% - 12px),#000 calc(100% - 10px))}
+html[data-mode=dark] .logo::after{inset:-13px;opacity:1;background:conic-gradient(from 0deg,transparent 0 5%,#fff3b0 20%,#ffb52e 30%,#ff5fa2 44%,transparent 52% 56%,#4dfff0 72%,#6ab8ff 84%,#c79bff 94%,transparent 100%);-webkit-mask:radial-gradient(closest-side,transparent calc(100% - 12px),#000 calc(100% - 10px));mask:radial-gradient(closest-side,transparent calc(100% - 12px),#000 calc(100% - 10px))}
 </style>
 <style>/* الزر الثانوي داخل النوافذ البردية: كان نصه بلون الورق فلا يُقرأ */
 html[data-skin=maktabi] #shBody .btn.ghost{color:#4A2F1D;background:#E6D5B3}</style>
 <style>/* السطر التوضيحي تحت عناوين الأقسام يقع على الخشب الداكن */
-html[data-skin=maktabi] section.sec>.sub{color:#D8C7A8}</style>
+html[data-skin=maktabi][data-mode=dark] section.sec>.sub{color:#D8C7A8}</style>
+<style>#dnB svg{stroke-width:2;color:#ffd77a;stroke:#ffd77a}html[data-mode=light] #dnB svg{color:#2b3f66;stroke:#2b3f66}@media(max-width:420px){.hd .st{gap:0}.hd .st .ib{width:38px}}@media(max-width:359px){.hd .st .ib{width:33px}}</style>
+<style>html[data-skin=maktabi][data-mode=light] .chip[aria-pressed=true]{background:linear-gradient(180deg,#2F5A46,#1F4032);color:#F8F1E1}</style>
 </body>
 </html>

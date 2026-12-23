@@ -1,6 +1,6 @@
 {
- "version": "1.4",
- "sha256": "9ecfbff86f7b9d6452190fcc3b70fdf2c06990829b7611370f1e475fd6041741",
- "notes": "زر تحديث بجانب حال الجهاز، وظهور التحديثات خلال دقائق، وخانة الإيميل في إضافة مشتركة، وتسجيل وسيلة الدخول",
- "notesEn": "A refresh button beside the terminal status, updates show within minutes, an email field when adding a member, and the entry method"
+ "version": "1.5",
+ "sha256": "b0fbf2c6745e6ecebad547352252a1ab44e7576486d7567ca91495fa7a13b870",
+ "notes": "اتصال تلقائي بجهاز الباب، وزر الفتح التلقائي للبوابة، وإدارة الوجه وبصمة الإصبع والبطاقة",
+ "notesEn": "Automatic connection to the terminal, an automatic opening switch, and face, fingerprint and card management"
 }

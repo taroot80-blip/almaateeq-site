@@ -6,7 +6,7 @@
 <title>Glow Fitness | لوحة الإدارة</title>
 <meta name="robots" content="noindex,nofollow">
 <script>{let k="";try{k=localStorage.getItem("gf-admin-look")||""}catch(e){}document.documentElement.dataset.skin=k==="bunni"||k==="gold"?"bunni":"bardi"}</script>
-<script src="i18n-staff.js?v=4966235d"></script>
+<script src="i18n-staff.js?v=73acd3c1"></script>
 <script type="speculationrules">{"prerender":[{"urls":["./"],"eagerness":"moderate"}]}</script>
 <link rel="preconnect" href="https://vgjefkcizxhzmpvuodfw.supabase.co" crossorigin>
 <link rel="icon" type="image/png" href="icons/favicon-64.png?v=1">
@@ -94,6 +94,8 @@ html[data-skin=bunni] .st.a{background:#1f4a33;color:#b9f3cd}html[data-skin=bunn
 .who{flex-wrap:wrap;justify-content:flex-end}#whoBox{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}#whoE{max-width:46vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 /* نافذة التحذير قبل كل فعل يغيّر شيئًا */
+.acl3 span{margin-inline-end:10px}.acl3 .y{color:var(--ok);font-weight:700}html[data-skin=bardi] .acl3 .y{color:#1f6b41}.acl4{display:grid;gap:8px;margin:12px 0}.acl4 div{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px}
+.dgl{display:grid;gap:8px}.dgi{display:flex;align-items:center;gap:8px;min-height:58px;padding:6px 8px;border:1px solid var(--line);border-radius:12px;background:var(--field,rgba(255,255,255,.05));transition:transform .18s cubic-bezier(.23,1,.32,1);user-select:none;-webkit-user-select:none}.dgi.drag{transition:none;position:relative;z-index:5;border:2px solid var(--gold);box-shadow:0 14px 28px rgba(0,0,0,.35);background:var(--bg2)}html[data-skin=bardi] .dgi.drag{background:#FFFBEE}html[data-skin=bunni] .dgi.drag{background:#533825}.dgi.off .dgt,.dgi.off .dgn{opacity:.5;text-decoration:line-through}.dgh{touch-action:none;cursor:grab;width:44px;height:46px;flex:none;border:0;background:none;color:var(--gold);padding:0}.dgh:active{cursor:grabbing}.dgh svg{width:26px;height:26px}.dgn{min-width:20px;text-align:center}.dgt{flex:1;min-width:0;font-weight:700}
 .ask{z-index:15}.ask .card{border-top:5px solid var(--askc,#d99a1c)}.ask.danger{--askc:#d6453a}
 .ask h2{display:flex;align-items:center;gap:10px;font-size:1.25rem}.ask h2 svg{width:34px;height:34px;flex:none;color:var(--askc,#d99a1c)}
 .ask ul{margin:12px 0;padding-inline-start:22px}.ask li{margin:7px 0}.ask .back{font-weight:700;border-radius:10px;padding:10px 12px;background:var(--askb);margin:0 0 6px}
@@ -218,11 +220,11 @@ async function loadAll(){
 /* ===== الواجهة ===== */
 function draw(){snap.set();
   const nNew=REQ.filter(r=>r.status==="new").length,act=MEM.filter(m=>state(m)[0]==="a"),soon=act.filter(m=>daysLeft(m)<=7);
-  const T=[["req","طلبات الاشتراك",nNew],["mem","المشتركات",0],["ent","سجل الدخول",0],["gate","البوابة",0],["st","المؤشرات",0]];
+  const T=[["req","طلبات الاشتراك",nNew],["mem","المشتركات",0],["ent","سجل الدخول",0],["gate","البوابة",0],["ads","الإعلانات",0],["st","المؤشرات",0]];
   app.innerHTML=`<div class="stats"><div class="stat"><b>${num(act.length)}</b><small>اشتراك ساري</small></div><div class="stat"><b>${num(soon.length)}</b><small>ينتهي خلال ٧ أيام</small></div><div class="stat"><b>${num(nNew)}</b><small>طلب جديد</small></div><div class="stat"><b>${num(ENT.filter(e=>e.allowed&&e.at.slice(0,10)===TODAY()).length)}</b><small>دخول اليوم</small></div></div>
    <div class="tabs" role="tablist">${T.map(([k,t,n])=>`<button class="tab" role="tab" data-tab="${k}" aria-selected="${k===TAB}">${t}${n?`<b>${num(n)}</b>`:""}</button>`).join("")}</div><div id="pane"></div>`;
   {const b=app.querySelector(".tabs"),t=b.querySelector("[aria-selected=true]"),p=b.getBoundingClientRect(),q=t.getBoundingClientRect();if(q.left<p.left||q.right>p.right)b.scrollLeft+=q.left<p.left?q.left-p.left-20:q.right-p.right+20}
-  ({req:drawReq,mem:drawMem,ent:drawEnt,st:drawStats,gate:drawGate})[TAB]();
+  ({req:drawReq,mem:drawMem,ent:drawEnt,st:drawStats,ads:drawAds,gate:drawGate})[TAB]();
 }
 app.addEventListener("click",e=>{const t=e.target.closest("[data-tab]");if(t){TAB=t.dataset.tab;draw()}});
 
@@ -234,13 +236,39 @@ function drawReq(){const L=REQ;
 function drawMem(){
   $("#pane").innerHTML=`<div class="card"><div class="tools"><input id="q" type="search" placeholder="ابحثي بالاسم أو الجوال"><select id="fs"><option value="">الكل</option><option value="a">سارية</option><option value="soon">تنتهي قريبًا</option><option value="x">منتهية</option><option value="f">مجمّدة</option><option value="c">ملغاة</option></select><button class="btn" id="addB">مشتركة جديدة</button></div><div id="ml"></div></div>`;
   const list=()=>{const q=$("#q").value.trim(),f=$("#fs").value;const L=MEM.filter(m=>(!q||(m.name+" "+(m.phone||"")+" "+(m.email||"")).includes(q))&&(!f||(f==="soon"?state(m)[0]==="a"&&daysLeft(m)<=7:state(m)[0]===f)));
-    $("#ml").innerHTML=L.length?L.map(m=>{const[c,t]=state(m),dl=daysLeft(m);return`<div class="item"><div><b><span data-ntr>${esc(m.name)}</span><span class="st ${c}">${dt(t)}</span></b><small>${esc(PLAN[m.plan]||m.plan)} · من <bdi dir="ltr">${esc(m.start_date)}</bdi> إلى <bdi dir="ltr">${esc(m.end_date)}</bdi>${c==="a"?` · باقٍ ${num(dl)} يومًا`:""}</small><small dir="ltr" style="text-align:end">#${m.id} · ${esc([m.phone,m.email].filter(Boolean).join(" · "))}</small></div>
-      <div class="acts"><button class="btn ghost sm" data-ed="${m.id}">تعديل</button><button class="btn ghost sm" data-renew="${m.id}">تجديد</button><button class="btn ghost sm" data-rcp="${m.id}">الإيصال</button>${m.status==="active"?`<button class="btn ghost sm" data-fz="${m.id}">تجميد</button>`:`<button class="btn ghost sm" data-act="${m.id}">تفعيل</button>`}${m.status!=="cancelled"?`<button class="btn ghost sm red" data-cn="${m.id}">إلغاء</button>`:""}</div></div>`}).join(""):`<p class="empty">لا مشتركات هنا.</p>`};
+    $("#ml").innerHTML=L.length?L.map(m=>{const[c,t]=state(m),dl=daysLeft(m);return`<div class="item"><div><b><span data-ntr>${esc(m.name)}</span><span class="st ${c}">${dt(t)}</span></b><small>${esc(PLAN[m.plan]||m.plan)} · من <bdi dir="ltr">${esc(m.start_date)}</bdi> إلى <bdi dir="ltr">${esc(m.end_date)}</bdi>${c==="a"?` · باقٍ ${num(dl)} يومًا`:""}</small><small dir="ltr" style="text-align:end">#${m.id} · ${esc([m.phone,m.email].filter(Boolean).join(" · "))}</small>${accLine(m)}</div>
+      <div class="acts"><button class="btn ghost sm" data-ed="${m.id}">تعديل</button><button class="btn ghost sm" data-acs="${m.id}">وسائل الدخول</button><button class="btn ghost sm" data-renew="${m.id}">تجديد</button><button class="btn ghost sm" data-rcp="${m.id}">الإيصال</button>${m.status==="active"?`<button class="btn ghost sm" data-fz="${m.id}">تجميد</button>`:`<button class="btn ghost sm" data-act="${m.id}">تفعيل</button>`}${m.status!=="cancelled"?`<button class="btn ghost sm red" data-cn="${m.id}">إلغاء</button>`:""}</div></div>`}).join(""):`<p class="empty">لا مشتركات هنا.</p>`};
   $("#q").oninput=list;$("#fs").onchange=list;$("#addB").onclick=()=>memberForm({});list();
 }
 function drawEnt(){
   $("#pane").innerHTML=`<div class="card"><p class="note">يرفع برنامج البوابة على حاسوب النادي محاولات الدخول من جهاز البصمة كل خمس دقائق.</p>${ENT.length?ENT.map(e=>`<div class="item"><div><b class="${e.allowed?"yes":"nope"}">${e.allowed?"دخلت":"رُفضت"}</b> <span data-ntr>${esc(e.name||("#"+(e.member_id||"؟")))}</span></div><small dir="ltr">${new Date(e.at).toLocaleString(LOC)}</small></div>`).join(""):`<p class="empty">لا سجل دخول بعد.</p>`}</div>`;
 }
+/* وسائل الدخول كما هي في جهاز الباب. التسجيل نفسه يكون من برنامج البوابة على كمبيوتر النادي */
+const ACC=[["face_n","الوجه"],["fp_n","بصمة الإصبع"],["card_n","البطاقة"]];
+const accLine=m=>m.access_at?`<small class="acl3">${ACC.map(([k,t])=>`<span class="${m[k]>0?"y":""}">${t} ${m[k]>0?"✓":"—"}</span>`).join("")}</small>`:"";
+function accDlg(m){const win=/Windows/i.test(navigator.userAgent);
+  modal(`<h2>وسائل دخول <span data-ntr>${esc(m.name)}</span></h2>${m.access_at?`<div class="acl4">${ACC.map(([k,t])=>`<div><b>${t}</b><span class="st ${m[k]>0?"a":"c"}">${m[k]>0?(k==="face_n"?"مسجّل":"مسجّلة"):(k==="face_n"?"غير مسجّل":"غير مسجّلة")}</span></div>`).join("")}</div>`:`<p class="note">لم تصل حالتها من جهاز الباب بعد. تصل خلال نصف ساعة من تشغيل برنامج البوابة على كمبيوتر النادي.</p>`}
+   <p class="note">تكفي وسيلة واحدة. ويُسجَّل الوجه والبصمة والبطاقة عند جهاز الباب، من برنامج البوابة على كمبيوتر النادي.</p>
+   ${win?`<a class="btn ok full" href="http://localhost:8787/#acc=${m.id}">تسجيلها أو حذفها من برنامج البوابة</a>`:`<p class="note"><b>افتحي هذه الصفحة من كمبيوتر النادي للتسجيل.</b></p>`}`)}
+/* ===== ترتيب الإعلانات بالسحب والإفلات، وإظهارها وإخفاؤها ===== */
+let LAY=null;const NEWS=[["open","الافتتاح الرسمي لـ Glow Fitness"],["plans","الاشتراك مفتوح الآن"]],DEFH=["open","g1","g3","g6","g12"];
+const layList=k=>{const all=k==="hero"?[["open","الافتتاح: هنا يبدأ التوهّج"],...PK.map(p=>[p.id,p.name])]:NEWS,s=(LAY&&LAY[k])||[],o=s.map(x=>{const a=all.find(y=>y[0]===x.id);return a&&{id:a[0],t:a[1],on:x.on!==false}}).filter(Boolean);
+  all.forEach(a=>{if(!o.some(x=>x.id===a[0]))o.push({id:a[0],t:a[1],on:k==="news"||(!s.length&&DEFH.includes(a[0]))})});return o};
+async function drawAds(){const p=$("#pane");if(!LAY){p.innerHTML=`<div class="card empty">جارٍ فتح الإعلانات…</div>`;const{data,error}=await db.from("site_layout").select("k,v");if(TAB!=="ads")return;
+    if(error){p.innerHTML=`<div class="card empty">تعذّر فتح الإعلانات. تأكدي من الإنترنت ثم اضغطي التبويب مرة أخرى.</div>`;return}LAY={};data.forEach(r=>LAY[r.k]=r.v)}
+  const box=(k,t,n)=>`<div class="card"><h2>${t}</h2><p class="note">${n}</p><div class="dgl" data-k="${k}">${layList(k).map((x,i)=>`<div class="dgi${x.on?"":" off"}" data-id="${x.id}"><button type="button" class="dgh" aria-label="اسحبي للترتيب، أو استعملي السهمين أعلى وأسفل"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor"><circle cx="9" cy="6" r="1.8"/><circle cx="15" cy="6" r="1.8"/><circle cx="9" cy="12" r="1.8"/><circle cx="15" cy="12" r="1.8"/><circle cx="9" cy="18" r="1.8"/><circle cx="15" cy="18" r="1.8"/></g></svg></button><b class="dgn">${num(i+1)}</b><span class="dgt">${esc(x.t)}</span><button type="button" class="btn ghost sm" data-eye>${x.on?"إخفاء":"إظهار"}</button></div>`).join("")}</div></div>`;
+  p.innerHTML=box("hero","الإعلانات المتحركة في أعلى الصفحة","اسحبي النقاط إلى أعلى أو أسفل، وأفلتيها في المكان الذي تريدين. يُحفظ الترتيب وحده، ويظهر في الموقع والتطبيق عند فتحهما.")+box("news","قسم «الإعلانات»","بالطريقة نفسها. الإعلان المخفي لا يُحذف، وتعيدينه بزر «إظهار».");
+  p.querySelectorAll(".dgl").forEach(dragList)}
+async function saveLay(k,L){const v=L.map(x=>({id:x.id,on:x.on})),old=LAY[k];LAY[k]=v;drawAds();const{error}=await db.from("site_layout").upsert({k,v,updated_at:new Date().toISOString()});if(error){LAY[k]=old;if(TAB==="ads")drawAds();toast("لم يُحفظ الترتيب. تأكدي من الإنترنت");return}toast("حُفظ الترتيب ✓")}
+function dragList(box){const k=box.dataset.k,L=layList(k),move=(a,b)=>{if(b<0||b>=L.length||a===b)return 0;L.splice(b,0,L.splice(a,1)[0]);saveLay(k,L);return 1};
+  box.onclick=e=>{const b=e.target.closest("[data-eye]");if(!b)return;const x=L.find(y=>y.id===b.closest(".dgi").dataset.id);if(x.on&&k==="hero"&&L.filter(y=>y.on).length===1){toast("أبقي إعلانًا واحدًا على الأقل");return}x.on=!x.on;saveLay(k,L)};
+  box.onkeydown=e=>{const h=e.target.closest(".dgh");if(!h||!["ArrowUp","ArrowDown"].includes(e.key))return;e.preventDefault();const it=h.closest(".dgi"),i=[...box.children].indexOf(it),j=i+(e.key==="ArrowUp"?-1:1);if(move(i,j)){const n=document.querySelector(`.dgl[data-k=${k}] [data-id="${it.dataset.id}"] .dgh`);n&&n.focus()}};
+  box.onpointerdown=e=>{const h=e.target.closest(".dgh");if(!h||e.button)return;e.preventDefault();const it=h.closest(".dgi"),A=[...box.children],from=A.indexOf(it),R=A.map(x=>x.getBoundingClientRect()),H=R[0].height+8,sy=scrollY;let to=from,y=e.clientY,raf;
+    try{h.setPointerCapture(e.pointerId)}catch(x){}it.classList.add("drag");try{navigator.vibrate&&navigator.vibrate(12)}catch(x){}
+    const put=()=>{const d=y-e.clientY+scrollY-sy,lo=R[0].top-R[from].top,hi=R[R.length-1].top-R[from].top,dy=Math.max(lo-20,Math.min(hi+20,d));it.style.transform=`translateY(${dy}px) scale(1.02)`;to=Math.max(0,Math.min(A.length-1,Math.round(from+dy/H)));A.forEach((x,i)=>{if(x!==it)x.style.transform=i>from&&i<=to?`translateY(${-H}px)`:i<from&&i>=to?`translateY(${H}px)`:""})};
+    const tick=()=>{if(y<90)scrollBy(0,-9);else if(y>innerHeight-70)scrollBy(0,9);put();raf=requestAnimationFrame(tick)};raf=requestAnimationFrame(tick);
+    const mv=v=>{y=v.clientY},end=v=>{cancelAnimationFrame(raf);h.removeEventListener("pointermove",mv);h.removeEventListener("pointerup",end);h.removeEventListener("pointercancel",end);it.classList.remove("drag");A.forEach(x=>x.style.transform="");if(v.type==="pointerup")move(from,to)};
+    h.addEventListener("pointermove",mv);h.addEventListener("pointerup",end);h.addEventListener("pointercancel",end)}}
 /* المؤشرات: ملفها كبير، فلا يُحمَّل إلا عند فتح التبويب */
 function drawStats(){const p=$("#pane"),go=()=>{if(TAB==="st"&&p.isConnected)window.GlowStats.mount(p,{db,PK})};if(window.GlowStats&&window.GlowStats.mount){go();return}
   p.innerHTML=`<div class="card empty">جارٍ فتح المؤشرات…</div>`;const s=document.createElement("script");s.src=$("#stSrc").content.querySelector("script").getAttribute("src");s.onload=go;s.onerror=()=>{s.remove();p.innerHTML=`<div class="card empty">تعذّر فتح المؤشرات. تأكدي من الإنترنت ثم اضغطي التبويب مرة أخرى.</div>`};document.head.appendChild(s)}
@@ -331,6 +359,7 @@ app.addEventListener("click",async e=>{const t=e.target,g=a=>t.closest(`[data-${
     memberForm({...(ex||{}),name:r.name,phone:r.phone||(ex&&ex.phone),plan:r.package_id,start_date:st,end_date:endOf(st,r.package_id),status:"active"},r);return}
   if(b=g("rej")){const r=REQ.find(x=>x.id==b.dataset.rej);if(!await ask({danger:true,title:"رفض طلب "+r.name,what:["يصير الطلب «مرفوضًا»، ويختفي منه زرا القبول والرفض.","لا تُضاف إلى المشتركات، ولا يفتح لها الباب.","لا تصلها رسالة بالرفض، فأخبريها بنفسك."],back:"لا يمكن التراجع من اللوحة. وإن رُفضت بالخطأ، فأضيفيها من «مشتركة جديدة».",yes:"رفض الطلب"}))return;const{error}=await db.from("requests").update({status:"rejected"}).eq("id",r.id);if(error){toast(error.message);return}await loadAll();draw();return}
   if(b=g("rcp")){receiptDlg(MEM.find(x=>x.id==b.dataset.rcp));return}
+  if(b=g("acs")){accDlg(MEM.find(x=>x.id==b.dataset.acs));return}
   if(b=g("ed")){memberForm(MEM.find(x=>x.id==b.dataset.ed));return}
   if(b=g("renew")){const m=MEM.find(x=>x.id==b.dataset.renew),t=TODAY();
     // اشتراكها قائم: يبقى الباب مفتوحًا، وتبدأ المدة الجديدة من اليوم التالي للنهاية الحالية. وإن انتهى أو أُلغي بدأت من اليوم

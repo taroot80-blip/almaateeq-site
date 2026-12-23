@@ -8,6 +8,10 @@ import android.hardware.SensorEventListener;
 import android.hardware.SensorManager;
 import android.os.Build;
 import android.os.Environment;
+import android.view.WindowInsets;
+import android.widget.FrameLayout;
+import com.google.android.play.core.review.ReviewManager;
+import com.google.android.play.core.review.ReviewManagerFactory;
 import android.provider.MediaStore;
 import android.util.Base64;
 import android.webkit.JavascriptInterface;
@@ -28,12 +32,13 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
-// Glow Fitness: يفتح موقع النادي الحي من الموقع فيظهر كل تحديث فورًا،
+// Glow Fitness: يفتح موقع النادي الحي فيظهر كل تحديث فورًا، ولا يحفظ بيانات المشتركة على الهاتف.
 // وإن انقطع الإنترنت يفتح النسخة المدمجة في التطبيق. واتساب والهاتف والبريد وإنستغرام تفتح في تطبيقاتها.
 public class MainActivity extends Activity implements SensorEventListener {
   private static final String LIVE = "https://www.almaateeq.com/apps/glow/";
   private static final String LOCAL = "file:///android_asset/index.html";
   private static final int PICK = 41;
+  private static final int DARK = Color.parseColor("#0b0805");
   private WebView web;
   private ValueCallback<Uri[]> pending;
   private SensorManager sm;
@@ -44,12 +49,21 @@ public class MainActivity extends Activity implements SensorEventListener {
   @Override protected void onCreate(Bundle b) {
     super.onCreate(b);
     InAppUpdates.attach(this);
-    getWindow().setStatusBarColor(Color.parseColor("#0b0805"));
-    getWindow().setNavigationBarColor(Color.parseColor("#0b0805"));
+    getWindow().setStatusBarColor(DARK);
+    getWindow().setNavigationBarColor(DARK);
     getWindow().getDecorView().setSystemUiVisibility(0);
     web = new WebView(this);
-    web.setBackgroundColor(Color.parseColor("#0b0805"));
-    setContentView(web);
+    web.setBackgroundColor(DARK);
+    FrameLayout root = new FrameLayout(this);
+    root.setBackgroundColor(DARK);
+    root.addView(web, new FrameLayout.LayoutParams(-1, -1));
+    // أندرويد 15 فما فوق يمدّ الشاشة تحت الشريطين: نحجز مكانهما ومكان لوحة المفاتيح حتى لا يُغطّى شيء من الصفحة
+    if (Build.VERSION.SDK_INT >= 35) root.setOnApplyWindowInsetsListener((v, in) -> {
+      android.graphics.Insets i = in.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime());
+      v.setPadding(i.left, i.top, i.right, i.bottom);
+      return WindowInsets.CONSUMED;
+    });
+    setContentView(root);
     WebSettings s = web.getSettings();
     s.setJavaScriptEnabled(true);
     s.setDomStorageEnabled(true);
@@ -57,12 +71,12 @@ public class MainActivity extends Activity implements SensorEventListener {
     s.setTextZoom(100);
     s.setAllowFileAccess(true);
     // حفظ الفاتورة في التنزيلات من صفحة الشكر
-    web.addJavascriptInterface(new Bridge(), "MaryamApp");
-    // حسّاس الضوء: الوضع التلقائي في المتجر يصير فاتحًا أو داكنًا حسب إضاءة المكان
+    web.addJavascriptInterface(new Bridge(), "GlowApp");
+    // حسّاس الضوء: الوضع التلقائي في الموقع يصير فاتحًا أو داكنًا حسب إضاءة المكان
     sm = (SensorManager) getSystemService(SENSOR_SERVICE);
     light = sm == null ? null : sm.getDefaultSensor(Sensor.TYPE_LIGHT);
     web.setWebViewClient(new WebViewClient() {
-      @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) { return external(r.getUrl()); }
+      @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) { return r.isForMainFrame() && external(r.getUrl()); }
       @Override public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) {
         if (r.isForMainFrame() && !LOCAL.equals(String.valueOf(r.getUrl()))) v.loadUrl(LOCAL);
       }
@@ -90,8 +104,12 @@ public class MainActivity extends Activity implements SensorEventListener {
   private boolean external(Uri u) {
     if (u == null) return false;
     String sc = u.getScheme(), host = u.getHost();
-    if ("file".equals(sc)) return false;
-    if ("https".equals(sc) && host != null && (host.equals("almaateeq.com") || host.equals("www.almaateeq.com"))) return false;
+    // لوحة الإدارة ليست جزءًا من تطبيق المشتركات، والإيصال يُحفظ PDF من المتصفح: كلاهما يُفتح في متصفح الهاتف
+    String path = u.getPath() == null ? "" : u.getPath();
+    boolean admin = path.endsWith("/admin.html"), inBrowser = admin || path.endsWith("/receipt.html") || path.equals("/glow/r");
+    if ("file".equals(sc) && admin) u = Uri.parse(LIVE + "admin.html");
+    else if ("file".equals(sc)) return false;
+    if (!inBrowser && "https".equals(sc) && host != null && (host.equals("almaateeq.com") || host.equals("www.almaateeq.com"))) return false;
     try { startActivity(new Intent(Intent.ACTION_VIEW, u)); } catch (Exception e) { }
     return true;
   }
@@ -115,7 +133,24 @@ public class MainActivity extends Activity implements SensorEventListener {
     if (web != null) web.evaluateJavascript("window.mmLux&&mmLux(" + lux + ")", null);
   }
 
+  /** نافذة التقييم الرسمية من Google Play: بعد أن تزور المشتركة النادي عدة مرات وتفتح حسابها، ومرة كل 60 يومًا على الأكثر. */
+  private void askReview() {
+    android.content.SharedPreferences p = getSharedPreferences("review", MODE_PRIVATE);
+    long now = System.currentTimeMillis();
+    if (now - p.getLong("at", 0) < 60L * 86400000L) return;
+    ReviewManager rm = ReviewManagerFactory.create(this);
+    rm.requestReviewFlow().addOnSuccessListener(info -> {
+      if (isFinishing() || isDestroyed()) return;
+      p.edit().putLong("at", now).apply();
+      rm.launchReviewFlow(this, info);
+    });
+  }
+
   private class Bridge {
+    /** تناديها صفحة «حسابي» بعد عدة زيارات للنادي. */
+    @JavascriptInterface public void happy() {
+      runOnUiThread(() -> web.postDelayed(() -> { try { askReview(); } catch (Throwable ignored) { } }, 2500));
+    }
     @JavascriptInterface public void saveImage(String b64, String name) {
       try {
         byte[] data = Base64.decode(b64, Base64.DEFAULT);

@@ -146,7 +146,7 @@ grant execute on function gate_members(text), gate_save_member(text, jsonb), gat
 grant execute on function new_gate_token() to authenticated;
 
 -- بعد التشغيل: ضع بريد المديرة هنا، ثم أنشئ لها مستخدمًا بالبريد نفسه من Authentication ← Users
-insert into admins(email) values ('zhs-4@hotmail.com') on conflict do nothing;
+-- insert into admins(email) values ('بريد المديرة') on conflict do nothing;   ← اكتبه في SQL Editor فقط، ولا تحفظه في هذا الملف
 
 -- إشعار فوري في لوحة الإدارة عند وصول طلب جديد
 do $$ begin

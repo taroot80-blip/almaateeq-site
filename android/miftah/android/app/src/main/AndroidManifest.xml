@@ -46,7 +46,16 @@
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- صفحة «اشتراكاتي»: يمنحه المستخدم بنفسه من الإعدادات، وتبقى البيانات على الهاتف -->
+    <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS"
+        xmlns:tools="http://schemas.android.com/tools" tools:ignore="ProtectedPermissions" />
+    <!-- رؤية محدودة بالنوايا، بلا QUERY_ALL_PACKAGES: أسماء التطبيقات الظاهرة في الشاشة الرئيسية، وتطبيقات VPN وإمكانية الوصول -->
     <queries>
         <intent><action android:name="android.support.customtabs.action.CustomTabsService" /></intent>
+        <intent><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent>
+        <intent><action android:name="android.net.VpnService" /></intent>
+        <intent><action android:name="android.accessibilityservice.AccessibilityService" /></intent>
+        <package android:name="com.android.vending" />
     </queries>
 </manifest>

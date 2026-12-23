@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b0805">
+<script>try{var d=document.documentElement,lg=localStorage.getItem('mf-lang')==='en'?'en':'ar';d.lang=lg;d.dir=lg==='en'?'ltr':'rtl';var m=localStorage.getItem('mf-look');if(m!=='dark'&&m!=='beige')m='auto';var h=new Date().getHours(),dk=m==='dark'||(m==='auto'&&(matchMedia('(prefers-color-scheme: dark)').matches||h<6||h>=18));d.dataset.pref=m;d.dataset.mode=dk?'dark':'light';}catch(e){}</script>
 <title>مفتاح الإعلانات — تحكّم بإعلانات تطبيقاتك</title>
 <meta name="description" content="شغّل إعلانات AdMob في تطبيقاتك وأطفئها من هاتفك، نوعًا نوعًا، دون تحديث التطبيق.">
 <link rel="manifest" href="/miftah/manifest.webmanifest">
@@ -216,6 +217,66 @@ pre.code{direction:ltr;text-align:left;white-space:pre-wrap;word-break:break-wor
 .warnbox{border:1px solid rgba(242,182,50,.45);background:rgba(242,182,50,.08);border-radius:14px;padding:12px;line-height:1.8;font-size:14px;margin-top:10px}
 .actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .lnk{background:none;border:0;color:var(--gold2);text-decoration:underline;cursor:pointer;font-size:13.5px;padding:6px}
+/* ———— التلقائي: ليلي ونهاري (بيج البردي) ———— */
+:root[data-mode=light]{color-scheme:light;--bg:#f6ecd6;--bg2:#fbf3e2;--bg3:#efe0bf;--card:rgba(255,250,238,.92);--line:rgba(168,121,26,.38);
+  --gold:#a8791a;--gold2:#8a6212;--ink:#2a1d12;--mute:#6f5a3e}
+:root[data-mode=light] body{background:radial-gradient(1000px 520px at 80% -10%,rgba(242,182,50,.28),transparent 60%),linear-gradient(160deg,#fbf3e2,#f6ecd6 55%,#efe0bf)}
+:root[data-mode=light] .pattern{opacity:.06}
+:root[data-mode=light] .logo{background:radial-gradient(circle at 30% 25%,#fff6e0,#f0dcae)}
+:root[data-mode=light] .btn{color:#1a120b;background:linear-gradient(180deg,#ffd77a,#F2B632);box-shadow:0 4px 0 #c4901f,0 10px 24px rgba(168,121,26,.22)}
+:root[data-mode=light] .btn.ghost{background:rgba(255,255,255,.55);color:var(--gold2);box-shadow:none}
+:root[data-mode=light] .big.stop{background:linear-gradient(180deg,#ff6b6b,var(--bad));color:#fff}
+:root[data-mode=light] .big.go{background:linear-gradient(180deg,#4ade80,var(--ok));color:#06240f}
+:root[data-mode=light] .field,:root[data-mode=light] .gap-sel{background:#fffdf7;color:var(--ink)}
+:root[data-mode=light] .sheet{background:#fffaf0}
+:root[data-mode=light] .toast{background:#fffaf0;color:var(--ink)}
+:root[data-mode=light] .key,:root[data-mode=light] pre.code{background:#fff6e3;color:#5a4527}
+:root[data-mode=light] .stat{background:rgba(255,255,255,.6)}
+:root[data-mode=light] .tog{background:rgba(42,29,18,.12)}
+:root[data-mode=light] .tog::after{background:#b9a283}
+:root[data-mode=light] .chip.on{color:#15803d}
+:root[data-mode=light] .chip.off,:root[data-mode=light] .danger{color:#b42318}
+:root[data-mode=light] .err{color:#b42318}
+:root[data-mode=light] .skel{background:linear-gradient(90deg,rgba(168,121,26,.06),rgba(168,121,26,.14),rgba(168,121,26,.06));background-size:200% 100%}
+:root[data-mode=light] .sheet-bg{background:rgba(42,29,18,.35)}
+:root[dir=ltr] .app-pkg,:root[dir=ltr] .pick small{text-align:left}
+:root[dir=ltr] .tog::after{right:auto;left:3px}
+:root[dir=ltr] .tog[aria-checked="true"]::after{transform:translateX(26px)}
+:root[dir=ltr] .hero p{text-align-last:left}
+header{position:relative}
+.ctrls{margin-inline-start:auto;display:flex;gap:8px;flex-shrink:0}
+.ic{width:44px;height:44px;border-radius:13px;border:1px solid var(--line);background:rgba(242,182,50,.08);color:var(--gold2);
+  font-weight:700;font-size:14px;cursor:pointer;display:grid;place-items:center;transition:transform .14s var(--ease-out)}
+.ic:active{transform:scale(.92)}
+.ic svg{width:22px;height:22px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:5px;border-radius:16px;border:1px solid var(--line);background:rgba(0,0,0,.25);margin:0 0 14px}
+:root[data-mode=light] .tabs{background:rgba(255,255,255,.5)}
+.tabs button{min-height:46px;border:0;border-radius:12px;background:transparent;color:var(--mute);font-weight:700;font-size:15.5px;cursor:pointer;
+  transition:background .25s var(--ease-out),color .25s,transform .14s var(--ease-out)}
+.tabs button:active{transform:scale(.97)}
+.tabs button[aria-selected="true"]{background:linear-gradient(180deg,#ffd77a,#F2B632);color:#1a120b;box-shadow:0 3px 0 #a8761a,0 8px 20px rgba(242,182,50,.25)}
+.dup{margin-top:10px;font-size:13.5px;line-height:1.7;border:1px solid rgba(239,68,68,.5);background:rgba(239,68,68,.08);border-radius:12px;padding:8px 10px}
+.chip.dupc{background:rgba(239,68,68,.14);color:#ffa0a0;border:1px solid rgba(239,68,68,.45);margin-inline-start:6px}
+:root[data-mode=light] .chip.dupc{color:#b42318}
+.owner{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;border:1px solid var(--gold);color:var(--gold2);font-weight:700;
+  background:rgba(242,182,50,.12);box-shadow:0 0 18px rgba(242,182,50,.18)}
+.sub-h{font-family:'Markazi Text',serif;font-size:21px;color:var(--gold2);margin:0 0 6px}
+.sub-p{color:var(--mute);font-size:14px;line-height:1.8;margin:0}
+.chk{display:flex;align-items:flex-start;gap:10px;padding:12px 0;border-top:1px solid rgba(242,182,50,.12)}
+.chk:first-of-type{border-top:0}
+.chk .ico{width:34px;height:34px;flex-shrink:0;border-radius:10px;display:grid;place-items:center;font-size:17px;border:1px solid var(--line)}
+.chk .ico.ok{background:rgba(34,197,94,.12);border-color:rgba(34,197,94,.4)}
+.chk .ico.warn{background:rgba(239,68,68,.12);border-color:rgba(239,68,68,.45)}
+.chk .tx{flex:1;min-width:0}
+.chk b{display:block;font-size:15px}
+.chk small{display:block;color:var(--mute);font-size:13px;line-height:1.7;margin-top:2px}
+.chk .btn{flex-shrink:0;align-self:center}
+.bg-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid rgba(242,182,50,.1);animation:mfpop .35s cubic-bezier(.2,.9,.3,1.3) both}
+.bg-row:first-child{border-top:0}
+.bg-row .tx{flex:1;min-width:0}
+.bg-row b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bg-row small{display:block;color:var(--mute);font-size:12.5px}
+.summary{display:flex;align-items:center;gap:10px;font-weight:700;margin-bottom:6px}
 </style>
 </head>
 <body>
@@ -231,6 +292,10 @@ pre.code{direction:ltr;text-align:left;white-space:pre-wrap;word-break:break-wor
     <div>
       <h1>مفتاح الإعلانات</h1>
       <p class="sub">شغّل إعلانات تطبيقاتك وأطفئها من هاتفك، دون تحديث</p>
+    </div>
+    <div class="ctrls">
+      <button class="ic" id="langBtn" type="button" aria-label="English">EN</button>
+      <button class="ic" id="lookBtn" type="button" aria-label="الإضاءة: تلقائي"></button>
     </div>
   </header>
 
@@ -261,6 +326,13 @@ pre.code{direction:ltr;text-align:left;white-space:pre-wrap;word-break:break-wor
       <button class="btn ghost mini" id="signOutBtn" type="button">خروج</button>
     </div>
 
+    <div class="tabs" role="tablist">
+      <button role="tab" id="tabAdsBtn" aria-selected="true" aria-controls="tabAds" type="button">لوحة الإعلانات</button>
+      <button role="tab" id="tabSubsBtn" aria-selected="false" aria-controls="tabSubs" type="button">اشتراكاتي</button>
+    </div>
+
+    <div id="tabAds" role="tabpanel">
+
     <div class="card plan-card hidden" id="planCard">
       <p class="state" id="planTitle"></p>
       <p class="hint" id="planHint"></p>
@@ -284,6 +356,9 @@ pre.code{direction:ltr;text-align:left;white-space:pre-wrap;word-break:break-wor
     <p class="note" id="planLine" style="text-align:center"></p>
     <button class="btn ghost block hidden" id="proBtn" type="button">اشترك شهريًا</button>
     <p class="note hidden" id="proNote" style="text-align:center"></p>
+    </div>
+
+    <div id="tabSubs" role="tabpanel" class="hidden"></div>
 
     <footer>
       التغيير يصل إلى هواتف المستخدمين حين يفتحون التطبيق، خلال دقائق.<br>
@@ -379,13 +454,14 @@ const CAP = window.Capacitor;
 const NATIVE = !!(window.androidBridge || (CAP && CAP.isNativePlatform && CAP.isNativePlatform()));
 // داخل تطبيق أندرويد: نافذة المتصفح لتسجيل الدخول (جوجل يمنعه داخل التطبيق) والعودة منها
 let Browser = null, AppP = null;
-let Billing = null;
+let Billing = null, Device = null;
 if (NATIVE) {
-  try { const core = await import('https://esm.sh/@capacitor/core@7'); Browser = core.registerPlugin('Browser'); AppP = core.registerPlugin('App'); Billing = core.registerPlugin('MiftahBilling'); }
+  try { const core = await import('https://esm.sh/@capacitor/core@7'); Browser = core.registerPlugin('Browser'); AppP = core.registerPlugin('App'); Billing = core.registerPlugin('MiftahBilling'); Device = core.registerPlugin('MiftahDevice'); }
   catch {}
 }
 const APP_REDIRECT = 'com.almaateeq.miftah://auth';
 const WEB_REDIRECT = location.origin + '/miftah/';
+const OWNER_EMAIL = 'taroot80@gmail.com'; // صاحب التطبيق: مفتوح دائمًا بلا اشتراك
 const TRIAL_DAYS = 30; // أثناء الاختبار المغلق؛ تعاد إلى 7 مع trial.sql قبل النشر العام
 
 const sb = createClient(SB_URL, SB_KEY, {
@@ -395,6 +471,65 @@ const sb = createClient(SB_URL, SB_KEY, {
 const $ = id => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const state = { user: null, me: null, apps: [], admob: null, report: null, admobErr: null, busy: false };
+
+/* ———— اللغة: العربية والإنجليزية ———— */
+const LANG = document.documentElement.lang === 'en' ? 'en' : 'ar';
+const L = (ar, en) => LANG === 'en' ? en : ar;
+// الإنجليزية: النصوص الثابتة تُترجم من القاموس حين تظهر، وبيانات المستخدم (.nt) لا تُترجم
+if (LANG === 'en') {
+  const EN_DICT = {"مفتاح الإعلانات": "Ads Switch", "شغّل إعلانات تطبيقاتك وأطفئها من هاتفك، دون تحديث": "Turn your apps' ads on and off from your phone, with no update", "إعلانات تطبيقاتك بين يديك": "Your apps' ads, in your hands", "إذا كانت لك تطبيقات فيها إعلانات AdMob، فهذا المفتاح يتيح لك أن توقف الإعلانات أو تعيدها في أي تطبيق، أو تختار أنواعها، فيصل التغيير إلى هواتف المستخدمين خلال دقائق، بلا نسخة جديدة ولا مراجعة.": "If your apps show AdMob ads, this switch lets you stop or restart ads in any app, or choose their types. The change reaches your users' phones within minutes, with no new version and no review.", "مفتاح عام": "One master switch", "يطفئ الإعلانات في كل تطبيقاتك بلمسة.": "turns off ads in all your apps with one tap.", "مفتاح لكل نوع": "A switch for each type", ": البانر، والبيني، والمكافأة، وإعلان الفتح.": ": banner, interstitial, rewarded and app open.", "أرباحك": "Your earnings", "لآخر سبعة أيام من حساب AdMob، إن ربطته.": "for the last seven days from your AdMob account, if you link it.", "كود ربط جاهز": "Ready link code", "تنسخه إلى تطبيقك مرة واحدة.": "you copy into your app once.", "الدخول بحساب Google": "Sign in with Google", "بالدخول توافق على": "By signing in you agree to the", "سياسة الخصوصية": "privacy policy", ". لا نصل إلى أي شيء في حسابك حتى تربط AdMob بنفسك.": ". We access nothing in your account until you link AdMob yourself.", "خروج": "Sign out", "لوحة الإعلانات": "Ads panel", "اشتراكاتي": "My subscriptions", "اشترك شهريًا وافتح النسخة كاملة": "Subscribe monthly and unlock the full version", "أرباحك من AdMob": "Your AdMob earnings", "تطبيقاتك": "Your apps", "＋ أضف تطبيقًا": "＋ Add an app", "اشترك شهريًا": "Subscribe monthly", "التغيير يصل إلى هواتف المستخدمين حين يفتحون التطبيق، خلال دقائق.": "Changes reach your users' phones when they open the app, within minutes.", "الخصوصية": "Privacy", "حذف حسابي": "Delete my account", "أضف تطبيقًا": "Add an app", "يبدأ التطبيق مطفأ الإعلانات حتى تشغّلها بنفسك، بعد أن تضع كود الربط فيه وتنشر نسخته.": "The app starts with ads off until you turn them on yourself, after you put the link code in it and publish its version.", "استورد من حساب AdMob": "Import from AdMob", "اسم التطبيق": "App name", "اكتب اسم التطبيق، فأجده في Google Play وأملأ اسمه بالإنجليزية وحزمته وحدها.": "Type the app's name, and I'll find it on Google Play and fill in its English name and package.", "الاسم بالإنجليزية (يُملأ وحده)": "English name (filled in automatically)", "اسم الحزمة في Google Play (يُملأ وحده)": "Google Play package name (filled in automatically)", "رقم التطبيق في AdMob (اختياري)": "AdMob app ID (optional)", "إضافة": "Add", "إلغاء": "Cancel", "تطبيقاتك في AdMob": "Your apps in AdMob", "اختر تطبيقًا لإضافته. يُؤخذ اسمه ورقمه وحزمته من AdMob.": "Pick an app to add. Its name, ID and package come from AdMob.", "إغلاق": "Close", "كود الربط": "Link code", "مفتاح هذا التطبيق": "This app's key", "نسخ المفتاح": "Copy key", "الخطوات في مشروع أندرويد": "Steps in an Android project", "نزّل الملف": "Download", "وضعه بجانب نشاطك الرئيسي، وغيّر سطر": "and put it next to your main activity, then change the", "في أوله إلى حزمة تطبيقك.": "line at its top to your app's package.", "تأكد أن مكتبة إعلانات جوجل ومكتبة الموافقة مضافتان (موضّحتان في أول الملف).": "Make sure the Google Mobile Ads and consent libraries are added (shown at the top of the file).", "ضع هذا في": "Put this in", "نسخ الكود": "Copy code", "تم": "Done", "تراجع": "Back", "اكتب اسمه فقط، وأبحث عنه في Google Play": "Type its name only, and I'll search Google Play", "نُسخ ✓": "Copied ✓", "لم يتيسّر النسخ، حدّد النص وانسخه يدويًا": "Couldn't copy. Select the text and copy it yourself", "رقم AdMob غير صحيح. شكله: ca-app-pub-…~…": "Wrong AdMob ID. It looks like: ca-app-pub-…~…", "اسم الحزمة غير صحيح. شكله: com.example.app": "Wrong package name. It looks like: com.example.app", "لا اتصال بالإنترنت. حاول مرة أخرى.": "No internet connection. Try again.", "حدث خطأ. حاول مرة أخرى.": "Something went wrong. Try again.", "حدّث التطبيق ليعمل الدخول": "Update the app so sign-in works", "تعذّر حفظ ربط AdMob": "Couldn't save the AdMob link", "رُبط حساب AdMob ✓": "AdMob account linked ✓", "لم يكتمل الدخول": "Sign-in didn't finish", "الإعلانات تعمل في تطبيقاتك": "Ads are running in your apps", "الإعلانات موقوفة في كل تطبيقاتك": "Ads are stopped in all your apps", "كل تطبيق يتبع مفاتيحه أدناه.": "Each app follows its switches below.", "لن يظهر أي إعلان مهما كانت مفاتيح التطبيقات، حتى تعيد تشغيلها.": "No ad will show, whatever the app switches say, until you turn them back on.", "أوقف الإعلانات في كل التطبيقات": "Stop ads in all apps", "أعد تشغيل الإعلانات": "Turn ads back on", "انتهت التجربة المجانية. اشترك شهريًا لتفتح المفاتيح": "Your free trial has ended. Subscribe monthly to unlock the switches", "عادت الإعلانات للعمل ✓": "Ads are running again ✓", "أُوقفت الإعلانات في كل التطبيقات ✓": "Ads stopped in all apps ✓", "كل الخدمات مفتوحة لك الآن. بعد انتهاء التجربة تُقفل أغلبها حتى تشترك شهريًا.": "Every service is open to you now. When the trial ends, most of them lock until you subscribe monthly.", "انتهت تجربتك المجانية": "Your free trial has ended", "أُقفلت المفاتيح وإضافة التطبيقات وعرض الأرباح، وتبقى إعلانات تطبيقاتك على آخر حال ضبطتها. اشترك شهريًا لتفتح النسخة كاملة، وإن لم يتجدد الاشتراك تُقفل من جديد.": "The switches, adding apps and earnings are locked, and your apps' ads stay as you last set them. Subscribe monthly to unlock the full version; if the subscription doesn't renew, it locks again.", "يتجدد اشتراكك شهريًا من Google Play، وتلغيه متى شئت.": "Your subscription renews monthly through Google Play, and you can cancel anytime.", "الاشتراك الشهري يُشترى من تطبيق «مفتاح الإعلانات» على أندرويد، ويفتح النسخة هنا أيضًا.": "The monthly subscription is bought in the Ads Switch Android app, and it unlocks this version too.", "الدفع قيد المعالجة، سيُفعَّل اشتراكك حين يكتمل": "Payment is processing. Your subscription turns on when it completes", "لم يتأكد الاشتراك بعد. أعد فتح التطبيق بعد قليل": "The subscription isn't confirmed yet. Reopen the app in a little while", "تفعّل اشتراكك الشهري، وفُتحت النسخة كاملة ✓": "Your monthly subscription is on, and the full version is unlocked ✓", "لم يكتمل الاشتراك. حاول مرة أخرى": "The subscription didn't finish. Try again", "الإعلانات في هذا التطبيق": "Ads in this app", "المفتاح الرئيسي للتطبيق": "The app's main switch", "البانر": "Banner", "الشريط أسفل الشاشة": "The strip at the bottom of the screen", "الإعلان البيني": "Interstitial", "يملأ الشاشة بين الصفحات": "Fills the screen between pages", "إعلان المكافأة": "Rewarded", "يشاهده المستخدم مقابل ميزة": "Watched by the user in return for a perk", "إعلان الفتح": "App open", "يظهر عند فتح التطبيق": "Shows when the app opens", "دقيقة": "1 minute", "دقيقتان": "2 minutes", "3 دقائق": "3 minutes", "5 دقائق": "5 minutes", "10 دقائق": "10 minutes", "نصف ساعة": "Half an hour", "لا تطبيقات بعد. أضف تطبيقك الأول، ثم ضع كود الربط فيه.": "No apps yet. Add your first app, then put the link code in it.", "تعمل": "On", "موقوفة": "Off", "المدة بين إعلانين بينيين": "Time between two interstitials", "حتى لا يزعج المستخدم": "So users aren't bothered", "🔗 كود الربط": "🔗 Link code", "حذف": "Delete", "انتهت التجربة المجانية. اشترك شهريًا لتعديل تطبيقاتك": "Your free trial has ended. Subscribe monthly to edit your apps", "حُفظ ✓": "Saved ✓", "انتهت التجربة المجانية. اشترك شهريًا لإضافة تطبيقات": "Your free trial has ended. Subscribe monthly to add apps", "اكتب اسم التطبيق.": "Type the app's name.", "أبحث في Google Play…": "Searching Google Play…", "اختر تطبيقك، فأملأ اسمه باللغتين وحزمته:": "Pick your app, and I'll fill in its names and package:", "لم أجده في Google Play. أضفه باسمه، وسيرسل التطبيق حزمته واسمه باللغتين بنفسه عند أول فتح بعد وضع كود الربط.": "I didn't find it on Google Play. Add it by name, and the app will send its package and names itself the first time it opens with the link code.", "مضاف ✓": "Added ✓", "اختر": "Pick", "مختار ✓": "Picked ✓", "تعذّر البحث في Google Play الآن. أضفه باسمه، وسيرسل التطبيق حزمته واسمه بنفسه عند أول فتح.": "Couldn't search Google Play right now. Add it by name, and the app will send its package and name itself the first time it opens.", "يتوقف التطبيق عن قراءة مفاتيحه، فلا تظهر فيه إعلانات حتى تضيفه من جديد بكود ربط جديد.": "The app stops reading its switches, so it shows no ads until you add it again with a new link code.", "احذف التطبيق": "Delete the app", "حُذف ✓": "Deleted ✓", "حذف حسابك نهائيًا؟": "Delete your account for good?", "تُحذف تطبيقاتك ومفاتيحها وربط AdMob، ولا يمكن التراجع. التطبيقات التي فيها كود الربط ستتوقف إعلاناتها.": "Your apps, their switches and the AdMob link are deleted, and this can't be undone. Apps with the link code will stop showing ads.", "احذف حسابي": "Delete my account", "حُذف حسابك ✓": "Your account is deleted ✓", "عرض الأرباح واستيراد التطبيقات من AdMob متاحان مع الاشتراك الشهري.": "Earnings and importing apps from AdMob come with the monthly subscription.", "اربط حساب AdMob لترى أرباحك هنا، ولتستورد تطبيقاتك وأرقام وحداتها بلمسة. الربط للقراءة فقط، ولا نغيّر شيئًا في حسابك.": "Link your AdMob account to see your earnings here and import your apps and their unit IDs in one tap. The link is read-only, and we change nothing in your account.", "اربط حساب AdMob": "Link AdMob", "انتهى إذن الوصول إلى AdMob أو سُحب. أعد الربط.": "AdMob access expired or was revoked. Link it again.", "أعد ربط AdMob": "Link AdMob again", "حساب Google هذا ليس فيه حساب AdMob. اربط الحساب الذي فيه إعلاناتك.": "This Google account has no AdMob account. Link the one with your ads.", "اربط حسابًا آخر": "Link another account", "ربط AdMob لم يُفعّل بعد. المفاتيح تعمل كاملة من دونه.": "AdMob linking isn't on yet. The switches work fully without it.", "لم يسمح AdMob بالقراءة. تأكد أنك وافقت على كل الأذونات عند الربط.": "AdMob didn't allow reading. Make sure you accepted every permission when linking.", "حاول مرة أخرى": "Try again", "لم نصل إلى بيانات AdMob لهذا الحساب. اربط حساب Google الذي فيه إعلاناتك لترى أرباحك هنا. المفاتيح تعمل كاملة من دونه.": "We couldn't reach AdMob data for this account. Link the Google account that has your ads to see your earnings here. The switches work fully without it.", "الأرباح": "Earnings", "مرات الظهور": "Impressions", "النقرات": "Clicks", "⬇ استورد تطبيقاتك": "⬇ Import your apps", "إلغاء الربط": "Unlink", "إلغاء ربط AdMob؟": "Unlink AdMob?", "نحذف إذن القراءة المحفوظ. يمكنك أيضًا سحبه من صفحة أذونات حسابك في Google.": "We delete the saved read permission. You can also revoke it on your Google account's permissions page.", "ألغِ الربط": "Unlink", "أُلغي الربط ✓": "Unlinked ✓", "لا تطبيقات في حساب AdMob.": "No apps in the AdMob account.", "iOS (لاحقًا)": "iOS (later)", "أضف": "Add"};
+  document.title = 'Ads Switch — control your apps\' ads';
+  const norm = t => t.replace(/\s+/g, ' ').trim();
+  const AR = /[\u0600-\u06FF]/;
+  const trText = n => {
+    const v = n.nodeValue; if (!v || !AR.test(v)) return;
+    const p = n.parentElement; if (p && p.closest('.nt,script,style,pre,input,textarea')) return;
+    const e = EN_DICT[norm(v)]; if (e) n.nodeValue = v.match(/^\s*/)[0] + e + v.match(/\s*$/)[0];
+  };
+  const trAttrs = e => { for (const a of ['placeholder', 'aria-label', 'title']) { const v = e.getAttribute(a); if (v && AR.test(v) && EN_DICT[norm(v)]) e.setAttribute(a, EN_DICT[norm(v)]); } };
+  const trTree = root => {
+    if (root.nodeType === 3) { trText(root); return; }
+    if (root.nodeType !== 1 || root.closest('.nt')) return;
+    trAttrs(root); root.querySelectorAll('[placeholder],[aria-label],[title]').forEach(trAttrs);
+    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) trText(n);
+  };
+  trTree(document.body);
+  new MutationObserver(ms => { for (const m of ms) { if (m.type === 'characterData') trText(m.target); else m.addedNodes.forEach(trTree); } })
+    .observe(document.body, { childList: true, subtree: true, characterData: true });
+}
+$('langBtn').textContent = LANG === 'en' ? 'ع' : 'EN';
+$('langBtn').setAttribute('aria-label', LANG === 'en' ? 'العربية' : 'English');
+$('langBtn').onclick = () => { try { localStorage.setItem('mf-lang', LANG === 'en' ? 'ar' : 'en'); } catch {} location.reload(); };
+
+/* ———— الإضاءة: تلقائي (وقت اليوم ووضع الهاتف) ← نهاري (بيج البردي) ← ليلي ———— */
+const LOOK_ICONS = {
+  auto: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg>',
+  beige: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+  dark: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>',
+};
+let LOOK = 'auto';
+try { const v = localStorage.getItem('mf-look'); if (v === 'dark' || v === 'beige') LOOK = v; } catch {}
+const MQ = matchMedia('(prefers-color-scheme: dark)');
+function applyLook() {
+  const d = document.documentElement, h = new Date().getHours();
+  const dark = LOOK === 'dark' || (LOOK === 'auto' && (MQ.matches || h < 6 || h >= 18));
+  const v = dark ? 'dark' : 'light';
+  const set = () => { d.dataset.mode = v; d.dataset.pref = LOOK; };
+  if (d.dataset.mode !== v) { try { if (document.startViewTransition && !document.hidden) document.startViewTransition(set); else set(); } catch { set(); } }
+  else set();
+  document.querySelector('meta[name="theme-color"]').content = dark ? '#0b0805' : '#f6ecd6';
+  const b = $('lookBtn'); b.innerHTML = LOOK_ICONS[LOOK];
+  b.setAttribute('aria-label', LOOK === 'auto' ? L('الإضاءة: تلقائي', 'Look: automatic') : LOOK === 'beige' ? L('الإضاءة: نهاري', 'Look: day') : L('الإضاءة: ليلي', 'Look: night'));
+}
+$('lookBtn').onclick = () => {
+  LOOK = LOOK === 'auto' ? 'beige' : LOOK === 'beige' ? 'dark' : 'auto';
+  try { localStorage.setItem('mf-look', LOOK); } catch {}
+  applyLook();
+  toast(LOOK === 'auto' ? L('الإضاءة: تلقائي، تتبع وقت اليوم ووضع هاتفك', 'Look: automatic, follows the time of day and your phone') : LOOK === 'beige' ? L('الإضاءة: نهاري ☀️', 'Look: day ☀️') : L('الإضاءة: ليلي 🌙', 'Look: night 🌙'));
+};
+try { MQ.addEventListener('change', applyLook); } catch {}
+setInterval(applyLook, 60000);
+applyLook();
 
 /* ———— أدوات صغيرة ———— */
 let toastT;
@@ -417,7 +552,8 @@ async function copy(text) {
 function show(view) { for (const v of ['boot', 'welcome', 'panel']) $(v).classList.toggle('hidden', v !== view); }
 function niceErr(e) {
   const m = String((e && (e.message || e.error_description)) || e || '');
-  if (/حدّ التطبيقات/.test(m)) return m.replace(/^.*?(وصلت)/, '$1');
+  if (/حدّ التطبيقات/.test(m)) return L(m.replace(/^.*?(وصلت)/, '$1'), 'You reached the app limit.');
+  if (/mf_dup|مضاف من قبل/.test(m)) return L('هذا التطبيق مضاف من قبل في لوحتك، فلا يُضاف مرتين.', 'This app is already in your panel, so it can\'t be added twice.');
   if (/mf_apps_admob|admob_app_id/.test(m)) return 'رقم AdMob غير صحيح. شكله: ca-app-pub-…~…';
   if (/mf_apps_package|package/.test(m)) return 'اسم الحزمة غير صحيح. شكله: com.example.app';
   if (/Failed to fetch|NetworkError|network/i.test(m)) return 'لا اتصال بالإنترنت. حاول مرة أخرى.';
@@ -472,7 +608,7 @@ sb.auth.onAuthStateChange((event, session) => {
 /* ———— اللوحة ———— */
 async function start() {
   show('panel');
-  $('who').textContent = state.user.email || '';
+  $('who').textContent = state.user.email || ''; $('who').classList.add('nt');
   const { data: me, error } = await sb.rpc('mf_me');
   if (error) { toast(niceErr(error), true); }
   state.me = me || { master_enabled: true, plan: 'free' };
@@ -480,6 +616,8 @@ async function start() {
   await loadApps();
   loadAdmob();
   initBilling();
+  let tab = 'ads'; try { tab = sessionStorage.getItem('mf-tab') || 'ads'; } catch {}
+  showTab(tab);
 }
 
 function renderMaster() {
@@ -498,6 +636,10 @@ $('masterBtn').onclick = async () => {
   toast(want ? 'عادت الإعلانات للعمل ✓' : 'أُوقفت الإعلانات في كل التطبيقات ✓');
 };
 
+function isOwner() {
+  const e = ((state.user && state.user.email) || '').toLowerCase(), m = state.me;
+  return e === OWNER_EMAIL || !!(m && m.plan === 'pro' && !m.plan_until);
+}
 function isPro() { const m = state.me; return !!(m && m.plan === 'pro' && (!m.plan_until || new Date(m.plan_until) > new Date())); }
 function trialEnd() {
   const m = state.me; if (!m) return null;
@@ -507,12 +649,19 @@ function trialEnd() {
 function inTrial() { const e = trialEnd(); return !isPro() && !!e && e > new Date(); }
 function locked() { return !!state.me && !isPro() && !inTrial(); }
 function daysLeft() { const e = trialEnd(); return e ? Math.max(1, Math.ceil((e - Date.now()) / 864e5)) : 0; }
-const DAYS_AR = n => n === 1 ? 'يوم واحد' : n === 2 ? 'يومان' : n <= 10 ? `${n} أيام` : `${n} يومًا`;
+const DAYS_AR = n => LANG === 'en' ? (n === 1 ? '1 day' : `${n} days`) : n === 1 ? 'يوم واحد' : n === 2 ? 'يومان' : n <= 10 ? `${n} أيام` : `${n} يومًا`;
 function limit() { return 100; }
 function renderPlan() {
   const n = state.apps.length, pro = isPro(), trial = inTrial(), lock = locked();
   document.body.classList.toggle('locked', lock);
-  $('planLine').textContent = pro ? `الاشتراك الشهري فعّال: ${n} تطبيق` : trial ? `التجربة المجانية: بقي ${DAYS_AR(daysLeft())}` : 'انتهت التجربة المجانية';
+  if (isOwner()) {
+    // صاحب التطبيق: لا عبارات اشتراك، بل «أنت المالك»
+    $('planLine').textContent = L(`👑 أنت المالك: حسابك مفتوح دائمًا · تطبيقاتك ${n}`, `👑 You are the owner: your account is always open · ${n} apps`);
+    $('addBtn').disabled = n >= limit(); $('masterBtn').disabled = false;
+    for (const id of ['proBtn', 'subBtn', 'planCard', 'proNote']) $(id).classList.add('hidden');
+    return;
+  }
+  $('planLine').textContent = pro ? L(`الاشتراك الشهري فعّال · تطبيقاتك ${n}`, `Monthly subscription active · ${n} apps`) : trial ? L(`التجربة المجانية: بقي ${DAYS_AR(daysLeft())}`, `Free trial: ${DAYS_AR(daysLeft())} left`) : L('انتهت التجربة المجانية', 'Your free trial has ended');
   $('addBtn').disabled = lock || n >= limit();
   $('masterBtn').disabled = lock;
   const canBuy = !pro && !!Billing && !!state.offer;
@@ -522,7 +671,7 @@ function renderPlan() {
   card.classList.toggle('hidden', pro);
   card.classList.toggle('ended', lock);
   if (trial) {
-    $('planTitle').textContent = `تجربتك المجانية: بقي ${DAYS_AR(daysLeft())}`;
+    $('planTitle').textContent = L(`تجربتك المجانية: بقي ${DAYS_AR(daysLeft())}`, `Your free trial: ${DAYS_AR(daysLeft())} left`);
     $('planHint').textContent = 'كل الخدمات مفتوحة لك الآن. بعد انتهاء التجربة تُقفل أغلبها حتى تشترك شهريًا.';
   } else if (lock) {
     $('planTitle').textContent = 'انتهت تجربتك المجانية';
@@ -544,8 +693,9 @@ async function initBilling() {
     const reg = phases[phases.length - 1];
     if (phases.length > 1) {
       const intro = phases[0], months = MONTHS(intro.period) * (intro.cycles || 1);
-      state.offer = `${intro.price} شهريًا ${months === 12 ? 'في السنة الأولى' : `لأول ${months} شهرًا`}، ثم ${reg.price} شهريًا. تلغيه متى شئت من Google Play.`;
-    } else state.offer = `${reg.price} شهريًا. تلغيه متى شئت من Google Play.`;
+      state.offer = L(`${intro.price} شهريًا ${months === 12 ? 'في السنة الأولى' : `لأول ${months} شهرًا`}، ثم ${reg.price} شهريًا. تلغيه متى شئت من Google Play.`,
+        `${intro.price} a month ${months === 12 ? 'for the first year' : `for the first ${months} months`}, then ${reg.price} a month. Cancel anytime in Google Play.`);
+    } else state.offer = L(`${reg.price} شهريًا. تلغيه متى شئت من Google Play.`, `${reg.price} a month. Cancel anytime in Google Play.`);
   } catch { state.offer = null; }
   renderPlan();
   try { const { purchases } = await Billing.restore(); if (purchases && purchases.length) await verifyPurchases(purchases, true); } catch {}
@@ -610,12 +760,18 @@ function appCard(a, i) {
   const head = el('div', 'app-head');
   const ico = el('div', 'app-ico', '📱'); ico.setAttribute('aria-hidden', 'true');
   const t = el('div'); t.style.minWidth = '0';
-  t.append(el('p', 'app-name', a.name));
+  t.append(el('p', 'app-name nt', a.name));
   const other = [a.name_ar, a.name_en].filter(x => x && x.trim() && x.trim() !== a.name.trim());
-  if (other.length) t.append(el('p', 'app-en', [...new Set(other)].join(' · ')));
-  if (a.package) t.append(el('p', 'app-pkg', a.package));
+  if (other.length) t.append(el('p', 'app-en nt', [...new Set(other)].join(' · ')));
+  if (a.package) t.append(el('p', 'app-pkg nt', a.package));
   head.append(ico, t, el('span', 'chip ' + (live ? 'on' : 'off'), live ? 'تعمل' : 'موقوفة'));
   c.append(head);
+  const twin = findDup(a, a.id);
+  if (twin) {
+    head.append(el('span', 'chip dupc', L('مكرر', 'Duplicate')));
+    c.append(el('p', 'dup', L('هذا التطبيق مضاف أكثر من مرة. أبقِ النسخة التي وضعت كود ربطها في تطبيقك (قارن المفتاح في «كود الربط») واحذف الأخرى.',
+      'This app is added more than once. Keep the one whose link code is in your app (compare the key under “Link code”) and delete the other.')));
+  }
 
   const sw = el('div', 'switches');
   for (const [k, label, hint] of SW) {
@@ -652,7 +808,7 @@ async function setField(a, k, v, btn) {
   const old = a[k]; a[k] = v; if (btn) btn.setAttribute('aria-checked', String(v));
   const { error } = await sb.from('mf_apps').update({ [k]: v }).eq('id', a.id);
   if (error) { a[k] = old; toast(niceErr(error), true); }
-  else if (k === 'enabled') { flash(); toast(v ? `شُغّلت الإعلانات في «${a.name}» ✓` : `أُوقفت الإعلانات في «${a.name}» ✓`); }
+  else if (k === 'enabled') { flash(); goodMoment(); toast(v ? L(`شُغّلت الإعلانات في «${a.name}» ✓`, `Ads turned on in “${a.name}” ✓`) : L(`أُوقفت الإعلانات في «${a.name}» ✓`, `Ads turned off in “${a.name}” ✓`)); }
   else toast('حُفظ ✓');
   renderApps();
 }
@@ -700,14 +856,16 @@ async function playSearch(q) {
     $('playList').replaceChildren(...res.map((x, i) => {
       const b = el('button'); b.type = 'button'; b.style.animationDelay = (i * 0.05) + 's';
       const img = document.createElement('img'); img.alt = ''; img.loading = 'lazy'; if (x.icon) img.src = x.icon;
-      const t = el('span', 'nm'); t.append(el('b', null, x.name_ar || x.name_en));
+      const t = el('span', 'nm nt'); t.append(el('b', null, x.name_ar || x.name_en));
       if (x.name_en && x.name_en !== x.name_ar) t.append(el('span', null, x.name_en));
       t.append(el('small', null, x.package));
-      b.append(img, t, el('span', 'tag', 'اختر'));
+      const had = state.apps.find(a => sameApp(a, { package: x.package, name: x.name_ar || x.name_en }));
+      b.append(img, t, el('span', 'tag', had ? 'مضاف ✓' : 'اختر'));
+      if (had) { b.disabled = true; b.style.opacity = '.55'; }
       b.onclick = () => {
         state.playPick = x;
         $('fName').value = x.name_ar || x.name_en; $('fNameEn').value = x.name_en || ''; $('fPkg').value = x.package;
-        for (const o of $('playList').children) { o.classList.toggle('on', o === b); o.lastChild.textContent = o === b ? 'مختار ✓' : 'اختر'; }
+        for (const o of $('playList').children) { if (o.disabled) continue; o.classList.toggle('on', o === b); o.lastChild.textContent = o === b ? 'مختار ✓' : 'اختر'; }
         flash();
       };
       return b;
@@ -726,13 +884,28 @@ $('fName').addEventListener('input', () => {
   if (q.length < 2) { playSeq++; $('playList').replaceChildren(); $('playNote').textContent = PLAY_HINT; $('playNote').classList.remove('busy'); return; }
   playTimer = setTimeout(() => playSearch(q), 700);
 });
+const normPkg = p => (p || '').trim().toLowerCase();
+const normName = n => (n || '').replace(/\s+/g, ' ').trim().toLowerCase();
+// التطبيق نفسه: الحزمة نفسها، أو رقم AdMob نفسه، أو الاسم نفسه حين تنقص الحزمة في أحدهما
+function sameApp(a, b) {
+  if (a.package && b.package) return normPkg(a.package) === normPkg(b.package);
+  if (a.admob_app_id && b.admob_app_id && a.admob_app_id === b.admob_app_id) return true;
+  return !!normName(a.name) && normName(a.name) === normName(b.name);
+}
+const findDup = (row, exceptId) => state.apps.find(a => a.id !== exceptId && sameApp(a, row));
 async function addApp(row, btn, errEl, sheet) {
+  const dup = findDup(row);
+  if (dup) {
+    const m = L(`«${dup.name}» مضاف من قبل في لوحتك، فلا يُضاف مرتين.`, `“${dup.name}” is already in your panel, so it can't be added twice.`);
+    if (errEl) errEl.textContent = m; else toast(m, true);
+    return null;
+  }
   btn.disabled = true;
   const { data, error } = await sb.from('mf_apps').insert(row).select().single();
   btn.disabled = false;
   if (error) { const m = niceErr(error); if (errEl) errEl.textContent = m; else toast(m, true); return null; }
-  state.apps.push(data); renderApps(); renderPlan(); closeSheet(sheet); flash();
-  toast(`أُضيف «${data.name}». ضع كود الربط فيه.`);
+  state.apps.push(data); renderApps(); renderPlan(); closeSheet(sheet); flash(); goodMoment();
+  toast(L(`أُضيف «${data.name}». ضع كود الربط فيه.`, `“${data.name}” added. Put the link code in it.`));
   setTimeout(() => showCode(data), 500);
   return data;
 }
@@ -743,7 +916,7 @@ function confirmBox(title, text, yes, fn) {
   openSheet('confirmWrap');
 }
 function confirmDeleteApp(a) {
-  confirmBox(`حذف «${a.name}»؟`, 'يتوقف التطبيق عن قراءة مفاتيحه، فلا تظهر فيه إعلانات حتى تضيفه من جديد بكود ربط جديد.', 'احذف التطبيق', async () => {
+  confirmBox(L(`حذف «${a.name}»؟`, `Delete “${a.name}”?`), 'يتوقف التطبيق عن قراءة مفاتيحه، فلا تظهر فيه إعلانات حتى تضيفه من جديد بكود ربط جديد.', 'احذف التطبيق', async () => {
     const { error } = await sb.from('mf_apps').delete().eq('id', a.id);
     if (error) { toast(niceErr(error), true); return; }
     state.apps = state.apps.filter(x => x.id !== a.id); renderApps(); renderPlan(); toast('حُذف ✓');
@@ -760,7 +933,7 @@ $('signInBtn').onclick = () => signIn(false);
 /* ———— كود الربط ———— */
 const FMT = { BANNER: 'banner', INTERSTITIAL: 'interstitial', REWARDED: 'rewarded', APP_OPEN: 'appOpen' };
 function showCode(a) {
-  $('codeFor').textContent = `لتطبيق «${a.name}». المفتاح ليس سرًّا، لكنه خاص بهذا التطبيق.`;
+  $('codeFor').textContent = L(`لتطبيق «${a.name}». المفتاح ليس سرًّا، لكنه خاص بهذا التطبيق.`, `For “${a.name}”. The key isn't secret, but it belongs to this app only.`);
   $('codeKey').textContent = a.app_key;
   const units = {};
   const am = state.admob && state.admob.apps && a.admob_app_id && state.admob.apps.find(x => x.id === a.admob_app_id);
@@ -774,14 +947,14 @@ function showCode(a) {
     new MiftahAds.Units()
 ${lines.join('\n')});
 
-// البانر: ضع FrameLayout في الشاشة ثم
+// ${L('البانر: ضع FrameLayout في الشاشة ثم', 'Banner: put a FrameLayout on the screen, then')}
 MiftahAds.attachBanner(this, findViewById(R.id.ad_container));
 
-// البيني عند الانتقال بين الصفحات
+// ${L('البيني عند الانتقال بين الصفحات', 'Interstitial when moving between pages')}
 MiftahAds.showInterstitial(this);`;
   const w = $('codeWarn');
-  if (am) w.textContent = 'أرقام الوحدات أُخذت من حسابك في AdMob. احذف أي سطر لنوع لا تستعمله.';
-  else w.textContent = 'ضع أرقام وحداتك الإعلانية من AdMob مكان XXXX. ' + (state.admob ? 'اكتب رقم AdMob لهذا التطبيق لتُملأ تلقائيًا.' : 'إن ربطت AdMob تُملأ تلقائيًا.');
+  if (am) w.textContent = L('أرقام الوحدات أُخذت من حسابك في AdMob. احذف أي سطر لنوع لا تستعمله.', 'The unit IDs come from your AdMob account. Delete any line for a type you don\'t use.');
+  else w.textContent = L('ضع أرقام وحداتك الإعلانية من AdMob مكان XXXX. ', 'Put your AdMob ad unit IDs in place of XXXX. ') + (state.admob ? L('اكتب رقم AdMob لهذا التطبيق لتُملأ تلقائيًا.', 'Enter this app\'s AdMob ID to fill them automatically.') : L('إن ربطت AdMob تُملأ تلقائيًا.', 'If you link AdMob, they fill in automatically.'));
   openSheet('codeWrap');
 }
 
@@ -808,16 +981,16 @@ async function loadAdmob() {
   renderAdmob(false); renderApps();
 }
 function money(v, cur) {
-  try { return new Intl.NumberFormat('ar', { style: 'currency', currency: cur || 'USD', maximumFractionDigits: 2 }).format(v); }
+  try { return new Intl.NumberFormat(LANG, { style: 'currency', currency: cur || 'USD', maximumFractionDigits: 2 }).format(v); }
   catch { return v.toFixed(2) + ' ' + (cur || ''); }
 }
-const num = v => new Intl.NumberFormat('ar').format(v);
+const num = v => new Intl.NumberFormat(LANG).format(v);
 function earningsFor(a) {
   if (!state.report || !a.admob_app_id) return null;
   const r = state.report.rows.find(x => x.app_id === a.admob_app_id); if (!r) return null;
   const d = el('div', 'earn');
-  const s1 = el('span', null, 'آخر 7 أيام: '); s1.append(el('b', null, money(r.earnings, state.report.currency)));
-  const s2 = el('span', null, 'ظهور: '); s2.append(el('b', null, num(r.impressions)));
+  const s1 = el('span', null, L('آخر 7 أيام: ', 'Last 7 days: ')); s1.append(el('b', null, money(r.earnings, state.report.currency)));
+  const s2 = el('span', null, L('ظهور: ', 'Impressions: ')); s2.append(el('b', null, num(r.impressions)));
   d.append(s1, s2); return d;
 }
 function renderAdmob(loading) {
@@ -845,7 +1018,7 @@ function renderAdmob(loading) {
   for (const [v, k] of [[money(tot.e, cur), 'الأرباح'], [num(tot.i), 'مرات الظهور'], [num(tot.k), 'النقرات']]) {
     const s = el('div', 'stat'); s.append(el('div', 'v', v), el('div', 'k', k)); stats.append(s);
   }
-  const p = el('p', 'hint', `آخر 7 أيام، من حساب ${state.admob.publisher || 'AdMob'}. الأرقام تقديرية ويحدّثها AdMob خلال اليوم.`);
+  const p = el('p', 'hint', L(`آخر 7 أيام، من حساب ${state.admob.publisher || 'AdMob'}. الأرقام تقديرية ويحدّثها AdMob خلال اليوم.`, `Last 7 days, from ${state.admob.publisher || 'AdMob'}. Figures are estimates that AdMob updates during the day.`));
   p.style.cssText = 'margin:0;color:var(--mute);font-size:13px;line-height:1.7';
   const acts = el('div', 'actions');
   const imp = el('button', 'btn ghost mini', '⬇ استورد تطبيقاتك'); imp.type = 'button'; imp.onclick = openImport;
@@ -859,13 +1032,13 @@ function renderAdmob(loading) {
 }
 $('importBtn').onclick = () => { closeSheet('addWrap'); openImport(); };
 function openImport() {
-  const list = $('importList'), have = new Set(state.apps.map(a => a.admob_app_id).filter(Boolean));
+  const list = $('importList'), have = new Set(state.apps.map(a => a.admob_app_id).filter(Boolean)), havePkg = new Set(state.apps.map(a => normPkg(a.package)).filter(Boolean));
   const apps = (state.admob && state.admob.apps) || [];
   if (!apps.length) list.replaceChildren(el('p', 'empty', 'لا تطبيقات في حساب AdMob.'));
   else list.replaceChildren(...apps.map(x => {
     const b = el('button'); b.type = 'button';
-    const t = el('span'); t.append(el('span', null, x.name), el('small', null, x.store_id || x.id));
-    const added = have.has(x.id), ios = x.platform !== 'ANDROID';
+    const t = el('span', 'nt'); t.append(el('span', null, x.name), el('small', null, x.store_id || x.id));
+    const added = have.has(x.id) || havePkg.has(normPkg(x.store_id)), ios = x.platform !== 'ANDROID';
     b.append(t, el('span', 'tag', added ? 'مضاف ✓' : ios ? 'iOS (لاحقًا)' : 'أضف'));
     if (added || ios) b.disabled = true;
     b.onclick = () => addApp({
@@ -876,6 +1049,167 @@ function openImport() {
     return b;
   }));
   openSheet('importWrap');
+}
+
+/* ———— طلب التقييم: بعد نجاح حقيقي، لا في أول فتح، ومرة كل شهرين على الأكثر ———— */
+function goodMoment() {
+  if (!Device) return;
+  try {
+    const n = +(localStorage.getItem('mf-wins') || 0) + 1; localStorage.setItem('mf-wins', n);
+    const last = +(localStorage.getItem('mf-rev') || 0);
+    if (n < 3 || Date.now() - last < 60 * 864e5) return;
+    localStorage.setItem('mf-rev', Date.now());
+    setTimeout(() => { Device.review().catch(() => {}); }, 1500);
+  } catch {}
+}
+
+/* ———— التبويبان: لوحة الإعلانات واشتراكاتي ———— */
+function showTab(t) {
+  const subs = t === 'subs';
+  $('tabAds').classList.toggle('hidden', subs); $('tabSubs').classList.toggle('hidden', !subs);
+  $('tabAdsBtn').setAttribute('aria-selected', String(!subs)); $('tabSubsBtn').setAttribute('aria-selected', String(subs));
+  try { sessionStorage.setItem('mf-tab', t); } catch {}
+  if (subs) renderSubs();
+}
+$('tabAdsBtn').onclick = () => showTab('ads');
+$('tabSubsBtn').onclick = () => showTab('subs');
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !$('tabSubs').classList.contains('hidden')) loadDevice(); });
+
+/* ———— اشتراكاتي ———— */
+// لا يقرأ أندرويد ولا Google Play اشتراكات التطبيقات الأخرى ولا بيانات البطاقات لأي تطبيق،
+// فنفتح صفحات Google Play الرسمية، ونفحص على الهاتف فقط ما يسمح به أندرويد.
+const PLAY_SUBS = 'https://play.google.com/store/account/subscriptions';
+const PLAY_PAY = 'https://play.google.com/store/paymentmethods';
+const MY_SUB = PLAY_SUBS + '?sku=miftah_pro&package=com.almaateeq.miftah';
+async function openPlay(url) {
+  if (Device) { try { await Device.openPlay({ url }); return; } catch {} }
+  if (Browser) { try { await Browser.open({ url }); return; } catch {} }
+  window.open(url, '_blank', 'noopener');
+}
+async function openSet(what, pkg) {
+  if (!Device) return;
+  try { await Device.openSettings(pkg ? { what, package: pkg } : { what }); }
+  catch { toast(L('لم تُفتح الإعدادات في هذا الهاتف. افتحها يدويًا.', 'Settings didn\'t open on this phone. Open them yourself.'), true); }
+}
+const btn = (cls, text, fn) => { const b = el('button', cls, text); b.type = 'button'; b.onclick = fn; return b; };
+const card = (title, ...kids) => { const c = el('div', 'card'); if (title) c.append(el('h3', 'sub-h', title)); c.append(...kids); return c; };
+function renderSubs() {
+  const box = $('tabSubs');
+  // ١) اشتراكك في «مفتاح الإعلانات»
+  const mine = [];
+  if (isOwner()) {
+    mine.push(el('span', 'owner', L('👑 أنت المالك', '👑 You are the owner')),
+      el('p', 'sub-p', L('حسابك مفتوح دائمًا بلا اشتراك، فلا يُطلب منك دفع ولا تجديد.', 'Your account is always open with no subscription, so nothing is charged or renewed.')));
+    mine[1].style.marginTop = '10px';
+  } else if (isPro()) {
+    const u = state.me.plan_until && new Date(state.me.plan_until);
+    mine.push(el('p', 'sub-p', L('الاشتراك الشهري فعّال', 'Monthly subscription active') + (u ? L(` حتى ${u.toLocaleDateString('ar')}`, ` until ${u.toLocaleDateString('en')}`) : '') + '.'),
+      btn('btn ghost block', L('أدِر اشتراكك في Google Play', 'Manage it in Google Play'), () => openPlay(MY_SUB)));
+  } else if (inTrial()) {
+    mine.push(el('p', 'sub-p', L(`التجربة المجانية: بقي ${DAYS_AR(daysLeft())}.`, `Free trial: ${DAYS_AR(daysLeft())} left.`)));
+  } else {
+    mine.push(el('p', 'sub-p', L('انتهت تجربتك المجانية، ولا اشتراك فعّال.', 'Your free trial has ended, and no subscription is active.')));
+  }
+  const c1 = card(L('اشتراكك في «مفتاح الإعلانات»', 'Your Ads Switch subscription'), ...mine);
+
+  // ٢) اشتراكات Google Play وطرق الدفع
+  const c2 = card(L('اشتراكاتك في Google Play', 'Your Google Play subscriptions'),
+    el('p', 'sub-p', L('أندرويد لا يسمح لأي تطبيق بقراءة اشتراكاتك في التطبيقات الأخرى، فأفتح لك صفحتها الرسمية في Google Play. فيها الاشتراكات الفعّالة، والموقوفة مؤقتًا أو المعلّقة، والمنتهية، ومع كل اشتراك اسم البطاقة أو طريقة الدفع التي يُدفع بها.',
+      'Android doesn\'t let any app read your subscriptions in other apps, so this opens the official Google Play page. It lists active, paused or on-hold, and expired subscriptions, each with the name of the card or payment method it uses.')),
+    btn('btn block', L('افتح اشتراكاتي في Google Play', 'Open my Google Play subscriptions'), () => openPlay(PLAY_SUBS)),
+    btn('btn ghost block', L('طرق الدفع المسجّلة', 'Saved payment methods'), () => openPlay(PLAY_PAY)),
+    el('p', 'note', L('لا يقرأ «مفتاح الإعلانات» بيانات أي بطاقة ولا يعرضها. Google وحده يعرض أسماء بطاقاتك وحالتها في صفحته.', 'Ads Switch never reads or shows any card details. Only Google shows your card names and status on its own page.')));
+
+  // ٣) جهات أخرى
+  const c3 = card(L('اشتراكات من جهات أخرى', 'Subscriptions from other providers'),
+    el('p', 'sub-p', L('ما يُدفع خارج Google Play، في موقع الخدمة نفسها أو عند شركة الاتصالات أو في متجر آخر، لا يصل إليه أي تطبيق على أندرويد. تجده في تطبيق الجهة أو موقعها، أو في كشف حسابك البنكي.',
+      'Anything paid outside Google Play, on the service\'s own site, through your carrier, or in another store, can\'t be reached by any Android app. You\'ll find it in that provider\'s app or site, or on your bank statement.')));
+
+  // ٤) الخلفية ٥) ما يمنع تطبيقات البنوك والهوية
+  const bg = card(L('تطبيقات تعمل في الخلفية', 'Apps running in the background')); bg.id = 'bgCard';
+  const bl = card(L('ما قد يمنع تطبيقات البنوك ونفاذ وهويتي', 'What can block bank and ID apps (Nafath, Absher…)')); bl.id = 'blockCard';
+  box.replaceChildren(c1, c2, c3, bg, bl);
+  [c1, c2, c3, bg, bl].forEach((c, i) => c.style.animationDelay = (i * 0.06) + 's');
+  loadDevice();
+}
+
+function deviceNote(c, text) { const h = c.querySelector('.sub-h'); c.replaceChildren(h, el('p', 'sub-p', text)); }
+async function loadDevice() {
+  const bg = $('bgCard'), bl = $('blockCard');
+  if (!bg || !bl) return;
+  if (!NATIVE || !Device) {
+    const t = L('هذا القسم يعمل داخل تطبيق «مفتاح الإعلانات» على هاتف أندرويد.', 'This section works inside the Ads Switch app on an Android phone.');
+    deviceNote(bg, t); deviceNote(bl, t); return;
+  }
+  let st;
+  try { st = await Device.status(); }
+  catch { const t = L('حدّث «مفتاح الإعلانات» من Google Play لتظهر هذه الأقسام.', 'Update Ads Switch from Google Play to see this section.'); deviceNote(bg, t); deviceNote(bl, t); return; }
+  renderBlockers(bl, st);
+  renderBackground(bg, st);
+}
+
+function chk(ok, title, hint, action) {
+  const r = el('div', 'chk'), ic = el('span', 'ico ' + (ok === true ? 'ok' : ok === false ? 'warn' : ''), ok === true ? '✓' : ok === false ? '!' : 'ⓘ');
+  const tx = el('div', 'tx'); tx.append(el('b', null, title)); if (hint) tx.append(el('small', null, hint));
+  r.append(ic, tx); if (action) r.append(action); return r;
+}
+function renderBlockers(c, st) {
+  const h = c.querySelector('.sub-h'), rows = [];
+  const names = list => list.map(x => x.name).join('، ');
+  rows.push(st.vpnActive
+    ? chk(false, L('شبكة VPN تعمل الآن', 'A VPN is on right now'), L('أكثر تطبيقات البنوك ونفاذ وهويتي ترفض العمل مع VPN، أو مع حاجب إعلانات يعمل مثله. أطفئه ثم افتح التطبيق.', 'Most bank and ID apps refuse to work with a VPN, or with an ad blocker that works like one. Turn it off, then open the app.'), btn('btn ghost mini', L('إعدادات VPN', 'VPN settings'), () => openSet('vpn')))
+    : chk(true, L('لا شبكة VPN تعمل الآن', 'No VPN is on right now')));
+  if (st.vpnApps && st.vpnApps.length) {
+    const r = chk(null, L(`تطبيقات تستطيع تشغيل VPN: ${names(st.vpnApps)}`, `Apps that can run a VPN: ${st.vpnApps.map(x => x.name).join(', ')}`),
+      L('منها حاجبات الإعلانات. لا تمنع شيئًا وهي مطفأة.', 'Ad blockers are among them. They block nothing while switched off.'));
+    r.querySelector('b').classList.add('nt'); rows.push(r);
+  }
+  rows.push(st.privateDns
+    ? chk(false, L(`DNS خاص مفعّل: ${st.privateDns}`, `Private DNS is on: ${st.privateDns}`), L('بعض حاجبات الإعلانات تعمل به، وقد يمنع تطبيقات البنوك والهوية من الاتصال.', 'Some ad blockers work through it, and it can stop bank and ID apps from connecting.'), btn('btn ghost mini', L('إعدادات الشبكة', 'Network settings'), () => openSet('network')))
+    : chk(true, L('لا DNS خاص', 'No private DNS')));
+  rows.push(st.developer || st.usbDebug
+    ? chk(false, st.usbDebug ? L('خيارات المطوّر وتصحيح USB مفعّلان', 'Developer options and USB debugging are on') : L('خيارات المطوّر مفعّلة', 'Developer options are on'), L('بعض تطبيقات البنوك والهوية الحكومية ترفض العمل حين تكون مفعّلة. أطفئها من أعلى صفحتها.', 'Some bank and government ID apps refuse to work while they\'re on. Turn them off at the top of their page.'), btn('btn ghost mini', L('خيارات المطوّر', 'Developer options'), () => openSet('developer')))
+    : chk(true, L('خيارات المطوّر مطفأة', 'Developer options are off')));
+  if (st.accessibility && st.accessibility.length) {
+    const r = chk(false, L(`تطبيقات تتحكم بالشاشة: ${names(st.accessibility)}`, `Apps that control the screen: ${st.accessibility.map(x => x.name).join(', ')}`), L('هذه خدمات «إمكانية الوصول»، وبعض تطبيقات البنوك ترفض العمل معها إن لم تكن من مصدر تثق به.', 'These are Accessibility services, and some bank apps refuse to work with them unless they trust the source.'), btn('btn ghost mini', L('إمكانية الوصول', 'Accessibility'), () => openSet('accessibility')));
+    r.querySelector('b').classList.add('nt'); rows.push(r);
+  } else rows.push(chk(true, L('لا خدمات «إمكانية وصول» من تطبيقات خارجية', 'No Accessibility services from outside apps')));
+  const bad = rows.filter(r => r.querySelector('.ico.warn')).length;
+  const sum = el('p', 'summary', bad ? L(`⚠️ ${bad === 1 ? 'أمر واحد قد يمنعها' : bad === 2 ? 'أمران قد يمنعانها' : bad + ' أمور قد تمنعها'}`, `⚠️ ${bad} thing${bad > 1 ? 's' : ''} may block them`) : L('✓ لا شيء ظاهر يمنعها', '✓ Nothing visible is blocking them'));
+  const foot = el('p', 'note', L('هذا فحص لما يسمح أندرويد بمعرفته. إن بقي تطبيق البنك لا يعمل، فاسأل دعمه عن السبب.', 'This checks only what Android lets apps see. If a bank app still won\'t work, ask its support why.'));
+  c.replaceChildren(h, sum, ...rows, foot, btn('btn ghost block', L('افحص من جديد', 'Check again'), loadDevice));
+}
+
+function ago(t) {
+  const m = Math.max(1, Math.round((Date.now() - t) / 60000));
+  try { const f = new Intl.RelativeTimeFormat(LANG, { numeric: 'auto' }); return m < 60 ? f.format(-m, 'minute') : f.format(-Math.round(m / 60), 'hour'); }
+  catch { return m + ' min'; }
+}
+async function renderBackground(c, st) {
+  const h = c.querySelector('.sub-h');
+  if (!st.usageAccess) {
+    c.replaceChildren(h,
+      el('p', 'sub-p', L('لمعرفة التطبيقات التي تعمل في الخلفية، يحتاج أندرويد أن تسمح لـ«مفتاح الإعلانات» بالوصول إلى بيانات الاستخدام. تبقى هذه البيانات على هاتفك ولا تُرسل إلى أي مكان، وتسحب الإذن متى شئت من الصفحة نفسها.',
+        'To see which apps run in the background, Android needs you to give Ads Switch usage access. This data stays on your phone and is never sent anywhere, and you can take the permission back anytime on the same page.')),
+      btn('btn block', L('اسمح من الإعدادات', 'Allow in Settings'), () => openSet('usage')));
+    return;
+  }
+  let apps;
+  try { ({ apps } = await Device.background()); }
+  catch { c.replaceChildren(h, el('p', 'sub-p', L('تعذّرت قراءة بيانات الاستخدام الآن.', 'Couldn\'t read usage data right now.')), btn('btn ghost block', L('حاول مرة أخرى', 'Try again'), loadDevice)); return; }
+  const list = el('div');
+  if (!apps.length) list.append(el('p', 'empty', L('لا تطبيقات عملت في الخلفية في الساعات الثلاث الأخيرة.', 'No apps ran in the background in the last three hours.')));
+  apps.slice(0, 40).forEach((a, i) => {
+    const r = el('div', 'bg-row'); r.style.animationDelay = (i * 0.03) + 's';
+    const tx = el('div', 'tx'); tx.append(el('b', 'nt', a.name));
+    tx.append(el('small', null, a.kind === 'service' ? L('يعمل الآن بخدمة دائمة', 'Running now as an ongoing service') : L(`ذهب إلى الخلفية ${ago(a.since)}`, `Went to the background ${ago(a.since)}`)));
+    r.append(el('span', 'chip ' + (a.kind === 'service' ? 'on' : 'off'), a.kind === 'service' ? L('يعمل', 'Running') : L('مؤخرًا', 'Recent')), tx,
+      btn('btn ghost mini', L('إعداداته', 'Settings'), () => openSet('app', a.package)));
+    list.append(r);
+  });
+  c.replaceChildren(h, list,
+    el('p', 'note', L('أندرويد لا يسمح لتطبيق بإيقاف غيره، فزر «إعداداته» يفتح صفحة التطبيق وفيها «فرض الإيقاف».', 'Android doesn\'t let one app stop another, so “Settings” opens the app\'s page, where you\'ll find “Force stop”.')),
+    btn('btn ghost block', L('حدّث القائمة', 'Refresh the list'), loadDevice));
 }
 
 /* ———— البداية ———— */

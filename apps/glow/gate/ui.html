@@ -68,6 +68,7 @@ document.addEventListener("DOMContentLoaded",function(){walk(H)});
 })();
 </script>
 <script>{let k="";try{k=localStorage.getItem("gf-gate-look")||""}catch(e){}document.documentElement.dataset.look=k==="day"?"day":"night"}</script>
+<link rel="preconnect" href="https://www.almaateeq.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" media="print" onload="this.media='all'">
 <style>
 :root{--bg:#0b0805;--bg2:#1a120b;--card:rgba(28,19,12,.9);--ink:#f6ead8;--mute:#c9b79c;--gold:#F2B632;--gold2:#ffd77a;--ok:#22C55E;--bad:#EF4444;--sky:#38BDF8;--line:rgba(242,182,50,.28);--ease:cubic-bezier(.23,1,.32,1)}
@@ -76,7 +77,7 @@ body{margin:0;color:var(--ink);font:16px/1.7 Tajawal,"Segoe UI",Tahoma,sans-seri
 h1,h2{margin:0;line-height:1.3}
 .wrap{max-width:1200px;margin:auto;padding:18px}
 header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:16px}
-.logo{width:58px;height:58px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 0 0 2px var(--gold),0 0 26px rgba(242,182,50,.45);animation:ring 3s ease-in-out infinite}
+.logo{width:58px;height:58px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 0 0 2px var(--gold),0 0 26px rgba(242,182,50,.45)}
 .logo svg{width:70%;color:#A8814F}
 @keyframes ring{50%{box-shadow:0 0 0 2px var(--gold2),0 0 40px rgba(242,182,50,.7)}}
 header h1{font-size:1.6rem;color:var(--gold2)}header small{display:block;color:var(--mute);font-size:.9rem}
@@ -170,17 +171,17 @@ html[data-look=day] .nav a[aria-current]{background:linear-gradient(180deg,#2F5A
 html[dir=ltr] small[dir=ltr]{text-align:left!important}
 /* إضاءة خفيفة تدور حول الشعار ويتبدّل لونها */
 html .logo{position:relative}
-html .logo::after{content:""!important;display:block!important;position:absolute;inset:-9px;border-radius:50%;pointer-events:none;background:conic-gradient(from 0deg,transparent 0 8%,#ffcf5a 26%,#ff8f6b 40%,transparent 50% 58%,#58d6c4 76%,#7fb4ff 90%,transparent 100%);-webkit-mask:radial-gradient(closest-side,transparent calc(100% - 9px),#000 calc(100% - 7px));mask:radial-gradient(closest-side,transparent calc(100% - 9px),#000 calc(100% - 7px));opacity:.75;animation:haloSpin 7s linear infinite,haloHue 16s linear infinite!important}
-@keyframes haloSpin{to{transform:rotate(360deg)}}@keyframes haloHue{from{filter:blur(1.6px) hue-rotate(0)}to{filter:blur(1.6px) hue-rotate(360deg)}}
-@media(prefers-reduced-motion:reduce){html .logo::after{animation:none!important;filter:blur(1.6px)}}
+/* التوهج: دوران وتبدّل شفافية فقط، بلا مرشّحات تعيد الرسم في كل إطار */
+html .logo::before,html .logo::after{content:""!important;display:block!important;position:absolute;inset:-9px;border-radius:50%;pointer-events:none;filter:none!important;opacity:1;will-change:transform,opacity;-webkit-mask:radial-gradient(closest-side,transparent calc(100% - 9px),#000 calc(100% - 7px),#000 calc(100% - 1.5px),transparent);mask:radial-gradient(closest-side,transparent calc(100% - 9px),#000 calc(100% - 7px),#000 calc(100% - 1.5px),transparent)}html .logo::after{background:conic-gradient(from 0deg,transparent 0 8%,#ffcf5a 26%,#ff8f6b 40%,transparent 50% 58%,#58d6c4 76%,#7fb4ff 90%,transparent 100%);animation:haloSpin 7s linear infinite!important}html .logo::before{z-index:1;background:conic-gradient(from 0deg,transparent 0 8%,#8fd66a 26%,#35c49a 40%,transparent 50% 58%,#e58ac8 76%,#ff9a62 90%,transparent 100%);animation:haloSpin 7s linear infinite,haloMix 9s ease-in-out infinite!important}
+@keyframes haloSpin{to{transform:rotate(360deg)}}@keyframes haloMix{0%,12%{opacity:0}50%,62%{opacity:1}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){html .logo::before,html .logo::after{animation:none!important}html .logo::before{opacity:0!important}}
 html :is(#lkB,#hmB){width:46px;min-height:46px;height:46px;padding:0;border-radius:50%}#hmB{text-decoration:none}#hmB svg{width:24px;height:24px}html[dir=rtl] #hmB svg{transform:scaleX(-1)}#lkB svg{width:24px;height:24px;transition:transform .35s var(--ease)}html[data-look=night] #lkB{color:#ffd77a}html[data-look=day] #lkB{color:#2b3f66}
 @media(hover:hover){#lkB:hover svg{transform:rotate(25deg)}}.sw{align-items:center}
 /* الواجهة الداكنة: التوهج أعرض وألوانه مضيئة ليظهر على الخلفية */
-html[data-look=night] .logo{box-shadow:0 0 0 2px #1a0f07}
-html[data-look=night] .logo::after{inset:-11px;opacity:1;background:conic-gradient(from 0deg,transparent 0 5%,#fff3b0 20%,#ffb52e 30%,#ff5fa2 44%,transparent 52% 56%,#4dfff0 72%,#6ab8ff 84%,#c79bff 94%,transparent 100%);-webkit-mask:radial-gradient(closest-side,transparent calc(100% - 11px),#000 calc(100% - 9px));mask:radial-gradient(closest-side,transparent calc(100% - 11px),#000 calc(100% - 9px));animation:haloSpin 6s linear infinite,haloHueD 16s linear infinite!important}
+html[data-look=night] .logo{box-shadow:0 0 0 2px #1a0f07,0 0 20px 9px rgba(255,205,110,.32)!important}
+html[data-look=night] .logo::before,html[data-look=night] .logo::after{content:""!important;display:block!important;position:absolute;inset:-11px;border-radius:50%;pointer-events:none;filter:none!important;opacity:1;will-change:transform,opacity;-webkit-mask:radial-gradient(closest-side,transparent calc(100% - 11px),#000 calc(100% - 9px),#000 calc(100% - 1.5px),transparent);mask:radial-gradient(closest-side,transparent calc(100% - 11px),#000 calc(100% - 9px),#000 calc(100% - 1.5px),transparent)}html[data-look=night] .logo::after{background:conic-gradient(from 0deg,transparent 0 5%,#fff3b0 20%,#ffb52e 30%,#ff5fa2 44%,transparent 52% 56%,#4dfff0 72%,#6ab8ff 84%,#c79bff 94%,transparent 100%);animation:haloSpin 7s linear infinite!important}html[data-look=night] .logo::before{z-index:1;background:conic-gradient(from 0deg,transparent 0 5%,#c9ff9a 20%,#3df0a0 30%,#5fd0ff 44%,transparent 52% 56%,#ff9bd2 72%,#ff8f6b 84%,#ffd34d 94%,transparent 100%);animation:haloSpin 7s linear infinite,haloMix 9s ease-in-out infinite!important}
 /* مسافة بين العنوان وتوهج الشعار */header .logo+div{margin-inline-start:clamp(16px,7vw,80px)}
-@keyframes haloHueD{from{filter:blur(1px) hue-rotate(0) drop-shadow(0 0 7px rgba(255,214,120,.75))}to{filter:blur(1px) hue-rotate(360deg) drop-shadow(0 0 7px rgba(255,214,120,.75))}}
-@media(prefers-reduced-motion:reduce){html[data-look=night] .logo::after{animation:none!important}}
+@media(prefers-reduced-motion:reduce){html[data-look=night] .logo::before,html[data-look=night] .logo::after{animation:none!important}html[data-look=night] .logo::before{opacity:0!important}}
 @media(max-width:480px){.tab{font-size:.8rem;padding:0 4px}.tabs{gap:2px}}
 </style>
 </head>
@@ -321,7 +322,8 @@ function faceDlg(id){const m=M.find(x=>x.id===id)||{name:""};const w=document.cr
   w.querySelector("input").onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>take(im);im.src=URL.createObjectURL(f)};
   w.onclick=async e=>{if(e.target.closest("[data-shot]")&&!v.hidden)take(v);if(e.target.closest("[data-x]")||e.target===w)end();
     if(e.target.closest("[data-send]")&&jpg){if(!await ask({title:"إرسال وجه "+m.name+" إلى جهاز الباب",what:["يُسجَّل هذا الوجه لها، ويفتح لها الباب به.","إن كان لها وجه مسجّل من قبل، حلّ هذا مكانه."],back:"تأكدي أن الصورة لصاحبة الاشتراك نفسها.",yes:"إرسال الوجه"}))return;try{await api("/api/face",{id,jpg});toast("سُجّل الوجه في الجهاز ✓");end()}catch(x){toast("تعذّر: "+x.message)}}}}
-cfg();device();load();setInterval(device,30000);setInterval(load,60000);
+/* القائمة أولًا: البرنامج يجيب طلبًا بعد طلب، وفحص جهاز غائب يستغرق ثانية ونصفًا */
+Promise.all([load(),cfg()]).then(device);setInterval(device,30000);setInterval(load,60000);
 </script>
 </body>
 </html>

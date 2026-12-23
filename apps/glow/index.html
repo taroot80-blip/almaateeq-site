@@ -1331,7 +1331,7 @@ if(db){loadSettings();setTimeout(()=>trk("visit"),1500);db.from("products").sele
 [data-skin=maktabi][data-mode=light]{--ring:#8A6A2E;--ring2:rgba(138,106,46,.25)}
 [data-skin=gold][data-mode=light]{--ring:#d99a12;--ring2:rgba(217,154,18,.25)}
 html .logo{background:#fff!important;padding:0!important;border:0!important;box-shadow:0 0 0 3px var(--ring2),0 0 22px var(--ring2)!important}
-html .logo::before{background:conic-gradient(from 0deg,transparent 0 60%,var(--ring2) 72%,var(--ring) 90%,#fff 96%,transparent 100%)!important;filter:drop-shadow(0 0 6px var(--ring))!important}
+html .logo::before{z-index:1;background:conic-gradient(from 0deg,transparent 0 60%,var(--ring2) 72%,var(--ring) 90%,#fff 96%,transparent 100%)!important;filter:drop-shadow(0 0 6px var(--ring))!important}
 html .logo img,html .logo span{background:#fff!important;border:0!important;box-shadow:none!important}
 
 /* ===== الذهبية الفاتحة (النهار) ===== */
@@ -1830,15 +1830,16 @@ html[data-skin=maktabi] .lgs .lg-g,html[data-skin=maktabi] .lgs .lg-l{opacity:0}
 <style>
 /* إضاءة خفيفة تدور حول الشعار ويتبدّل لونها */
 html .logo{position:relative}
-html .logo::after{content:""!important;display:block!important;position:absolute;inset:-9px;border-radius:50%;pointer-events:none;background:conic-gradient(from 0deg,transparent 0 8%,#ffcf5a 26%,#ff8f6b 40%,transparent 50% 58%,#58d6c4 76%,#7fb4ff 90%,transparent 100%);-webkit-mask:radial-gradient(closest-side,transparent calc(100% - 9px),#000 calc(100% - 7px));mask:radial-gradient(closest-side,transparent calc(100% - 9px),#000 calc(100% - 7px));opacity:.75;animation:haloSpin 7s linear infinite,haloHue 16s linear infinite!important}
-@keyframes haloSpin{to{transform:rotate(360deg)}}@keyframes haloHue{from{filter:blur(1.6px) hue-rotate(0)}to{filter:blur(1.6px) hue-rotate(360deg)}}
-@media(prefers-reduced-motion:reduce){html .logo::after{animation:none!important;filter:blur(1.6px)}}
+/* التوهج: دوران وتبدّل شفافية فقط، بلا مرشّحات تعيد الرسم في كل إطار */
+html .logo::before,html .logo::after{content:""!important;display:block!important;position:absolute;inset:-9px;border-radius:50%;pointer-events:none;filter:none!important;opacity:1;will-change:transform,opacity;-webkit-mask:radial-gradient(closest-side,transparent calc(100% - 9px),#000 calc(100% - 7px),#000 calc(100% - 1.5px),transparent);mask:radial-gradient(closest-side,transparent calc(100% - 9px),#000 calc(100% - 7px),#000 calc(100% - 1.5px),transparent)}html .logo::after{background:conic-gradient(from 0deg,transparent 0 8%,#ffcf5a 26%,#ff8f6b 40%,transparent 50% 58%,#58d6c4 76%,#7fb4ff 90%,transparent 100%);animation:haloSpin 7s linear infinite!important}html .logo::before{z-index:1;background:conic-gradient(from 0deg,transparent 0 8%,#8fd66a 26%,#35c49a 40%,transparent 50% 58%,#e58ac8 76%,#ff9a62 90%,transparent 100%);animation:haloSpin 7s linear infinite,haloMix 9s ease-in-out infinite!important}
+@keyframes haloSpin{to{transform:rotate(360deg)}}@keyframes haloMix{0%,12%{opacity:0}50%,62%{opacity:1}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){html .logo::before,html .logo::after{animation:none!important}html .logo::before{opacity:0!important}}
 </style>
 <style>/* الأزرار الكبيرة بخط لوحة الإدارة (تجوال عريض) مهما كان خط الصفحة المختار */
 html[data-font] body :is(.btn,.chip,.opt,nav[aria-label] a),html body :is(.btn,.chip,.opt,nav[aria-label] a){font-family:Tajawal,"Segoe UI",sans-serif;font-weight:700}
 </style>
 <style>/* رأس داكن: توهج أعرض وألوانه مضيئة */
-html[data-mode=dark] .logo::after{inset:-13px;opacity:1;background:conic-gradient(from 0deg,transparent 0 5%,#fff3b0 20%,#ffb52e 30%,#ff5fa2 44%,transparent 52% 56%,#4dfff0 72%,#6ab8ff 84%,#c79bff 94%,transparent 100%);-webkit-mask:radial-gradient(closest-side,transparent calc(100% - 12px),#000 calc(100% - 10px));mask:radial-gradient(closest-side,transparent calc(100% - 12px),#000 calc(100% - 10px))}
+html[data-mode=dark] .logo::before,html[data-mode=dark] .logo::after{content:""!important;display:block!important;position:absolute;inset:-13px;border-radius:50%;pointer-events:none;filter:none!important;opacity:1;will-change:transform,opacity;-webkit-mask:radial-gradient(closest-side,transparent calc(100% - 12px),#000 calc(100% - 10px),#000 calc(100% - 1.5px),transparent);mask:radial-gradient(closest-side,transparent calc(100% - 12px),#000 calc(100% - 10px),#000 calc(100% - 1.5px),transparent)}html[data-mode=dark] .logo::after{background:conic-gradient(from 0deg,transparent 0 5%,#fff3b0 20%,#ffb52e 30%,#ff5fa2 44%,transparent 52% 56%,#4dfff0 72%,#6ab8ff 84%,#c79bff 94%,transparent 100%);animation:haloSpin 7s linear infinite!important}html[data-mode=dark] .logo::before{z-index:1;background:conic-gradient(from 0deg,transparent 0 5%,#c9ff9a 20%,#3df0a0 30%,#5fd0ff 44%,transparent 52% 56%,#ff9bd2 72%,#ff8f6b 84%,#ffd34d 94%,transparent 100%);animation:haloSpin 7s linear infinite,haloMix 9s ease-in-out infinite!important}
 </style>
 <style>/* الزر الثانوي داخل النوافذ البردية: كان نصه بلون الورق فلا يُقرأ */
 html[data-skin=maktabi] #shBody .btn.ghost{color:#4A2F1D;background:#E6D5B3}</style>

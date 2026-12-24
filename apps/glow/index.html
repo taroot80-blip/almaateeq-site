@@ -113,7 +113,7 @@ main,header,footer,.ann{position:relative;z-index:1}
 
 </style>
 <script>try{const d=document.documentElement,s=localStorage.getItem('gf-skin'),f=localStorage.getItem('gf-fs');d.dataset.font=localStorage.getItem('gf-font')||'markazi';const m=localStorage.getItem('gf-look')||'bardi',h=new Date().getHours(),dk=m==='auto'&&(matchMedia('(prefers-color-scheme: dark)').matches||h<6||h>=18);d.dataset.pref=m;d.dataset.skin=m==='light'?'tasweeq':m==='bardi'||m==='bardiday'?'maktabi':'gold';d.dataset.mode=m==='light'||m==='beige'||m==='bardiday'||(m==='auto'&&!dk)?'light':'dark';if(f)d.style.setProperty('--fs',f+'px')}catch(e){}</script>
-<script src="i18n-glow.js?v=58e7a640"></script>
+<script src="i18n-glow.js?v=0932d896"></script>
 <script src="i18n.js?v=6334d296"></script>
 <script src="sfx.js?v=5e73d2df" defer></script>
 <style>
@@ -1227,18 +1227,21 @@ function subscribe(p){const t=new Date(),iso=d=>d.toISOString().slice(0,10);
     <div class="fld"><p class="note" style="margin:0 0 8px">اكتبي الجوال أو الإيميل أو كليهما، ويصلكِ إيصال اشتراككِ على ما كتبتِه.</p><label for="sP">رقم الجوال</label><input id="sP" dir="ltr" inputmode="tel" maxlength="14" autocomplete="tel" placeholder="05XXXXXXXX" value="${esc(me.phone||"")}"><span class="err">اكتبي رقم جوال سعوديًا صحيحًا يبدأ بـ 05</span></div>
     <div class="fld"><label for="sE">الإيميل</label><input id="sE" type="email" dir="ltr" maxlength="120" autocomplete="email" placeholder="name@example.com" value="${esc(me.email||"")}"><span class="err" id="sEe">الإيميل غير صحيح</span></div>
     <div class="fld"><label for="sD">متى تحبين البدء؟</label><input id="sD" type="date" min="${iso(t)}" value="${iso(new Date(Math.max(+t,+OPEN_AT)))}"></div>
-    <div class="fld"><label>طريقة الدفع</label><div class="opts" id="sPay"><button type="button" class="opt" data-sp="في النادي" aria-pressed="true">الدفع في النادي</button><button type="button" class="opt" data-sp="رابط دفع" aria-pressed="false">أرسلوا لي رابط دفع</button></div></div>
+    <div class="fld"><label>طريقة الدفع</label><div class="opts" id="sPay"><button type="button" class="opt" data-sp="في النادي" aria-pressed="true">الدفع في النادي</button><button type="button" class="opt" data-sp="رابط دفع" aria-pressed="false">أرسلوا لي رابط دفع</button><button type="button" class="opt" data-sp="card" aria-pressed="false" hidden>مدى أو بطاقة ائتمان الآن</button></div></div>
     <div class="fld"><label for="sM">ملاحظة أو حالة صحية تودّين إخبار المدرّبة بها (اختياري)</label><textarea id="sM" rows="3" maxlength="300" dir="auto"></textarea></div>
     <label class="agree"><input type="checkbox" id="sA"> <span>قرأت <button type="button" class="lnk" data-terms>الشروط والأحكام</button> وأوافق عليها</span></label>
     <button class="btn wa" id="sGo" type="submit">أرسلي الطلب على واتساب</button></form>`);
   let pay="في النادي";$("#sE").oninput=$("#sP").oninput=()=>["#sE","#sP"].forEach(k=>$(k).parentNode.classList.remove("bad"));
-  $("#shBody").onclick=e=>{const b=e.target.closest("[data-sp]");if(b){pay=b.dataset.sp;document.querySelectorAll("#sPay [data-sp]").forEach(x=>x.setAttribute("aria-pressed",x===b))}};
+  $("#shBody").onclick=e=>{const b=e.target.closest("[data-sp]");if(b){pay=b.dataset.sp;document.querySelectorAll("#sPay [data-sp]").forEach(x=>x.setAttribute("aria-pressed",x===b));$("#sGo").textContent=pay==="card"?"متابعة إلى الدفع الآمن":"أرسلي الطلب على واتساب"}};
+  /* الدفع بالبطاقة لا يظهر للزائرات إلا بعد تفعيل البوابة بمفتاحها الحقيقي */
+  if(GDB)GDB.rpc("pay_mode").then(r=>{const b=document.querySelector("#sPay [data-sp=card]");if(b&&r.data==="live")b.hidden=false}).catch(()=>{});
   $("#sf").onsubmit=e=>{e.preventDefault();
     const n=$("#sN").value.trim(),ph=$("#sP").value.replace(/[٠-٩]/g,c=>"٠١٢٣٤٥٦٧٨٩".indexOf(c)).replace(/\D/g,""),d=$("#sD").value,m=$("#sM").value.trim();
     $("#sN").parentNode.classList.toggle("bad",!n);const none=!ph&&!$("#sE").value.trim(),okP=!none&&(!ph||/^(05\d{8}|9665\d{8})$/.test(ph));$("#sP").parentNode.classList.toggle("bad",!okP&&!none);
     const em=$("#sE").value.trim().toLowerCase(),okE=!none&&(!em||/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em));$("#sEe").textContent=none?"اكتبي الجوال أو الإيميل":"الإيميل غير صحيح";$("#sE").parentNode.classList.toggle("bad",!okE);
     if(!n||!okP||!okE)return;if(!$("#sA").checked){toast("وافقي على الشروط والأحكام أولًا");return}
     me.name=n;me.phone=ph;if(em)me.email=em;
+    if(pay==="card"){const g=$("#sGo");g.disabled=true;GDB.rpc("pay_new",{pkg:String(p.id),nm:n,ph:ph?ph.replace(/^966/,"0"):"",em,sd:d||null}).then(r=>{if(r.error||!r.data){g.disabled=false;toast("تعذّر فتح الدفع. جرّبي مرة أخرى، أو اختاري الدفع في النادي");return}location.href="pay.html?o="+r.data});return}
     const msg=`طلب اشتراك جديد في Glow Fitness\n\nالباقة: ${p.name}\nالسعر: ${kd(p.price)} شامل الضريبة\nالاسم: ${n}${ph?"\nالجوال: "+ph:""}${em?"\nالإيميل: "+em:""}\nموعد البدء المفضّل: ${d||"—"}\nالدفع: ${pay}${m?"\nملاحظة: "+m:""}`;
     trk("order",p.id);if(GDB)GDB.from("requests").insert({package_id:String(p.id),package_name:p.name,price:p.price,name:n,phone:ph?ph.replace(/^966/,"0"):null,start_date:d||null,pay,note:m||null,email:em||null}).then(r=>{if(r.error)console.warn(r.error)});/* window.open هنا هي دالة نافذة الموقع نفسها، فيُفتح واتساب برابط */{const a=document.createElement("a");a.href="https://wa.me/"+WA+"?text="+encodeURIComponent(msg);a.target="_blank";a.rel="noopener";document.body.appendChild(a);a.click();a.remove()}
     open(`<div class="done"><div class="ok"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><h2 id="shT">وصل طلبكِ ✓</h2><p class="note">أُرسل طلب ${esc(p.name)} إلى إدارة النادي على واتساب، وستتواصل معكِ قريبًا لتأكيد الموعد والدفع.</p><p class="note">إن لم يفتح واتساب، فاضغطي الزر.</p><a class="btn wa" href="https://wa.me/${WA}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">افتحي واتساب</a></div>`);

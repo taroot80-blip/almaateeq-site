@@ -6,7 +6,7 @@
 <title>Glow Fitness | لوحة الإدارة</title>
 <meta name="robots" content="noindex,nofollow">
 <script>{let k="";try{k=localStorage.getItem("gf-admin-look")||""}catch(e){}document.documentElement.dataset.skin=k==="bunni"||k==="gold"?"bunni":"bardi"}</script>
-<script src="i18n-staff.js?v=95a139f0"></script>
+<script src="i18n-staff.js?v=c8c02913"></script>
 <script type="speculationrules">{"prerender":[{"urls":["./"],"eagerness":"moderate"}]}</script>
 <link rel="preconnect" href="https://vgjefkcizxhzmpvuodfw.supabase.co" crossorigin>
 <link rel="icon" type="image/png" href="icons/favicon-64.png?v=1">
@@ -136,6 +136,7 @@ html #skB{width:46px;min-height:46px;height:46px;padding:0;border-radius:50%}#sk
 <main id="app"></main>
 </div>
 <div class="toast" id="toast" role="status"></div>
+<template id="tmSrc"><script src="team.js?v=b125b4a1"></script></template>
 <template id="stSrc"><script src="admin-stats.js?v=15235cf5"></script></template>
 <script src="config.js?v=9ed7c2f7"></script>
 <script src="products.js?v=3936229d"></script>
@@ -163,7 +164,7 @@ if(!(S.gymUrl&&S.gymKey&&window.supabase)){
 const db=window.supabase.createClient(S.gymUrl,S.gymKey);
 let TAB="req",REQ=[],MEM=[],ENT=[],USE={},CLS=null,CONS={};
 /* رابط يفتح تبويبًا بعينه: admin.html#tab=mem */
-const hashTab=()=>{const h=/^#tab=(req|mem|ent|gate|ads|cls|st)$/.exec(location.hash);if(h){TAB=h[1];history.replaceState(null,"",location.pathname);return true}};hashTab();addEventListener("hashchange",()=>{if(hashTab()&&$(".tabs"))draw()});
+const hashTab=()=>{const h=/^#tab=(req|mem|ent|gate|ads|cls|team|st)$/.exec(location.hash);if(h){TAB=h[1];history.replaceState(null,"",location.pathname);return true}};hashTab();addEventListener("hashchange",()=>{if(hashTab()&&$(".tabs"))draw()});
 
 /* ===== الدخول ===== */
 function loginView(msg){staff(0);snap.del();window.GlowStats&&window.GlowStats.clear&&window.GlowStats.clear();
@@ -225,11 +226,11 @@ async function loadAll(){
 /* ===== الواجهة ===== */
 function draw(){snap.set();
   const nNew=REQ.filter(r=>r.status==="new").length,act=MEM.filter(m=>state(m)[0]==="a"),soon=act.filter(m=>daysLeft(m)<=7);
-  const T=[["req","طلبات الاشتراك",nNew],["mem","المشتركات",0],["ent","سجل الدخول",0],["gate","البوابة",0],["ads","الإعلانات",0],["cls","جدول الحصص",0],["st","المؤشرات",0]];
+  const T=[["req","طلبات الاشتراك",nNew],["mem","المشتركات",0],["ent","سجل الدخول",0],["gate","البوابة",0],["ads","الإعلانات",0],["cls","جدول الحصص",0],["team","الدوام",0],["st","المؤشرات",0]];
   app.innerHTML=`<div class="stats"><div class="stat"><b>${num(act.length)}</b><small>اشتراك ساري</small></div><div class="stat"><b>${num(soon.length)}</b><small>ينتهي خلال ٧ أيام</small></div><div class="stat"><b>${num(nNew)}</b><small>طلب جديد</small></div><div class="stat"><b>${num(ENT.filter(e=>e.allowed&&e.at.slice(0,10)===TODAY()).length)}</b><small>دخول اليوم</small></div></div>
    <div class="tabs" role="tablist">${T.map(([k,t,n])=>`<button class="tab" role="tab" data-tab="${k}" aria-selected="${k===TAB}">${t}${n?`<b>${num(n)}</b>`:""}</button>`).join("")}</div><div id="pane"></div>`;
   {const b=app.querySelector(".tabs"),t=b.querySelector("[aria-selected=true]"),p=b.getBoundingClientRect(),q=t.getBoundingClientRect();if(q.left<p.left||q.right>p.right)b.scrollLeft+=q.left<p.left?q.left-p.left-20:q.right-p.right+20}
-  ({req:drawReq,mem:drawMem,ent:drawEnt,st:drawStats,ads:drawAds,cls:drawCls,gate:drawGate})[TAB]();
+  ({req:drawReq,mem:drawMem,ent:drawEnt,st:drawStats,ads:drawAds,cls:drawCls,team:drawTeam,gate:drawGate})[TAB]();
 }
 app.addEventListener("click",e=>{const t=e.target.closest("[data-tab]");if(t){TAB=t.dataset.tab;draw()}});
 
@@ -361,6 +362,9 @@ function dragList(box){const k=box.dataset.k,L=layList(k),move=(a,b)=>{if(b<0||b
     const tick=()=>{if(y<90)scrollBy(0,-9);else if(y>innerHeight-70)scrollBy(0,9);put();raf=requestAnimationFrame(tick)};raf=requestAnimationFrame(tick);
     const mv=v=>{y=v.clientY},end=v=>{cancelAnimationFrame(raf);h.removeEventListener("pointermove",mv);h.removeEventListener("pointerup",end);h.removeEventListener("pointercancel",end);it.classList.remove("drag");A.forEach(x=>x.style.transform="");if(v.type==="pointerup")move(from,to)};
     h.addEventListener("pointermove",mv);h.addEventListener("pointerup",end);h.addEventListener("pointercancel",end)}}
+/* دوام الموظفات والمدربات: يُحمَّل عند فتح التبويب */
+function drawTeam(){const p=$("#pane"),go=()=>{if(TAB!=="team"||!p.isConnected)return;p.innerHTML=`<div class="card" id="tmC"></div>`;window.GlowTeam.mount($("#tmC"),{admin:db,toast,ask,access:x=>accDlg({id:x.id,name:x.name,phone:x.phone,email:x.email,access_at:x.face==null?null:1,face_n:x.face,fp_n:x.fp,card_n:x.cards}),get:async(a,b)=>{const{data,error}=await db.rpc("team_admin",{d1:a,d2:b});if(error)throw error;return data}})};if(window.GlowTeam){go();return}
+  p.innerHTML=`<div class="card empty">جارٍ فتح الدوام…</div>`;const s=document.createElement("script");s.src=$("#tmSrc").content.querySelector("script").getAttribute("src");s.onload=go;s.onerror=()=>{s.remove();p.innerHTML=`<div class="card empty">تعذّر فتح الدوام. تأكدي من الإنترنت ثم اضغطي التبويب مرة أخرى.</div>`};document.head.appendChild(s)}
 /* المؤشرات: ملفها كبير، فلا يُحمَّل إلا عند فتح التبويب */
 function drawStats(){const p=$("#pane"),go=()=>{if(TAB==="st"&&p.isConnected)window.GlowStats.mount(p,{db,PK})};if(window.GlowStats&&window.GlowStats.mount){go();return}
   p.innerHTML=`<div class="card empty">جارٍ فتح المؤشرات…</div>`;const s=document.createElement("script");s.src=$("#stSrc").content.querySelector("script").getAttribute("src");s.onload=go;s.onerror=()=>{s.remove();p.innerHTML=`<div class="card empty">تعذّر فتح المؤشرات. تأكدي من الإنترنت ثم اضغطي التبويب مرة أخرى.</div>`};document.head.appendChild(s)}

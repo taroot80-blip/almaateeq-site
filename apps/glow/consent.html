@@ -62,7 +62,7 @@ function draw(){const t=D[L],H=document.documentElement;H.lang=L;H.dir=L==="en"?
   $("#p").innerHTML=`<div class="top"><img src="logo-black.png" alt=""><div><b><bdi dir="ltr">Glow Fitness</bdi></b><small>${t.place}</small></div></div>
    <h1>${t.t}</h1><p class="no">${t.sub}</p>
    <div class="say" ${L==="en"&&R.body===TXT?"":'lang="ar" dir="rtl"'}>${esc(L==="en"&&R.body===TXT?TEN:R.body)}${L==="en"&&R.body===TXT?"<small>The Arabic text is the original.</small>":""}</div>
-   <dl><div><dt>${t.name}</dt><dd><bdi>${esc(R.name)}</bdi></dd></div><div><dt>${t.mem}</dt><dd><bdi dir="ltr">${R.member}</bdi></dd></div></dl>
+   <dl><div><dt>${R.member>9e5?(L==="en"?"Name":"الاسم"):t.name}</dt><dd><bdi>${esc(R.name)}</bdi></dd></div><div><dt>${R.member>9e5?(L==="en"?"Number":"الرقم"):t.mem}</dt><dd><bdi dir="ltr">${R.member}</bdi></dd></div></dl>
    ${R.agreed?`<div class="yes" role="status"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m7.500 12.500 3 3 6-7"/></svg><div>${t.ok}<small>${d(R.agreed)}</small></div></div>`:`<button class="btn go" id="go" type="button" ${busy?"disabled":""}>${busy?t.wait:t.go}</button>${er?`<p class="no" role="alert" style="color:#B3261E;font-weight:700">${t.fail}</p>`:""}<div class="nt"><p>${t.no}</p></div>`}`;$("#b").hidden=false;$("#pdf").hidden=!R.agreed;
   const g=$("#go");if(g)g.onclick=async()=>{busy=true;er=false;draw();try{const x=await call("consent_agree",tok());if(!x||!x.agreed)throw 0;R=x}catch(e){er=true}busy=false;draw()}}
 async function load(){R=null;const k=tok();if(!k){st="bad";draw();return}st="ld";draw();try{R=await call("consent",k);if(!R)st="bad"}catch(e){st="net"}draw()}

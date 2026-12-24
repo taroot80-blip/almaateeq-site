@@ -8,6 +8,7 @@ $ErrorActionPreference = 'Stop'
 $Here = Split-Path -Parent $MyInvocation.MyCommand.Path
 $CfgFile = Join-Path $Here 'gate-config.json'
 $MemFile = Join-Path $Here 'members.json'
+$TeamFile = Join-Path $Here 'team.json'
 $LogFile = Join-Path $Here 'gate-log.txt'
 $Utf8 = New-Object System.Text.UTF8Encoding($false)
 [Net.ServicePointManager]::Expect100Continue = $false
@@ -22,7 +23,7 @@ function Load-Cfg {
   else { $c = [pscustomobject]@{ ip = '192.168.1.64'; user = 'admin'; pass = ''; door = 1; port = 8787; https = $false } }
   foreach ($k in 'cloudUrl','cloudKey','token') { if (-not ($c.PSObject.Properties.Name -contains $k)) { $c | Add-Member -NotePropertyName $k -NotePropertyValue '' } }
   # auto / mode: find the terminal by itself, on the wired network, Wi-Fi or both. autoOpen: the door opens by itself for active members
-  $def = @{ auto = $true; mode = 'auto'; serial = ''; mac = ''; model = ''; autoOpen = $true }
+  $def = @{ auto = $true; mode = 'auto'; serial = ''; mac = ''; model = ''; autoOpen = $true; evFrom = '' }
   foreach ($k in $def.Keys) { if (-not ($c.PSObject.Properties.Name -contains $k)) { $c | Add-Member -NotePropertyName $k -NotePropertyValue $def[$k] } }
   return $c
 }
@@ -42,6 +43,13 @@ function Load-Members {
   if (Test-Path $MemFile) { $j = [IO.File]::ReadAllText($MemFile, $Utf8); if ($j.Trim()) { $x = ConvertFrom-Json $j; return @($x | ForEach-Object { $_ } | Where-Object { $_ -and $_.id }) } }
   return @()
 }
+# staff and coaches: numbers above 900000, so they never meet a member's number
+function Load-Team {
+  if (Test-Path $TeamFile) { $j = [IO.File]::ReadAllText($TeamFile, $Utf8); if ($j.Trim()) { $x = ConvertFrom-Json $j; return @($x | ForEach-Object { $_ } | Where-Object { $_ -and $_.id }) } }
+  return @()
+}
+function Save-Team($list) { [IO.File]::WriteAllText($TeamFile, (ConvertTo-Json -InputObject @($list) -Depth 6), $Utf8) }
+function All-People { return @(@(Load-Members) + @(Load-Team)) }
 function Save-Members($list) { [IO.File]::WriteAllText($MemFile, (ConvertTo-Json -InputObject @($list) -Depth 6), $Utf8) }
 
 # ---------- ISAPI ----------
@@ -258,18 +266,23 @@ function Get-Access([string[]]$ids) {
 function Push-Access($ids) { if ((Cloud-On) -and @($ids).Count) { $a = @(Get-Access @($ids)); if ($a.Count) { Cloud-Rpc 'gate_access' @{ rows = $a } | Out-Null } } }
 
 function Sync-All {
-  $list = Load-Members; $ok = 0; $bad = @()
+  $list = All-People; $ok = 0; $bad = @()
   foreach ($m in $list) { try { Push-Member $m; $ok++ } catch { $bad += "$($m.name): $($_.Exception.Message)" } }
   Log "Sync: $ok ok, $($bad.Count) failed"
   return @{ ok = $ok; failed = $bad }
 }
 
-function Get-Events {
-  $now = Get-Date; $res = @()
-  $cond = @{ AcsEventCond = @{ searchID = [Guid]::NewGuid().ToString('N'); searchResultPosition = 0; maxResults = 50; major = 5; minor = 0; startTime = (T $now.Date.AddDays(-1)) + '+03:00'; endTime = (T $now) + '+03:00' } }
-  $j = IsapiJson 'POST' '/ISAPI/AccessControl/AcsEvent?format=json' $cond
-  $names = @{}; foreach ($m in (Load-Members)) { $names[[string]$m.id] = $m.name }
-  foreach ($e in @($j.AcsEvent.InfoList)) { if ($e) {
+# The terminal answers in pages, oldest first, so every page is read until it says there are no more
+function Get-Events([datetime]$from) {
+  $now = Get-Date; $res = @(); $sid = [Guid]::NewGuid().ToString('N'); $pos = 0; $all = @()
+  while ($pos -lt 6000) {
+    $cond = @{ AcsEventCond = @{ searchID = $sid; searchResultPosition = $pos; maxResults = 30; major = 5; minor = 0; startTime = (T $from) + '+03:00'; endTime = (T $now) + '+03:00' } }
+    $j = IsapiJson 'POST' '/ISAPI/AccessControl/AcsEvent?format=json' $cond
+    $part = @($j.AcsEvent.InfoList | Where-Object { $_ }); $all += $part; $pos += $part.Count
+    if (-not $part.Count -or [string]$j.AcsEvent.responseStatusStrg -ne 'MORE') { break }
+  }
+  $names = @{}; foreach ($m in (All-People)) { $names[[string]$m.id] = $m.name }
+  foreach ($e in $all) { if ($e) {
     $res += @{ time = $e.time; id = $e.employeeNoString; name = $(if ($e.employeeNoString -and $names[[string]$e.employeeNoString]) { $names[[string]$e.employeeNoString] } else { $e.name }); minor = $e.minor; how = $e.currentVerifyMode }
   } }
   return $res
@@ -291,25 +304,44 @@ function Cloud-Rpc([string]$fn, $params) {
   $t = (New-Object IO.StreamReader($res.GetResponseStream(), $Utf8)).ReadToEnd(); $res.Close()
   if ($t.Trim()) { return (ConvertFrom-Json $t) }
 }
+# Staff and coaches from the website. An older website database without them does not stop the members
+function Pull-Team {
+  $d = Get-Date -Format 'yyyy-MM-dd'; $r = Cloud-Rpc 'gate_team' @{ d1 = $d; d2 = $d }
+  if (-not $r -or $null -eq $r.PSObject.Properties['team']) { return }
+  $old = @(Load-Team); $list = @()
+  foreach ($t in @($r.team)) { if ($t -and $t.id) { $list += [pscustomobject]@{ id = [string]$t.id; kind = $t.kind; name = $t.name; phone = $t.phone; email = $t.email; start = $t.start; end = '2037-12-30'; status = $(if ($t.active) { 'active' } else { 'cancelled' }); card = $t.card } } }
+  Save-Team $list; Drop-Old $old $list
+}
+# a card changed or taken away in the admin panel stops opening the door; a deleted person leaves the terminal
+function Drop-Old($old, $list) {
+  foreach ($o in $old) { if ($o.card) { $n = $list | Where-Object { [string]$_.id -eq [string]$o.id }; if ($n -and [string]$n.card -ne [string]$o.card) { try { Remove-Card $o.card; Log "Card of $($o.id) removed" } catch {} } } }
+  $ids = @($list | ForEach-Object { [string]$_.id })
+  foreach ($o in $old) { if ($ids -notcontains [string]$o.id) { try { Remove-FromDevice $o.id; Log "Removed $($o.id) from terminal (deleted on website)" } catch {} } }
+}
 function Pull-Cloud {
   $rows = @(Cloud-Rpc 'gate_members' @{} | ForEach-Object { $_ })
   $old = @(Load-Members); $list = @()
   foreach ($r in $rows) { if ($r -and $r.id) { $list += [pscustomobject]@{ id = [string]$r.id; name = $r.name; phone = $r.phone; email = $r.email; plan = $r.plan; start = $r.start_date; end = $r.end_date; status = $r.status; card = $r.card } } }
-  Save-Members $list
-  # a card changed or taken away in the admin panel stops opening the door
-  foreach ($o in $old) { if ($o.card) { $n = $list | Where-Object { [string]$_.id -eq [string]$o.id }; if ($n -and [string]$n.card -ne [string]$o.card) { try { Remove-Card $o.card; Log "Card of $($o.id) removed" } catch {} } } }
-  $ids = @($list | ForEach-Object { $_.id })
-  foreach ($o in $old) { if ($ids -notcontains [string]$o.id) { try { Remove-FromDevice $o.id; Log "Removed $($o.id) from terminal (deleted on website)" } catch {} } }
+  Save-Members $list; Drop-Old $old $list
+  try { Pull-Team } catch { Log "Staff list failed: $($_.Exception.Message)" }
   return $list.Count
 }
+# From the last successful upload, so days with this computer switched off are not lost (the terminal keeps them)
 function Push-Entries {
-  $ev = @(Get-Events | ForEach-Object { @{ id = $_.id; name = $_.name; time = $_.time; how = $(switch ([int]$_.minor) { 1 { "card" } 38 { "fingerprint" } 75 { "face" } default { [string]$_.how } }); allowed = (@(1, 38, 75) -contains [int]$_.minor) } })
-  if ($ev.Count) { Cloud-Rpc 'gate_entries' @{ rows = $ev } | Out-Null }
+  $now = Get-Date; $from = $now.Date.AddDays(-1); $d = [datetime]::MinValue
+  if ($Cfg.evFrom -and [datetime]::TryParse([string]$Cfg.evFrom, [Globalization.CultureInfo]::InvariantCulture, 'None', [ref]$d)) { $from = $d.AddHours(-1) }
+  if ($from -gt $now) { $from = $now.AddDays(-1) }; if ($from -lt $now.AddDays(-31)) { $from = $now.AddDays(-31) }
+  $ev = @(Get-Events $from | ForEach-Object { @{ id = $_.id; name = $_.name; time = $_.time; how = $(switch ([int]$_.minor) { 1 { "card" } 38 { "fingerprint" } 75 { "face" } default { [string]$_.how } }); allowed = (@(1, 38, 75) -contains [int]$_.minor) } })
+  for ($i = 0; $i -lt $ev.Count; $i += 200) { Cloud-Rpc 'gate_entries' @{ rows = @($ev[$i..([Math]::Min($i + 199, $ev.Count - 1))]) } | Out-Null }
+  $Cfg.evFrom = T $now; Save-Cfg $Cfg
+}
+# Minutes between the terminal's clock and this computer's. Attendance times come from the terminal
+function Clock-Gap { try { $x = [xml](Isapi 'GET' '/ISAPI/System/time'); $m = [regex]::Match([string]$x.Time.localTime, '^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d'); if ($m.Success) { return [Math]::Round((([datetime]$m.Value) - (Get-Date)).TotalMinutes) } } catch {}; return 0
 }
 function Cloud-Cycle {
   $n = Pull-Cloud; $r = Sync-All
   try { Push-Entries } catch { Log "Entries upload failed: $($_.Exception.Message)" }
-  if (-not $script:AccNext -or (Get-Date) -ge $script:AccNext) { $script:AccNext = (Get-Date).AddMinutes(30); try { Push-Access @(Load-Members | ForEach-Object { [string]$_.id }) } catch { Log "Entry methods upload failed: $($_.Exception.Message)" } }
+  if (-not $script:AccNext -or (Get-Date) -ge $script:AccNext) { $script:AccNext = (Get-Date).AddMinutes(30); try { Push-Access @(All-People | ForEach-Object { [string]$_.id }) } catch { Log "Entry methods upload failed: $($_.Exception.Message)" } }
   Log "Website sync: $n members"; return $r
 }
 
@@ -415,7 +447,7 @@ while ($L.IsListening -and -not $script:Restart) {
       }
       '^/api/members$' { Send $ctx @(Load-Members | ForEach-Object { $_ | Add-Member -NotePropertyName allowed -NotePropertyValue (Is-Allowed $_) -Force -PassThru }) }
       '^/api/members/save$' {
-        if ($body.card) { $body.card = ([string]$body.card).Trim(); $dup = @(Load-Members | Where-Object { [string]$_.card -eq $body.card -and [string]$_.id -ne [string]$body.id }); if ($dup.Count) { throw "This card belongs to: $($dup[0].name)" } }
+        if ($body.card) { $body.card = ([string]$body.card).Trim(); $dup = @(All-People | Where-Object { [string]$_.card -eq $body.card -and [string]$_.id -ne [string]$body.id }); if ($dup.Count) { throw "This card belongs to: $($dup[0].name)" } }
         if (Cloud-On) { $cid = Cloud-Rpc 'gate_save_member' @{ m = $body }; $body | Add-Member -NotePropertyName id -NotePropertyValue ([string]$cid) -Force }
         $list = [Collections.ArrayList]@(Load-Members)
         if (-not $body.id) { $max = 1000; foreach ($m in $list) { if ([int]$m.id -gt $max) { $max = [int]$m.id } }; $body | Add-Member -NotePropertyName id -NotePropertyValue ([string]($max + 1)) -Force }
@@ -434,12 +466,25 @@ while ($L.IsListening -and -not $script:Restart) {
       '^/api/card$' { Send $ctx @{ card = (Read-Card) } }
       '^/api/finger$' {
         $n = [int]$body.n; if ($n -lt 1 -or $n -gt 10) { throw 'Finger number must be 1 to 10' }
-        $m = Load-Members | Where-Object { [string]$_.id -eq [string]$body.id } | Select-Object -First 1; if (-not $m) { throw 'Member not found' }
+        $m = All-People | Where-Object { [string]$_.id -eq [string]$body.id } | Select-Object -First 1; if (-not $m) { throw 'Member not found' }
         if ($body.remove) { Remove-Finger $m.id $n; Log "Finger $n of $($m.id) removed" } else { Add-Finger $m $n; Log "Finger $n of $($m.id) registered" }
         try { Push-Access @([string]$m.id) } catch { Log "Entry methods upload failed: $($_.Exception.Message)" }
         Send $ctx @{ ok = $true }
       }
       '^/api/consent$' { if (-not (Cloud-On)) { throw 'The program is not linked to the website' }; Send $ctx (Cloud-Rpc 'gate_consent' @{ mid = [long]$body.id; send = [bool]$body.send }); if ($body.send) { Log "Consent sent to $($body.id)" } }
+      '^/api/team$' {
+        if (-not (Cloud-On)) { throw 'The program is not linked to the website' }
+        $a = [string]$q.QueryString['d1']; $b = [string]$q.QueryString['d2']; if ($a -notmatch '^\d{4}-\d\d-\d\d$' -or $b -notmatch '^\d{4}-\d\d-\d\d$') { throw 'Bad dates' }
+        try { Push-Entries } catch {}; try { Pull-Team } catch {}
+        $r = Cloud-Rpc 'gate_team' @{ d1 = $a; d2 = $b }; $r | Add-Member -NotePropertyName clock -NotePropertyValue (Clock-Gap) -Force; Send $ctx $r
+      }
+      '^/api/team/card$' {
+        $c = ([string]$body.card).Trim(); $t = Load-Team | Where-Object { [string]$_.id -eq [string]$body.id } | Select-Object -First 1; if (-not $t) { throw 'Member not found' }
+        if ($c) { $dup = @(All-People | Where-Object { [string]$_.card -eq $c -and [string]$_.id -ne [string]$t.id }); if ($dup.Count) { throw "This card belongs to: $($dup[0].name)" } }
+        Cloud-Rpc 'gate_team_card' @{ tid = [long]$t.id; card = $c } | Out-Null; Pull-Team
+        $t = Load-Team | Where-Object { [string]$_.id -eq [string]$body.id } | Select-Object -First 1; Push-Member $t; try { Push-Access @([string]$t.id) } catch {}
+        Log "Card of $($t.id) saved"; Send $ctx @{ ok = $true }
+      }
       '^/api/face$' { Upload-Face $body.id ([Convert]::FromBase64String($body.jpg)); Log "Face uploaded for $($body.id)"; try { Push-Access @([string]$body.id) } catch {}; Send $ctx @{ ok = $true } }
       '^/api/door$' {
         $cmd = if ($body.cmd) { $body.cmd } else { 'open' }
@@ -470,7 +515,7 @@ while ($L.IsListening -and -not $script:Restart) {
         Send $ctx @{ ok = $true; open = [bool]$Cfg.autoOpen; active = $act.Count; none = $none; failed = @($r.failed) }
       }
       '^/api/sync$' { if (Cloud-On) { Send $ctx (Cloud-Cycle) } else { Send $ctx (Sync-All) } }
-      '^/api/events$' { Send $ctx @(Get-Events) }
+      '^/api/events$' { Send $ctx @(Get-Events (Get-Date).AddDays(-1) | Select-Object -Last 300) }
       '^/api/update$' {
         if ($q.HttpMethod -eq 'POST') { Install-Update; $script:Restart = $true; Send $ctx @{ ok = $true; version = $script:Upd.version } }
         else { if ($q.QueryString['check']) { Check-Update }; Send $ctx (Upd-Info) }

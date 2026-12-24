@@ -5,6 +5,12 @@ set -e
 D=$(cd "$(dirname "$0")/../.." && pwd); S=$D/apps/glow/gate
 V=$(sed -n "s/^\$Version = '\(.*\)'.*/\1/p" "$S/GlowGate.ps1" | tr -d '\r')
 [ -n "$V" ] || { echo "no version"; exit 1; }
+# دوام الفريق: الملف نفسه الذي تستعمله لوحة الإدارة يُضمَّن في صفحة البرنامج
+python3 - "$S/ui.html" "$D/apps/glow/team.js" <<'P'
+import sys
+p,j=sys.argv[1:3];s=open(p,encoding="utf-8",newline="").read();a,b="/*team:start*/","/*team:end*/"
+i=s.index(a)+len(a);k=s.index(b);open(p,"w",encoding="utf-8",newline="").write(s[:i]+open(j,encoding="utf-8").read().replace("</","<\\/")+s[k:])
+P
 rm -f "$S/GlowGate.zip"
 (cd "$S" && zip -Xq GlowGate.zip GlowGate.ps1 ui.html Start-GlowGate.bat README-AR.txt glow.ico)
 python3 - "$S" "$V" "$1" "$2" <<'P'

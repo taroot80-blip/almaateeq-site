@@ -45,14 +45,14 @@ dt{color:var(--mute);flex:none}dd{margin:0;font-weight:700;text-align:end;overfl
   <article class="paper" id="p"><div class="msg"><div class="sp"></div><span id="ld"></span></div></article>
   <div class="bar" id="b" hidden><button class="btn" id="pdf" type="button"></button><button class="btn g" id="sh" type="button"></button><button class="btn g" id="lg" type="button"></button></div>
 </main>
-<script src="config.js?v=08ad405a"></script>
+<script src="config.js?v=9ed7c2f7"></script>
 <script>
 "use strict";
 const $=s=>document.querySelector(s),esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let L="ar";try{L=localStorage.getItem("gf-lang")==="en"?"en":"ar"}catch(e){}
-const D={ar:{t:"إيصال اشتراك",no:"رقم الإيصال",place:"نادٍ رياضي نسائي · M Square، الدور الثاني",amt:"المبلغ المدفوع",vat:"شامل ضريبة القيمة المضافة",cur:"ر.س",name:"المشتركة",mem:"رقم العضوية",plan:"الباقة",from:"يبدأ",to:"ينتهي",pay:"طريقة الدفع",at:"تاريخ الإيصال",
+const D={ar:{t:"إيصال اشتراك",no:"رقم الإيصال",place:"نادٍ رياضي نسائي · M Square، الدور الثاني",amt:"المبلغ المدفوع",vat:"شامل ضريبة القيمة المضافة",cur:"ر.س",name:"المشتركة",mem:"رقم العضوية",plan:"الباقة",from:"يبدأ",to:"ينتهي",pay:"طريقة الدفع",at:"تاريخ الإيصال",vn:"الرقم الضريبي للنادي",
  n:["الاشتراك شخصي، ولا يجوز تحويله إلى شخص آخر.","لا يُسترد المبلغ بعد التفعيل إلا وفق الأنظمة المعمول بها.","هذا إيصال اشتراك، وليس فاتورة ضريبية."],void:"ملغى",pdf:"حفظ أو طباعة PDF",sh:"مشاركة",lg:"English",ld:"جارٍ فتح الإيصال…",bad:"لم نجد هذا الإيصال",badn:"افتحي الرابط كاملًا كما وصلكِ، أو تواصلي مع إدارة النادي.",net:"تعذّر الاتصال",netn:"تأكدي من الإنترنت، ثم أعيدي المحاولة.",re:"إعادة المحاولة",cp:"نُسخ الرابط ✓"},
-en:{t:"Membership receipt",no:"Receipt no.",place:"Women's gym · M Square, 2nd floor",amt:"Amount paid",vat:"VAT included",cur:"SAR",name:"Member",mem:"Membership no.",plan:"Plan",from:"Starts",to:"Ends",pay:"Payment method",at:"Receipt date",
+en:{t:"Membership receipt",no:"Receipt no.",place:"Women's gym · M Square, 2nd floor",amt:"Amount paid",vat:"VAT included",cur:"SAR",name:"Member",mem:"Membership no.",plan:"Plan",from:"Starts",to:"Ends",pay:"Payment method",at:"Receipt date",vn:"Gym VAT number",
  n:["Membership is personal and may not be transferred.","Fees are not refunded after activation, except as the law requires.","This is a membership receipt, not a tax invoice."],void:"VOID",pdf:"Save or print PDF",sh:"Share",lg:"العربية",ld:"Opening the receipt…",bad:"Receipt not found",badn:"Open the full link as you received it, or contact the gym.",net:"No connection",netn:"Check the internet and try again.",re:"Try again",cp:"Link copied ✓"}};
 const EN={g1:"1 month",g3:"3 months",g6:"6 months",g12:"1 year",pt12:"Personal training, 12 sessions",pt16:"Personal training, 16 sessions",pt20:"Personal training, 20 sessions","نقدًا":"Cash","مدى":"mada","بطاقة ائتمان":"Credit card","تحويل بنكي":"Bank transfer","رابط دفع":"Payment link"};
 let R=null,st="ld";
@@ -64,7 +64,7 @@ function draw(){const t=D[L],H=document.documentElement;H.lang=L;H.dir=L==="en"?
   $("#p").innerHTML=`${R.void?`<div class="void">${t.void}</div>`:""}<div class="top"><img src="logo-black.png" alt=""><div><b><bdi dir="ltr">Glow Fitness</bdi></b><small>${t.place}</small></div></div>
    <h1>${t.t}</h1><p class="no">${t.no} <bdi dir="ltr">${R.no}</bdi></p>
    <div class="sum"><div><small>${t.amt}</small><small>${t.vat}</small></div><b><bdi dir="ltr">${n}</bdi> <span style="font-size:1rem">${t.cur}</span></b></div>
-   <dl>${row(t.name,`<bdi>${esc(R.name)}</bdi>`)}${row(t.mem,R.member&&`<bdi dir="ltr">${R.member}</bdi>`)}${row(t.plan,esc(L==="en"?EN[R.plan]||R.plan_name:R.plan_name))}${row(t.from,d(R.start))}${row(t.to,d(R.end))}${row(t.pay,esc(e(R.pay)))}${row(t.at,d(R.at))}</dl>
+   <dl>${row(t.name,`<bdi>${esc(R.name)}</bdi>`)}${row(t.mem,R.member&&`<bdi dir="ltr">${R.member}</bdi>`)}${row(t.plan,esc(L==="en"?EN[R.plan]||R.plan_name:R.plan_name))}${row(t.from,d(R.start))}${row(t.to,d(R.end))}${row(t.pay,esc(e(R.pay)))}${row(t.at,d(R.at))}${row(t.vn,STORE.vat&&`<bdi dir="ltr">${esc(STORE.vat)}</bdi>`)}</dl>
    <div class="nt">${t.n.map(x=>`<p>${x}</p>`).join("")}</div>`;$("#b").hidden=false}
 async function load(){R=null;const k=tok();if(!k){st="bad";draw();return}st="ld";draw();
   try{const r=await fetch(STORE.gymUrl+"/rest/v1/rpc/receipt",{method:"POST",headers:{apikey:STORE.gymKey,"Content-Type":"application/json"},body:JSON.stringify({t:k})});if(!r.ok)throw 0;const x=await r.text();R=x?JSON.parse(x):null;if(!R)st="bad"}catch(e){st="net"}draw()}

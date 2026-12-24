@@ -9,6 +9,7 @@ window.STORE = {
   gymKey: "sb_publishable_5tW0i8vo4XIo2qZtg0Dbzg_7tfNhIlb",
   whatsapp: "966563999742",        // جوال الإدارة بالصيغة الدولية دون +
   email: "Albadr_22@hotmail.com",  // إيميل النادي العام. ما دام فارغًا يظهر مكانه 0•0•0•0@hotmail.com ولا يُضغط. لا تضع هنا إيميل دخول الإدارة أبدًا
+  vat: "314094488400003",          // الرقم الضريبي للنادي، يظهر في الإيصال. فارغ = لا يظهر
   name: "Glow Fitness",
   domain: "almaateeq.com/glow"
 };

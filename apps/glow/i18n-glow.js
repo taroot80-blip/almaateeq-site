@@ -106,6 +106,17 @@ window.I18N_EXTRA={
 "اضغطي مرة أخرى":"Tap again",
 "اخرجي من الإعدادات ⚙":"Sign out in settings ⚙",
 "الخروج من الداخل: حسابي ← تسجيل الخروج":"To sign out: My account → Sign out",
-"الواجهة الليلية":"Night look","الواجهة النهارية":"Day look","تنقل الموظفات":"Staff navigation","لوحة الإدارة":"Admin panel","بوابة الدخول":"Entry gate"
+"الواجهة الليلية":"Night look","الواجهة النهارية":"Day look","تنقل الموظفات":"Staff navigation","لوحة الإدارة":"Admin panel","بوابة الدخول":"Entry gate",
+"الأحد":"Sunday",
+"الاثنين":"Monday",
+"الثلاثاء":"Tuesday",
+"الأربعاء":"Wednesday",
+"الخميس":"Thursday",
+"الجمعة":"Friday",
+"السبت":"Saturday",
+"اليوم":"Day",
+"الحصص الباقية":"Sessions left",
+"قياسات InBody الباقية":"InBody scans left",
+"أيام التجميد الباقية":"Freeze days left"
 };
 window.I18N_P=[[/^أُرسل طلب (.+) إلى إدارة النادي على واتساب، وستتواصل معكِ قريبًا لتأكيد الموعد والدفع\.$/,function(_,n){return"Your request ("+T(n)+") was sent to the gym on WhatsApp. They will contact you soon to confirm the date and payment."}],[/^(.+) ر\.س$/,"$1 SAR"]];

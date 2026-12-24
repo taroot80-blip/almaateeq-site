@@ -6,7 +6,7 @@
 <title>Glow Fitness | لوحة الإدارة</title>
 <meta name="robots" content="noindex,nofollow">
 <script>{let k="";try{k=localStorage.getItem("gf-admin-look")||""}catch(e){}document.documentElement.dataset.skin=k==="bunni"||k==="gold"?"bunni":"bardi"}</script>
-<script src="i18n-staff.js?v=73acd3c1"></script>
+<script src="i18n-staff.js?v=da7e7212"></script>
 <script type="speculationrules">{"prerender":[{"urls":["./"],"eagerness":"moderate"}]}</script>
 <link rel="preconnect" href="https://vgjefkcizxhzmpvuodfw.supabase.co" crossorigin>
 <link rel="icon" type="image/png" href="icons/favicon-64.png?v=1">
@@ -95,6 +95,7 @@ html[data-skin=bunni] .st.a{background:#1f4a33;color:#b9f3cd}html[data-skin=bunn
 
 /* نافذة التحذير قبل كل فعل يغيّر شيئًا */
 .acl3 span{margin-inline-end:10px}.acl3 .y{color:var(--ok);font-weight:700}html[data-skin=bardi] .acl3 .y{color:#1f6b41}.acl4{display:grid;gap:8px;margin:12px 0}.acl4 div{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px}
+.uboxs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px}.ubox{border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:10px}.ubox>div:first-child{display:flex;justify-content:space-between;align-items:baseline}.ubox strong{font-size:1.7rem;font-variant-numeric:tabular-nums}.ubox strong small{font-size:.9rem;color:var(--mute)}.ubar{height:8px;border-radius:9px;background:var(--soft);overflow:hidden}.ubar i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,var(--gold),var(--main));transition:width .5s var(--ease)}.item.undone>div:first-child{opacity:.55}.cday{margin:18px 0 2px;color:var(--gold2)}.dchips{display:flex;flex-wrap:wrap;gap:8px}.dchips .tab{padding:0 14px}html[data-skin] .dchips .tab[aria-pressed=true]{background:linear-gradient(180deg,var(--main),var(--main2));color:var(--maink);box-shadow:none}.agree{display:flex;gap:10px;align-items:center;min-height:44px}.agree input{width:22px;min-height:22px;height:22px;flex:none;accent-color:var(--gold)}
 .dgl{display:grid;gap:8px}.dgi{display:flex;align-items:center;gap:8px;min-height:58px;padding:6px 8px;border:1px solid var(--line);border-radius:12px;background:var(--field,rgba(255,255,255,.05));transition:transform .18s cubic-bezier(.23,1,.32,1);user-select:none;-webkit-user-select:none}.dgi.drag{transition:none;position:relative;z-index:5;border:2px solid var(--gold);box-shadow:0 14px 28px rgba(0,0,0,.35);background:var(--bg2)}html[data-skin=bardi] .dgi.drag{background:#FFFBEE}html[data-skin=bunni] .dgi.drag{background:#533825}.dgi.off .dgt,.dgi.off .dgn{opacity:.5;text-decoration:line-through}.dgh{touch-action:none;cursor:grab;width:44px;height:46px;flex:none;border:0;background:none;color:var(--gold);padding:0}.dgh:active{cursor:grabbing}.dgh svg{width:26px;height:26px}.dgn{min-width:20px;text-align:center}.dgt{flex:1;min-width:0;font-weight:700}
 .ask{z-index:15}.ask .card{border-top:5px solid var(--askc,#d99a1c)}.ask.danger{--askc:#d6453a}
 .ask h2{display:flex;align-items:center;gap:10px;font-size:1.25rem}.ask h2 svg{width:34px;height:34px;flex:none;color:var(--askc,#d99a1c)}
@@ -134,7 +135,7 @@ html #skB{width:46px;min-height:46px;height:46px;padding:0;border-radius:50%}#sk
 </div>
 <div class="toast" id="toast" role="status"></div>
 <template id="stSrc"><script src="admin-stats.js?v=15235cf5"></script></template>
-<script src="config.js?v=08ad405a"></script>
+<script src="config.js?v=9ed7c2f7"></script>
 <script src="products.js?v=3936229d"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
@@ -158,7 +159,9 @@ if(!(S.gymUrl&&S.gymKey&&window.supabase)){
   throw new Error("no db");
 }
 const db=window.supabase.createClient(S.gymUrl,S.gymKey);
-let TAB="req",REQ=[],MEM=[],ENT=[];
+let TAB="req",REQ=[],MEM=[],ENT=[],USE={},CLS=null;
+/* رابط يفتح تبويبًا بعينه: admin.html#tab=mem */
+const hashTab=()=>{const h=/^#tab=(req|mem|ent|gate|ads|cls|st)$/.exec(location.hash);if(h){TAB=h[1];history.replaceState(null,"",location.pathname);return true}};hashTab();addEventListener("hashchange",()=>{if(hashTab()&&$(".tabs"))draw()});
 
 /* ===== الدخول ===== */
 function loginView(msg){staff(0);snap.del();window.GlowStats&&window.GlowStats.clear&&window.GlowStats.clear();
@@ -198,10 +201,10 @@ $("#skB").onclick=()=>{const n=document.documentElement.dataset.skin==="bardi"?"
 $("#outB").onclick=async()=>{if(!await ask({title:"الخروج من لوحة الإدارة",what:["تُغلق اللوحة على هذا الجهاز.","ستحتاجين إلى البريد وكلمة السر للدخول مرة أخرى."],back:"لا يُحذف شيء من البيانات.",yes:"خروج"}))return;await db.auth.signOut();loginView()};
 
 /* آخر ما عُرض في هذا التبويب يظهر فورًا عند الرجوع إلى اللوحة، ثم يُستبدل بالجديد. يُمحى بالخروج أو بإغلاق التبويب */
-const SNAP="gf-snap",pack=()=>JSON.stringify([REQ,MEM,ENT]);
+const SNAP="gf-snap",pack=()=>JSON.stringify([REQ,MEM,ENT,USE]);
 const snap={get(){try{return localStorage.getItem("sb-vgjefkcizxhzmpvuodfw-auth-token")&&localStorage.getItem("gf-staff")==="1"?sessionStorage.getItem(SNAP):null}catch(e){return null}},set(){try{sessionStorage.setItem(SNAP,pack())}catch(e){}},del(){try{sessionStorage.removeItem(SNAP)}catch(e){}}};
 async function start(){
-  let shown=snap.get();if(shown){try{[REQ,MEM,ENT]=JSON.parse(shown);$(".nav").hidden=false;draw()}catch(e){shown=null}}
+  let shown=snap.get();if(shown){try{[REQ,MEM,ENT,USE={}]=JSON.parse(shown);$(".nav").hidden=false;draw()}catch(e){shown=null}}
   const{data:{session}}=await db.auth.getSession();if(!session){loginView();return}
   const all=loadAll().then(()=>0,e=>e);/* القاعدة لا تعطي غير المديرة شيئًا، فلا ضرر من الطلب معًا */
   const{data:ad}=await db.from("admins").select("email");
@@ -211,20 +214,20 @@ async function start(){
   db.channel("glow").on("postgres_changes",{event:"INSERT",schema:"public",table:"requests"},async()=>{await loadAll();draw();toast("وصل طلب اشتراك جديد 🔔")}).subscribe();
 }
 async function loadAll(){
-  const[a,b,c]=await Promise.all([db.from("requests").select("*").order("created_at",{ascending:false}).limit(300),
-    db.from("members").select("*").order("id"),db.from("entries").select("*").order("at",{ascending:false}).limit(200)]);
+  const[a,b,c,u]=await Promise.all([db.from("requests").select("*").order("created_at",{ascending:false}).limit(300),
+    db.from("members").select("*").order("id"),db.from("entries").select("*").order("at",{ascending:false}).limit(200),db.rpc("usage_now")]);
   if(a.error&&/relation|does not exist/i.test(a.error.message)){app.innerHTML=`<div class="card"><h2>شغّلي ملف glow-gym.sql أولًا</h2><p class="note">في Supabase افتحي SQL Editor والصقي محتوى الملف ثم Run.</p></div>`;throw a.error}
-  REQ=a.data||[];MEM=b.data||[];ENT=c.data||[];window.GlowStats&&window.GlowStats.stale&&window.GlowStats.stale();
+  REQ=a.data||[];MEM=b.data||[];ENT=c.data||[];USE={};if(!u.error&&Array.isArray(u.data))u.data.forEach(x=>USE[x.member_id]=x);window.GlowStats&&window.GlowStats.stale&&window.GlowStats.stale();
 }
 
 /* ===== الواجهة ===== */
 function draw(){snap.set();
   const nNew=REQ.filter(r=>r.status==="new").length,act=MEM.filter(m=>state(m)[0]==="a"),soon=act.filter(m=>daysLeft(m)<=7);
-  const T=[["req","طلبات الاشتراك",nNew],["mem","المشتركات",0],["ent","سجل الدخول",0],["gate","البوابة",0],["ads","الإعلانات",0],["st","المؤشرات",0]];
+  const T=[["req","طلبات الاشتراك",nNew],["mem","المشتركات",0],["ent","سجل الدخول",0],["gate","البوابة",0],["ads","الإعلانات",0],["cls","جدول الحصص",0],["st","المؤشرات",0]];
   app.innerHTML=`<div class="stats"><div class="stat"><b>${num(act.length)}</b><small>اشتراك ساري</small></div><div class="stat"><b>${num(soon.length)}</b><small>ينتهي خلال ٧ أيام</small></div><div class="stat"><b>${num(nNew)}</b><small>طلب جديد</small></div><div class="stat"><b>${num(ENT.filter(e=>e.allowed&&e.at.slice(0,10)===TODAY()).length)}</b><small>دخول اليوم</small></div></div>
    <div class="tabs" role="tablist">${T.map(([k,t,n])=>`<button class="tab" role="tab" data-tab="${k}" aria-selected="${k===TAB}">${t}${n?`<b>${num(n)}</b>`:""}</button>`).join("")}</div><div id="pane"></div>`;
   {const b=app.querySelector(".tabs"),t=b.querySelector("[aria-selected=true]"),p=b.getBoundingClientRect(),q=t.getBoundingClientRect();if(q.left<p.left||q.right>p.right)b.scrollLeft+=q.left<p.left?q.left-p.left-20:q.right-p.right+20}
-  ({req:drawReq,mem:drawMem,ent:drawEnt,st:drawStats,ads:drawAds,gate:drawGate})[TAB]();
+  ({req:drawReq,mem:drawMem,ent:drawEnt,st:drawStats,ads:drawAds,cls:drawCls,gate:drawGate})[TAB]();
 }
 app.addEventListener("click",e=>{const t=e.target.closest("[data-tab]");if(t){TAB=t.dataset.tab;draw()}});
 
@@ -236,8 +239,8 @@ function drawReq(){const L=REQ;
 function drawMem(){
   $("#pane").innerHTML=`<div class="card"><div class="tools"><input id="q" type="search" placeholder="ابحثي بالاسم أو الجوال"><select id="fs"><option value="">الكل</option><option value="a">سارية</option><option value="soon">تنتهي قريبًا</option><option value="x">منتهية</option><option value="f">مجمّدة</option><option value="c">ملغاة</option></select><button class="btn" id="addB">مشتركة جديدة</button></div><div id="ml"></div></div>`;
   const list=()=>{const q=$("#q").value.trim(),f=$("#fs").value;const L=MEM.filter(m=>(!q||(m.name+" "+(m.phone||"")+" "+(m.email||"")).includes(q))&&(!f||(f==="soon"?state(m)[0]==="a"&&daysLeft(m)<=7:state(m)[0]===f)));
-    $("#ml").innerHTML=L.length?L.map(m=>{const[c,t]=state(m),dl=daysLeft(m);return`<div class="item"><div><b><span data-ntr>${esc(m.name)}</span><span class="st ${c}">${dt(t)}</span></b><small>${esc(PLAN[m.plan]||m.plan)} · من <bdi dir="ltr">${esc(m.start_date)}</bdi> إلى <bdi dir="ltr">${esc(m.end_date)}</bdi>${c==="a"?` · باقٍ ${num(dl)} يومًا`:""}</small><small dir="ltr" style="text-align:end">#${m.id} · ${esc([m.phone,m.email].filter(Boolean).join(" · "))}</small>${accLine(m)}</div>
-      <div class="acts"><button class="btn ghost sm" data-ed="${m.id}">تعديل</button><button class="btn ghost sm" data-acs="${m.id}">وسائل الدخول</button><button class="btn ghost sm" data-renew="${m.id}">تجديد</button><button class="btn ghost sm" data-rcp="${m.id}">الإيصال</button>${m.status==="active"?`<button class="btn ghost sm" data-fz="${m.id}">تجميد</button>`:`<button class="btn ghost sm" data-act="${m.id}">تفعيل</button>`}${m.status!=="cancelled"?`<button class="btn ghost sm red" data-cn="${m.id}">إلغاء</button>`:""}</div></div>`}).join(""):`<p class="empty">لا مشتركات هنا.</p>`};
+    $("#ml").innerHTML=L.length?L.map(m=>{const[c,t]=state(m),dl=daysLeft(m);return`<div class="item"><div><b><span data-ntr>${esc(m.name)}</span><span class="st ${c}">${dt(t)}</span></b><small>${esc(PLAN[m.plan]||m.plan)} · من <bdi dir="ltr">${esc(m.start_date)}</bdi> إلى <bdi dir="ltr">${esc(m.end_date)}</bdi>${c==="a"?` · باقٍ ${num(dl)} يومًا`:""}</small><small dir="ltr" style="text-align:end">#${m.id} · ${esc([m.phone,m.email].filter(Boolean).join(" · "))}</small>${accLine(m)}${useLine(m)}</div>
+      <div class="acts"><button class="btn ghost sm" data-ed="${m.id}">تعديل</button><button class="btn ghost sm" data-acs="${m.id}">وسائل الدخول</button>${USE[m.id]&&USE[m.id].pt_max?`<button class="btn ghost sm" data-use="${m.id}">الحصص</button>`:""}<button class="btn ghost sm" data-renew="${m.id}">تجديد</button><button class="btn ghost sm" data-rcp="${m.id}">الإيصال</button>${m.status==="active"?`<button class="btn ghost sm" data-fz="${m.id}">تجميد</button>`:`<button class="btn ghost sm" data-act="${m.id}">تفعيل</button>`}${m.status!=="cancelled"?`<button class="btn ghost sm red" data-cn="${m.id}">إلغاء</button>`:""}</div></div>`}).join(""):`<p class="empty">لا مشتركات هنا.</p>`};
   $("#q").oninput=list;$("#fs").onchange=list;$("#addB").onclick=()=>memberForm({});list();
 }
 function drawEnt(){
@@ -246,6 +249,44 @@ function drawEnt(){
 /* وسائل الدخول كما هي في جهاز الباب. التسجيل نفسه يكون من برنامج البوابة على كمبيوتر النادي */
 const ACC=[["face_n","الوجه"],["fp_n","بصمة الإصبع"],["card_n","البطاقة"]];
 const accLine=m=>m.access_at?`<small class="acl3">${ACC.map(([k,t])=>`<span class="${m[k]>0?"y":""}">${t} ${m[k]>0?"✓":"—"}</span>`).join("")}</small>`:"";
+/* حصص التدريب الشخصي وقياسات InBody والتجميد: الحد تطبّقه القاعدة، وهذه للعرض */
+const USEMSG={no_freeze:"باقتها لا تشمل التجميد",times:"استعملت كل مرات التجميد في باقتها",days:"الأيام أكثر من الباقي لها",none_left:"انتهى رصيدها من هذا النوع",not_active:"اشتراكها ليس ساريًا الآن",not_in_plan:"باقتها لا تشمل هذا",gone:"لم تعد هذه المشتركة موجودة",bad:"القيمة غير صحيحة"};
+const useLine=m=>{const u=USE[m.id];return u&&u.pt_max?`<small class="acl3"><span class="${u.pt<u.pt_max?"y":"nope"}">الحصص: ${num(u.pt)} من ${num(u.pt_max)}</span><span>قياس InBody: ${num(u.inbody)} من ${num(u.inbody_max||0)}</span></small>`:""};
+const useIt=async(id,what,d)=>{const{data,error}=await db.rpc("use_member",{mid:id,what,d:d??null});if(error){toast("لم يُسجَّل شيء. تأكدي من الإنترنت");return false}if(data!=="ok"){toast(USEMSG[data]||data);return false}return true};
+async function useDlg(id){const m=MEM.find(x=>x.id==id);if(!m)return;const w=modal(`<h2>حصص <span data-ntr>${esc(m.name)}</span></h2><p class="note">${esc(PLAN[m.plan]||m.plan)}</p><div id="usB"></div>`);const B=w.querySelector("#usB");
+  const paint=async()=>{const u=USE[id]||{pt:0,inbody:0},{data,error}=await db.from("usage_log").select("*").eq("member_id",id).eq("cycle",m.cycle||1).order("id",{ascending:false}).limit(60);if(!w.isConnected)return;
+    if(error){B.innerHTML=`<p class="note">تعذّر فتح السجل. تأكدي من الإنترنت.</p>`;return}
+    const box=(k,t,a,b,bt)=>`<div class="ubox"><div><b>${t}</b><strong class="${a<b?"":"nope"}">${num(a)} <small>من ${num(b||0)}</small></strong></div><div class="ubar" aria-hidden="true"><i style="width:${b?Math.min(100,a/b*100):0}%"></i></div><button class="btn sm" type="button" data-u="${k}" ${a<b&&state(m)[0]==="a"?"":"disabled"}>${bt}</button></div>`;
+    B.innerHTML=`<div class="uboxs">${box("pt","الحصص",u.pt,u.pt_max,"تسجيل حصة الآن")}${box("inbody","قياس InBody",u.inbody,u.inbody_max,"تسجيل قياس الآن")}</div>${state(m)[0]==="a"?"":`<p class="note"><b>اشتراكها ليس ساريًا الآن، فلا تُسجَّل لها حصص.</b></p>`}<h3 style="margin:14px 0 4px;font-size:1.05rem">السجل</h3>${data.length?data.map(x=>`<div class="item${x.undone?" undone":""}"><div><b>${x.kind==="pt"?"حصة":x.kind==="inbody"?"قياس InBody":"تجميد "+num(x.days)+" يومًا"}</b>${x.undone?` <span class="st c">أُلغيت</span>`:""}<small>${new Date(x.at).toLocaleString(LOC)}</small></div>${x.undone||x.kind==="freeze"?"":`<button class="btn ghost sm red" type="button" data-un="${x.id}">تراجع</button>`}</div>`).join(""):`<p class="empty">لا شيء مسجّل بعد.</p>`}`};
+  const again=async()=>{await loadAll();draw();await paint()};
+  B.onclick=async e=>{let b;if(b=e.target.closest("[data-u]")){const k=b.dataset.u,u=USE[id];if(!await ask({title:(k==="pt"?"تسجيل حصة لـ ":"تسجيل قياس InBody لـ ")+m.name,what:[k==="pt"?`تصير حصصها ${num(u.pt+1)} من ${num(u.pt_max)}، ويبقى لها ${num(u.pt_max-u.pt-1)}.`:`تصير قياساتها ${num(u.inbody+1)} من ${num(u.inbody_max)}.`,"يُسجَّل الوقت الآن، وتراه في حسابها."],back:"سجّليها بعد حضورها فعلًا. ويمكن التراجع من السجل.",yes:k==="pt"?"تسجيل الحصة":"تسجيل القياس"}))return;if(await useIt(id,k)){toast("سُجّلت ✓");await again()}}
+    else if(b=e.target.closest("[data-un]")){if(!await ask({title:"التراجع عن تسجيل "+m.name,what:["لا يُحسب هذا السطر من رصيدها بعد الآن.","يبقى في السجل وعليه كلمة «أُلغيت»."],yes:"تراجع عن التسجيل"}))return;const{data,error}=await db.rpc("undo_use",{uid:+b.dataset.un});if(error||!data){toast("لم يتغير شيء. أعيدي المحاولة");return}toast("أُلغي التسجيل ✓");await again()}};
+  B.innerHTML=`<p class="empty">جارٍ الفتح…</p>`;paint()}
+/* ===== جدول الحصص الجماعية ===== */
+const DAYS=["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"],hm=t=>{const[h,m]=String(t).split(":");return (+h%12||12)+":"+m+(+h<12?" ص":" م")};
+async function loadCls(){const{data,error}=await db.from("classes").select("*").order("start_at");if(error)return false;CLS=data;return true}
+async function drawCls(){const p=$("#pane");if(!CLS){p.innerHTML=`<div class="card empty">جارٍ فتح الجدول…</div>`;const ok=await loadCls();if(TAB!=="cls")return;if(!ok){p.innerHTML=`<div class="card empty">تعذّر فتح الجدول. تأكدي من الإنترنت ثم اضغطي التبويب مرة أخرى.</div>`;return}}
+  p.innerHTML=`<div class="card"><div class="tools"><h2 style="flex:1">جدول الحصص</h2><button class="btn" id="clA">حصة جديدة</button></div><p class="note">يظهر الجدول في الموقع والتطبيق فور الحفظ. والحصة المخفية لا تراها المشتركات.</p>${CLS.length?DAYS.map((d,i)=>{const L=CLS.filter(c=>c.day===i);return L.length?`<h3 class="cday">${d}</h3>`+L.map(c=>`<div class="item${c.shown?"":" undone"}"><div><b><span data-ntr>${esc(LANG==="en"&&c.name_en||c.name)}</span></b>${c.shown?"":` <span class="st w">مخفية</span>`}<small><bdi>${hm(c.start_at)}</bdi> · <span>${num(c.mins)} دقيقة</span>${c.cap?` · <span>السعة ${num(c.cap)}</span>`:""}${c.coach?` · <span data-ntr>${esc(c.coach)}</span>`:""}</small></div><div class="acts"><button class="btn ghost sm" data-ce="${c.id}">تعديل</button><button class="btn ghost sm" data-ch="${c.id}">${c.shown?"إخفاء":"إظهار"}</button><button class="btn ghost sm red" data-cx="${c.id}">حذف</button></div></div>`).join(""):""}).join(""):`<p class="empty">الجدول فارغ، ويقول الموقع «يُعلن قريبًا». اضغطي «حصة جديدة».</p>`}</div>`;
+  $("#clA").onclick=()=>clsForm({});
+  p.onclick=async e=>{if(TAB!=="cls")return;let b;const g=a=>e.target.closest(`[data-${a}]`),done=async t=>{await loadCls();if(TAB==="cls")drawCls();toast(t)};
+    if(b=g("ce"))clsForm(CLS.find(c=>c.id==b.dataset.ce));
+    else if(b=g("ch")){const c=CLS.find(c=>c.id==b.dataset.ch);if(!await ask({title:(c.shown?"إخفاء حصة ":"إظهار حصة ")+c.name,what:[c.shown?"تختفي من الجدول في الموقع والتطبيق.":"تظهر في الجدول في الموقع والتطبيق."],back:c.shown?"لا تُحذف، وتعيدينها بزر «إظهار».":"",yes:c.shown?"إخفاء":"إظهار"}))return;const{error}=await db.from("classes").update({shown:!c.shown}).eq("id",c.id);if(error){toast(error.message);return}done(c.shown?"أُخفيت ✓":"ظهرت ✓")}
+    else if(b=g("cx")){const c=CLS.find(c=>c.id==b.dataset.cx);if(!await ask({danger:true,title:"حذف حصة "+c.name,what:[`${DAYS[c.day]} · ${hm(c.start_at)}`,"تُحذف من الجدول في الموقع والتطبيق."],back:"لا يمكن التراجع. وإن كانت متوقفة مؤقتًا، فاختاري «إخفاء».",yes:"حذف الحصة"}))return;const{error}=await db.from("classes").delete().eq("id",c.id);if(error){toast(error.message);return}done("حُذفت ✓")}}}
+function clsForm(c){modal(`<h2>${c.id?"تعديل حصة":"حصة جديدة"}</h2>
+   <label for="kN">اسم الحصة</label><input id="kN" maxlength="60" dir="auto" value="${esc(c.name||"")}">
+   <label for="kE">الاسم بالإنجليزية (اختياري)</label><input id="kE" maxlength="60" dir="ltr" value="${esc(c.name_en||"")}">
+   <label>${c.id?"اليوم":"الأيام (اختاري يومًا أو أكثر)"}</label><div class="dchips" id="kD" role="group">${DAYS.map((d,i)=>`<button type="button" class="tab" data-dy="${i}" aria-pressed="${c.day===i}">${d}</button>`).join("")}</div>
+   <div class="row"><div><label for="kT">وقت البدء</label><input id="kT" type="time" value="${esc(String(c.start_at||"18:00").slice(0,5))}"></div><div><label for="kM">المدة بالدقائق</label><input id="kM" type="number" min="10" max="300" dir="ltr" inputmode="numeric" value="${c.mins||60}"></div></div>
+   <div class="row"><div><label for="kC">السعة (اختياري)</label><input id="kC" type="number" min="1" max="500" dir="ltr" inputmode="numeric" value="${c.cap||""}"></div><div><label for="kO">المدرّبة (اختياري)</label><input id="kO" maxlength="40" dir="auto" value="${esc(c.coach||"")}"></div></div>
+   <label for="kA">وصف قصير (اختياري)</label><input id="kA" maxlength="200" dir="auto" value="${esc(c.about||"")}">
+   <label for="kB">الوصف بالإنجليزية (اختياري)</label><input id="kB" maxlength="200" dir="ltr" value="${esc(c.about_en||"")}">
+   <button class="btn ok full" id="kS">حفظ</button>`,w=>{const q=s=>w.querySelector(s);
+    q("#kD").onclick=e=>{const b=e.target.closest("[data-dy]");if(!b)return;const on=b.getAttribute("aria-pressed")==="true";if(c.id)q("#kD").querySelectorAll("[data-dy]").forEach(x=>x.setAttribute("aria-pressed",x===b));else b.setAttribute("aria-pressed",!on)};
+    q("#kS").onclick=async()=>{const v=s=>q(s).value.trim(),ds=[...w.querySelectorAll('[data-dy][aria-pressed=true]')].map(b=>+b.dataset.dy),row={name:v("#kN"),name_en:v("#kE")||null,start_at:v("#kT"),mins:+v("#kM"),cap:v("#kC")?+v("#kC"):null,coach:v("#kO")||null,about:v("#kA")||null,about_en:v("#kB")||null};
+      if(row.name.length<2||!row.start_at){toast("أكملي اسم الحصة ووقتها");return}if(!ds.length){toast("اختاري اليوم");return}if(!Number.isInteger(row.mins)||row.mins<10||row.mins>300){toast("المدة من 10 إلى 300 دقيقة");return}if(row.cap!==null&&(!Number.isInteger(row.cap)||row.cap<1||row.cap>500)){toast("السعة من 1 إلى 500");return}
+      const mn=t=>{const[a,b]=t.split(":");return+a*60+ +b},a=mn(row.start_at),hit=CLS.filter(x=>x.id!==c.id&&x.shown&&ds.includes(x.day)&&mn(x.start_at)<a+row.mins&&a<mn(x.start_at)+x.mins).map(x=>`تتداخل مع «${x.name}» يوم ${DAYS[x.day]} الساعة ${hm(x.start_at)}.`);
+      if(!await ask({title:c.id?"تعديل حصة "+c.name:"إضافة حصة إلى الجدول",what:[`${row.name} · ${hm(row.start_at)} · ${num(row.mins)} دقيقة`,"الأيام: "+ds.map(d=>DAYS[d]).join("، "),...hit,"تراها المشتركات في الموقع والتطبيق فورًا."],yes:"حفظ في الجدول"}))return;
+      const b=q("#kS");b.disabled=true;const{error}=c.id?await db.from("classes").update({...row,day:ds[0]}).eq("id",c.id):await db.from("classes").insert(ds.map(day=>({...row,day})));b.disabled=false;if(error){toast(error.message);return}w.remove();await loadCls();if(TAB==="cls")drawCls();toast("حُفظ الجدول ✓")}})}
 function accDlg(m){const win=/Windows/i.test(navigator.userAgent);
   modal(`<h2>وسائل دخول <span data-ntr>${esc(m.name)}</span></h2>${m.access_at?`<div class="acl4">${ACC.map(([k,t])=>`<div><b>${t}</b><span class="st ${m[k]>0?"a":"c"}">${m[k]>0?(k==="face_n"?"مسجّل":"مسجّلة"):(k==="face_n"?"غير مسجّل":"غير مسجّلة")}</span></div>`).join("")}</div>`:`<p class="note">لم تصل حالتها من جهاز الباب بعد. تصل خلال نصف ساعة من تشغيل برنامج البوابة على كمبيوتر النادي.</p>`}
    <p class="note">تكفي وسيلة واحدة. ويُسجَّل الوجه والبصمة والبطاقة عند جهاز الباب، من برنامج البوابة على كمبيوتر النادي.</p>
@@ -293,7 +334,7 @@ function doorLine(r){const t=TODAY();if(r.status!=="active")return"الباب: �
 /* المشتركة نفسها: بالجوال، ثم بالإيميل إن لم يُكتب جوال */
 const same=r=>r.phone?MEM.find(x=>x.phone===r.phone):r.email&&MEM.find(x=>x.email===r.email);
 function memberForm(m,req){
-  const plan=m.plan||"g1",st=m.start_date||TODAY();
+  const plan=m.plan||"g1",st=m.start_date||TODAY(),U0=USE[m.id],again=!!(m.id&&(m.from||req)),carry=again&&U0&&U0.pt_max?Math.max(0,U0.pt_max-U0.pt):0;
   const w=modal(`<h2>${m.id?"تعديل: "+esc(m.name):req?"قبول طلب "+esc(req.name):"مشتركة جديدة"}</h2>
     <label>الاسم</label><input id="fN" value="${esc(m.name||"")}" maxlength="30" dir="auto">
     <label>الجوال</label><input id="fP" value="${esc(m.phone||"")}" dir="ltr" inputmode="tel" placeholder="05XXXXXXXX">
@@ -304,6 +345,7 @@ function memberForm(m,req){
     <label>الحالة</label><select id="fT"><option value="active">سارية</option><option value="frozen">مجمّدة</option><option value="cancelled">ملغاة</option></select>
     <label>رقم البطاقة (اختياري)</label><input id="fC" value="${esc(m.card||"")}" dir="ltr" inputmode="numeric">
     <label>ملاحظة</label><input id="fO" value="${esc(m.note||"")}" dir="auto">
+    ${carry?`<label class="agree"><input type="checkbox" id="fR"> <span>أضيفي الحصص الباقية (${num(carry)}) إلى باقتها الجديدة</span></label>`:""}
     <button class="btn ok full" id="fB">حفظ</button>`,w=>{
       w.querySelector("#fT").value=m.status||"active";
       const re=()=>{w.querySelector("#fE").value=endOf(m.from||w.querySelector("#fS").value,w.querySelector("#fK").value)};w.querySelector("#fK").onchange=re;w.querySelector("#fS").onchange=re;
@@ -316,6 +358,8 @@ function memberForm(m,req){
         let id=m.id;
         if(!id){const ex=same(row);if(ex)id=ex.id}  // التجديد لمشتركة موجودة
         const old=id&&MEM.find(x=>x.id==id),ch=old?changes(old,row):[];
+        /* اشتراك جديد لمشتركة موجودة: تبدأ عدّادات الحصص والتجميد من الصفر */
+        if(old&&(m.from||req||!m.id)){const cr=w.querySelector("#fR"),ses={pt12:12,pt16:16,pt20:20}[row.plan],add=cr&&cr.checked&&ses?carry:0;Object.assign(row,{cycle:(old.cycle||1)+1,freeze_used:0,sessions_total:add?ses+add:null});ch.push("تبدأ عدّادات التجميد والحصص من الصفر."+(add?" ورصيدها الجديد "+num(ses+add)+" حصة.":""))}
         if(old&&!ch.length&&!req){toast("لم يتغير شيء");return}
         if(!await ask(old?{danger:row.status==="cancelled"||row.end_date<old.end_date,title:(m.from?"تجديد اشتراك ":"تغيير بيانات ")+old.name,what:[...(m.id?[]:[(row.phone?"هذا الجوال":"هذا الإيميل")+" مسجّل من قبل، فستُعدَّل المشتركة الموجودة رقم "+old.id+"، ولن تُضاف جديدة."]),...ch,doorLine(row)],back:"تُستبدل البيانات القديمة ولا تُحفظ نسخة منها. راجعي الأسطر قبل المتابعة.",yes:"حفظ التغيير"}
           :{title:"إضافة مشتركة جديدة",what:[`${row.name} · ${[row.phone,row.email].filter(Boolean).join(" · ")}`,`${PLAN[row.plan]||row.plan} · من ${row.start_date} إلى ${row.end_date}`,doorLine(row),...(req?["يصير طلبها «مقبولًا»."]:[])],back:"تأكدي من الدفع ومن صحة الجوال أولًا.",yes:"إضافتها"}))return;
@@ -360,15 +404,19 @@ app.addEventListener("click",async e=>{const t=e.target,g=a=>t.closest(`[data-${
   if(b=g("rej")){const r=REQ.find(x=>x.id==b.dataset.rej);if(!await ask({danger:true,title:"رفض طلب "+r.name,what:["يصير الطلب «مرفوضًا»، ويختفي منه زرا القبول والرفض.","لا تُضاف إلى المشتركات، ولا يفتح لها الباب.","لا تصلها رسالة بالرفض، فأخبريها بنفسك."],back:"لا يمكن التراجع من اللوحة. وإن رُفضت بالخطأ، فأضيفيها من «مشتركة جديدة».",yes:"رفض الطلب"}))return;const{error}=await db.from("requests").update({status:"rejected"}).eq("id",r.id);if(error){toast(error.message);return}await loadAll();draw();return}
   if(b=g("rcp")){receiptDlg(MEM.find(x=>x.id==b.dataset.rcp));return}
   if(b=g("acs")){accDlg(MEM.find(x=>x.id==b.dataset.acs));return}
+  if(b=g("use")){useDlg(b.dataset.use);return}
   if(b=g("ed")){memberForm(MEM.find(x=>x.id==b.dataset.ed));return}
   if(b=g("renew")){const m=MEM.find(x=>x.id==b.dataset.renew),t=TODAY();
     // اشتراكها قائم: يبقى الباب مفتوحًا، وتبدأ المدة الجديدة من اليوم التالي للنهاية الحالية. وإن انتهى أو أُلغي بدأت من اليوم
     const run=m.status!=="cancelled"&&m.end_date>=t,from=run?nextDay(m.end_date):t;memberForm({...m,from,start_date:run?m.start_date:t,end_date:endOf(from,m.plan),status:"active"});return}
   const set=async(id,patch,msg)=>{const{error}=await db.from("members").update(patch).eq("id",id);if(error){toast(error.message);return}toast(msg);await loadAll();draw()};
-  if(b=g("fz")){const m=MEM.find(x=>x.id==b.dataset.fz),used=m.freeze_used||0;
-    const n=await ask({danger:true,title:"تجميد اشتراك "+m.name,extra:`<label for="fzN">كم يومًا؟</label><input id="fzN" type="number" min="1" max="60" value="10" dir="ltr" inputmode="numeric">`,read:w=>{const v=+w.querySelector("#fzN").value;if(!Number.isInteger(v)||v<1||v>60){toast("اكتبي عدد أيام من 1 إلى 60");return 0}return v},
-      what:["يُغلق الباب أمامها خلال دقائق، ويبقى مغلقًا حتى تضغطي «تفعيل».","تُضاف الأيام إلى نهاية اشتراكها ("+m.end_date+").",used?"جُمّد اشتراكها من قبل "+num(used)+" يومًا. راجعي حد باقتها قبل المتابعة.":"لم يُجمَّد اشتراكها من قبل."],back:"«تفعيل» يفتح الباب من جديد، لكنه لا يُنقص الأيام التي أُضيفت.",yes:"تجميد"});if(!n)return;
-    const e2=new Date(m.end_date+"T00:00");e2.setDate(e2.getDate()+n);set(m.id,{status:"frozen",end_date:iso(e2),freeze_used:used+n},"جُمّدت، وأُضيفت "+num(n)+" يومًا إلى نهايتها");return}
+  if(b=g("fz")){const m=MEM.find(x=>x.id==b.dataset.fz),u=USE[m.id];if(!u){toast("لم تصل حدود الباقات بعد. حدّثي الصفحة ثم أعيدي");return}
+    const left=u.freeze_days-u.freeze_d,times=u.freeze_times-u.freeze_n;
+    if(state(m)[0]!=="a"&&state(m)[0]!=="w"){toast(USEMSG.not_active);return}
+    if(!u.freeze_times||times<1||left<1){modal(`<h2>لا يمكن تجميد اشتراك <span data-ntr>${esc(m.name)}</span></h2><p>${!u.freeze_times?"باقتها لا تشمل التجميد.":times<1?`استعملت كل مرات التجميد: ${num(u.freeze_n)} من ${num(u.freeze_times)}.`:`استعملت كل أيام التجميد: ${num(u.freeze_d)} من ${num(u.freeze_days)}.`}</p><p class="note">${esc(PLAN[m.plan]||m.plan)}</p>`);return}
+    const n=await ask({danger:true,title:"تجميد اشتراك "+m.name,extra:`<p class="back" style="margin-top:12px">باقٍ لها ${num(left)} يومًا، و${num(times)} من ${num(u.freeze_times)} مرات.</p><label for="fzN">كم يومًا؟</label><input id="fzN" type="number" min="1" max="${left}" value="${Math.min(left,Math.ceil(u.freeze_days/u.freeze_times))}" dir="ltr" inputmode="numeric">`,read:w=>{const v=+w.querySelector("#fzN").value;if(!Number.isInteger(v)||v<1||v>left){toast("اكتبي عدد أيام من 1 إلى "+num(left));return 0}return v},
+      what:["يُغلق الباب أمامها خلال دقائق، ويبقى مغلقًا حتى تضغطي «تفعيل».","تُضاف الأيام إلى نهاية اشتراكها ("+m.end_date+").","تُحسب مرة من مرات التجميد في باقتها."],back:"«تفعيل» يفتح الباب من جديد، لكنه لا يُنقص الأيام التي أُضيفت، ولا يعيد المرة.",yes:"تجميد"});if(!n)return;
+    if(!await useIt(m.id,"freeze",n))return;toast("جُمّدت، وأُضيفت "+num(n)+" يومًا إلى نهايتها");await loadAll();draw();return}
   if(b=g("act")){const m=MEM.find(x=>x.id==b.dataset.act);if(!await ask({title:"تفعيل اشتراك "+m.name,what:["تصير حالتها «سارية» بدل «"+ST[m.status]+"».",doorLine({...m,status:"active"}),...(m.status==="cancelled"?["كان اشتراكها ملغى. تأكدي من الدفع قبل تفعيله."]:[])],yes:"تفعيل"}))return;set(m.id,{status:"active"},"فُعّلت ✓");return}
   if(b=g("cn")){const m=MEM.find(x=>x.id==b.dataset.cn);if(!await ask({danger:true,title:"إلغاء اشتراك "+m.name,what:["يُغلق الباب أمامها خلال دقائق.","تصير حالتها «ملغاة»، ويبقى اسمها في القائمة.","لا يُعاد أي مبلغ تلقائيًا."],back:"يمكن التراجع بزر «تفعيل».",yes:"إلغاء الاشتراك"}))return;set(m.id,{status:"cancelled"},"أُلغيت، ويُغلق الباب أمامها");return}
 });

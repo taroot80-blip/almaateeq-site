@@ -113,7 +113,7 @@ main,header,footer,.ann{position:relative;z-index:1}
 
 </style>
 <script>try{const d=document.documentElement,s=localStorage.getItem('gf-skin'),f=localStorage.getItem('gf-fs');d.dataset.font=localStorage.getItem('gf-font')||'markazi';const m=localStorage.getItem('gf-look')||'bardi',h=new Date().getHours(),dk=m==='auto'&&(matchMedia('(prefers-color-scheme: dark)').matches||h<6||h>=18);d.dataset.pref=m;d.dataset.skin=m==='light'?'tasweeq':m==='bardi'||m==='bardiday'?'maktabi':'gold';d.dataset.mode=m==='light'||m==='beige'||m==='bardiday'||(m==='auto'&&!dk)?'light':'dark';if(f)d.style.setProperty('--fs',f+'px')}catch(e){}</script>
-<script src="i18n-glow.js?v=c97c8c98"></script>
+<script src="i18n-glow.js?v=58e7a640"></script>
 <script src="i18n.js?v=6334d296"></script>
 <script src="sfx.js?v=5e73d2df" defer></script>
 <style>
@@ -282,6 +282,9 @@ header{position:sticky;top:0;z-index:20;background:var(--hdbg);backdrop-filter:b
 .prog .ph{display:flex;justify-content:space-between;align-items:center;gap:8px}.prog h3{font-size:1.35rem;color:var(--gold)}
 .prog .fr{margin:6px 0 0;font-weight:700;color:var(--cink)}.prog .why{margin:0;color:var(--cmute);font-size:.92rem}
 .sched{margin-top:16px;text-align:center;border:1px dashed var(--line);border-radius:18px;padding:16px;color:var(--cmute)}
+.sched.on{text-align:start;border-style:solid;background:var(--card);padding:18px}.sched h3{font-size:1.35rem;color:var(--gold);margin-bottom:10px}.sdays{display:flex;gap:8px;overflow-x:auto;padding-bottom:10px;scrollbar-width:none}.sdays::-webkit-scrollbar{display:none}
+.scl{display:grid;gap:10px}.sci{display:grid;grid-template-columns:86px minmax(0,1fr);gap:14px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--fld);animation:pop .4s var(--ease) both}.sci time{text-align:center;font-weight:800;color:var(--gold);font-size:1.15rem;font-variant-numeric:tabular-nums}.sci time small{display:block;color:var(--cmute);font-weight:400;font-size:.8rem}.sci b{color:var(--cink);font-size:1.1rem}.sci p{margin:2px 0 0;color:var(--cmute);font-size:.95rem}
+.muse{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:12px 0}.muse div{border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center}.muse b{display:block;font-size:1.2rem;color:var(--gold)}.muse small{color:var(--cmute)}
 .tips{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
 .tip{display:flex;align-items:center;gap:12px;min-height:64px;padding:10px 14px;border-radius:16px;background:var(--card);border:1px solid var(--line);color:var(--cink);text-align:start;animation:pop .45s var(--ease) both;transition:transform .14s var(--ease),border-color .2s}
 .tip:active{transform:scale(.97)}@media(hover:hover) and (pointer:fine){.tip:hover{border-color:var(--gold)}}
@@ -330,7 +333,7 @@ header{position:sticky;top:0;z-index:20;background:var(--hdbg);backdrop-filter:b
   <h2 class="t" id="progT">برامج التدريب</h2>
   <p class="sub">برامج إرشادية تختارين منها ما يناسب هدفكِ، وتضبطها معكِ المدرّبة.</p>
   <div class="progs" id="progGrid"></div>
-  <div class="sched"><b>جدول الحصص الجماعية</b><br>يُعلن قريبًا بمواعيد الحصص وأسمائها.</div>
+  <div class="sched" id="sched"><b>جدول الحصص الجماعية</b><br>يُعلن قريبًا بمواعيد الحصص وأسمائها.</div>
 </section>
 <section class="sec wrap" id="sport" aria-labelledby="sportT">
   <h2 class="t" id="sportT">الثقافة الرياضية</h2>
@@ -455,7 +458,7 @@ footer b{color:var(--gold)}
 </style>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="config.js?v=08ad405a"></script>
+<script src="config.js?v=9ed7c2f7"></script>
 <script src="products.js?v=3936229d"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
@@ -1130,13 +1133,15 @@ function accLogin(){let email="",last=0;const CODE=v=>v.replace(/[٠-٩]/g,c=>"�
       if(error){msg("تعذّر الاتصال. أعيدي المحاولة","bad");return}if(!data){msg("الرمز غير صحيح أو انتهت مدته","bad");$("#lCode").select();return}
       MTK.set(data);await memLoad();renderHello();renderGrid();toast("أهلًا بكِ في حسابكِ");accView()}};
   step1()}
+/* ما بقي لها من حصص وقياسات وتجميد */
+const useBox=u=>{if(!u)return"";const x=[];if(u.pt_max)x.push(["الحصص الباقية",Math.max(0,u.pt_max-u.pt),u.pt_max]);if(u.inbody_max)x.push(["قياسات InBody الباقية",Math.max(0,u.inbody_max-u.inbody),u.inbody_max]);if(u.freeze_times)x.push(["أيام التجميد الباقية",u.freeze_n>=u.freeze_times?0:Math.max(0,u.freeze_days-u.freeze_d),u.freeze_days]);return x.length?`<div class="muse">${x.map(([t,a,b])=>`<div><b data-ntr>${ar(a)} <small>${window.LANG==="en"?"of":"من"} ${ar(b)}</small></b><small>${t}</small></div>`).join("")}</div>`:""};
 async function accView(){open(`<h2 id="shT">حسابي</h2><p class="note">جارٍ فتح حسابكِ…</p>`);const d=await memLoad();if(!$("#sheet").classList.contains("on"))return;
   if(d===null){accLogin();return}if(d===false){open(`<h2 id="shT">حسابي</h2><p class="note">تعذّر الاتصال. تأكدي من الإنترنت.</p><button class="btn" type="button" id="aTry">إعادة المحاولة</button>`);$("#aTry").onclick=accView;return}
   renderHello();const now=new Date(Date.now()+108e5).toISOString().slice(0,10),D=x=>Math.round((new Date(x)-new Date(now))/864e5),PN=k=>(P.find(p=>p.id===k)||{}).name||k;
   const card=m=>{const left=D(m.end)+1,all=Math.max(1,Math.round((new Date(m.end)-new Date(m.start))/864e5)+1),st=m.status==="frozen"?["f","مجمّد"]:m.status==="cancelled"?["c","ملغى"]:m.end<now?["c","منتهٍ"]:m.start>now?["f","يبدأ قريبًا"]:["a","ساري"];
     return`<section class="mcard"><div class="mct"><b data-ntr>${esc(m.name)}</b><span class="mst2 ${st[0]}">${st[1]}</span></div><p class="mpl">${esc(PN(m.plan))}</p>
      ${st[0]==="a"?`<div class="mbar" aria-hidden="true"><i style="width:${Math.max(3,Math.min(100,left/all*100)).toFixed(1)}%"></i></div><p class="mlf">باقٍ <b>${ar(left)}</b> يومًا</p>`:""}
-     <dl><div><dt>يبدأ</dt><dd dir="ltr">${esc(m.start)}</dd></div><div><dt>ينتهي</dt><dd dir="ltr">${esc(m.end)}</dd></div><div><dt>رقم العضوية</dt><dd dir="ltr">${esc(m.id)}</dd></div></dl>
+     <dl><div><dt>يبدأ</dt><dd dir="ltr">${esc(m.start)}</dd></div><div><dt>ينتهي</dt><dd dir="ltr">${esc(m.end)}</dd></div><div><dt>رقم العضوية</dt><dd dir="ltr">${esc(m.id)}</dd></div></dl>${useBox(m.use)}
      <details${m.receipts.length?" open":""}><summary>إيصالاتي</summary>${m.receipts.length?m.receipts.map(r=>`<div class="myo"><div><b>${esc(r.plan)}</b><small>${ar(r.price)} ر.س</small></div><a class="inv" href="https://www.almaateeq.com/glow/r#${esc(r.token)}" target="_blank" rel="noopener">عرض الإيصال</a></div>`).join(""):`<p class="note">لا إيصالات بعد.</p>`}</details>
      <details><summary>آخر زياراتي</summary>${m.visits.length?`<ul class="mvs">${m.visits.map(v=>`<li dir="ltr">${new Date(v).toLocaleString(window.LANG==="en"?"en-GB":"ar-SA-u-ca-gregory",{timeZone:"Asia/Riyadh",weekday:"long",day:"numeric",month:"long",hour:"numeric",minute:"2-digit"})}</li>`).join("")}</ul>`:`<p class="note">لا زيارات بعد.</p>`}</details></section>`};
   open(`<h2 id="shT">حسابي</h2><p class="acm"><bdi dir="ltr" data-ntr>${esc(d.email)}</bdi></p>${d.members.length?d.members.map(card).join(""):`<p class="note">لا اشتراك مسجّل بهذا الإيميل الآن. اسألي الاستقبال.</p>`}
@@ -1167,6 +1172,14 @@ function heroList(){const base=[{id:"open"},...P.filter(p=>p.featured).sort((a,b
   const all=[{id:"open"},...P],o=L.filter(x=>x&&x.on!==false).map(x=>all.find(p=>String(p.id)===String(x.id))).filter(Boolean);return o.length?o:base}
 function applyNews(){const L=Array.isArray(LAY.news)?LAY.news:null,b=document.querySelector("#news .news");if(!L||!b)return;const c=[...b.children];L.forEach(x=>{const e=c.find(n=>n.dataset.nid===x.id);if(e){e.hidden=x.on===false;b.appendChild(e)}});document.getElementById("news").hidden=c.every(e=>e.hidden)}
 async function loadLayout(){if(!GDB)return;try{const{data,error}=await GDB.from("site_layout").select("k,v");if(error||!data)return;const n={};data.forEach(r=>n[r.k]=r.v);const s=JSON.stringify(n);if(s===JSON.stringify(LAY))return;LAY=n;try{localStorage.setItem("gf-lay",s)}catch(e){}renderHero();applyNews()}catch(e){}}
+/* جدول الحصص كما كتبته الإدارة. ما دام فارغًا يبقى «يُعلن قريبًا» */
+const SDAY=["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];let CLS=[],sday=null;try{CLS=JSON.parse(localStorage.getItem("gf-cls")||"[]")||[]}catch(e){}
+function renderSched(){const b=document.getElementById("sched");if(!b)return;const L=Array.isArray(CLS)?CLS:[];if(!L.length){b.className="sched";b.innerHTML="<b>جدول الحصص الجماعية</b><br>يُعلن قريبًا بمواعيد الحصص وأسمائها.";return}
+  const has=[0,1,2,3,4,5,6].filter(d=>L.some(c=>c.day===d)),t=new Date(Date.now()+108e5).getUTCDay();if(!has.includes(sday))sday=has.find(d=>d>=t)??has[0];
+  const en=window.LANG==="en",hm=x=>{const[h,m]=x.split(":");return[(+h%12||12)+":"+m,+h<12?(en?"AM":"صباحًا"):(en?"PM":"مساءً")]};
+  b.className="sched on";b.innerHTML=`<h3>جدول الحصص الجماعية</h3><div class="sdays" role="group" aria-label="اليوم">${has.map(d=>`<button type="button" class="chip" data-sd="${d}" aria-pressed="${d===sday}">${SDAY[d]}</button>`).join("")}</div><div class="scl">${L.filter(c=>c.day===sday).sort((a,z)=>a.start_at<z.start_at?-1:1).map(c=>{const[x,y]=hm(c.start_at),ab=en&&c.about_en||c.about;return`<div class="sci"><time dir="auto" data-ntr>${en?x:x.replace(/\d/g,d=>"٠١٢٣٤٥٦٧٨٩"[d])}<small>${y}</small></time><div><b data-ntr>${esc(en&&c.name_en||c.name)}</b><p data-ntr>${en?`${c.mins} min`:`${ar(c.mins)} دقيقة`}${c.coach?` · ${esc(c.coach)}`:""}</p>${ab?`<p data-ntr>${esc(ab)}</p>`:""}</div></div>`}).join("")}</div>`;
+  b.onclick=e=>{const k=e.target.closest("[data-sd]");if(k){sday=+k.dataset.sd;renderSched()}};const mid=()=>{const on=b.querySelector("[aria-pressed=true]"),r=on&&on.parentNode;if(r)r.scrollLeft+=on.getBoundingClientRect().left+on.offsetWidth/2-r.getBoundingClientRect().left-r.offsetWidth/2};setTimeout(mid,60);setTimeout(mid,700)}
+async function loadCls(){if(!GDB)return;try{const{data,error}=await GDB.from("classes").select("day,start_at,mins,name,name_en,about,about_en,coach");if(error||!data)return;const x=JSON.stringify(data);if(x===JSON.stringify(CLS))return;CLS=data;try{localStorage.setItem("gf-cls",x)}catch(e){}renderSched()}catch(e){}}
 function renderHero(){
   const list=heroList(),hs=document.getElementById("heroSec");if(hs)hs.classList.remove("solo");
   const left=OPEN_AT-Date.now();
@@ -1275,7 +1288,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("#sheet").classLi
 /* إيميل النادي من config.js. وإيميل المطوّر: يفتح مربع الإرسال في تطبيق البريد على الهاتف، وفي Gmail على الكمبيوتر */
 {const m=$("#mailLink"),pc=!/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent),mail=(a,to)=>{const su="Glow Fitness";if(pc){a.href="https://mail.google.com/mail/?view=cm&fs=1&to="+encodeURIComponent(to)+"&su="+encodeURIComponent(su);a.target="_blank";a.rel="noopener"}else a.href="mailto:"+to+"?subject="+encodeURIComponent(su)};
  if(S.email){m.classList.remove("nolink");m.querySelector("bdi").textContent=S.email;mail(m,S.email)}const d=document.querySelector(".dev a[href^=mailto]");if(d)mail(d,d.getAttribute("href").slice(7))}
-applyNews();loadLayout();
+applyNews();loadLayout();renderSched();loadCls();
 if(MTK.get()){memSet({email:""});memLoad().then(()=>renderHello())}
 {const hs=()=>{if(location.hash==="#account"){history.replaceState(null,"",location.pathname+location.search);showAccount()}};addEventListener("hashchange",hs);setTimeout(hs,300)}
 /* رابط مباشر لمنتج: ?p=رقم المنتج (للمشاركة من اللوحة) */

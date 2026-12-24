@@ -1747,6 +1747,7 @@ input,select,textarea{font-size:max(16px,min(1rem,18px))!important;min-width:0;m
 /* وميض أيقونة الحساب كل ثانيتين */
 #accBtn::before{content:"";position:absolute;inset:0;margin:auto;width:38px;height:38px;border-radius:50%;background:radial-gradient(circle,rgba(255,196,64,.75),rgba(242,178,50,.35) 55%,transparent 72%);box-shadow:0 0 0 2px #f2b632;opacity:0;pointer-events:none;animation:accBlink 2s ease-out infinite}
 #accBtn svg{position:relative;animation:accPop 2s ease-out infinite}
+header .ib#accBtn{color:var(--hdink)}
 @keyframes accBlink{0%{opacity:0;transform:scale(.7)}14%{opacity:1;transform:scale(1)}45%,100%{opacity:0;transform:scale(1.18)}}
 @keyframes accPop{0%,45%,100%{transform:scale(1)}14%{transform:scale(1.14)}}
 @keyframes accPulse{40%{transform:scale(1.22)}}
@@ -1894,7 +1895,7 @@ html[data-mode=dark] .logo::before,html[data-mode=dark] .logo::after{content:""!
 html[data-skin=maktabi] #shBody .btn.ghost{color:#4A2F1D;background:#E6D5B3}</style>
 <style>/* السطر التوضيحي تحت عناوين الأقسام يقع على الخشب الداكن */
 html[data-skin=maktabi][data-mode=dark] section.sec>.sub{color:#D8C7A8}</style>
-<style>.sub.vat span{display:inline-block;padding:7px 16px;border-radius:10px;background:#FFE08A;color:#3a2410;font-weight:700;line-height:1.6;box-shadow:inset 0 0 0 1px #e0b03c}#dnB svg{stroke-width:2;color:#ffd77a;stroke:#ffd77a}html[data-mode=light] #dnB svg{color:#2b3f66;stroke:#2b3f66}@media(max-width:420px){.hd .st{gap:0}.hd .st .ib{width:38px}}@media(max-width:359px){.hd .st .ib{width:33px}}#rfB svg{width:25px;height:25px}#rfB.go svg{animation:rfSpin .7s linear infinite}@keyframes rfSpin{to{transform:rotate(360deg)}}@media(max-width:420px){.hd .end:not(.st){gap:0}.hd .end:not(.st) .ib{width:38px}}@media(max-width:359px){.hd .end:not(.st) .ib{width:33px}}</style>
+<style>.sub.vat span{display:inline-block;padding:7px 16px;border-radius:10px;background:#FFE08A;color:#3a2410;font-weight:700;line-height:1.6;box-shadow:inset 0 0 0 1px #e0b03c}#dnB svg{stroke-width:2;color:#ffd77a;stroke:#ffd77a}html[data-mode=light] #dnB svg{color:var(--hdink);stroke:var(--hdink)}@media(max-width:420px){.hd .st{gap:0}.hd .st .ib{width:38px}}@media(max-width:359px){.hd .st .ib{width:33px}}#rfB svg{width:25px;height:25px}#rfB.go svg{animation:rfSpin .7s linear infinite}@keyframes rfSpin{to{transform:rotate(360deg)}}@media(max-width:420px){.hd .end:not(.st){gap:0}.hd .end:not(.st) .ib{width:38px}}@media(max-width:359px){.hd .end:not(.st) .ib{width:33px}}</style>
 <script>/* خطوط الرفوف في الخلفية تتكرر كل 226px (آخر 16 منها هي الخط)، و--bo يزيحها كلها.
    أولًا: يُختار مكان الخطوط بحيث تكون «الباقات والأسعار» وعبارتها بعيدتين عنها، ويقع الخط بعد أزرار الأقسام.
    ثانيًا: كل نص آخر بلا خلفية، إن وقع على خط، نزل تحته بمسافة */

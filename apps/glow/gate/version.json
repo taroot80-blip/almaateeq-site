@@ -1,6 +1,6 @@
 {
- "version": "1.7",
- "sha256": "336675a39fea3b3cee61f18d314f8d3ec774d55a876667911ab04732ace4d69c",
- "notes": "دوام الموظفات والمدربات، وإقرار السمات الحيوية",
- "notesEn": "Staff and coach attendance, and the biometric declaration"
+ "version": "1.8",
+ "sha256": "e72b5ae0587241978245d5fb5e73840a7e21a4aa193eeb5b9278cbf941b36cbf",
+ "notes": "رقم سري للبرنامج، وصلاحيات للموظفة، ودوام الموظفات والمدربات، وإقرار السمات الحيوية",
+ "notesEn": "Secret numbers, staff permissions, attendance and the biometric declaration"
 }

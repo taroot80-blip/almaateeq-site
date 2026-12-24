@@ -13,7 +13,7 @@ $LogFile = Join-Path $Here 'gate-log.txt'
 $Utf8 = New-Object System.Text.UTF8Encoding($false)
 [Net.ServicePointManager]::Expect100Continue = $false
 try { [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor 3072 } catch {}  # TLS 1.2
-$Version = '1.7'
+$Version = '1.8'
 
 function Log($m) { $l = "{0}  {1}" -f (Get-Date -Format 'yyyy-MM-dd HH:mm:ss'), $m; Add-Content -Path $LogFile -Value $l -Encoding UTF8; Write-Host $l }
 
@@ -23,7 +23,7 @@ function Load-Cfg {
   else { $c = [pscustomobject]@{ ip = '192.168.1.64'; user = 'admin'; pass = ''; door = 1; port = 8787; https = $false } }
   foreach ($k in 'cloudUrl','cloudKey','token') { if (-not ($c.PSObject.Properties.Name -contains $k)) { $c | Add-Member -NotePropertyName $k -NotePropertyValue '' } }
   # auto / mode: find the terminal by itself, on the wired network, Wi-Fi or both. autoOpen: the door opens by itself for active members
-  $def = @{ auto = $true; mode = 'auto'; serial = ''; mac = ''; model = ''; autoOpen = $true; evFrom = '' }
+  $def = @{ auto = $true; mode = 'auto'; serial = ''; mac = ''; model = ''; autoOpen = $true; evFrom = ''; pinOwner = ''; pinStaff = '' }
   foreach ($k in $def.Keys) { if (-not ($c.PSObject.Properties.Name -contains $k)) { $c | Add-Member -NotePropertyName $k -NotePropertyValue $def[$k] } }
   return $c
 }
@@ -318,12 +318,35 @@ function Drop-Old($old, $list) {
   $ids = @($list | ForEach-Object { [string]$_.id })
   foreach ($o in $old) { if ($ids -notcontains [string]$o.id) { try { Remove-FromDevice $o.id; Log "Removed $($o.id) from terminal (deleted on website)" } catch {} } }
 }
+# The two secret numbers are chosen in the admin panel. Only their one-way traces (PBKDF2) come here
+function Pull-Pins {
+  $r = Cloud-Rpc 'gate_pins' @{}; if (-not $r) { return }
+  $o = [string]$r.owner; $s = [string]$r.staff
+  if ($o -ne [string]$Cfg.pinOwner -or $s -ne [string]$Cfg.pinStaff) { $Cfg.pinOwner = $o; $Cfg.pinStaff = $s; Save-Cfg $Cfg; $script:Sess = @{}; Log 'Secret numbers updated' }
+}
+function Pins-On { return [bool]$Cfg.pinOwner }
+function Test-Pin([string]$pin, [string]$h) {
+  $p = $h -split '\$'; if ($p.Count -ne 3) { return $false }
+  $d = New-Object Security.Cryptography.Rfc2898DeriveBytes($Utf8.GetBytes($pin), [Convert]::FromBase64String($p[1]), [int]$p[0])
+  try { $a = $d.GetBytes(32) } finally { $d.Dispose() }
+  $b = [Convert]::FromBase64String($p[2]); if ($a.Length -ne $b.Length) { return $false }
+  $x = 0; for ($i = 0; $i -lt $a.Length; $i++) { $x = $x -bor ($a[$i] -bxor $b[$i]) }; return ($x -eq 0)
+}
+# Who is asking: owner, staff, or nobody. Before any number is chosen the program stays open, as it was
+$script:Sess = @{}; $script:PinBad = 0; $script:PinUntil = [datetime]::MinValue
+function Who-Is($q) {
+  if (-not (Pins-On)) { return 'owner' }
+  $k = [string]$q.Headers['X-Glow']; if (-not $k -or -not $script:Sess.ContainsKey($k)) { return '' }
+  $s = $script:Sess[$k]; if ((Get-Date) -gt $s.till) { $script:Sess.Remove($k); return '' }
+  $s.till = (Get-Date).AddMinutes(20); return $s.role
+}
 function Pull-Cloud {
   $rows = @(Cloud-Rpc 'gate_members' @{} | ForEach-Object { $_ })
   $old = @(Load-Members); $list = @()
   foreach ($r in $rows) { if ($r -and $r.id) { $list += [pscustomobject]@{ id = [string]$r.id; name = $r.name; phone = $r.phone; email = $r.email; plan = $r.plan; start = $r.start_date; end = $r.end_date; status = $r.status; card = $r.card } } }
   Save-Members $list; Drop-Old $old $list
   try { Pull-Team } catch { Log "Staff list failed: $($_.Exception.Message)" }
+  try { Pull-Pins } catch { Log "Secret numbers failed: $($_.Exception.Message)" }
   return $list.Count
 }
 # From the last successful upload, so days with this computer switched off are not lost (the terminal keeps them)
@@ -425,7 +448,26 @@ while ($L.IsListening -and -not $script:Restart) {
     if ($q.HttpMethod -ne 'GET' -and $from -and $from -ne "http://localhost:$port") { Send $ctx @{ error = 'not allowed' } 403; continue }
     $body = $null
     if ($q.HasEntityBody) { $t = (New-Object IO.StreamReader($q.InputStream, $Utf8)).ReadToEnd(); if ($t) { $body = $t | ConvertFrom-Json } }
+    if ($p -like '/api/*' -and $p -notmatch '^/api/(me|login|logout|pins)$') {
+      $role = Who-Is $q
+      if (-not $role) { Send $ctx @{ error = 'locked' } 401; continue }
+      # the owner's number only: settings, attendance, deleting, automatic opening, and registering a staff member's own finger or face
+      $own = $p -match '^/api/(find|pick|autoopen|team|team/card|members/delete)$' -or ($q.HttpMethod -eq 'POST' -and $p -match '^/api/(config|net)$') -or ($body -and $p -match '^/api/(face|finger|consent)$' -and [long]$body.id -gt 900000)
+      if (-not $own -and $role -eq 'staff' -and $p -eq '/api/members/save' -and [string]$body.status -eq 'cancelled') { $own = $true }
+      if ($own -and $role -ne 'owner') { Send $ctx @{ error = 'owner only' } 403; continue }
+    }
     switch -regex ($p) {
+      '^/api/me$' { Send $ctx @{ pins = (Pins-On); role = (Who-Is $q); version = $Version } }
+      '^/api/logout$' { $script:Sess.Remove([string]$q.Headers['X-Glow']); Send $ctx @{ ok = $true } }
+      '^/api/pins$' { if (Cloud-On) { Pull-Pins }; Send $ctx @{ pins = (Pins-On) } }
+      '^/api/login$' {
+        $w = [Math]::Ceiling(($script:PinUntil - (Get-Date)).TotalSeconds); if ($w -gt 0) { Send $ctx @{ error = 'wait'; wait = $w } 429; continue }
+        $pin = [string]$body.pin; $r = ''
+        if ($pin -match '^\d{6,10}$') { if ($Cfg.pinOwner -and (Test-Pin $pin $Cfg.pinOwner)) { $r = 'owner' } elseif ($Cfg.pinStaff -and (Test-Pin $pin $Cfg.pinStaff)) { $r = 'staff' } }
+        if (-not $r) { $script:PinBad++; if ($script:PinBad -ge 5) { $script:PinUntil = (Get-Date).AddSeconds([Math]::Min(900, 30 * [Math]::Pow(2, $script:PinBad - 5))) }; Log "Wrong secret number ($($script:PinBad))"; Send $ctx @{ error = 'wrong' } 403; continue }
+        $script:PinBad = 0; $k = [Guid]::NewGuid().ToString('N') + [Guid]::NewGuid().ToString('N'); $script:Sess[$k] = @{ role = $r; till = (Get-Date).AddMinutes(20) }
+        Log "Opened with the $r number"; Send $ctx @{ role = $r; key = $k }
+      }
       '^/$' { Send $ctx ([IO.File]::ReadAllBytes((Join-Path $Here 'ui.html'))) 200 'text/html; charset=utf-8' }
       '^/api/config$' {
         if ($q.HttpMethod -eq 'POST') {

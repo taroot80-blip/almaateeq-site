@@ -1,13 +1,15 @@
 // Glow Fitness: creates a staff login, changes its password, or deletes it. Only an owner may call it: the database checks her own session
-const U = Deno.env.get("SUPABASE_URL")!, ANON = Deno.env.get("SUPABASE_ANON_KEY")!, KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+const U = Deno.env.get("SUPABASE_URL")!;
+// the new secret key when the project has one, so the old keys can be switched off later
+const KEY = (() => { try { const k = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") || "{}"); if (k.default) return k.default as string; } catch (_) { /* none */ } return Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!; })();
 const H = { "Access-Control-Allow-Origin": "https://www.almaateeq.com", "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info", "Access-Control-Allow-Methods": "POST, OPTIONS", "Content-Type": "application/json" };
 const out = (s: number, r: string) => new Response(JSON.stringify({ r }), { status: s, headers: H });
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: H });
   if (req.method !== "POST") return out(405, "method");
-  const auth = req.headers.get("Authorization") || "";
+  const auth = req.headers.get("Authorization") || "", pub = req.headers.get("apikey") || "";
   // deno-lint-ignore no-explicit-any
-  const rpc = async (f: string, a: any = {}) => { const r = await fetch(`${U}/rest/v1/rpc/${f}`, { method: "POST", headers: { apikey: ANON, Authorization: auth, "Content-Type": "application/json" }, body: JSON.stringify(a) }); if (!r.ok) throw new Error(f); const t = await r.text(); return t ? JSON.parse(t) : null; };
+  const rpc = async (f: string, a: any = {}) => { const r = await fetch(`${U}/rest/v1/rpc/${f}`, { method: "POST", headers: { apikey: pub, Authorization: auth, "Content-Type": "application/json" }, body: JSON.stringify(a) }); if (!r.ok) throw new Error(f); const t = await r.text(); return t ? JSON.parse(t) : null; };
   const admin = (p: string, method: string, b?: unknown) => fetch(`${U}/auth/v1/admin/users${p}`, { method, headers: { apikey: KEY, Authorization: `Bearer ${KEY}`, "Content-Type": "application/json" }, body: b ? JSON.stringify(b) : undefined });
   try {
     if ((await rpc("is_owner")) !== true) return out(403, "denied");
@@ -23,7 +25,7 @@ Deno.serve(async (req) => {
       return out(200, "ok");
     }
     const id = await rpc("staff_uid", { usr: user });
-    if (op === "pass") { if (!id) return out(404, "gone"); return out((await admin(`/${id}`, "PUT", { password: pass })).ok ? 200 : 502, "ok"); }
+    if (op === "pass") { if (!id) return out(404, "gone"); const ok = (await admin(`/${id}`, "PUT", { password: pass })).ok; return out(ok ? 200 : 502, ok ? "ok" : "auth"); }
     if (op === "del") { await rpc("staff_del", { usr: user }); if (id && !(await admin(`/${id}`, "DELETE")).ok) return out(502, "auth"); return out(200, "ok"); }
     return out(400, "op");
   } catch (_) { return out(403, "denied"); }

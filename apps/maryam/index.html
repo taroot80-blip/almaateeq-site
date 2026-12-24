@@ -140,7 +140,7 @@ input,textarea,[data-ntr]{unicode-bidi:plaintext}
 <style>
 .mths{display:grid;gap:8px}
 .mth{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;text-align:start;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--fld);color:var(--cink);font:inherit;cursor:pointer;transition:border-color .2s,box-shadow .2s,transform .12s}
-.mth:active{transform:scale(.98)}.mth b{font-weight:800}.mth span{font-weight:800;color:var(--gold);white-space:nowrap}.mth small{grid-column:1/-1;color:var(--cmute);font-size:.82rem;line-height:1.5}
+.mth.soon{cursor:default;border-style:dashed;transform:none!important}.mth.soon span{padding:0 10px;border-radius:999px;border:1px solid var(--gold);font-size:.85rem;align-self:center}.mth:active{transform:scale(.98)}.mth b{font-weight:800}.mth span{font-weight:800;color:var(--gold);white-space:nowrap}.mth small{grid-column:1/-1;color:var(--cmute);font-size:.82rem;line-height:1.5}
 .mth[aria-pressed=true]{border-color:var(--gold);box-shadow:0 0 0 3px rgba(242,182,50,.22)}
 .mth[aria-pressed=true] b::before{content:"● ";color:var(--gold)}
 #shipF.bad .mths:empty{display:none}
@@ -752,7 +752,7 @@ function checkout(){
     $("#ships").innerHTML=L.map(({m,f})=>`<button type="button" class="mth" data-ship="${esc(m.id)}" aria-pressed="${m.id===shipSel}"><b data-ntr>${esc(m.name)}</b><span>${f?kd(f):"مجانًا"}</span>${m.desc||m.eta?`<small data-ntr>${esc([m.desc,m.eta&&("مدة الوصول: "+m.eta)].filter(Boolean).join(" · "))}</small>`:""}</button>`).join("");
     $("#shipF").classList.toggle("bad",!L.length&&!NOSHIP);$("#shipF").hidden=NOSHIP;
     const P2=PAY().filter(p=>p.on&&(!p.kw||kwC()));if(!P2.find(p=>p.id===paySel))paySel=P2[0]?P2[0].id:null;
-    $("#pays").innerHTML=P2.map(p=>`<button type="button" class="mth" data-pay="${esc(p.id)}" aria-pressed="${p.id===paySel}"><b${p.id==="card"?"":" data-ntr"}>${esc(p.name)}</b>${p.info?`<small${p.id==="card"?"":" data-ntr"}>${esc(p.info)}</small>`:""}</button>`).join("");$("#payF").hidden=!P2.length};
+    $("#pays").innerHTML=P2.map(p=>`<button type="button" class="mth" data-pay="${esc(p.id)}" aria-pressed="${p.id===paySel}"><b${p.id==="card"?"":" data-ntr"}>${esc(p.name)}</b>${p.info?`<small${p.id==="card"?"":" data-ntr"}>${esc(p.info)}</small>`:""}</button>`).join("")+(cardOn()?"":`<button type="button" class="mth soon" disabled><b>${CARDP.name}</b><span>قريبًا</span><small>ستتمكن من الدفع ببطاقتك من هنا مباشرة.</small></button>`);$("#payF").hidden=false};
   const fillAbroad=()=>{if(kwC())return;const a=ADDR.find(x=>x.country===ctry);if(a&&!$("#cCity").value&&!$("#cLine").value){$("#cCity").value=a.city||"";$("#cLine").value=a.line||"";$("#cZip").value=a.zip||""}};
   const drawCtry=()=>{const k=kwC();fillAbroad();try{localStorage.setItem("mm-ctry",ctry)}catch(e){}$("#adrF").hidden=!k;$("#addr").hidden=!k||sel!==-1;$("#abroad").hidden=k;$("#segDel").hidden=!k;
     $("#cPhone").placeholder=k?"9XXXXXXX":"+966 5XXXXXXXX";$("#cPhone").nextElementSibling.textContent=k?"اكتب رقمًا صحيحًا من ٨ أرقام":"اكتب الرقم مع مفتاح الدولة";drawShip();drawSum()};

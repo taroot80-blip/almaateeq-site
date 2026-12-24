@@ -72,6 +72,11 @@
       "permanent": false
     },
     {
+      "source": "/maryam/pay",
+      "destination": "/apps/maryam/pay.html",
+      "permanent": false
+    },
+    {
       "source": "/maryam/admin",
       "destination": "/apps/maryam/admin.html",
       "permanent": false

@@ -288,8 +288,8 @@ const mapA=(a,txt)=>txt&&txt!=="استلام"?`<a class="maplink" href="${mapQ(a
 const STS=["جديد","قيد التجهيز","تم الشحن","خرج للتوصيل","تم التسليم","مُرجَع","ملغي"];
 async function orders(){
   loading();
-  const{data,error}=await db.from("orders").select("*,customers(name,phone,email)").order("created_at",{ascending:false}).limit(500);
-  if(error)return fail(error);cache.orders=data;
+  const[{data,error},cst]=await Promise.all([db.from("orders").select("*,customers(name,phone,email)").order("created_at",{ascending:false}).limit(500),CARD?{}:db.from("store_settings").select("value").eq("key","card_pay").maybeSingle()]);
+  if(error)return fail(error);cache.orders=data;if(cst.data)readCard(cst.data.value);const CM=cardSt();
   $("#newN").textContent=data.filter(o=>o.status==="جديد").length||"";
   const L=filter==="الكل"?data:data.filter(o=>o.status===filter);
   app.innerHTML=`<div class="panel"><h2>الطلبات</h2><div class="fgrid">${["الكل",...STS].map(s=>`<button class="btn ${s===filter?"":"ghost"}" data-f="${s}"><span>${s}</span><b class="num">${s==="الكل"?data.length:data.filter(o=>o.status===s).length}</b></button>`).join("")}</div>
@@ -302,9 +302,14 @@ async function orders(){
    ${o.ship_method||o.pay_method?`<small>${o.ship_method?"🚚 "+esc(o.ship_method):""}${o.ship_method&&o.pay_method?" · ":""}${o.pay_method?"💳 "+esc(o.pay_method):""}</small><br>`:""}<div><b>المجموع: <span class="num">${kd(o.total)}</span></b> · ${mapA({...a,country:o.country||a.country},ad)}${o.notes?`<br><span class="mute">ملاحظات: ${esc(o.notes)}</span>`:""}${o.paypal_id?`<br><span style="color:#2b7a4b;font-weight:800">✓ دفع PayPal: $${esc(o.paypal_usd||"")} · <span dir="ltr">${esc(o.paypal_id)}</span> (تحقّقي منه في PayPal ثم اضغطي «تم الدفع؟»)</span>`:""}</div>
    <div class="row" style="margin-top:10px"><select class="in" style="width:auto" data-os="${o.id}" aria-label="حالة الطلب">${STS.map(s=>`<option ${s===o.status?"selected":""}>${s}</option>`).join("")}</select>
    <button class="btn ${o.paid_at?"":"ghost"} sm" data-paid="${o.id}" data-v="${o.paid_at?1:0}">${o.paid_at?"مدفوع ✓":"تم الدفع؟"}</button>
+   ${o.card_state?`<span class="tag">${o.card_state==="test"?"تجربة دفع ناجحة":"دُفع بالبطاقة ✓"}</span>`:""}${CM!=="off"&&!o.paid_at&&o.status!=="ملغي"&&+o.total>0?`<button class="btn ghost sm" data-card="${o.id}">${CM==="test"?"تجربة الدفع بالبطاقة":"أرسل رابط الدفع بالبطاقة"}</button>`:""}
    <input class="in" style="width:auto;flex:1;min-width:150px" dir="ltr" data-trk="${o.id}" value="${esc(o.tracking||"")}" placeholder="رقم التتبع" aria-label="رقم التتبع">
    ${c.phone?`<a class="btn green sm" href="https://wa.me/${String(c.phone).length>8?esc(c.phone):"965"+esc(c.phone)}" target="_blank" rel="noopener">واتساب الزبون</a>`:""}</div></article>`}).join(""):`<p class="hint">لا توجد طلبات ${filter==="الكل"?"بعد. ستظهر هنا فور إرسال أي زبون طلبًا من المتجر.":"بهذه الحالة."}</p>`}</div></div>`;
   app.onclick=async e=>{const f=e.target.closest("[data-f]");if(f){filter=f.dataset.f;orders();return}
+    const cd=e.target.closest("[data-card]");if(cd){const w=window.open("about:blank","_blank"),{data:t,error}=await db.rpc("card_new",{p_order:+cd.dataset.card});if(error||!t){if(w)w.close();toast(/card_new/.test((error||{}).message||"")?"شغّل ملف maryam-card.sql مرة واحدة في Supabase":"لم يُفتح: "+((error||{}).message||""));return}
+      const o=cache.orders.find(x=>x.id==cd.dataset.card)||{},c=o.customers||{},l="https://www.almaateeq.com/maryam/pay?o="+t,ph=String(c.phone||"");let u=new URL("pay.html?o="+t,location.href).href;
+      if(cardSt()==="live"){try{await navigator.clipboard.writeText(l)}catch(x){}if(!ph){if(w)w.close();toast("نُسخ رابط الدفع");return}u="https://wa.me/"+(ph.length>8?ph:"965"+ph)+"?text="+encodeURIComponent(`أهلًا ${String(c.name||"").split(" ")[0]}، هذا رابط الدفع بالبطاقة لطلبك رقم ${o.id} من متجر مريم المعاتيق، والمجموع ${kd(o.total)}:\n${l}`)}
+      if(w)w.location.href=u;else location.href=u;return}
     const pd=e.target.closest("[data-paid]");if(pd){const on=pd.dataset.v!=="1";const{error}=await db.from("orders").update({paid_at:on?new Date().toISOString():null}).eq("id",pd.dataset.paid);toast(error?(/paid_at/.test(error.message)?(localStorage.setItem("mm-a-need-maryam-visitors.sql","1"),"زر «تم الدفع» لم يُفعَّل بعد في قاعدة البيانات: شغّل ملف maryam-visitors.sql مرة واحدة في Supabase"):"لم يُحفظ: "+error.message):on?"سُجّل الدفع":"أُلغي تسجيل الدفع");if(!error)sqlOk("maryam-visitors.sql");if(!error)orders()}};
   app.onchange=async e=>{const tk=e.target.closest("[data-trk]");if(tk){const{error}=await db.from("orders").update({tracking:tk.value.trim()||null}).eq("id",tk.dataset.trk);toast(error?(/tracking/.test(error.message)?"شغّل ملف maryam-shipping.sql أولًا":"لم يُحفظ: "+error.message):"حُفظ رقم التتبع");return}const s=e.target.closest("[data-os]");if(!s)return;const{error}=await db.from("orders").update({status:s.value}).eq("id",s.dataset.os);toast(error?"لم يُحفظ: "+error.message:"حُدّثت الحالة");if(!error)orders()};
 }
@@ -846,6 +851,26 @@ const SHIP0=[{id:"kw",name:"توصيل داخل الكويت",on:true,zone:"kw",
 const PAY0=[{id:"link",name:"رابط دفع أونلاين (كي نت أو بطاقة)",on:true,kw:false,info:"بعد أن تؤكد مريم طلبك يصلك رابط الدفع الإلكتروني على واتساب، ويبدأ تجهيز طلبك بعد الدفع."},
  {id:"cash",name:"الدفع نقدًا عند الاستلام",on:true,kw:true,info:"تدفع المبلغ للمندوب عند وصول طلبك."},
  {id:"paypal",name:"PayPal",on:false,kw:false,info:"يصلك رابط الدفع عبر PayPal بعد تأكيد الطلب."}];
+/* ===== الدفع بالبطاقة عبر ميسر: المفتاح العام هنا، والسري في خزنة قاعدة البيانات فقط ===== */
+let CARD=null;const cardSt=()=>CARD&&CARD.on&&/^pk_(test|live)_/.test(CARD.key||"")?CARD.key.slice(3,7):"off";
+const readCard=v=>{if(typeof v==="string")try{v=JSON.parse(v)}catch(e){v=null}if(v)CARD=v;return CARD};
+function cardPanel(v){if(!CARD)readCard(v);const B=$("#cardP");if(!B)return;const M=cardSt(),c=CARD||{};
+  B.innerHTML=`<h2>الدفع بالبطاقة البنكية <span class="tag">${{off:"غير مفعّل",test:"وضع التجربة",live:"يعمل للجميع"}[M]}</span></h2>
+   <p class="hint">${{off:"فيزا وماستركارد ومدى، عبر بوابة ميسر. يحتاج إلى حساب باسم مريم في ميسر.",test:"لا يراه الزبائن، ولا يُخصم أي مبلغ. افتح أي طلب غير مدفوع في تبويب الطلبات، واضغط «تجربة الدفع بالبطاقة».",live:"يظهر للزبون مع طرق الدفع. وفي كل طلب غير مدفوع زر يرسل رابط الدفع إلى الزبون."}[M]}</p>
+   <div class="fld"><label for="cdK">المفتاح العام من ميسر</label><input class="in" id="cdK" dir="ltr" autocomplete="off" spellcheck="false" maxlength="100" placeholder="pk_test_…" value="${esc(c.key||"")}"></div>
+   <p class="hint">لا تكتب هنا المفتاح السري الذي يبدأ بحرفي sk. مكانه خزنة Supabase وحدها.</p>
+   <div class="g2"><div class="fld"><label for="cdC">عملة الخصم</label><select class="in" id="cdC"><option value="SAR">الريال السعودي</option><option value="KWD" ${c.currency==="KWD"?"selected":""}>الدينار الكويتي (بعد أن تفعّله ميسر)</option></select></div><div class="fld"><label for="cdR">سعر الدينار بالريال</label><input class="in num" id="cdR" dir="ltr" inputmode="decimal" value="${esc(c.rate||12.25)}"></div></div>
+   <p class="hint" id="cdW" role="alert" hidden></p>
+   <div class="row" style="margin-top:10px;flex-wrap:wrap"><button type="button" class="btn" id="cdS">حفظ</button><a class="btn ghost" href="pay.html?preview=1" target="_blank" rel="noopener">معاينة شكل النموذج</a>${M==="off"?"":`<button type="button" class="btn red" id="cdO">إيقاف الدفع بالبطاقة</button>`}</div>`;
+  const put=async(o,msg)=>{const{error}=await db.from("store_settings").upsert({key:"card_pay",value:o});if(error){toast("لم يُحفظ: "+error.message);return}CARD=o;cardPanel();toast(msg)};
+  let sure=false;$("#cdK").oninput=()=>{sure=false;$("#cdS").textContent="حفظ";$("#cdW").hidden=true};
+  $("#cdS").onclick=()=>{const k=$("#cdK").value.trim(),r=parseFloat($("#cdR").value.replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace("٫","."));
+    if(/^sk_/.test(k)){$("#cdK").value="";return toast("هذا هو المفتاح السري. لا يُكتب هنا أبدًا")}
+    if(!/^pk_(test|live)_[A-Za-z0-9]{20,80}$/.test(k))return toast("المفتاح غير صحيح. انسخه كاملًا من لوحة ميسر");
+    if(!(r>=5&&r<=30))return toast("سعر الدينار غير صحيح");
+    if(/^pk_live_/.test(k)&&M!=="live"&&!sure){sure=true;$("#cdW").hidden=false;$("#cdW").textContent="تنبيه: هذا مفتاح الدفع الحقيقي. سيظهر الدفع بالبطاقة لكل الزبائن، ويُخصم المبلغ من بطاقاتهم فعلًا. تأكد أن التجربة نجحت، وأن المفتاح السري الحقيقي في الخزنة.";$("#cdS").textContent="تشغيل الدفع الحقيقي";return}
+    put({on:true,key:k,currency:$("#cdC").value,rate:r},"حُفظ ✓")};
+  const O=$("#cdO");if(O)O.onclick=()=>{if(!O.dataset.sure){O.dataset.sure=1;O.textContent="اضغط مرة أخرى للإيقاف";return}put(Object.assign({},CARD,{on:false}),"توقف الدفع بالبطاقة")}}
 function shipPay(S){
   const ja=v=>{if(typeof v==="string")try{v=JSON.parse(v)}catch(e){v=null}return Array.isArray(v)?v:null};
   let SH=JSON.parse(JSON.stringify(ja(S.ship_methods)||SHIP0)),PY=JSON.parse(JSON.stringify(ja(S.pay_methods)||PAY0));const box=$("#spWrap");
@@ -892,7 +917,7 @@ function shipPay(S){
      <div class="g2"><div class="fld"><label>سعر الدينار بالدولار (يُحصَّل بالدولار)</label><input class="in num" dir="ltr" inputmode="decimal" data-py="${i}" data-k="usd" value="${esc(p.usd||3.26)}"></div><div class="fld"><label>&nbsp;</label><span class="hint">للتجربة ضعي Client ID من Sandbox، ثم بدّليه بالحقيقي.</span></div></div>
      <p class="hint">لا تضع هنا «Secret» أبدًا؛ الـ Client ID وحده عام ولا خطر فيه. PayPal لا يقبل الدينار الكويتي، فيُحوَّل المجموع إلى دولار بهذا السعر.</p></div>`:""}
     <div class="row"><button type="button" class="btn red sm" data-pydel="${i}">حذف</button></div></article>`).join("")}</div>
-   <div class="row" style="margin-top:10px"><button type="button" class="btn ghost" id="pyAdd">+ طريقة دفع جديدة</button>${PY.some(p=>p.id==="paypal")?"":`<button type="button" class="btn ghost" id="ppAdd">+ PayPal</button>`}<button type="button" class="btn" id="spSave2">حفظ طرق الشحن والدفع</button></div></div>`};
+   <div class="row" style="margin-top:10px"><button type="button" class="btn ghost" id="pyAdd">+ طريقة دفع جديدة</button>${PY.some(p=>p.id==="paypal")?"":`<button type="button" class="btn ghost" id="ppAdd">+ PayPal</button>`}<button type="button" class="btn" id="spSave2">حفظ طرق الشحن والدفع</button></div></div><div class="panel" style="margin-top:14px" id="cardP"></div>`;cardPanel(S.card_pay)};
   draw();
   const upd=e=>{const t=e.target,k=t.dataset.k;if(!k)return false;
     if(t.dataset.sh!=null){const m=SH[+t.dataset.sh];if(t.dataset.r!=null){m.rows[+t.dataset.r][k]=nm(t.value);return false}

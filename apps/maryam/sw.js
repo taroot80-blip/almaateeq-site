@@ -1,5 +1,5 @@
 /* متجر مريم المعاتيق: يعمل دون إنترنت بآخر نسخة محفوظة، ويجلب الجديد دائمًا حين يتوفر الاتصال */
-const V = "mm-v68";
+const V = "mm-v69";
 const SHELL = ["./", "index.html", "config.js", "products.js", "manifest.webmanifest",
   "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png", "icons/favicon-64.png"];
 
@@ -18,7 +18,7 @@ self.addEventListener("fetch", e => {
   if (r.method !== "GET") return;
   const u = new URL(r.url);
   // قاعدة البيانات والدخول: من الشبكة دائمًا، ولا تُحفظ
-  if (/supabase\.co$/.test(u.hostname) || u.pathname.endsWith("confirm.html") || u.pathname.endsWith("admin.html")) return;
+  if (/supabase\.co$/.test(u.hostname) || u.pathname.endsWith("confirm.html") || u.pathname.endsWith("admin.html") || u.pathname.endsWith("pay.html")) return;
   // الصفحة: الشبكة أولًا، وإن انقطعت فآخر نسخة محفوظة
   if (r.mode === "navigate" || (u.origin === location.origin && /\.(html|js|webmanifest)$/.test(u.pathname))) {
     e.respondWith(fetch(r).then(res => { put(r, res.clone()); return res; })

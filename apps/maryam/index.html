@@ -597,7 +597,9 @@ const fee=()=>{const k=SHIP().find(m=>m.on&&m.zone==="kw");if(k)return shipFee(k
 const trk=(k,p)=>{try{if(!db)return;const d=(typeof DEV!=="undefined"&&DEV)||localStorage.getItem("mm-dev")||"";if(!d)return;const key="mm-t-"+k+"-"+(p||"")+"-"+new Date().toISOString().slice(0,10);if(sessionStorage.getItem(key))return;sessionStorage.setItem(key,1);db.rpc("track",{p_kind:k,p_product:String(p||""),p_dev:String(d)}).then(()=>{},()=>{})}catch(e){}};
 const jarr=v=>{if(typeof v==="string")try{v=JSON.parse(v)}catch(e){v=null}return Array.isArray(v)?v:null};
 const SHIP=()=>jarr(SET.ship_methods)||[{id:"kw",name:"توصيل داخل الكويت",on:true,zone:"kw",type:"flat",flat:(()=>{const v=parseFloat(SET.delivery_fee);return isFinite(v)?v:1.5})(),min:0}];
-const PAY=()=>jarr(SET.pay_methods)||[{id:"link",name:"رابط دفع أونلاين (كي نت أو بطاقة)",on:true,info:SET.payment_info||"بعد أن تؤكد مريم طلبك يصلك رابط الدفع الإلكتروني على واتساب، ويبدأ تجهيز طلبك بعد الدفع."}];
+const CARDP={id:"card",name:"بطاقة بنكية: فيزا، ماستركارد، مدى",on:true,kw:false,info:"تدفع الآن في صفحة آمنة. بطاقة كي نت لها رابط من مريم."},cardOn=()=>{let c=SET.card_pay;if(typeof c==="string")try{c=JSON.parse(c)}catch(e){c=null}return!!(c&&c.on&&/^pk_live_/.test(c.key||""))};
+const PAY=()=>{const L=PAY1();return cardOn()&&db?[...L,CARDP]:L};
+const PAY1=()=>jarr(SET.pay_methods)||[{id:"link",name:"رابط دفع أونلاين (كي نت أو بطاقة)",on:true,info:SET.payment_info||"بعد أن تؤكد مريم طلبك يصلك رابط الدفع الإلكتروني على واتساب، ويبدأ تجهيز طلبك بعد الدفع."}];
 /* التوصيل: داخلي (الكويت) أو خارجي: الخليج، ثم الأردن ولبنان ومصر، ثم بقية دول العالم */
 const GCC5=["السعودية","الإمارات","البحرين","قطر","عُمان"],ARAB3=["الأردن","لبنان","مصر"];
 const WORLDC=["العراق","فلسطين","سوريا","اليمن","المغرب","تونس","الجزائر","ليبيا","السودان","موريتانيا","تركيا","إيران","باكستان","الهند","ماليزيا","إندونيسيا","المملكة المتحدة","ألمانيا","فرنسا","هولندا","السويد","إيطاليا","إسبانيا","الولايات المتحدة","كندا","أستراليا"];
@@ -750,7 +752,7 @@ function checkout(){
     $("#ships").innerHTML=L.map(({m,f})=>`<button type="button" class="mth" data-ship="${esc(m.id)}" aria-pressed="${m.id===shipSel}"><b data-ntr>${esc(m.name)}</b><span>${f?kd(f):"مجانًا"}</span>${m.desc||m.eta?`<small data-ntr>${esc([m.desc,m.eta&&("مدة الوصول: "+m.eta)].filter(Boolean).join(" · "))}</small>`:""}</button>`).join("");
     $("#shipF").classList.toggle("bad",!L.length&&!NOSHIP);$("#shipF").hidden=NOSHIP;
     const P2=PAY().filter(p=>p.on&&(!p.kw||kwC()));if(!P2.find(p=>p.id===paySel))paySel=P2[0]?P2[0].id:null;
-    $("#pays").innerHTML=P2.map(p=>`<button type="button" class="mth" data-pay="${esc(p.id)}" aria-pressed="${p.id===paySel}"><b data-ntr>${esc(p.name)}</b>${p.info?`<small data-ntr>${esc(p.info)}</small>`:""}</button>`).join("");$("#payF").hidden=!P2.length};
+    $("#pays").innerHTML=P2.map(p=>`<button type="button" class="mth" data-pay="${esc(p.id)}" aria-pressed="${p.id===paySel}"><b${p.id==="card"?"":" data-ntr"}>${esc(p.name)}</b>${p.info?`<small${p.id==="card"?"":" data-ntr"}>${esc(p.info)}</small>`:""}</button>`).join("");$("#payF").hidden=!P2.length};
   const fillAbroad=()=>{if(kwC())return;const a=ADDR.find(x=>x.country===ctry);if(a&&!$("#cCity").value&&!$("#cLine").value){$("#cCity").value=a.city||"";$("#cLine").value=a.line||"";$("#cZip").value=a.zip||""}};
   const drawCtry=()=>{const k=kwC();fillAbroad();try{localStorage.setItem("mm-ctry",ctry)}catch(e){}$("#adrF").hidden=!k;$("#addr").hidden=!k||sel!==-1;$("#abroad").hidden=k;$("#segDel").hidden=!k;
     $("#cPhone").placeholder=k?"9XXXXXXX":"+966 5XXXXXXXX";$("#cPhone").nextElementSibling.textContent=k?"اكتب رقمًا صحيحًا من ٨ أرقام":"اكتب الرقم مع مفتاح الدولة";drawShip();drawSum()};
@@ -815,12 +817,15 @@ function checkout(){
     cart=[];save();badge();renderGrid();
     open(`<div class="done"><div class="ok"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></div><h2 id="shT">شكرًا لك يا ${esc(c.name.split(" ")[0])} 🌸</h2>
       <p class="note">${no?`وصل طلبك رقم <b>${esc(no)}</b> إلى مريم.`:"طلبك جاهز للإرسال إلى مريم."}${need?`<br>⏱ طلب مستعجل: قبل ${esc(needTxt)}`:""}</p>
-      <div class="pay"><b data-ntr>${esc(PM?PM.name:"الدفع أونلاين")}</b><p data-ntr>${esc(PM?PM.info||"":(SET.payment_info||"بعد أن تؤكد مريم طلبك يصلك رابط الدفع الإلكتروني (كي نت أو بطاقة) على واتساب، ويبدأ تجهيز طلبك بعد الدفع."))}</p></div>
+      <div class="pay"><b${PM&&PM.id==="card"?"":" data-ntr"}>${esc(PM?PM.name:"الدفع أونلاين")}</b><p${PM&&PM.id==="card"?"":" data-ntr"}>${esc(PM?PM.info||"":(SET.payment_info||"بعد أن تؤكد مريم طلبك يصلك رابط الدفع الإلكتروني (كي نت أو بطاقة) على واتساب، ويبدأ تجهيز طلبك بعد الدفع."))}</p></div>
       <div class="sum">${items.map(i=>`<div><span><bdi data-ntr>${esc(i.name)}</bdi>${i.option?" ("+esc(i.option)+")":""} × ${ar(i.qty).split(/[٫.]/)[0]}</span><b>${kd(i.unit*i.qty)}</b></div>`).join("")}<div><span data-ntr>${esc(SM.name||"التوصيل")}</span><b>${F?kd(F):"مجانًا"}</b></div>${off?`<div class="dis"><span>الخصم</span><b>− ${kd(off)}</b></div>`:""}<div class="tot"><span>المجموع</span><b>${kd(total)}</b></div></div>
       ${PM&&PM.id==="paypal"&&PM.client_id?`<div class="ppbox" id="ppBox"><b>ادفع الآن عبر PayPal</b><small>المجموع ${kd(total)} ≈ <span dir="ltr">$${(Math.round(total*(+PM.usd||3.26)*100)/100).toFixed(2)}</span></small><div id="ppBtns"><p class="note">جارٍ تحميل PayPal…</p></div></div>`:""}
+      ${PM&&PM.id==="card"&&no?`<button class="btn" id="cardB" type="button">ادفع الآن بالبطاقة</button><p class="note" id="cardE" role="alert" hidden></p>`:""}
       <a class="btn wa" href="${esc(url)}" target="_blank" rel="noopener">أرسل الطلب لمريم على واتساب</a>
       <button class="btn ghost" id="invB">تحميل الفاتورة</button><button class="btn ghost" data-close>العودة إلى المتجر</button></div>`);
     $("#invB").onclick=()=>saveInvoice(INV);
+    const cb=$("#cardB");if(cb)cb.onclick=async()=>{cb.disabled=true;const{data,error}=await db.rpc("card_new",{p_order:Number(no),p_phone:phone}).then(x=>x,e=>({error:e}));
+      if(error||!data){cb.disabled=false;const m=$("#cardE");m.hidden=false;m.textContent="تعذّر فتح صفحة الدفع. طلبك محفوظ. جرّب مرة أخرى، أو أرسله لمريم على واتساب.";return}location.href="/apps/maryam/pay.html?o="+data};
     try{if(no&&window.MaryamApp&&MaryamApp.orderDone)MaryamApp.orderDone()}catch(x){}
     if(PM&&PM.id==="paypal"&&PM.client_id)payPal(PM,no,total,url);
   };

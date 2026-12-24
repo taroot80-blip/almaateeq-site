@@ -17,6 +17,11 @@
       "permanent": false
     },
     {
+      "source": "/glow/training",
+      "destination": "/apps/glow/training/",
+      "permanent": false
+    },
+    {
       "source": "/glow/info",
       "destination": "/apps/glow/overview/",
       "permanent": false

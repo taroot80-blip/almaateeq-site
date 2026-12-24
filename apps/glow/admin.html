@@ -6,7 +6,7 @@
 <title>Glow Fitness | لوحة الإدارة</title>
 <meta name="robots" content="noindex,nofollow">
 <script>{let k="";try{k=localStorage.getItem("gf-admin-look")||""}catch(e){}document.documentElement.dataset.skin=k==="bunni"||k==="gold"?"bunni":"bardi"}</script>
-<script src="i18n-staff.js?v=da7e7212"></script>
+<script src="i18n-staff.js?v=95a139f0"></script>
 <script type="speculationrules">{"prerender":[{"urls":["./"],"eagerness":"moderate"}]}</script>
 <link rel="preconnect" href="https://vgjefkcizxhzmpvuodfw.supabase.co" crossorigin>
 <link rel="icon" type="image/png" href="icons/favicon-64.png?v=1">
@@ -94,7 +94,9 @@ html[data-skin=bunni] .st.a{background:#1f4a33;color:#b9f3cd}html[data-skin=bunn
 .who{flex-wrap:wrap;justify-content:flex-end}#whoBox{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}#whoE{max-width:46vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 /* نافذة التحذير قبل كل فعل يغيّر شيئًا */
-.acl3 span{margin-inline-end:10px}.acl3 .y{color:var(--ok);font-weight:700}html[data-skin=bardi] .acl3 .y{color:#1f6b41}.acl4{display:grid;gap:8px;margin:12px 0}.acl4 div{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px}
+.acl3 span{margin-inline-end:10px}.acl3 .y{color:var(--ok);font-weight:700}html[data-skin=bardi] .acl3 .y{color:#1f6b41}.wgp img{display:block;max-width:min(260px,100%);border-radius:14px;margin:12px 0;border:1px solid var(--line)}#wg .acts{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0;justify-content:flex-start}#wg textarea{width:100%}#wg label.btn{display:inline-flex;align-items:center;margin:0;cursor:pointer}#wg .full{margin-top:12px}.wgs{list-style:none;counter-reset:s;padding:0;margin:14px 0;display:grid;gap:12px}.wgs li{counter-increment:s;display:grid;grid-template-columns:36px 1fr;gap:4px 10px;align-items:center}.wgs li::before{content:counter(s);width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--gold);color:#2B1A10;font-weight:800}.wgs small{grid-column:2;color:var(--mute)}
+.aw{display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 12px;align-items:center;border:2px solid var(--gold);border-radius:14px;padding:12px;margin:12px 0}.aw svg{width:38px;fill:none;stroke:var(--gold);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.aw b{font-size:1.08rem;margin-inline-end:8px}.aw small{display:block;color:var(--mute)}.aw .ab{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center}.aw .ab .note{margin:0}
+.acl4{display:grid;gap:8px;margin:12px 0}.acl4 div{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px}
 .uboxs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px}.ubox{border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:10px}.ubox>div:first-child{display:flex;justify-content:space-between;align-items:baseline}.ubox strong{font-size:1.7rem;font-variant-numeric:tabular-nums}.ubox strong small{font-size:.9rem;color:var(--mute)}.ubar{height:8px;border-radius:9px;background:var(--soft);overflow:hidden}.ubar i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,var(--gold),var(--main));transition:width .5s var(--ease)}.item.undone>div:first-child{opacity:.55}.cday{margin:18px 0 2px;color:var(--gold2)}.dchips{display:flex;flex-wrap:wrap;gap:8px}.dchips .tab{padding:0 14px}html[data-skin] .dchips .tab[aria-pressed=true]{background:linear-gradient(180deg,var(--main),var(--main2));color:var(--maink);box-shadow:none}.agree{display:flex;gap:10px;align-items:center;min-height:44px}.agree input{width:22px;min-height:22px;height:22px;flex:none;accent-color:var(--gold)}
 .dgl{display:grid;gap:8px}.dgi{display:flex;align-items:center;gap:8px;min-height:58px;padding:6px 8px;border:1px solid var(--line);border-radius:12px;background:var(--field,rgba(255,255,255,.05));transition:transform .18s cubic-bezier(.23,1,.32,1);user-select:none;-webkit-user-select:none}.dgi.drag{transition:none;position:relative;z-index:5;border:2px solid var(--gold);box-shadow:0 14px 28px rgba(0,0,0,.35);background:var(--bg2)}html[data-skin=bardi] .dgi.drag{background:#FFFBEE}html[data-skin=bunni] .dgi.drag{background:#533825}.dgi.off .dgt,.dgi.off .dgn{opacity:.5;text-decoration:line-through}.dgh{touch-action:none;cursor:grab;width:44px;height:46px;flex:none;border:0;background:none;color:var(--gold);padding:0}.dgh:active{cursor:grabbing}.dgh svg{width:26px;height:26px}.dgn{min-width:20px;text-align:center}.dgt{flex:1;min-width:0;font-weight:700}
 .ask{z-index:15}.ask .card{border-top:5px solid var(--askc,#d99a1c)}.ask.danger{--askc:#d6453a}
@@ -159,7 +161,7 @@ if(!(S.gymUrl&&S.gymKey&&window.supabase)){
   throw new Error("no db");
 }
 const db=window.supabase.createClient(S.gymUrl,S.gymKey);
-let TAB="req",REQ=[],MEM=[],ENT=[],USE={},CLS=null;
+let TAB="req",REQ=[],MEM=[],ENT=[],USE={},CLS=null,CONS={};
 /* رابط يفتح تبويبًا بعينه: admin.html#tab=mem */
 const hashTab=()=>{const h=/^#tab=(req|mem|ent|gate|ads|cls|st)$/.exec(location.hash);if(h){TAB=h[1];history.replaceState(null,"",location.pathname);return true}};hashTab();addEventListener("hashchange",()=>{if(hashTab()&&$(".tabs"))draw()});
 
@@ -214,10 +216,10 @@ async function start(){
   db.channel("glow").on("postgres_changes",{event:"INSERT",schema:"public",table:"requests"},async()=>{await loadAll();draw();toast("وصل طلب اشتراك جديد 🔔")}).subscribe();
 }
 async function loadAll(){
-  const[a,b,c,u]=await Promise.all([db.from("requests").select("*").order("created_at",{ascending:false}).limit(300),
-    db.from("members").select("*").order("id"),db.from("entries").select("*").order("at",{ascending:false}).limit(200),db.rpc("usage_now")]);
+  const[a,b,c,u,k]=await Promise.all([db.from("requests").select("*").order("created_at",{ascending:false}).limit(300),
+    db.from("members").select("*").order("id"),db.from("entries").select("*").order("at",{ascending:false}).limit(200),db.rpc("usage_now"),db.from("consents").select("member_id,sent_at,agreed_at").order("id")]);
   if(a.error&&/relation|does not exist/i.test(a.error.message)){app.innerHTML=`<div class="card"><h2>شغّلي ملف glow-gym.sql أولًا</h2><p class="note">في Supabase افتحي SQL Editor والصقي محتوى الملف ثم Run.</p></div>`;throw a.error}
-  REQ=a.data||[];MEM=b.data||[];ENT=c.data||[];USE={};if(!u.error&&Array.isArray(u.data))u.data.forEach(x=>USE[x.member_id]=x);window.GlowStats&&window.GlowStats.stale&&window.GlowStats.stale();
+  REQ=a.data||[];MEM=b.data||[];ENT=c.data||[];USE={};if(!u.error&&Array.isArray(u.data))u.data.forEach(x=>USE[x.member_id]=x);CONS={};if(!k.error&&Array.isArray(k.data))k.data.forEach(x=>{if(x.sent_at||x.agreed_at)CONS[x.member_id]={a:!!x.agreed_at||!!(CONS[x.member_id]||{}).a}});window.GlowStats&&window.GlowStats.stale&&window.GlowStats.stale();
 }
 
 /* ===== الواجهة ===== */
@@ -248,7 +250,7 @@ function drawEnt(){
 }
 /* وسائل الدخول كما هي في جهاز الباب. التسجيل نفسه يكون من برنامج البوابة على كمبيوتر النادي */
 const ACC=[["face_n","الوجه"],["fp_n","بصمة الإصبع"],["card_n","البطاقة"]];
-const accLine=m=>m.access_at?`<small class="acl3">${ACC.map(([k,t])=>`<span class="${m[k]>0?"y":""}">${t} ${m[k]>0?"✓":"—"}</span>`).join("")}</small>`:"";
+const accLine=m=>{const c=CONS[m.id];return m.access_at||c?`<small class="acl3">${m.access_at?ACC.map(([k,t])=>`<span class="${m[k]>0?"y":""}">${t} ${m[k]>0?"✓":"—"}</span>`).join(""):""}${c?`<span class="${c.a?"y":""}">${c.a?"الإقرار ✓":"الإقرار: بانتظارها"}</span>`:""}</small>`:""};
 /* حصص التدريب الشخصي وقياسات InBody والتجميد: الحد تطبّقه القاعدة، وهذه للعرض */
 const USEMSG={no_freeze:"باقتها لا تشمل التجميد",times:"استعملت كل مرات التجميد في باقتها",days:"الأيام أكثر من الباقي لها",none_left:"انتهى رصيدها من هذا النوع",not_active:"اشتراكها ليس ساريًا الآن",not_in_plan:"باقتها لا تشمل هذا",gone:"لم تعد هذه المشتركة موجودة",bad:"القيمة غير صحيحة"};
 const useLine=m=>{const u=USE[m.id];return u&&u.pt_max?`<small class="acl3"><span class="${u.pt<u.pt_max?"y":"nope"}">الحصص: ${num(u.pt)} من ${num(u.pt_max)}</span><span>قياس InBody: ${num(u.inbody)} من ${num(u.inbody_max||0)}</span></small>`:""};
@@ -287,10 +289,26 @@ function clsForm(c){modal(`<h2>${c.id?"تعديل حصة":"حصة جديدة"}</
       const mn=t=>{const[a,b]=t.split(":");return+a*60+ +b},a=mn(row.start_at),hit=CLS.filter(x=>x.id!==c.id&&x.shown&&ds.includes(x.day)&&mn(x.start_at)<a+row.mins&&a<mn(x.start_at)+x.mins).map(x=>`تتداخل مع «${x.name}» يوم ${DAYS[x.day]} الساعة ${hm(x.start_at)}.`);
       if(!await ask({title:c.id?"تعديل حصة "+c.name:"إضافة حصة إلى الجدول",what:[`${row.name} · ${hm(row.start_at)} · ${num(row.mins)} دقيقة`,"الأيام: "+ds.map(d=>DAYS[d]).join("، "),...hit,"تراها المشتركات في الموقع والتطبيق فورًا."],yes:"حفظ في الجدول"}))return;
       const b=q("#kS");b.disabled=true;const{error}=c.id?await db.from("classes").update({...row,day:ds[0]}).eq("id",c.id):await db.from("classes").insert(ds.map(day=>({...row,day})));b.disabled=false;if(error){toast(error.message);return}w.remove();await loadCls();if(TAB==="cls")drawCls();toast("حُفظ الجدول ✓")}})}
+/* إقرار السمات الحيوية: يصلها من النادي على الواتساب والإيميل، وتوافق من هاتفها. call(send) يسأل القاعدة أو يرسل */
+const CURL=t=>"https://www.almaateeq.com/glow/c#"+t,conMsg=c=>`*Glow Fitness*\nإقرار السمات الحيوية\n\nأهلًا ${c.name}،\nقبل تسجيل وجهكِ أو بصمة إصبعكِ لدخول النادي، اقرئي هذا الإقرار:\n\n«${c.body}»\n\nافتحي الرابط واضغطي «أوافق»:\n${CURL(c.token)}\n\nوإن لم توافقي، فيمكنكِ الدخول ببطاقة.`;
+const CONMAIL={ok:"أُرسل الإيميل ✓",wait:"أُرسل الإيميل، ولم يصل التأكيد بعد",no_key:"خدمة الإيميل لم تُفعَّل بعد"};
+function conBox(el,call){let c=null,err=false,busy=false,tm=0,n=0;const when=t=>new Date(t).toLocaleString(LOC,{dateStyle:"medium",timeStyle:"short"});
+  const paint=()=>{if(!el.isConnected)return;const s=!c?["w",err?"تعذّر الاتصال بالموقع":"…"]:c.agreed?["a","وافقت ✓"]:c.sent?["f","بانتظار موافقتها"]:["x","لم يُرسل"],ch=!c?"":c.phone&&c.email?"إرسال الإقرار على واتساب والإيميل":c.phone?"إرسال الإقرار على واتساب":c.email?"إرسال الإقرار بالإيميل":"";
+    el.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM15 3v4h4"/><path d="m9 14 2.200 2.200L15.500 12"/></svg><div><b>إقرار السمات الحيوية</b><span class="st ${s[0]}">${s[1]}</span>${c&&(c.agreed||c.sent)?`<small data-ntr>${when(c.agreed||c.sent)}</small>`:""}</div><div class="ab">${!c?`<button class="btn ghost sm" type="button" data-cr ${err?"":"disabled"}>تحديث الحال</button>`:`${c.agreed?"":ch?`<button class="btn sm" type="button" data-cs>${c.sent?"إعادة إرسال الإقرار":ch}</button>`:`<span class="note">لا جوال لها ولا إيميل. أضيفي أحدهما من «تعديل».</span>`}${c.token?`<a class="btn ghost sm" target="_blank" rel="noopener" href="${CURL(c.token)}">فتح الإقرار</a>`:""}${c.agreed||!c.sent?"":`<button class="btn ghost sm" type="button" data-cr>تحديث الحال</button>`}`}</div>`};
+  const load=async()=>{try{const x=await call(false),was=c&&c.agreed;if(!x||x.gone)throw 0;c=x;err=false;if(x.agreed&&!was&&n)toast("وافقت على الإقرار ✓")}catch(e){err=true}n++;if(!busy)paint();clearTimeout(tm);if(el.isConnected&&c&&c.sent&&!c.agreed&&n<90)tm=setTimeout(load,6000)};
+  el.onclick=async e=>{if(e.target.closest("[data-cr]")){load();return}if(!e.target.closest("[data-cs]")||busy)return;busy=true;n=1;el.querySelectorAll("button").forEach(b=>b.disabled=true);
+    /* النافذة تُفتح مع الضغطة نفسها، حتى لا يمنعها المتصفح */
+    const wa=c.phone?window.open("about:blank","_blank"):null;let x=null;try{x=await call(true)}catch(e){}busy=false;
+    if(!x||!x.token){if(wa)wa.close();toast("لم يُرسل الإقرار. تأكدي من الإنترنت ثم أعيدي");paint();return}
+    c=x;if(x.phone){const u="https://wa.me/966"+x.phone.slice(1)+"?text="+encodeURIComponent(conMsg(x));if(wa){try{wa.opener=null}catch(e){}wa.location.href=u}else window.open(u,"_blank","noopener")}
+    paint();toast(x.phone?"اضغطي «إرسال» في واتساب":"جارٍ إرسال الإيميل…");clearTimeout(tm);
+    if(x.email&&x.st!=="no_key"){let r="wait";for(let i=0;i<7&&r==="wait";i++){await new Promise(r=>setTimeout(r,1300));try{const y=await call(false);c=y;r=y.mail||"wait"}catch(e){}}paint();toast(CONMAIL[r]||"لم يُرسل الإيميل. أخبري الفني بالرمز "+r)}else if(x.st==="no_key")toast(CONMAIL.no_key);
+    tm=setTimeout(load,4000)};
+  paint();load();return{get c(){return c}}}
 function accDlg(m){const win=/Windows/i.test(navigator.userAgent);
-  modal(`<h2>وسائل دخول <span data-ntr>${esc(m.name)}</span></h2>${m.access_at?`<div class="acl4">${ACC.map(([k,t])=>`<div><b>${t}</b><span class="st ${m[k]>0?"a":"c"}">${m[k]>0?(k==="face_n"?"مسجّل":"مسجّلة"):(k==="face_n"?"غير مسجّل":"غير مسجّلة")}</span></div>`).join("")}</div>`:`<p class="note">لم تصل حالتها من جهاز الباب بعد. تصل خلال نصف ساعة من تشغيل برنامج البوابة على كمبيوتر النادي.</p>`}
+  modal(`<h2>وسائل دخول <span data-ntr>${esc(m.name)}</span></h2><section class="aw con" data-con></section>${m.access_at?`<div class="acl4">${ACC.map(([k,t])=>`<div><b>${t}</b><span class="st ${m[k]>0?"a":"c"}">${m[k]>0?(k==="face_n"?"مسجّل":"مسجّلة"):(k==="face_n"?"غير مسجّل":"غير مسجّلة")}</span></div>`).join("")}</div>`:`<p class="note">لم تصل حالتها من جهاز الباب بعد. تصل خلال نصف ساعة من تشغيل برنامج البوابة على كمبيوتر النادي.</p>`}
    <p class="note">تكفي وسيلة واحدة. ويُسجَّل الوجه والبصمة والبطاقة عند جهاز الباب، من برنامج البوابة على كمبيوتر النادي.</p>
-   ${win?`<a class="btn ok full" href="http://localhost:8787/#acc=${m.id}">تسجيلها أو حذفها من برنامج البوابة</a>`:`<p class="note"><b>افتحي هذه الصفحة من كمبيوتر النادي للتسجيل.</b></p>`}`)}
+   ${win?`<a class="btn ok full" href="http://localhost:8787/#acc=${m.id}">تسجيلها أو حذفها من برنامج البوابة</a>`:`<p class="note"><b>افتحي هذه الصفحة من كمبيوتر النادي للتسجيل.</b></p>`}`,w=>conBox(w.querySelector("[data-con]"),async s=>{const{data,error}=await db.rpc("consent_admin",{mid:m.id,send:s});if(error)throw error;if(data&&(data.sent||data.agreed)){const o=CONS[m.id];if(!o||o.a!==!!data.agreed){CONS[m.id]={a:!!data.agreed};if(TAB==="mem")draw()}}return data}))}
 /* ===== ترتيب الإعلانات بالسحب والإفلات، وإظهارها وإخفاؤها ===== */
 let LAY=null;const NEWS=[["open","الافتتاح الرسمي لـ Glow Fitness"],["plans","الاشتراك مفتوح الآن"]],DEFH=["open","g1","g3","g6","g12"];
 const layList=k=>{const all=k==="hero"?[["open","الافتتاح: هنا يبدأ التوهّج"],...PK.map(p=>[p.id,p.name])]:NEWS,s=(LAY&&LAY[k])||[],o=s.map(x=>{const a=all.find(y=>y[0]===x.id);return a&&{id:a[0],t:a[1],on:x.on!==false}}).filter(Boolean);
@@ -299,7 +317,40 @@ async function drawAds(){const p=$("#pane");if(!LAY){p.innerHTML=`<div class="ca
     if(error){p.innerHTML=`<div class="card empty">تعذّر فتح الإعلانات. تأكدي من الإنترنت ثم اضغطي التبويب مرة أخرى.</div>`;return}LAY={};data.forEach(r=>LAY[r.k]=r.v)}
   const box=(k,t,n)=>`<div class="card"><h2>${t}</h2><p class="note">${n}</p><div class="dgl" data-k="${k}">${layList(k).map((x,i)=>`<div class="dgi${x.on?"":" off"}" data-id="${x.id}"><button type="button" class="dgh" aria-label="اسحبي للترتيب، أو استعملي السهمين أعلى وأسفل"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor"><circle cx="9" cy="6" r="1.8"/><circle cx="15" cy="6" r="1.8"/><circle cx="9" cy="12" r="1.8"/><circle cx="15" cy="12" r="1.8"/><circle cx="9" cy="18" r="1.8"/><circle cx="15" cy="18" r="1.8"/></g></svg></button><b class="dgn">${num(i+1)}</b><span class="dgt">${esc(x.t)}</span><button type="button" class="btn ghost sm" data-eye>${x.on?"إخفاء":"إظهار"}</button></div>`).join("")}</div></div>`;
   p.innerHTML=box("hero","الإعلانات المتحركة في أعلى الصفحة","اسحبي النقاط إلى أعلى أو أسفل، وأفلتيها في المكان الذي تريدين. يُحفظ الترتيب وحده، ويظهر في الموقع والتطبيق عند فتحهما.")+box("news","قسم «الإعلانات»","بالطريقة نفسها. الإعلان المخفي لا يُحذف، وتعيدينه بزر «إظهار».");
-  p.querySelectorAll(".dgl").forEach(dragList)}
+  p.insertAdjacentHTML("afterbegin",'<div class="card" id="wg"></div>');groupCard();p.querySelectorAll(".dgl").forEach(dragList)}
+/* ===== مجموعة الواتساب: الرابط يراه المديرون وحدهم. لا يسمح واتساب لبرنامج أن ينشر في مجموعة، فالضغطة الأخيرة للموظفة ===== */
+let WG=null;const WD={t:"",blob:null,url:"",own:false},GLINK=/^https:\/\/chat\.whatsapp\.com\/(?:invite\/)?[A-Za-z0-9_-]{10,40}$/,TOUCH=()=>matchMedia("(pointer:coarse)").matches;
+const adText={open:()=>"الافتتاح الرسمي لـ Glow Fitness\nالسبت 26 ديسمبر، الساعة 3:00 عصرًا\nفي M Square، الدور الثاني\n\nتعالي وتوهّجي معنا.\nhttps://www.almaateeq.com/glow",plans:()=>"الاشتراك مفتوح الآن في Glow Fitness\n\n"+PK.map(p=>p.name+": "+num(p.price)+" ر.س").join("\n")+"\n\nالأسعار شاملة الضريبة.\nhttps://www.almaateeq.com/glow"};
+const copyT=async t=>{try{await navigator.clipboard.writeText(t);return true}catch(e){return false}};
+/* صورة إعلان بشعار النادي من النص المكتوب، تُرسم في هذا الجهاز */
+async function adImage(text){const W=1080,H=1350,c=document.createElement("canvas"),x=c.getContext("2d");c.width=W;c.height=H;const im=new Image();im.src="logo-gold.png";await im.decode();try{await document.fonts.ready}catch(e){}
+  text=text.replace(/Glow Fitness/g,"Glow\u00a0Fitness");const g=x.createRadialGradient(W/2,300,60,W/2,500,1100);g.addColorStop(0,"#4A2F1C");g.addColorStop(1,"#1A0F09");x.fillStyle=g;x.fillRect(0,0,W,H);x.strokeStyle="#F2B632";x.lineWidth=4;x.beginPath();x.roundRect(38,38,W-76,H-76,44);x.stroke();
+  const lh=300,lw=im.width/im.height*lh;x.drawImage(im,(W-lw)/2,90,lw,lh);x.textAlign="center";x.textBaseline="middle";
+  const fam=getComputedStyle(document.body).fontFamily,L=text.replace(/https?:\/\/\S+/g,"").trim().split("\n").map(l=>l.trim());let k=1,out;
+  for(;;){out=[];let h=0;L.forEach((l,i)=>{const z=(i?46:72)*k,f=(i?"600 ":"800 ")+z+"px "+fam;if(!l){h+=z*.6;out.push({z:z*.6});return}x.font=f;let cur="";const push=t=>{out.push({t,f,z:z*1.6,a:!i});h+=z*1.6};l.split(/[ \t]+/).forEach(w=>{const n=cur?cur+" "+w:w;if(cur&&x.measureText(n).width>W-190){push(cur);cur=w}else cur=n});push(cur);if(!i){h+=z*.5;out.push({z:z*.5})}});if(h<H-560||k<.4){let y=430+Math.max(0,(H-560-h)/2);out.forEach(o=>{if(o.t){x.font=o.f;x.direction=/[\u0600-\u06ff]/.test(o.t)?"rtl":"ltr";x.fillStyle=o.a?"#F2B632":"#FFF3D2";x.fillText(o.t,W/2,y+o.z/2)}y+=o.z});break}k-=.06}
+  x.fillStyle="#E3CFA4";x.direction="ltr";x.font="600 32px "+fam;x.fillText("almaateeq.com/glow",W/2,H-84);return new Promise(d=>c.toBlob(d,"image/png"))}
+const asPng=async f=>{const b=await createImageBitmap(f),k=Math.min(1,2048/Math.max(b.width,b.height)),c=document.createElement("canvas");c.width=b.width*k;c.height=b.height*k;c.getContext("2d").drawImage(b,0,0,c.width,c.height);return new Promise(d=>c.toBlob(d,"image/png"))};
+async function groupCard(){const B=$("#wg");if(!B)return;if(WG===null){B.innerHTML=`<h2>الإرسال إلى مجموعة الواتساب</h2><p class="empty">جارٍ الفتح…</p>`;const{data,error}=await db.from("staff_settings").select("v").eq("k","wa_group").maybeSingle();if(!B.isConnected)return;if(error){B.innerHTML=`<h2>الإرسال إلى مجموعة الواتساب</h2><p class="note">تعذّر فتح رابط المجموعة. تأكدي من الإنترنت ثم اضغطي التبويب مرة أخرى.</p>`;return}WG=data?data.v:""}
+  const pic=b=>{if(WD.url)URL.revokeObjectURL(WD.url);WD.blob=b;WD.url=b?URL.createObjectURL(b):"";paintP()};
+  B.innerHTML=`<h2>الإرسال إلى مجموعة الواتساب</h2>
+   <details id="wgD" ${WG?"":"open"}><summary>${WG?"رابط المجموعة محفوظ ✓":"رابط المجموعة"}</summary><label for="wgL">رابط الدعوة من معلومات المجموعة في واتساب</label><input id="wgL" type="url" dir="ltr" maxlength="200" placeholder="https://chat.whatsapp.com/…" value="${esc(WG)}"><p class="note">يراه المديرون وحدهم، ولا يظهر في الموقع.</p><button class="btn sm" id="wgS" type="button">حفظ الرابط</button></details>
+   <label for="wgT">نص الإعلان</label><div class="acts">${iso(new Date())<="2026-12-26"?`<button class="btn ghost sm" type="button" data-ad="open">نص الافتتاح</button>`:""}<button class="btn ghost sm" type="button" data-ad="plans">نص الباقات والأسعار</button></div>
+   <textarea id="wgT" rows="6" maxlength="1500" dir="auto" data-ntr></textarea>
+   <div class="wgp" id="wgP"></div>
+   <button class="btn ok full" id="wgGo" type="button">إرسال إلى المجموعة</button>`;
+  const T0=B.querySelector("#wgT"),P=B.querySelector("#wgP");T0.value=WD.t;T0.oninput=()=>{WD.t=T0.value};
+  const paintP=()=>{P.innerHTML=`${WD.url?`<img src="${WD.url}" alt="صورة الإعلان">`:""}<div class="acts"><label class="btn ghost sm">${WD.url?"صورة أخرى":"اختيار صورة"}<input type="file" accept="image/*" hidden></label><button class="btn ghost sm" type="button" data-mk>صورة بشعار النادي من النص</button>${WD.url?`<button class="btn ghost sm red" type="button" data-np>إزالة الصورة</button>`:""}</div>`;
+    P.querySelector("input").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{pic(await asPng(f))}catch(x){toast("تعذّر فتح هذه الصورة. اختاري صورة JPG أو PNG")}}};paintP();
+  P.onclick=async e=>{if(e.target.closest("[data-np]"))pic(null);if(e.target.closest("[data-mk]")){if(!WD.t.trim()){toast("اكتبي نص الإعلان أولًا");T0.focus();return}pic(await adImage(WD.t))}};
+  B.querySelectorAll("[data-ad]").forEach(b=>b.onclick=()=>{T0.value=WD.t=adText[b.dataset.ad]()});
+  B.querySelector("#wgS").onclick=async()=>{const v=B.querySelector("#wgL").value.trim().split(/[?#]/)[0].replace(/\/$/,"");if(v&&!GLINK.test(v)){toast("هذا ليس رابط مجموعة واتساب. يبدأ بـ https://chat.whatsapp.com/");return}const{error}=await db.from("staff_settings").upsert({k:"wa_group",v,updated_at:new Date().toISOString()});if(error){toast("لم يُحفظ الرابط. تأكدي من الإنترنت");return}WG=v;toast(v?"حُفظ رابط المجموعة ✓":"حُذف رابط المجموعة ✓");groupCard()};
+  B.querySelector("#wgGo").onclick=async()=>{const t=WD.t.trim(),b=WD.blob;if(!t&&!b){toast("اكتبي نصًا أو اختاري صورة");return}
+    const f=b&&new File([b],"glow-fitness.png",{type:"image/png"}),sh={...(f?{files:[f]}:{}),...(t?{text:t}:{})};
+    if(TOUCH()&&navigator.share&&(!f||navigator.canShare&&navigator.canShare(sh))){if(t)copyT(t);try{await navigator.share(sh);toast(f&&t?"إن لم يظهر النص مع الصورة، فالصقيه. هو منسوخ":"اكتمل الإرسال من جهتنا")}catch(e){if(e.name!=="AbortError")groupSteps(t,b)}return}
+    groupSteps(t,b)}}
+function groupSteps(t,b){const S=[];if(b)S.push(["img","نسخ الصورة","ثم الصقيها في المجموعة بـ Ctrl + V."]);if(t)S.push(["txt","نسخ النص",b?"والصقيه تحت الصورة قبل الإرسال.":"ثم الصقيه في المجموعة بـ Ctrl + V."]);
+  modal(`<h2>الإرسال إلى المجموعة</h2><ol class="wgs">${S.map(([k,t,n])=>`<li><button class="btn" type="button" data-c="${k}">${t}</button><small>${n}</small></li>`).join("")}<li>${WG?`<a class="btn ok" target="_blank" rel="noopener" href="${esc(WG)}">فتح المجموعة</a><small>تفتح في واتساب. والصقي ثم اضغطي «إرسال» فيها.</small>`:`<b>افتحي المجموعة في واتساب</b><small>احفظي رابطها هنا، فيظهر لكِ زر يفتحها.</small>`}</li></ol>${b?`<a class="btn ghost full" download="glow-fitness.png" href="${WD.url}">تنزيل الصورة</a>`:""}`,w=>{w.addEventListener("click",async e=>{const x=e.target.closest("[data-c]");if(!x)return;let ok=false;if(x.dataset.c==="txt")ok=await copyT(t);else try{await navigator.clipboard.write([new ClipboardItem({"image/png":b})]);ok=true}catch(e){}
+    if(ok){w.querySelectorAll("[data-c]").forEach(y=>y.classList.remove("ok"));x.classList.add("ok");toast(x.dataset.c==="txt"?"نُسخ النص ✓":"نُسخت الصورة ✓")}else toast(x.dataset.c==="txt"?"تعذّر النسخ":"تعذّر نسخ الصورة. استعملي «تنزيل الصورة»")})})}
 async function saveLay(k,L){const v=L.map(x=>({id:x.id,on:x.on})),old=LAY[k];LAY[k]=v;drawAds();const{error}=await db.from("site_layout").upsert({k,v,updated_at:new Date().toISOString()});if(error){LAY[k]=old;if(TAB==="ads")drawAds();toast("لم يُحفظ الترتيب. تأكدي من الإنترنت");return}toast("حُفظ الترتيب ✓")}
 function dragList(box){const k=box.dataset.k,L=layList(k),move=(a,b)=>{if(b<0||b>=L.length||a===b)return 0;L.splice(b,0,L.splice(a,1)[0]);saveLay(k,L);return 1};
   box.onclick=e=>{const b=e.target.closest("[data-eye]");if(!b)return;const x=L.find(y=>y.id===b.closest(".dgi").dataset.id);if(x.on&&k==="hero"&&L.filter(y=>y.on).length===1){toast("أبقي إعلانًا واحدًا على الأقل");return}x.on=!x.on;saveLay(k,L)};

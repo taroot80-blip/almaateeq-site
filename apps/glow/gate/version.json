@@ -1,6 +1,6 @@
 {
- "version": "1.6",
- "sha256": "a94cdc1fe39f1e08d24e0bd1223a0fa4356a36ae9b0eab90bb13f330ff7053fa",
- "notes": "العنوان أقرب إلى الشعار",
- "notesEn": "The title is closer to the logo"
+ "version": "1.7",
+ "sha256": "c8ba0af9875dcdb3fd75458731a3b5e0aef8db6e463a1183eae65feadd3d20f3",
+ "notes": "إقرار السمات الحيوية قبل تسجيل الوجه والبصمة",
+ "notesEn": "Biometric declaration before face and fingerprint"
 }

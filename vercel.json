@@ -27,6 +27,11 @@
       "permanent": false
     },
     {
+      "source": "/glow/c",
+      "destination": "/apps/glow/consent.html",
+      "permanent": false
+    },
+    {
       "source": "/glow/r",
       "destination": "/apps/glow/receipt.html",
       "permanent": false

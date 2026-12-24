@@ -12,7 +12,7 @@ $LogFile = Join-Path $Here 'gate-log.txt'
 $Utf8 = New-Object System.Text.UTF8Encoding($false)
 [Net.ServicePointManager]::Expect100Continue = $false
 try { [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor 3072 } catch {}  # TLS 1.2
-$Version = '1.6'
+$Version = '1.7'
 
 function Log($m) { $l = "{0}  {1}" -f (Get-Date -Format 'yyyy-MM-dd HH:mm:ss'), $m; Add-Content -Path $LogFile -Value $l -Encoding UTF8; Write-Host $l }
 
@@ -439,6 +439,7 @@ while ($L.IsListening -and -not $script:Restart) {
         try { Push-Access @([string]$m.id) } catch { Log "Entry methods upload failed: $($_.Exception.Message)" }
         Send $ctx @{ ok = $true }
       }
+      '^/api/consent$' { if (-not (Cloud-On)) { throw 'The program is not linked to the website' }; Send $ctx (Cloud-Rpc 'gate_consent' @{ mid = [long]$body.id; send = [bool]$body.send }); if ($body.send) { Log "Consent sent to $($body.id)" } }
       '^/api/face$' { Upload-Face $body.id ([Convert]::FromBase64String($body.jpg)); Log "Face uploaded for $($body.id)"; try { Push-Access @([string]$body.id) } catch {}; Send $ctx @{ ok = $true } }
       '^/api/door$' {
         $cmd = if ($body.cmd) { $body.cmd } else { 'open' }

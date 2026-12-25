@@ -7,22 +7,12 @@ android {
         applicationId 'com.almaateeq.raqeeb'
         minSdk 24
         targetSdk 36
-        versionCode 2
-        versionName '1.1'
+        versionCode 3
+        versionName '1.2'
     }
-    signingConfigs {
-        // مفتاح ثابت حتى يُثبَّت كل تحديث فوق سابقه (كلمة سره محفوظة في مجلد «كلمات السر»).
-        rel {
-            storeFile rootProject.file('raqeeb-release.keystore')
-            storePassword 'Raqeeb-2026-Almaateeq'
-            keyAlias 'raqeeb'
-            keyPassword 'Raqeeb-2026-Almaateeq'
-        }
-    }
-    buildTypes {
-        debug { signingConfig signingConfigs.rel }
-        release { minifyEnabled false; signingConfig signingConfigs.rel }
-    }
+    // نسخة النشر تخرج بلا توقيع، ثم يوقّعها سير العمل بمفتاح محفوظ في أسرار GitHub (RAQEEB_KS_B64 وRAQEEB_KS_PASSWORD).
+    // لا يوضع في هذا المستودع مفتاح ولا كلمة سر.
+    buildTypes { release { minifyEnabled false } }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
     lint { abortOnError false; checkReleaseBuilds false }
 }

@@ -1,11 +1,5 @@
 name: الرقيب — بناء APK
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'apps/raqeeb/**'
-      - 'android/raqeeb/**'
-      - '.github/workflows/raqeeb-apk.yml'
   workflow_dispatch:
 permissions:
   contents: write
@@ -13,6 +7,12 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
+      - name: Check the signing secrets
+        env:
+          KEY_B64: ${{ secrets.RAQEEB_KS_B64 }}
+          KS_PASS: ${{ secrets.RAQEEB_KS_PASSWORD }}
+        run: |
+          if [ -z "$KEY_B64" ] || [ -z "$KS_PASS" ]; then echo "::error::أضف السرين RAQEEB_KS_B64 وRAQEEB_KS_PASSWORD أولًا"; exit 1; fi
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '21' }
@@ -23,7 +23,22 @@ jobs:
         working-directory: android/raqeeb
         run: |
           gradle :app:assembleRelease --no-daemon --stacktrace
-          mkdir -p ../../out && cp app/build/outputs/apk/release/app-release.apk ../../out/raqeeb.apk
+      # المفتاح الجديد raqeeb، ومعه القديم raqeeb-old لأندرويد 7 و8 فقط. ملف lineage يثبت انتقال التوقيع، وليس سرًا.
+      - name: Sign
+        env:
+          KEY_B64: ${{ secrets.RAQEEB_KS_B64 }}
+          KS_PASS: ${{ secrets.RAQEEB_KS_PASSWORD }}
+        run: |
+          KS="$RUNNER_TEMP/raqeeb.jks"; trap 'rm -f "$KS"' EXIT
+          printf '%s' "$KEY_B64" | tr -d ' \r\n' | base64 -d > "$KS"
+          BT="$ANDROID_HOME/build-tools/36.0.0"; mkdir -p out
+          "$BT/zipalign" -f -p 4 android/raqeeb/app/build/outputs/apk/release/app-release-unsigned.apk "$RUNNER_TEMP/aligned.apk"
+          "$BT/apksigner" sign --out out/raqeeb.apk --lineage android/raqeeb/raqeeb.lineage --rotation-min-sdk-version 28 \
+            --ks "$KS" --ks-key-alias raqeeb-old --ks-pass env:KS_PASS \
+            --next-signer --ks "$KS" --ks-key-alias raqeeb --ks-pass env:KS_PASS "$RUNNER_TEMP/aligned.apk"
+          rm -f out/*.idsig
+          "$BT/apksigner" verify --print-certs --min-sdk-version 28 out/raqeeb.apk | tee certs.txt
+          grep -q 4d1967c965ee9ee12c7742a5fbaaf3ad3f3d61e5222add982f321d5225c45741 certs.txt || { echo "::error::التوقيع ليس بالمفتاح الجديد"; exit 1; }
       - uses: actions/upload-artifact@v4
         with: { name: raqeeb, path: out/ }
       - name: Publish latest APK

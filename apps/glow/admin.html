@@ -124,6 +124,8 @@ html[data-skin=bunni] .logo{box-shadow:0 0 0 2px #1a0f07,0 0 20px 9px rgba(255,2
 html[data-skin=bunni] .logo::before,html[data-skin=bunni] .logo::after{content:""!important;display:block!important;position:absolute;inset:-11px;border-radius:50%;pointer-events:none;filter:none!important;opacity:1;will-change:transform,opacity;-webkit-mask:radial-gradient(closest-side,transparent calc(100% - 11px),#000 calc(100% - 9px),#000 calc(100% - 1.5px),transparent);mask:radial-gradient(closest-side,transparent calc(100% - 11px),#000 calc(100% - 9px),#000 calc(100% - 1.5px),transparent)}html[data-skin=bunni] .logo::after{background:conic-gradient(from 0deg,transparent 0 5%,#fff3b0 20%,#ffb52e 30%,#ff5fa2 44%,transparent 52% 56%,#4dfff0 72%,#6ab8ff 84%,#c79bff 94%,transparent 100%);animation:haloSpin 7s linear infinite!important}html[data-skin=bunni] .logo::before{z-index:1;background:conic-gradient(from 0deg,transparent 0 5%,#c9ff9a 20%,#3df0a0 30%,#5fd0ff 44%,transparent 52% 56%,#ff9bd2 72%,#ff8f6b 84%,#ffd34d 94%,transparent 100%);animation:haloSpin 7s linear infinite,haloMix 9s ease-in-out infinite!important}
 @media(prefers-reduced-motion:reduce){html[data-skin=bunni] .logo::before,html[data-skin=bunni] .logo::after{animation:none!important}html[data-skin=bunni] .logo::before{opacity:0!important}}
 html #skB{width:46px;min-height:46px;height:46px;padding:0;border-radius:50%}#skB svg{width:24px;height:24px}html[data-skin=bunni] #skB{color:#ffd77a}html[data-skin=bardi] #skB{color:#2b3f66}
+.usr{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.usr:empty{display:none}.uc{display:inline-flex;max-width:100%;border:1px solid var(--line);border-radius:12px;overflow:hidden}.uc button{min-height:44px;border:0;background:none;color:var(--ink);font:inherit;cursor:pointer;padding:4px 12px}.uc [data-u]{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.uc [data-ux]{flex:none;min-width:44px;font-size:1.3rem;border-inline-start:1px solid var(--line)}.uc button:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
+.eyeW{position:relative;display:block}.eyeW>input{padding-right:54px}.lock .eyeW>input{padding-left:54px}.eyeB{position:absolute;right:3px;top:50%;transform:translateY(-50%);width:44px;height:44px;display:grid;place-items:center;border:0;border-radius:10px;background:none;color:inherit;opacity:.75;cursor:pointer;padding:0}.eyeB:focus-visible{outline:2px solid var(--gold);opacity:1}.eyeB[aria-pressed=true]{color:var(--gold);opacity:1}.eyeB:active{transform:translateY(-50%) scale(.94)}@media (hover:hover){.eyeB:hover{opacity:1}}
 </style>
 </head>
 <body>
@@ -175,17 +177,22 @@ const hashTab=()=>{const h=/^#tab=(req|mem|ent|gate|ads|cls|team|perm|st)$/.exec
 function loginView(msg){staff(0);snap.del();window.GlowStats&&window.GlowStats.clear&&window.GlowStats.clear();
   $("#whoBox").hidden=true;
   app.innerHTML=`<form class="card login" id="lf"><h2>دخول الإدارة</h2>
-   <label for="lE">البريد الإلكتروني أو اسم المستخدم</label><input id="lE" type="text" dir="ltr" autocapitalize="none" spellcheck="false" autocomplete="username" required>
+   <label for="lE">البريد الإلكتروني أو اسم المستخدم</label><input id="lE" type="text" dir="ltr" autocapitalize="none" spellcheck="false" autocomplete="username" required value="${esc(USERS.get()[0]||"")}"><div class="usr" id="lU" data-ntr></div>
    <label for="lP">كلمة السر</label><input id="lP" type="password" dir="ltr" autocomplete="current-password" required>
    <label class="shr"><input type="checkbox" id="lS" ${(()=>{try{const v=localStorage.getItem("gf-shared");return v===null?/Windows/i.test(navigator.userAgent):v==="1"}catch(e){return true}})()?"checked":""}><span>يستعمل هذا الجهاز أكثر من شخص. فيُطلب الدخول كلما فُتحت اللوحة من جديد.</span></label>
    <button class="btn full" type="submit">دخول</button>
    <button class="btn ghost full" type="button" id="fgB">نسيت كلمة السر</button>
    <p class="err" id="lErr">${esc(msg||"")}</p></form>`;
+ usersUi();
   $("#lf").onsubmit=async e=>{e.preventDefault();$("#lErr").textContent="";try{const n=$("#lS").checked?"1":"0";if(n!==localStorage.getItem("gf-shared")){Object.keys(localStorage).filter(k=>/^sb-.*auth-token/.test(k)).forEach(k=>localStorage.removeItem(k));localStorage.setItem("gf-shared",n)}}catch(x){}const u0=$("#lE").value.trim().toLowerCase();const{error}=await db.auth.signInWithPassword({email:u0.includes("@")?u0:u0+STAFFMAIL,password:$("#lP").value});
-    if(error){$("#lErr").textContent=/Invalid login/i.test(error.message)?"البريد أو اسم المستخدم أو كلمة السر غير صحيح":error.message;return}start()};
+    if(error){$("#lErr").textContent=/Invalid login/i.test(error.message)?"البريد أو اسم المستخدم أو كلمة السر غير صحيح":error.message;return}USERS.wait=u0;start()};
   $("#fgB").onclick=async()=>{const em=$("#lE").value.trim();if(!em){$("#lErr").textContent="اكتبي بريدكِ أولًا";return}if(!em.includes("@")||em.toLowerCase().endsWith(STAFFMAIL)){$("#lErr").textContent="كلمة سر الموظفة تغيّرها المديرة من تبويب «الصلاحيات».";return}
     const{error}=await db.auth.resetPasswordForEmail(em,{redirectTo:location.href.split("#")[0]});$("#lErr").textContent=error?error.message:"أرسلنا إلى بريدكِ رابطًا لتعيين كلمة سر جديدة."};
 }
+/* أسماء من دخلن من هذا المتصفح، آخرهن أولًا. تُحفظ بعد دخول ناجح فقط، ولا تُحفظ كلمة السر أبدًا */
+const USERS={wait:"",get(){try{const a=JSON.parse(localStorage.getItem("gf-users")||"[]");return Array.isArray(a)?a.filter(x=>typeof x==="string"):[]}catch(e){return[]}},set(a){try{localStorage.setItem("gf-users",JSON.stringify(a.slice(0,5)))}catch(e){}},add(u){this.set([u,...this.get().filter(x=>x!==u)])},del(u){this.set(this.get().filter(x=>x!==u))}};
+function usersUi(){const a=USERS.get(),w=$("#lU"),en=typeof LANG!=="undefined"&&LANG==="en";if(!w)return;w.innerHTML=a.map((u,i)=>`<span class="uc"><button type="button" data-u="${i}" dir="ltr">${esc(u)}</button><button type="button" data-ux="${i}" title="${en?"Forget":"نسيان"}" aria-label="${en?"Forget":"نسيان"} ${esc(u)}">×</button></span>`).join("");
+  w.onclick=e=>{const p=e.target.closest("[data-u]"),x=e.target.closest("[data-ux]");if(p){$("#lE").value=a[p.dataset.u];$("#lP").value="";$("#lP").focus()}else if(x){const u=a[x.dataset.ux];USERS.del(u);if($("#lE").value===u)$("#lE").value="";usersUi()}}}
 db.auth.onAuthStateChange((ev)=>{if(ev==="PASSWORD_RECOVERY")setTimeout(newPass,200)});
 function newPass(){modal(`<h2>كلمة سر جديدة</h2><label for="nP">كلمة السر الجديدة (٨ أحرف على الأقل)</label><input id="nP" type="password" dir="ltr" autocomplete="new-password"><button class="btn full" id="nB">حفظ</button>`,w=>{
   w.querySelector("#nB").onclick=async()=>{const p=w.querySelector("#nP").value;if(p.length<8){toast("٨ أحرف على الأقل");return}if(!await ask({title:"تغيير كلمة السر",what:["تتوقف كلمة السر القديمة فورًا.","يصير الدخول إلى اللوحة بالكلمة الجديدة وحدها."],yes:"تغيير كلمة السر"}))return;const{error}=await db.auth.updateUser({password:p});if(error){toast(error.message);return}w.remove();toast("حُفظت كلمة السر ✓");start()}})}
@@ -219,6 +226,7 @@ async function start(){
   const{data:ad,error:rE}=await db.rpc("my_role");
   if(rE&&!shown){app.innerHTML=`<div class="card empty">تعذّر الاتصال. تأكدي من الإنترنت ثم حدّثي الصفحة.</div>`;return}
   if(!rE&&ad)ROLE=ad;if(!rE&&!ad){await db.auth.signOut();loginView("هذا الحساب لا يملك صلاحية الدخول إلى اللوحة.");return}
+  if(!rE&&USERS.wait){USERS.add(USERS.wait);USERS.wait=""}
   staff(1);$("#whoBox").hidden=false;if(S.email)$("#whoE").textContent=S.email;/* إيميل النادي العام، لا إيميل الدخول */
   const bad=await all;if(bad)throw bad;if(pack()!==shown)draw();
   db.channel("glow").on("postgres_changes",{event:"INSERT",schema:"public",table:"requests"},async()=>{await loadAll();draw();toast("وصل طلب اشتراك جديد 🔔")}).subscribe();
@@ -515,6 +523,12 @@ app.addEventListener("click",async e=>{const t=e.target,g=a=>t.closest(`[data-${
   if(b=g("cn")){const m=MEM.find(x=>x.id==b.dataset.cn);if(!await ask({danger:true,title:"إلغاء اشتراك "+m.name,what:["يُغلق الباب أمامها خلال دقائق.","تصير حالتها «ملغاة»، ويبقى اسمها في القائمة.","لا يُعاد أي مبلغ تلقائيًا."],back:"يمكن التراجع بزر «تفعيل».",yes:"إلغاء الاشتراك"}))return;set(m.id,{status:"cancelled"},"أُلغيت، ويُغلق الباب أمامها");return}
 });
 start();
+/* العين: ضغطة تُظهر كلمة السر وتبقى ظاهرة، وضغطة تخفيها وتبقى مخفية. تعمل في كل خانة سرية، وتبدأ مخفية */
+(()=>{const I=on=>`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>${on?"":'<path d="M4 4l16 16"/>'}</svg>`;
+const put=i=>{if(i.closest(".eyeW"))return;const w=document.createElement("span"),b=document.createElement("button"),f=document.activeElement===i;w.className="eyeW";i.before(w);w.append(i,b);if(f)i.focus();b.type="button";b.className="eyeB";i.autocapitalize="none";i.spellcheck=false;
+  const show=on=>{i.type=on?"text":"password";b.innerHTML=I(on);b.setAttribute("aria-pressed",on);const en=typeof LANG!=="undefined"&&LANG==="en",t=on?(en?"Hide":"إخفاء"):(en?"Show":"إظهار");b.title=t;b.setAttribute("aria-label",t)};show(false);
+  b.onpointerdown=e=>e.preventDefault();b.onclick=()=>{const s=i.selectionStart,z=i.selectionEnd;show(i.type==="password");try{i.setSelectionRange(s,z)}catch(x){}}};
+const all=()=>document.querySelectorAll("input[type=password]").forEach(put);all();new MutationObserver(all).observe(document.body,{childList:true,subtree:true})})();
 </script>
 </body>
 </html>

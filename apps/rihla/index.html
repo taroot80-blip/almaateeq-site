@@ -24,10 +24,10 @@ h1,h2,h3{font-family:Amiri,Naskh,serif;font-weight:700;line-height:1.35;margin:0
 h2{font-size:27px}h3{font-size:22px}p{margin:0}a{color:var(--gold)}
 ::selection{background:var(--gold);color:var(--on)}
 :focus-visible{outline:3px solid var(--sea);outline-offset:2px}
-button,input,textarea{font:inherit;color:inherit}
-input,textarea{width:100%;min-height:50px;background:var(--field);border:1px solid #6b5636;border-radius:12px;padding:8px 14px;font-size:17px;caret-color:var(--gold);transition:border-color .2s,box-shadow .2s}
+button,input,textarea,select{font:inherit;color:inherit}
+input,textarea,select{width:100%;min-height:50px;background:var(--field);border:1px solid #6b5636;border-radius:12px;padding:8px 14px;font-size:17px;caret-color:var(--gold);transition:border-color .2s,box-shadow .2s}
 textarea{min-height:96px;resize:vertical}
-input:focus,textarea:focus{outline:0;border-color:var(--gold);box-shadow:0 0 0 3px rgba(242,182,50,.22)}
+input:focus,textarea:focus,select:focus{outline:0;border-color:var(--gold);box-shadow:0 0 0 3px rgba(242,182,50,.22)}
 input::placeholder,textarea::placeholder{color:#9d8a69}
 input[dir=ltr]{text-align:right}
 .bad{border-color:var(--bad)!important;box-shadow:0 0 0 3px rgba(255,138,128,.2)}
@@ -62,10 +62,16 @@ main>*{animation:pop .5s var(--out) backwards}main>:nth-child(2){animation-delay
 .scene text{font-family:Naskh,serif;font-weight:700;fill:#f6ead6;text-anchor:middle;paint-order:stroke;stroke:#140d07;stroke-width:5px;stroke-linejoin:round}
 .intro{text-align:center;margin-top:-6px}.intro h1{font-size:clamp(33px,9.4vw,50px);color:#ffe2a0}
 .intro p{color:var(--soft);margin-top:4px}
-.nums{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;margin-top:4px}
-.nums div+div{border-inline-start:1px solid var(--line)}
-.nums b{display:block;font:700 36px/1.15 Amiri,serif;color:var(--gold);font-variant-numeric:tabular-nums}.nums span{color:var(--soft);font-size:15.5px}
+
+
+
 .facts{display:grid;gap:10px;margin:0}.facts div{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}.facts dt{color:var(--soft);min-width:92px}.facts dd{margin:0;font-weight:700;flex:1;overflow-wrap:anywhere}
+.hero{text-align:center}.hero b{display:block;font:700 68px/1 Amiri,serif;color:var(--gold);font-variant-numeric:tabular-nums}
+.cells{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin:12px 0 16px}.cells i{width:11px;height:18px;border-radius:4px;background:var(--c);animation:pop .4s var(--spring) backwards}
+.cats{display:grid;grid-template-columns:1fr 1fr;gap:10px}.cats div{border:1px solid var(--line);border-radius:12px;background:var(--field);padding:10px 12px;display:grid;grid-template-columns:12px 1fr auto;gap:8px;align-items:center}.cats i{width:12px;height:18px;border-radius:4px;background:var(--c)}.cats b{font:700 29px/1.1 Amiri,serif;font-variant-numeric:tabular-nums}
+.men{--c:#38BDF8}.women{--c:#F2B632}.boys{--c:#4ade80}.girls{--c:#ff9d94}.unset{--c:#8b7a5e}
+.bar{display:flex;height:34px;border-radius:10px;overflow:hidden;background:var(--field);border:1px solid var(--line);margin:12px 0}.bar i{display:grid;place-items:center;font:700 15px Naskh;color:#1a120b;transform-origin:right;animation:grow .7s var(--out) backwards}@keyframes grow{from{transform:scaleX(0)}}
+.cash{display:grid;gap:10px;margin:0}.cash div{display:grid;grid-template-columns:12px 1fr auto;gap:8px;align-items:center}.cash i{width:12px;height:18px;border-radius:4px}.cash dt{color:var(--ink)}.cash dd{margin:0;font-weight:700;font-size:19px}.cash small{display:block;color:var(--soft);font-size:15px;line-height:1.5}
 .tabs{display:grid;grid-template-columns:1fr 1fr;background:var(--field);border:1px solid var(--line);border-radius:14px;padding:4px;gap:4px;margin-bottom:16px}
 .tabs button{min-height:48px;border:0;border-radius:11px;background:none;font-weight:700;color:var(--soft);cursor:pointer;transition:background-color .2s,color .2s}
 .tabs [aria-selected=true]{background:var(--gold);color:var(--on)}
@@ -76,6 +82,7 @@ main>*{animation:pop .5s var(--out) backwards}main>:nth-child(2){animation-delay
 .err{color:#ffc2bb;background:#36140f;border:1px solid rgba(255,138,128,.5);border-radius:12px;padding:9px 14px;font-weight:700}.err:empty{display:none}
 .wait{border-color:rgba(63,201,186,.55);background:#0e2421}.wait b{color:#8fe9df}
 .mem{display:grid;grid-template-columns:minmax(0,1fr) 78px 48px;gap:8px;align-items:center;margin-bottom:8px;animation:pop .3s var(--out)}
+#mems .mem{padding-bottom:12px;margin-bottom:12px;border-bottom:1px solid var(--line)}#mems [data-m=name]{grid-column:1/3}#mems .x{grid-column:3;grid-row:1}#mems select{grid-column:1}#mems [data-m=age]{grid-column:2/4}
 .mem input{padding-inline:11px}.mem [data-m=age]{text-align:center}
 .car{grid-template-columns:minmax(0,1fr) 48px}
 .x{width:48px;height:48px;border:1px solid var(--line);border-radius:12px;background:#22160c;color:var(--soft);display:grid;place-items:center;cursor:pointer;padding:0}
@@ -107,7 +114,7 @@ dialog[open]{animation:pop .3s var(--spring)}dialog::backdrop{background:rgba(5,
 #print{display:none}
 @media(min-width:900px){.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.beam{display:none}}
-@media print{body{background:#fff;color:#000;font-size:11pt}body>*:not(#print){display:none!important}#print{display:block}#print h1{font-size:20pt;text-align:center}#print table{width:100%;border-collapse:collapse;margin-top:12px}#print th,#print td{border:1px solid #777;padding:4px 6px;text-align:right;vertical-align:top}#print tr{break-inside:avoid}#print th{background:#eee}}
+@page{size:A4 landscape;margin:10mm}@media print{body{background:#fff;color:#000;font-size:11pt}body>*:not(#print){display:none!important}#print{display:block}#print h1{font-size:20pt;text-align:center}#print table{width:100%;border-collapse:collapse;margin-top:12px}#print th,#print td{border:1px solid #777;padding:3px 4px;font-size:8.5pt;text-align:right;vertical-align:top}#print tr{break-inside:avoid}#print th{background:#eee}}
 </style>
 </head>
 <body>
@@ -167,14 +174,25 @@ function vAuth(){
   return`${scene([{n:1},{n:1},{n:1},{n:1},{n:1}])}<div class="intro"><h1>رحلة الجبيل المعاتيقية</h1><p>من كل بيتٍ طريق، والملتقى واحد.</p></div>
 <form class="card laser auth" id="auth" novalidate><div class="tabs" role="tablist"><button type="button" role="tab" data-do="mode" data-v="login" aria-selected="${!reg}">دخول</button><button type="button" role="tab" data-do="mode" data-v="register" aria-selected="${reg}">تسجيل جديد</button></div>
 <div class="stack">${reg?field('name','الاسم الكامل','','autocomplete="name"'):''}
-${field('login','البريد الإلكتروني أو رقم الهاتف','','dir="ltr" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="05XXXXXXXX"')}
-<div id="ph" ${reg?'':'hidden'}>${reg?field('phone','رقم الهاتف للتواصل والتوثيق','','dir="ltr" type="tel" autocomplete="tel"'):''}</div>
+${field('login','رقم الهاتف','','dir="ltr" type="tel" inputmode="tel" autocomplete="tel" placeholder="05XXXXXXXX"')}
 ${field('pass','كلمة السر','',`type="password" dir="ltr" autocomplete="${reg?'new-password':'current-password'}"`)}
 <p class="err" role="alert"></p><button class="btn gold wide">${reg?'سجّل حسابي':'ادخل'}</button>
 <p class="note">${reg?'تتأكد إدارة الرحلة من اسمك ورقمك ثم تعتمد حسابك. وتستطيع تسجيل عائلتك فور إنشاء الحساب.':'البوابة لأفراد العائلة المسجَّلين فقط. إن نسيت كلمة السر فاطلب من إدارة الرحلة كلمة جديدة.'}</p></div></form>`;
 }
 const waiting=()=>S.me.status==='pending'?`<div class="card wait"><b>حسابك بانتظار اعتماد الإدارة.</b> ${S.mine&&!S.mine.stale?'تسجيل عائلتك محفوظ، ويظهر لبقية العوائل بعد الاعتماد.':'سجّل عائلتك من الآن، وتظهر لبقية العوائل بعد الاعتماد.'}</div>`:'';
 
+const CATS=[['men','الرجال'],['women','النساء'],['boys','الأولاد'],['girls','البنات']];
+function crowd(n){
+  const kids=n.boys+n.girls;
+  return`<div class="hero"><b>${n.all}</b><span>عدد الجميع</span></div>${n.all?`<div class="cells" aria-hidden="true">${[...CATS,['unset']].map(([k])=>`<i class="${k}"></i>`.repeat(Math.min(n[k],300))).join('')}</div>`:'<div style="height:14px"></div>'}<div class="cats">${CATS.map(([k,l])=>`<div class="${k}"><i></i><span>${l}</span><b>${n[k]}</b></div>`).join('')}</div><p style="margin-top:12px"><b>عدد الأطفال: ${kids}</b>، أي الأولاد والبنات دون ${S.trip.child} سنة.${n.unset?` بقي ${people(n.unset)} لم يُحدَّد: ذكر أو أنثى.`:''}</p>`;
+}
+function cash(L){
+  const sum=x=>L.filter(x).reduce((s,f)=>s+f.pay.amount,0),n=x=>L.filter(x).length,paid=f=>f.pay.how!=='none',due=f=>!paid(f);
+  const ok=sum(f=>paid(f)&&f.pay.ok),wait=sum(f=>paid(f)&&!f.pay.ok),un=sum(due),all=ok+wait+un,blank=n(f=>due(f)&&!f.pay.amount),pc=v=>all?Math.round(v/all*100):0;
+  const parts=[[ok,'#4ade80'],[wait,'#F2B632'],[un,'#ff8a80']];
+  return`<h3>${all?`جُمع ${pc(ok+wait)}% من المبالغ`:'المبالغ'}</h3>${all?`<div class="bar" role="img" aria-label="مستلم ${pc(ok)}%، ينتظر التأكيد ${pc(wait)}%، غير مدفوع ${pc(un)}%">${parts.filter(p=>p[0]).map(([v,c])=>`<i style="background:${c};flex:${v}">${v/all>.1?pc(v)+'%':''}</i>`).join('')}</div>`:''}
+<dl class="cash"><div><i style="background:#4ade80"></i><dt>مدفوعة ومؤكَّد استلامها<small>${famN(n(f=>paid(f)&&f.pay.ok))}</small></dt><dd>${money(ok)}</dd></div><div><i style="background:#F2B632"></i><dt>مدفوعة تنتظر تأكيدك<small>${famN(n(f=>paid(f)&&!f.pay.ok))}</small></dt><dd>${money(wait)}</dd></div><div><i style="background:#ff8a80"></i><dt>غير مدفوعة<small>${famN(n(due))}${blank?`، منها ${blank} بلا مبلغ مكتوب`:''}</small></dt><dd>${money(un)}</dd></div><div style="border-top:1px solid var(--line);padding-top:10px"><span></span><dt>مجموع المدفوع<small>كاش ${money(sum(f=>f.pay.how==='cash'))}، تحويل ${money(sum(f=>f.pay.how==='transfer'))}</small></dt><dd style="color:var(--gold)">${money(ok+wait)}</dd></div></dl>`;
+}
 function vTrip(){
   const t=S.trip,f=S.fams||[],g={};f.forEach(x=>{const k=x.point;(g[k]=g[k]||{name:k,n:0}).n++});
   const pts=Object.values(g).sort((a,b)=>b.n-a.n),show=pts.slice(0,6);if(pts.length>6)show[5]={name:'نقاط أخرى',n:pts.slice(5).reduce((s,p)=>s+p.n,0)};
@@ -182,26 +200,26 @@ function vTrip(){
   const when=days==null?'':days>1?`باقي ${plural(days,'','يومان','أيام','يومًا')}`:days===1?'الرحلة غدًا':days===0?'الرحلة اليوم':'';
   const mine=S.mine&&!S.mine.stale;
   return`${scene(show.length?show:[{n:1},{n:1},{n:1}],show.length>0)}<div class="intro"><h1>${esc(t.name)}</h1>${when?`<p>${when}</p>`:''}</div>${waiting()}
-${S.fams?`<div class="card"><div class="nums"><div><b>${f.length}</b><span>العوائل</span></div><div><b>${f.reduce((s,x)=>s+x.names.length,0)}</b><span>الأفراد</span></div><div><b>${f.reduce((s,x)=>s+x.cars.length,0)}</b><span>السيارات</span></div></div></div>`:''}
+${S.fams?`<div class="card"><h2>المشاركون في الرحلة</h2>${crowd(S.stats)}<p class="note" style="margin-top:6px">${famN(f.length)}، و${plural(f.reduce((s,x)=>s+x.cars.length,0),'سيارة واحدة','سيارتان','سيارات','سيارة')}.</p></div>`:''}
 <div class="card laser"><h2>${mine?'عائلتك مسجَّلة':S.mine?'أكّد مشاركتك هذه المرة':'سجّل عائلتك'}</h2><p style="margin-bottom:14px">${mine?`${esc(S.mine.fam)}، ${people(S.mine.members.length)}، والانطلاق من ${esc(S.mine.point)} ${dt(S.mine.date,{weekday:'long',day:'numeric',month:'long'})} الساعة ${tm(S.mine.time)}.`:S.mine?'أفراد عائلتك محفوظون من الرحلة السابقة. راجعهم واكتب موعد الانطلاق والدفع.':'الأفراد وأعمارهم، والسيارة، ونقطة الانطلاق ووقته، والمبلغ.'}</p><a class="btn gold wide" href="#family">${mine?'راجع التسجيل أو عدّله':'ابدأ التسجيل'}</a></div>
 <div class="card"><h2>تفاصيل الرحلة</h2><dl class="facts"><div><dt>الوجهة</dt><dd>${esc(t.dest)||'لم تُحدَّد بعد'}</dd></div><div><dt>الموعد</dt><dd>${t.date?dt(t.date)+(t.time?'، '+tm(t.time):''):'لم يُحدَّد بعد'}</dd></div>${t.payee?`<div><dt>تسليم المبلغ</dt><dd>${esc(t.payee)}</dd></div>`:''}<div><dt>التسجيل</dt><dd>${t.open?'مفتوح':'مغلق'}</dd></div></dl>${t.note?`<p style="margin-top:12px;white-space:pre-line">${esc(t.note)}</p>`:''}${t.map?`<a class="btn wide" style="margin-top:14px" target="_blank" rel="noopener" href="${esc(t.map)}">افتح موقع الوجهة على الخريطة</a>`:''}</div>`;
 }
 
 function startForm(id,src){
-  const u=S.me,b=src?JSON.parse(JSON.stringify(src)):{fam:'',head:u.name,phone:u.phone,members:[{name:u.name,age:''}],cars:[''],point:'',date:S.trip.date||'',time:'',pay:{how:'none',amount:0,to:''}};
+  const u=S.me,b=src?JSON.parse(JSON.stringify(src)):{fam:'',head:u.name,phone2:'',email:'',members:[{name:u.name,age:'',sex:''}],cars:[''],point:'',date:S.trip.date||'',time:'',pay:{how:'none',amount:0,to:''}};
   if(!b.cars.length)b.cars=[''];b.pay.amount=b.pay.amount||'';if(!b.pay.to)b.pay.to=S.trip.payee||'';if(!b.date)b.date=S.trip.date||'';
   if(!id){try{const d=JSON.parse(store.get('draft.'+u.id)||'null');if(d&&d.t>((src&&src.at)||0)&&d.e===S.trip.edition)return d.f}catch{}}
   return b;
 }
 const keep=()=>{if(!editing&&F&&S)store.set('draft.'+S.me.id,JSON.stringify({t:Date.now(),e:S.trip.edition,f:F}))};
-const memRow=(m,i)=>`<div class="mem"><input data-i="${i}" data-m="name" aria-label="اسم الفرد ${i+1}" placeholder="اسم الفرد ${i+1}" value="${esc(m.name)}"><input data-i="${i}" data-m="age" aria-label="عمر الفرد ${i+1}" placeholder="العمر" inputmode="numeric" maxlength="3" value="${esc(m.age)}"><button type="button" class="x" data-do="delmem" data-v="${i}" aria-label="حذف الفرد ${i+1}">${ic('x')}</button></div>`;
+const memRow=(m,i)=>`<div class="mem"><input data-i="${i}" data-m="name" aria-label="اسم الفرد ${i+1}" placeholder="اسم الفرد ${i+1}" value="${esc(m.name)}"><select data-i="${i}" data-m="sex" aria-label="ذكر أو أنثى، الفرد ${i+1}"><option value="">ذكر أو أنثى؟</option><option value="m" ${m.sex==='m'?'selected':''}>ذكر</option><option value="f" ${m.sex==='f'?'selected':''}>أنثى</option></select><input data-i="${i}" data-m="age" aria-label="عمر الفرد ${i+1}" placeholder="العمر" inputmode="numeric" maxlength="3" value="${esc(m.age)}"><button type="button" class="x" data-do="delmem" data-v="${i}" aria-label="حذف الفرد ${i+1}">${ic('x')}</button></div>`;
 const carRow=(c,i)=>`<div class="mem car"><input data-c="${i}" aria-label="نوع السيارة ${i+1}" placeholder="مثل: جمس يوكن" value="${esc(c)}"><button type="button" class="x" data-do="delcar" data-v="${i}" aria-label="حذف السيارة ${i+1}">${ic('x')}</button></div>`;
 function vFamily(){
   if(!F)F=startForm(editing,editing?S.admin.fams[editing]:S.mine);
   const closed=!S.trip.open&&!isAdmin(),mine=S.mine&&!S.mine.stale,pts=[...new Set((S.fams||[]).map(f=>f.point))],paid=F.pay.how!=='none';
   return`<div><h2 style="margin-top:6px">${editing?'تعديل '+esc(F.fam):'تسجيل عائلتي'}</h2>${closed?'<p class="err" style="margin-top:10px">أُغلق التسجيل. راجع إدارة الرحلة لأي تعديل.</p>':''}</div>${editing?'':waiting()}
 <form id="fam" novalidate><div class="cols"><div>
-<section class="card stack"><h3>العائلة والمسؤول</h3>${field('fam','اسم العائلة',F.fam,'placeholder="مثل: عائلة محمد معتوق المعاتيق"')}${field('head','المسؤول عن العائلة',F.head)}${field('phone','رقم التواصل في الرحلة',F.phone&&/^\d+$/.test(F.phone)&&F.phone.length>10?'+'+F.phone:F.phone,'dir="ltr" type="tel"')}</section>
+<section class="card stack"><h3>العائلة والمسؤول</h3>${field('fam','اسم العائلة',F.fam,'placeholder="مثل: عائلة محمد معتوق المعاتيق"')}${field('head','المسؤول عن العائلة',F.head)}<p class="note">الهاتف الأساسي هو رقم الحساب: ${tel(editing?S.admin.users.find(u=>u.id===editing)?.phone:S.me.phone)}</p>${field('phone2','هاتف احتياطي (مطلوب)',/^\d{11,}$/.test(F.phone2||'')?'+'+F.phone2:F.phone2,'dir="ltr" type="tel" inputmode="tel" placeholder="رقم آخر غير رقمك"')}${field('email','البريد الإلكتروني (اختياري)',F.email,'dir="ltr" type="email" autocomplete="email"')}</section>
 <section class="card" data-k="members"><h3>الأفراد وأعمارهم</h3><div class="row sp" style="margin-bottom:12px"><span class="lab" style="margin:0">عدد الأفراد مع المسؤول</span><div class="count"><button type="button" class="x" data-do="less" aria-label="إنقاص فرد" style="font-size:26px">−</button><output id="cnt">${F.members.length}</output><button type="button" class="x" data-do="addmem" aria-label="إضافة فرد" style="font-size:26px">+</button></div></div><div id="mems">${F.members.map(memRow).join('')}</div><button type="button" class="btn wide" data-do="addmem">أضف فردًا</button></section>
 </div><div>
 <section class="card stack"><h3>السيارة والانطلاق</h3><div><span class="lab">نوع السيارة</span><div id="cars" data-k="cars">${F.cars.map(carRow).join('')}</div><button type="button" class="link" data-do="addcar">+ أضف سيارة أخرى</button></div>${field('point','نقطة الانطلاق أو التجمع',F.point,'list="pts" placeholder="مثل: تاروت، قرب المسجد"')}<datalist id="pts">${pts.map(p=>`<option value="${esc(p)}">`).join('')}</datalist><div class="two">${field('date','يوم الانطلاق',F.date,'type="date"')}${field('time','وقت الانطلاق',F.time,'type="time"')}</div></section>
@@ -222,12 +240,12 @@ function vAll(){
 
 function vAdmin(){
   const A=S.admin,ok=A.users.filter(u=>u.status==='approved'),wait=A.users.filter(u=>u.status==='pending'),no=A.users.filter(u=>u.status==='rejected');
-  const L=Object.entries(A.fams).filter(([id,f])=>!f.stale),U=Object.fromEntries(A.users.map(u=>[u.id,u])),all=L.flatMap(([,f])=>f.members),sum=x=>L.filter(([,f])=>x(f.pay)).reduce((s,[,f])=>s+f.pay.amount,0),t=S.trip;
+  const L=Object.entries(A.fams).filter(([id,f])=>!f.stale),U=Object.fromEntries(A.users.map(u=>[u.id,u])),t=S.trip;
   return`<h2 style="margin-top:6px">إدارة الرحلة</h2>
 ${wait.length?`<section class="card laser"><h3>حسابات تنتظر الاعتماد</h3>${wait.map(u=>`<div class="item"><div><b>${esc(u.name)}</b><br>${tel(u.phone)}${u.login.includes('@')?`<br><span dir="ltr">${esc(u.login)}</span>`:''}</div>${contact(u.phone,u.name)}<div class="row"><button class="btn sm gold" data-do="approve" data-v="${u.id}">اعتمد الحساب</button><button class="btn sm danger" data-do="reject" data-v="${u.id}" data-ask="اضغط للتأكيد">ارفض</button></div></div>`).join('')}</section>`:''}
-<div class="cols"><div><section class="card"><h3>الحصيلة</h3><div class="nums"><div><b>${L.length}</b><span>العوائل</span></div><div><b>${all.length}</b><span>الأفراد</span></div><div><b>${all.filter(m=>m.age<12).length}</b><span>دون 12 سنة</span></div></div><dl class="facts" style="margin-top:14px"><div><dt>مبالغ مستلمة</dt><dd style="color:var(--ok)">${money(sum(p=>p.ok))}</dd></div><div><dt>تنتظر التأكيد</dt><dd>${money(sum(p=>p.how!=='none'&&!p.ok))}</dd></div><div><dt>لم تُدفع بعد</dt><dd>${money(sum(p=>p.how==='none'))}</dd></div></dl><div class="row" style="margin-top:14px"><button class="btn sm" data-do="csv">نزّل كشف إكسل</button><button class="btn sm" data-do="print">اطبع الكشف</button></div></section>
-<section class="card"><h3>العوائل والمدفوعات</h3>${L.length?L.map(([id,f])=>`<div class="item"><div class="row sp"><b>${esc(f.fam)}</b><span class="tag ${f.pay.ok?'g':f.pay.how==='none'?'r':'y'}">${f.pay.ok?'استُلم':f.pay.how==='none'?'لم يُدفع':'ينتظر التأكيد'}</span></div><div>${people(f.members.length)}، ${f.pay.how==='none'?(f.pay.amount?'سيدفع '+money(f.pay.amount):'لم يُكتب مبلغ'):`${money(f.pay.amount)} ${HOW[f.pay.how]} إلى ${esc(f.pay.to)}`}${U[id]?.status!=='approved'?'<br><span class="tag y">الحساب غير معتمد</span>':''}</div><details><summary>الأفراد وأعمارهم</summary><ul class="names">${f.members.map(m=>`<li>${esc(m.name)} (${m.age})</li>`).join('')}</ul></details><div class="row">${f.pay.how==='none'?'':`<button class="btn sm ${f.pay.ok?'':'good'}" data-do="received" data-v="${id}" data-ok="${f.pay.ok?'':1}">${f.pay.ok?'تراجع عن التأكيد':'أكّد استلام المبلغ'}</button>`}<button class="btn sm" data-do="edit" data-v="${id}">عدّل التسجيل</button></div></div>`).join(''):'<p class="note">لم تُسجَّل عائلة بعد. أرسل رابط الدعوة إلى مجموعة العائلة.</p>'}</section></div>
-<div><form class="card stack" id="trip" novalidate><h3>تفاصيل الرحلة</h3>${field('tname','اسم الرحلة',t.name)}${field('dest','الوجهة',t.dest)}${field('map','رابط الوجهة في خرائط جوجل',t.map,'dir="ltr" type="url" placeholder="https://"')}<div class="two">${field('tdate','يوم الرحلة',t.date,'type="date"')}${field('ttime','وقت التجمع',t.time,'type="time"')}</div>${field('payee','من يستلم المبالغ',t.payee)}<label><span>ملاحظات للعوائل</span><textarea data-k="note">${esc(t.note)}</textarea></label><fieldset class="seg" style="grid-template-columns:1fr 1fr"><legend>التسجيل</legend><label><input type="radio" name="open" value="1" ${t.open?'checked':''}><span>مفتوح</span></label><label><input type="radio" name="open" value="" ${t.open?'':'checked'}><span>مغلق</span></label></fieldset><p class="err" role="alert"></p><button class="btn gold">احفظ التفاصيل</button><button type="button" class="btn" data-do="invite">انسخ دعوة التسجيل</button></form>
+<div class="cols"><div><section class="card"><h3>إحصاء الأفراد</h3>${crowd(S.stats)}</section><section class="card">${cash(L.filter(([id])=>U[id]?.status==='approved').map(x=>x[1]))}<div class="row" style="margin-top:14px"><button class="btn sm" data-do="csv">نزّل كشف إكسل</button><button class="btn sm" data-do="print">اطبع الكشف</button></div></section>
+<section class="card"><h3>العوائل والمدفوعات</h3>${L.length?L.map(([id,f])=>`<div class="item"><div class="row sp"><b>${esc(f.fam)}</b><span class="tag ${f.pay.ok?'g':f.pay.how==='none'?'r':'y'}">${f.pay.ok?'استُلم':f.pay.how==='none'?'لم يُدفع':'ينتظر التأكيد'}</span></div><div>${people(f.members.length)}، ${f.pay.how==='none'?(f.pay.amount?'سيدفع '+money(f.pay.amount):'لم يُكتب مبلغ'):`${money(f.pay.amount)} ${HOW[f.pay.how]} إلى ${esc(f.pay.to)}`}${U[id]?.status!=='approved'?'<br><span class="tag y">الحساب غير معتمد</span>':''}</div><details><summary>الأفراد والهواتف</summary><ul class="names">${f.members.map(m=>`<li>${esc(m.name)} (${m.sex?m.sex==='m'?'ذكر، ':'أنثى، ':''}${m.age})</li>`).join('')}</ul><p style="padding-bottom:10px">الأساسي ${tel(f.phone)}${f.phone2?`<br>الاحتياطي ${tel(f.phone2)}`:''}${f.email?`<br><span dir="ltr">${esc(f.email)}</span>`:''}</p></details><div class="row">${f.pay.how==='none'?'':`<button class="btn sm ${f.pay.ok?'':'good'}" data-do="received" data-v="${id}" data-ok="${f.pay.ok?'':1}">${f.pay.ok?'تراجع عن التأكيد':'أكّد استلام المبلغ'}</button>`}<button class="btn sm" data-do="edit" data-v="${id}">عدّل التسجيل</button></div></div>`).join(''):'<p class="note">لم تُسجَّل عائلة بعد. أرسل رابط الدعوة إلى مجموعة العائلة.</p>'}</section></div>
+<div><form class="card stack" id="trip" novalidate><h3>تفاصيل الرحلة</h3>${field('tname','اسم الرحلة',t.name)}${field('dest','الوجهة',t.dest)}${field('map','رابط الوجهة في خرائط جوجل',t.map,'dir="ltr" type="url" placeholder="https://"')}<div class="two">${field('tdate','يوم الرحلة',t.date,'type="date"')}${field('ttime','وقت التجمع',t.time,'type="time"')}</div>${field('payee','من يستلم المبالغ',t.payee)}${field('child','يُحسب طفلًا من عمره أقل من (سنة)',t.child,'inputmode="numeric" maxlength="2"')}<label><span>ملاحظات للعوائل</span><textarea data-k="note">${esc(t.note)}</textarea></label><fieldset class="seg" style="grid-template-columns:1fr 1fr"><legend>التسجيل</legend><label><input type="radio" name="open" value="1" ${t.open?'checked':''}><span>مفتوح</span></label><label><input type="radio" name="open" value="" ${t.open?'':'checked'}><span>مغلق</span></label></fieldset><p class="err" role="alert"></p><button class="btn gold">احفظ التفاصيل</button><button type="button" class="btn" data-do="invite">انسخ دعوة التسجيل</button></form>
 <section class="card"><h3>الحسابات</h3>${[...ok,...no].map(u=>`<details class="item" style="padding:4px 0"><summary><span>${esc(u.name)}${u.role==='admin'?' <span class="tag y">إدارة</span>':''}${u.status==='rejected'?' <span class="tag r">مرفوض</span>':!A.fams[u.id]||A.fams[u.id].stale?' <span class="tag r">لم يسجّل عائلته</span>':''}</span></summary><p style="margin-bottom:10px">${tel(u.phone)}</p>${u.id===S.me.id?'<p class="note">هذا حسابك.</p>':`<div class="row">${u.status==='rejected'?`<button class="btn sm" data-do="approve" data-v="${u.id}">اعتمد الحساب</button>`:`<button class="btn sm" data-do="role" data-v="${u.id}" data-ok="${u.role==='admin'?'':1}" data-ask="اضغط للتأكيد">${u.role==='admin'?'أزل من الإدارة':'أضف إلى الإدارة'}</button><button class="btn sm" data-do="reset" data-v="${u.id}" data-ask="اضغط للتأكيد">كلمة سر جديدة</button>`}<button class="btn sm danger" data-do="remove" data-v="${u.id}" data-ask="يُحذف مع عائلته نهائيًا. اضغط للتأكيد">احذف الحساب</button></div>`}</details>`).join('')}</section>
 <section class="card stack"><h3>رحلة جديدة</h3><p class="note">للرحلة السنوية أو نصف السنوية القادمة: تُحفظ هذه الرحلة في السجل، وتبقى الحسابات وأسماء الأفراد، وتؤكد كل عائلة مشاركتها وموعدها ودفعها من جديد.</p>${A.archive.length?`<ul style="margin:0;padding-inline-start:20px">${A.archive.map(a=>`<li>${esc(a.name)} ${a.date?dt(a.date,{month:'long',year:'numeric'}):''}: ${famN(a.fams)}، ${people(a.people)}</li>`).join('')}</ul>`:''}<button class="btn danger" data-do="newtrip" data-ask="تُصفَّر المدفوعات والمواعيد. اضغط للتأكيد">ابدأ رحلة جديدة</button></section></div></div>`;
 }
@@ -250,7 +268,7 @@ function fail(root,e){
   $$('.bad',root).forEach(x=>x.classList.remove('bad'));
   const p=$('.err[role=alert]',root);if(p)p.textContent=e.msg||'حدث خطأ غير متوقع. حاول مرة أخرى.';else toast(e.msg,true);
   let el=$(`[data-k="${e.code}"]`,root);
-  if(el&&el.tagName!=='INPUT')el=$$('input',el).find(i=>!i.value.trim()||(i.dataset.m==='age'&&!/^[\d٠-٩]{1,3}$/.test(i.value.trim())))||$('input',el);
+  if(el&&el.tagName!=='INPUT')el=$$('input,select',el).find(i=>!i.value.trim()||(i.dataset.m==='age'&&!/^[\d٠-٩]{1,3}$/.test(i.value.trim())))||$('input',el);
   if(el){el.classList.add('bad');el.focus({preventScroll:true});el.scrollIntoView({block:'center'})}
 }
 const val=(r,k)=>$(`[data-k="${k}"]`,r)?.value??'';
@@ -264,10 +282,10 @@ const dlg=h=>{const d=$('#dlg');d.innerHTML=h+'<button class="link wide" data-do
 const DO={
   mode(b){mode=b.dataset.v;const v=val(document,'login');draw();$('[data-k=login]').value=v;$('main>.scene').style.animation='none'},
   close(){$('#dlg').close()},
-  account(){dlg(`<h2>${esc(S.me.name)}</h2><p style="margin-bottom:12px"><span dir="ltr">${esc(S.me.login.includes('@')?S.me.login:'+'+S.me.login)}</span></p><details><summary>غيّر كلمة السر</summary><form id="pw" class="stack" novalidate>${field('old','كلمة السر الحالية','','type="password" dir="ltr" autocomplete="current-password"')}${field('pass','كلمة السر الجديدة','','type="password" dir="ltr" autocomplete="new-password"')}<p class="err" role="alert"></p><button class="btn gold">غيّرها</button></form></details>${isAdmin()?'':`<details><summary>لدي رمز الإدارة</summary><form id="claim" class="stack" novalidate>${field('code','رمز الإدارة','','dir="ltr" autocomplete="off" autocapitalize="characters"')}<p class="err" role="alert"></p><button class="btn gold">فعّل الإدارة</button></form></details>`}<button class="btn danger wide" style="margin-top:14px" data-do="out" data-ask="هل أنت متأكد؟ اضغط للخروج">اخرج من حسابي</button>`)},
+  account(){dlg(`<h2>${esc(S.me.name)}</h2><p style="margin-bottom:12px"><span dir="ltr">${'+'+esc(S.me.phone)}</span></p><details><summary>غيّر كلمة السر</summary><form id="pw" class="stack" novalidate>${field('old','كلمة السر الحالية','','type="password" dir="ltr" autocomplete="current-password"')}${field('pass','كلمة السر الجديدة','','type="password" dir="ltr" autocomplete="new-password"')}<p class="err" role="alert"></p><button class="btn gold">غيّرها</button></form></details>${isAdmin()?'':`<details><summary>لدي رمز الإدارة</summary><form id="claim" class="stack" novalidate>${field('code','رمز الإدارة','','dir="ltr" autocomplete="off" autocapitalize="characters"')}<p class="err" role="alert"></p><button class="btn gold">فعّل الإدارة</button></form></details>`}<button class="btn danger wide" style="margin-top:14px" data-do="out" data-ask="هل أنت متأكد؟ اضغط للخروج">اخرج من حسابي</button>`)},
   out(){out()},
-  addmem(){if(F.members.length>=40)return toast('الحد الأعلى 40 فردًا لكل تسجيل.',true);F.members.push({name:'',age:''});mems(true)},
-  less(){const m=F.members;if(m.length<2)return;const l=m[m.length-1];if(l.name||l.age!=='')return toast('آخر سطر فيه بيانات. احذف الفرد من سطره.',true);m.pop();mems()},
+  addmem(){if(F.members.length>=40)return toast('الحد الأعلى 40 فردًا لكل تسجيل.',true);F.members.push({name:'',age:'',sex:''});mems(true)},
+  less(){const m=F.members;if(m.length<2)return;const l=m[m.length-1];if(l.name||l.age!==''||l.sex)return toast('آخر سطر فيه بيانات. احذف الفرد من سطره.',true);m.pop();mems()},
   delmem(b){if(F.members.length<2)return toast('يلزم فرد واحد على الأقل.',true);F.members.splice(+b.dataset.v,1);mems()},
   addcar(){if(F.cars.length>=8)return;F.cars.push('');cars(true)},
   delcar(b){F.cars.splice(+b.dataset.v,1);if(!F.cars.length)F.cars=[''];cars()},
@@ -280,10 +298,11 @@ const DO={
   newtrip(b){run(b,async()=>{await api('newtrip');F=null;draw(true);toast('بدأت رحلة جديدة. اكتب موعدها.')})},
   async invite(){const m=`${S.trip.name}\nسجّل عائلتك من هنا:\n${window.RIHLA_URL||location.origin+location.pathname}`;try{await navigator.clipboard.writeText(m);toast('نُسخت الدعوة. ألصقها في مجموعة العائلة.')}catch{dlg(`<h2>دعوة التسجيل</h2><textarea readonly rows="4">${esc(m)}</textarea>`)}},
   csv(){const s=sheet(),c=v=>{v=String(v);if(/^[=+\-@]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'};if(window.RIHLA_API)return toast('التنزيل يعمل في النسخة المنشورة.',true);const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+s.map(r=>r.map(c).join(',')).join('\r\n')],{type:'text/csv'}));a.download=S.trip.name+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3)},
-  print(){if(window.RIHLA_API)return toast('الطباعة تعمل في النسخة المنشورة.',true);const[h,...r]=sheet();$('#print').innerHTML=`<h1>${esc(S.trip.name)}</h1><p style="text-align:center">${dt(S.trip.date)}</p><table><thead><tr>${h.map(x=>`<th>${esc(x)}</th>`).join('')}</tr></thead><tbody>${r.map(x=>`<tr>${x.map(y=>`<td>${esc(y)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;print()},
+  print(){if(window.RIHLA_API)return toast('الطباعة تعمل في النسخة المنشورة.',true);const[h,...r]=sheet();$('#print').innerHTML=`<h1>${esc(S.trip.name)}</h1><p style="text-align:center">${dt(S.trip.date)}</p><p>الجميع ${S.stats.all}: الرجال ${S.stats.men}، النساء ${S.stats.women}، الأولاد ${S.stats.boys}، البنات ${S.stats.girls}</p><table><thead><tr>${h.map(x=>`<th>${esc(x)}</th>`).join('')}</tr></thead><tbody>${r.map(x=>`<tr>${x.map(y=>`<td>${esc(y)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;print()},
 };
 const act=(b,a,o,m)=>run(b,async()=>{await api(a,{id:b.dataset.v,...o});draw();toast(m)});
-const sheet=()=>[['العائلة','المسؤول','الهاتف','عدد الأفراد','الأفراد وأعمارهم','السيارة','نقطة الانطلاق','اليوم','الوقت','المبلغ','الدفع','لمن','الاستلام'],...Object.values(S.admin.fams).filter(f=>!f.stale).map(f=>[f.fam,f.head,'00'+f.phone,f.members.length,f.members.map(m=>`${m.name} (${m.age})`).join('، '),f.cars.join('، '),f.point,f.date,tm(f.time),f.pay.amount,HOW[f.pay.how].replace('ندفع','يُدفع'),f.pay.to,f.pay.ok?'مؤكَّد':'غير مؤكَّد'])];
+const tally=m=>{const k=S.trip.child,n=(s,c)=>m.filter(x=>x.sex===s&&(x.age<k)===c).length;return[n('m',false),n('f',false),n('m',true),n('f',true)]};
+const sheet=()=>[['العائلة','المسؤول','الهاتف','الهاتف الاحتياطي','البريد','عدد الأفراد','رجال','نساء','أولاد','بنات','الأفراد وأعمارهم','السيارة','نقطة الانطلاق','اليوم','الوقت','المبلغ','الدفع','لمن','الاستلام'],...Object.values(S.admin.fams).filter(f=>!f.stale).map(f=>[f.fam,f.head,'00'+f.phone,f.phone2?'00'+f.phone2:'',f.email||'',f.members.length,...tally(f.members),f.members.map(m=>`${m.name} (${m.age})`).join('، '),f.cars.join('، '),f.point,f.date,tm(f.time),f.pay.amount,HOW[f.pay.how].replace('ندفع','يُدفع'),f.pay.to,f.pay.ok?'مؤكَّد':'غير مؤكَّد'])];
 function mems(focus){$('#mems').innerHTML=F.members.map(memRow).join('');$('#cnt').textContent=F.members.length;keep();if(focus)$('#mems .mem:last-child input').focus()}
 function cars(focus){$('#cars').innerHTML=F.cars.map(carRow).join('');keep();if(focus)$('#cars .mem:last-child input').focus()}
 
@@ -296,7 +315,6 @@ document.addEventListener('click',e=>{
 document.addEventListener('input',e=>{
   const t=e.target;t.classList.remove('bad');
   if(t.id==='find'){find=t.value;$('#cards').innerHTML=famCards();return}
-  if(t.closest('#auth')&&t.dataset.k==='login'&&mode==='register')$('#ph').hidden=/^[\d٠-٩+\s-]{6,}$/.test(t.value.trim());
   if(!t.closest('#fam'))return;
   if(t.dataset.m)F.members[t.dataset.i][t.dataset.m]=t.value;else if(t.dataset.c!=null)F.cars[t.dataset.c]=t.value;
   else if(t.name==='how'){F.pay.how=t.value;const p=t.value!=='none';$('#amtl').textContent=p?'المبلغ الذي دفعناه (ريال)':'المبلغ الذي سندفعه (ريال)';$('#tol').textContent=p?'لمن دفعناه':'لمن سندفعه'}
@@ -305,9 +323,9 @@ document.addEventListener('input',e=>{
 });
 document.addEventListener('submit',e=>{
   e.preventDefault();const f=e.target,b=$('button.gold:not([type=button])',f);
-  if(f.id==='auth')run(b,async()=>{await api(mode,{name:val(f,'name'),login:val(f,'login'),phone:val(f,'phone'),pass:val(f,'pass')});F=null;if(mode==='register'){go('family');toast('سُجّل حسابك. أكمل بيانات عائلتك.')}else draw(true)},f);
+  if(f.id==='auth')run(b,async()=>{await api(mode,{name:val(f,'name'),login:val(f,'login'),pass:val(f,'pass')});F=null;if(mode==='register'){go('family');toast('سُجّل حسابك. أكمل بيانات عائلتك.')}else draw(true)},f);
   if(f.id==='fam')run(b,async()=>{const ed=editing;await api('family',{family:F,...(ed?{id:ed}:{})});if(!ed)store.set('draft.'+S.me.id,null);F=null;editing=null;go(ed?'admin':'trip');toast('حُفظ تسجيل العائلة.')},f);
-  if(f.id==='trip')run(b,async()=>{await api('trip',{trip:{name:val(f,'tname'),dest:val(f,'dest'),map:val(f,'map'),date:val(f,'tdate'),time:val(f,'ttime'),payee:val(f,'payee'),note:val(f,'note'),open:!!$('[name=open]:checked',f).value}});draw();toast('حُفظت تفاصيل الرحلة.')},f);
+  if(f.id==='trip')run(b,async()=>{await api('trip',{trip:{name:val(f,'tname'),dest:val(f,'dest'),map:val(f,'map'),date:val(f,'tdate'),time:val(f,'ttime'),payee:val(f,'payee'),child:val(f,'child'),note:val(f,'note'),open:!!$('[name=open]:checked',f).value}});draw();toast('حُفظت تفاصيل الرحلة.')},f);
   if(f.id==='pw')run(b,async()=>{await api('password',{old:val(f,'old'),pass:val(f,'pass')});$('#dlg').close();toast('تغيّرت كلمة السر.')},f);
   if(f.id==='claim')run(b,async()=>{await api('claim',{code:val(f,'code')});$('#dlg').close();go('admin');toast('صرت من إدارة الرحلة.')},f);
 });

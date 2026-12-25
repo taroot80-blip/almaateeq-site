@@ -113,7 +113,7 @@ main,header,footer,.ann{position:relative;z-index:1}
 
 </style>
 <script>try{const d=document.documentElement,s=localStorage.getItem('gf-skin'),f=localStorage.getItem('gf-fs');d.dataset.font=localStorage.getItem('gf-font')||'markazi';const m=localStorage.getItem('gf-look')||'bardi',h=new Date().getHours(),dk=m==='auto'&&(matchMedia('(prefers-color-scheme: dark)').matches||h<6||h>=18);d.dataset.pref=m;d.dataset.skin=m==='light'?'tasweeq':m==='bardi'||m==='bardiday'?'maktabi':'gold';d.dataset.mode=m==='light'||m==='beige'||m==='bardiday'||(m==='auto'&&!dk)?'light':'dark';if(f)d.style.setProperty('--fs',f+'px')}catch(e){}</script>
-<script src="i18n-glow.js?v=41ba95bb"></script>
+<script src="i18n-glow.js?v=7183eaee"></script>
 <script src="i18n.js?v=6334d296"></script>
 <script src="sfx.js?v=5e73d2df" defer></script>
 <style>
@@ -165,8 +165,14 @@ input,textarea,[data-ntr]{unicode-bidi:plaintext}
 </style>
 </head>
 <body>
-<script>/* شريط الإدارة: لمن سجّلت دخولها مديرةً في هذا المتصفح وحدها، ويختفي بخروجها. الزائرات لا يرينه */
-try{if(localStorage.getItem("gf-staff")==="1"&&(localStorage.getItem("sb-vgjefkcizxhzmpvuodfw-auth-token")||sessionStorage.getItem("sb-vgjefkcizxhzmpvuodfw-auth-token"))){document.write('<nav aria-label="تنقل الموظفات" style="display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;padding:6px;padding-top:max(6px,env(safe-area-inset-top));background:#2b1a10;font-weight:700;text-align:center">'+[["./","الموقع",1],["admin.html","لوحة الإدارة"],["http://localhost:8787/","بوابة الدخول"]].filter(x=>x[1]!=="بوابة الدخول"||/Windows/i.test(navigator.userAgent)).map(x=>'<a href="'+x[0]+'" style="display:grid;place-items:center;min-height:44px;border-radius:8px;text-decoration:none;'+(x[2]?'background:#E3AE45;color:#24150b" aria-current="page':'color:#F8EDD8')+'">'+x[1]+'</a>').join("")+'</nav><script type="speculationrules">{"prerender":[{"urls":["admin.html"],"eagerness":"moderate"}]}<\/script>')}}catch(e){}</script>
+<script>/* شريط التنقل: لا يظهر إلا لمن فُتحت لها لوحة الإدارة أو البوابة. الزائرة والمشتركة والموظفة بلا صلاحية يرين الموقع وحده.
+   هذا عرض فقط: المنع الحقيقي في قاعدة البيانات */
+window.STF=()=>{try{const k="sb-vgjefkcizxhzmpvuodfw-auth-token";if(localStorage.getItem("gf-staff")!=="1"||!(localStorage.getItem(k)||sessionStorage.getItem(k)))return null;const p=JSON.parse(localStorage.getItem("gf-perm")||"null");return p||{role:"owner",panel:true,gate:true}}catch(e){return null}};
+window.staffNav=()=>{const o=document.getElementById("stNav"),p=STF();if(o)o.remove();if(!p||!(p.panel||p.gate))return;
+  const pc=/Windows|Macintosh/i.test(navigator.userAgent)&&!(navigator.maxTouchPoints>1),L=[["./","الموقع",1]];if(p.panel)L.push(["admin.html","لوحة الإدارة"]);if(p.gate&&pc)L.push(["http://localhost:8787/","بوابة الدخول"]);if(L.length<2)return;
+  const n=document.createElement("nav");n.id="stNav";n.setAttribute("aria-label","تنقل الموظفات");n.style.cssText="display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;padding:6px;padding-top:max(6px,env(safe-area-inset-top));background:#2b1a10;font-weight:700;text-align:center";
+  n.innerHTML=L.map(x=>'<a href="'+x[0]+'" style="display:grid;place-items:center;min-height:44px;border-radius:8px;text-decoration:none;'+(x[2]?'background:#E3AE45;color:#24150b" aria-current="page':'color:#F8EDD8')+'">'+x[1]+'</a>').join("");document.body.prepend(n)};
+staffNav();</script>
 <div class="lasers" aria-hidden="true"><i style="top:14%"></i><i></i><i></i></div>
 
 <style>
@@ -989,8 +995,9 @@ async function pingV(name,phone){if(!db||!window.__meReady)return;const k=user?"
 function showBlocked(){if(document.getElementById("blkV"))return;const d=document.createElement("div");d.id="blkV";d.setAttribute("role","alertdialog");
   d.innerHTML=`<div><h2>عذرًا، دخولك إلى النادي موقوف</h2><p>أوقفت إدارة نادي Glow Fitness دخولك إلى النادي. إن كان في الأمر خطأ فتواصل مع النادي.</p></div>`;document.body.append(d);document.body.style.overflow="hidden"}
 /* الترحيب: حسابي أو ضيف، ثم «أهلًا وسهلًا» بالاسم أو البريد أو بضيفتنا العزيزة */
-function renderHello(){pingV();const h=document.getElementById("hello");if(!h)return;window.__in=!!user;window.helloPop&&helloPop.mark();
-  if(user){const n=(prof&&prof.name)||user.email||"";h.innerHTML=`<div class="hb u"><span><span class="top"><b>أهلًا وسهلًا يا 🌸</b><small>أنتِ داخل حسابكِ</small></span><bdi class="nm" dir="auto">${esc(n)}</bdi></span><span class="hbs"><button type="button" data-acc2>حسابي</button><button type="button" id="uOut">خروج</button></span></div>`}
+function renderHello(){pingV();const h=document.getElementById("hello");if(!h)return;const st=STF();window.__in=!!user||!!st;window.helloPop&&helloPop.mark();
+  if(st){const sf=st.role==="staff";h.innerHTML=`<div class="hb u"><span><span class="top"><b>أهلًا وسهلًا يا 🌸</b><small>${sf?"موظفة في النادي":"إدارة النادي"}</small></span><bdi class="nm" dir="auto">${esc(st.name||"المديرة")}</bdi></span><span class="hbs">${sf?`<a class="hba" href="training/">كتالوج التدريب</a>`:""}<button type="button" id="sOut">خروج</button></span></div>`;confirm3($("#sOut"),staffOut,"انتبهي! ستخرجين من حسابكِ · اضغطي للتأكيد");h.onclick=null;return}
+  if(user){const n=(prof&&prof.name)||user.email||"";h.innerHTML=`<div class="hb u"><span><span class="top"><b>أهلًا وسهلًا يا 🌸</b><small>${prof&&prof.no?`<span>${prof.mem?"رقم العضوية":"رقم التسجيل"}</span> <bdi data-ntr>${esc(prof.no)}</bdi>`:"أنتِ داخل حسابكِ"}</small></span><bdi class="nm" dir="auto">${esc(n)}</bdi></span><span class="hbs"><button type="button" data-acc2>حسابي</button><button type="button" id="uOut">خروج</button></span></div>`}
   else if(GUEST())h.innerHTML=`<div class="hb"><span><b>أهلًا وسهلًا بضيفتنا العزيزة 🌸</b><small>تتصفّح كضيفة</small></span><button type="button" id="gOut">خروج</button></div>`;
   else h.innerHTML=`<div class="two"><button type="button" data-acc2>حسابي · تسجيل الدخول</button><button type="button" data-guest2>تصفّح كضيفة</button></div>`;
   const uo=document.getElementById("uOut");if(uo){let n=0,t;uo.onclick=()=>{clearTimeout(t);n++;if(n===1){uo.textContent="اضغطي مرة أخرى";uo.classList.add("c3a")}if(n>=2){uo.textContent="اخرجي من الإعدادات ⚙";uo.classList.add("c3a");toast("الخروج من الداخل: حسابي ← تسجيل الخروج")}t=setTimeout(()=>{n=0;uo.textContent="خروج";uo.classList.remove("c3a")},5000)}}
@@ -998,7 +1005,7 @@ function renderHello(){pingV();const h=document.getElementById("hello");if(!h)re
   h.onclick=e=>{if(e.target.closest("#gOut,#uOut"))return;if(e.target.closest("[data-acc2]"))showAccount();else if(e.target.closest("[data-guest2]")){try{localStorage.setItem("gf-guest","1")}catch(x){}renderHello();toast("أهلًا وسهلًا بضيفتنا العزيزة 🌸")}}}
 document.addEventListener("click",e=>{if(e.target.closest("[data-guest]"))setTimeout(renderHello,0)});
 {let taps=[];const lg0=document.querySelector(".logo");["pointerdown","touchstart"].forEach(ev=>lg0.addEventListener(ev,()=>{window.__hdrLock=Date.now()+4000},{passive:true}));
-lg0.addEventListener("click",e=>{e.preventDefault();window.__hdrLock=Date.now()+4000;if(user?!window.IS_ADMIN:GUEST()){taps=[];return}const t=Date.now();taps=taps.filter(x=>t-x<3000);taps.push(t);
+lg0.addEventListener("click",e=>{e.preventDefault();window.__hdrLock=Date.now()+4000;const sp=STF();if(!sp||!sp.panel){taps=[];return}/* لا أثر للضغط على الشعار إلا لمن فُتحت لها لوحة الإدارة ودخلت بحسابها */const t=Date.now();taps=taps.filter(x=>t-x<3000);taps.push(t);
   if(taps.length>=2)e.preventDefault();
   const lg=e.currentTarget;lg.animate([{transform:"scale(1)"},{transform:`scale(${1+taps.length*.05})`},{transform:"scale(1)"}],{duration:220});
   if(taps.length>=5){taps=[];location.href="admin.html"}})}
@@ -1104,49 +1111,73 @@ function showEntry(){open(`<div class="entry"><h2 id="shT">أهلًا بك في 
   $("#shBody").onclick=e=>{if(e.target.closest("[data-go]"))showAccount()};}
 /* ===== حسابي: دخول المشتركة برمز يصل إلى إيميلها المسجّل في النادي ===== */
 const MTK={get(){try{return localStorage.getItem("gf-mtk")||""}catch(e){return""}},set(v){try{v?localStorage.setItem("gf-mtk",v):localStorage.removeItem("gf-mtk")}catch(e){}}};
-const memSet=d=>{const m=d&&d.members&&d.members[0];user=d?{id:"m",email:d.email}:null;prof=m?{name:m.name}:null;$("#accDot").hidden=!user};
+const memSet=d=>{const m=d&&d.members&&d.members[0];user=d?{id:"m",email:d.email}:null;prof=m?{name:m.name,no:m.id,mem:1}:d&&d.no?{name:d.name,no:d.no}:null;$("#accDot").hidden=!user};
 const memGone=()=>{MTK.set("");memSet(null);renderHello();renderGrid()};
 async function memOut(){const t=MTK.get();memGone();if(t&&GDB)try{await GDB.rpc("member_logout",{tk:t})}catch(e){}}
 /* يرجع بيانات المشتركة، أو null إن انتهت الجلسة، أو false إن تعذّر الاتصال */
 async function memLoad(){const t=MTK.get();if(!t||!GDB)return null;try{const{data,error}=await GDB.rpc("member_me",{tk:t});if(error)return false;if(!data){memGone();return null}memSet(data);return data}catch(e){return false}}
 function showAccount(){if(!GDB){open(`<h2 id="shT">حسابي</h2><p class="note">الحساب غير متاح الآن. تأكدي من الإنترنت ثم أعيدي فتح الصفحة.</p>`);return}MTK.get()?accView():accLogin()}
-function accLogin(){let email="",last=0;const CODE=v=>v.replace(/[٠-٩]/g,c=>"٠١٢٣٤٥٦٧٨٩".indexOf(c)).replace(/\D/g,"");
+/* حساب الموظفة: تنشئه المديرة، وتدخل به من «حسابي» باسم المستخدم وكلمة السر. الجلسة نفسها تفتح لوحة الإدارة إن أُذن لها */
+const SKEY="sb-vgjefkcizxhzmpvuodfw-auth-token",SHR=()=>{try{return localStorage.getItem("gf-shared")==="1"}catch(e){return false}},SST={getItem:k=>{try{return(SHR()?sessionStorage:localStorage).getItem(k)}catch(e){return null}},setItem:(k,v)=>{try{(SHR()?sessionStorage:localStorage).setItem(k,v)}catch(e){}},removeItem:k=>{try{sessionStorage.removeItem(k);localStorage.removeItem(k)}catch(e){}}};
+let SDB=null;const sdb=()=>SDB||(SDB=window.supabase.createClient(S.gymUrl,S.gymKey,{auth:{storage:SST,storageKey:SKEY,detectSessionInUrl:false}}));
+const staffSet=d=>{try{if(d){localStorage.setItem("gf-staff","1");localStorage.setItem("gf-perm",JSON.stringify(d))}else{["gf-staff","gf-perm"].forEach(k=>localStorage.removeItem(k));sessionStorage.removeItem("gf-snap")}}catch(e){}staffNav();renderHello()};
+async function staffOut(){try{await sdb().auth.signOut({scope:"local"})}catch(e){}SST.removeItem(SKEY);staffSet(null);toast("خرجتِ من حسابكِ")}
+/* الصلاحية تُقرأ من القاعدة كلما فُتح الموقع أو رجعت إليه، فيظهر ما فُتح لها ويختفي ما أُغلق */
+async function staffSync(){if(!GDB||!STF())return;try{const{data:{session}}=await sdb().auth.getSession();if(!session){staffSet(null);return}const{data,error}=await sdb().rpc("staff_me");if(error)return;if(!data){await staffOut();return}if(JSON.stringify(data)!==localStorage.getItem("gf-perm"))staffSet(data)}catch(e){}}
+function staffLogin(u0){let us=[];try{us=JSON.parse(localStorage.getItem("gf-users")||"[]").filter(x=>typeof x==="string")}catch(e){}
+  open(`<h2 id="shT">دخول الموظفات</h2><p class="note">اكتبي اسم المستخدم وكلمة السر اللذين أعطتكِ إياهما المديرة.</p>
+   <form id="stf" novalidate><div class="fld"><label for="stU">اسم المستخدم</label><input id="stU" dir="ltr" autocapitalize="none" spellcheck="false" autocomplete="username" maxlength="120" list="stL" value="${esc(u0||us[0]||"")}"><datalist id="stL">${us.map(x=>`<option value="${esc(x)}">`).join("")}</datalist><span class="err">اكتبي اسم المستخدم</span></div>
+   <div class="fld"><label for="stP">كلمة السر</label><input id="stP" type="password" dir="ltr" autocomplete="current-password" maxlength="72"><span class="err">اكتبي كلمة السر</span></div>
+   <label class="chk"><input type="checkbox" id="stS" ${(()=>{try{const v=localStorage.getItem("gf-shared");return v===null?/Windows|Macintosh/i.test(navigator.userAgent):v==="1"}catch(e){return true}})()?"checked":""}> <span>يستعمل هذا الجهاز أكثر من شخص. فيُطلب الدخول من جديد بعد إغلاق المتصفح.</span></label>
+   <button class="btn" id="stB">دخول</button><p class="rvmsg" id="stM" role="status"></p></form>
+   <p class="note">نسيتِ كلمة السر؟ المديرة تعطيكِ غيرها.</p><button class="btn ghost" type="button" id="stX">دخول المشتركات</button>`);
+  $("#shBody").onclick=null;$("#stX").onclick=()=>accLogin();(u0?$("#stP"):$("#stU")).focus();
+  $("#stf").onsubmit=async e=>{e.preventDefault();const u=$("#stU").value.trim().toLowerCase(),p=$("#stP").value,b=$("#stB"),m=t=>{const x=$("#stM");if(x){x.textContent=t;x.className="rvmsg bad"}};
+    $("#stU").closest(".fld").classList.toggle("bad",!u);$("#stP").closest(".fld").classList.toggle("bad",!p);if(!u||!p||b.disabled)return;b.disabled=true;m("");
+    try{SST.removeItem(SKEY);localStorage.setItem("gf-shared",$("#stS").checked?"1":"0")}catch(x){}
+    let d=null,er=null;try{const a=await sdb().auth.signInWithPassword({email:u.includes("@")?u:u+"@staff.almaateeq.com",password:p});er=a.error;if(!er){const q=await sdb().rpc("staff_me");er=q.error;d=q.data}}catch(x){er=x}
+    if(er||!d){if(!er||!/Invalid login/i.test(er.message||""))try{await sdb().auth.signOut({scope:"local"})}catch(x){}if(b.isConnected)b.disabled=false;m(!er?"هذا الحساب موقوف أو ليس من حسابات الموظفات. اسألي المديرة":/Invalid login/i.test(er.message||"")?"اسم المستخدم أو كلمة السر غير صحيح":"تعذّر الاتصال. أعيدي المحاولة");return}
+    try{localStorage.setItem("gf-users",JSON.stringify([u,...us.filter(x=>x!==u)].slice(0,5)));localStorage.removeItem("gf-guest")}catch(x){}
+    staffSet(d);close();setTimeout(()=>window.helloPop&&helloPop.show(true),450)}}
+/* o.email و o.fresh: ضيفة أرسلت طلب باقة الآن، فتؤكد إيميلها وتصير مسجلة */
+function accLogin(o={}){let email=o.email||"",last=0;const fresh=o.fresh,CODE=v=>v.replace(/[٠-٩]/g,c=>"٠١٢٣٤٥٦٧٨٩".indexOf(c)).replace(/\D/g,"");
   const send=async()=>{const{data,error}=await GDB.rpc("member_code",{em:email});if(error||!["sent"].includes(data))return data==="busy"?"كثرت الطلبات اليوم. حاولي لاحقًا، أو اسألي الاستقبال":"تعذّر إرسال الرمز. تأكدي من الإنترنت ثم أعيدي المحاولة";last=Date.now();return""};
-  const step1=()=>{open(`<h2 id="shT">دخول المشتركات</h2><p class="note">اكتبي الإيميل المسجّل في النادي، ويصلكِ عليه رمز من ٦ أرقام. لا تحتاجين إلى كلمة سر.</p>
-     <form id="lf" novalidate><div class="fld"><label for="lEm">الإيميل</label><input id="lEm" type="email" dir="ltr" autocomplete="email" maxlength="120" value="${esc(email)}"><span class="err">الإيميل غير صحيح</span></div>
+  const step1=()=>{open(`<h2 id="shT">تسجيل الدخول</h2><p class="note">اكتبي إيميلكِ المسجّل لدينا، ويصلكِ عليه رمز من ٦ أرقام. لا تحتاجين إلى كلمة سر.</p>
+     <form id="lf" novalidate><div class="fld"><label for="lEm">الإيميل</label><input id="lEm" type="text" inputmode="email" dir="ltr" autocapitalize="none" spellcheck="false" autocomplete="email" maxlength="120" value="${esc(email)}"><span class="err">الإيميل غير صحيح</span></div>
      <button class="btn" id="lBtn">أرسلوا لي الرمز</button><p class="rvmsg" id="lMsg" role="status"></p></form>
-     <p class="note">لستِ مشتركة بعد؟ اختاري باقتكِ أولًا، ثم يصير لكِ حساب.</p><button class="btn ghost" type="button" data-plans>الباقات والأسعار</button>
-     <p class="note acl"><a href="/apps/glow/privacy.html">سياسة الخصوصية</a></p>`);
-    $("#shBody").onclick=e=>{if(e.target.closest("[data-plans]")){close();document.getElementById("shop").scrollIntoView({behavior:"smooth"})}};
-    $("#lf").onsubmit=async e=>{e.preventDefault();email=$("#lEm").value.trim().toLowerCase();const ok=/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email);$("#lEm").closest(".fld").classList.toggle("bad",!ok);if(!ok)return;
+     <p class="note">لستِ مسجلة بعد؟ اختاري باقتكِ واكتبي بياناتكِ، ثم يصير لكِ حساب.</p><button class="btn ghost" type="button" data-plans>الباقات والأسعار</button>
+     <p class="note acl"><button type="button" class="lnk" data-stf>دخول الموظفات</button> · <a href="/apps/glow/privacy.html">سياسة الخصوصية</a></p>`);
+    $("#shBody").onclick=e=>{if(e.target.closest("[data-stf]"))staffLogin();else if(e.target.closest("[data-plans]")){close();document.getElementById("shop").scrollIntoView({behavior:"smooth"})}};
+    $("#lf").onsubmit=async e=>{e.preventDefault();email=$("#lEm").value.trim().toLowerCase();if(/^[a-z0-9][a-z0-9._-]{2,29}$/.test(email)){const u=email;email="";staffLogin(u);return}/* بلا @: اسم مستخدم لموظفة */
+      const ok=/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email);$("#lEm").closest(".fld").classList.toggle("bad",!ok);if(!ok)return;
       const b=$("#lBtn");b.disabled=true;b.textContent="جارٍ الإرسال…";const x=await send();if(!$("#lBtn"))return;if(x){b.disabled=false;b.textContent="أرسلوا لي الرمز";$("#lMsg").textContent=x;$("#lMsg").className="rvmsg bad";return}step2()}};
-  const step2=()=>{open(`<h2 id="shT">اكتبي الرمز</h2><p class="note">إن كان هذا الإيميل مسجّلًا في النادي، فسيصلكِ الرمز خلال دقيقة:</p><p class="acm"><bdi dir="ltr" data-ntr>${esc(email)}</bdi></p>
+  const step2=()=>{open(`${fresh?`<h2 id="shT">وصل طلبكِ ✓ أكّدي إيميلكِ</h2><p class="note">أرسلنا رمزًا من ٦ أرقام إلى إيميلكِ. اكتبيه لتصيري مسجلة وتتابعي طلبكِ:</p>`:`<h2 id="shT">اكتبي الرمز</h2><p class="note">إن كان هذا الإيميل مسجّلًا في النادي، فسيصلكِ الرمز خلال دقيقة:</p>`}<p class="acm"><bdi dir="ltr" data-ntr>${esc(email)}</bdi></p>
      <form id="cf2" novalidate><div class="fld"><label for="lCode">الرمز</label><input id="lCode" class="acc6" inputmode="numeric" autocomplete="one-time-code" dir="ltr" maxlength="6" placeholder="••••••"></div>
-     <button class="btn" id="vBtn">دخول</button><p class="rvmsg" id="vMsg" role="status"></p></form>
-     <p class="note">لم يصل؟ انظري في الرسائل غير المرغوبة. وإن لم تجديه، فاطلبي من الاستقبال إضافة إيميلكِ إلى اشتراككِ.</p>
-     <div class="acct two2"><button class="btn ghost" type="button" id="rs">إرسال رمز آخر</button><button class="btn ghost" type="button" id="back">تغيير الإيميل</button></div>`);
+     <button class="btn" id="vBtn">${fresh?"تأكيد":"دخول"}</button><p class="rvmsg" id="vMsg" role="status"></p></form>
+     <p class="note">${fresh?"لم يصل؟ انظري في الرسائل غير المرغوبة. وطلبكِ محفوظ عندنا حتى إن لم تؤكدي الآن.":"لم يصل؟ انظري في الرسائل غير المرغوبة. وإن لم تجديه، فاطلبي من الاستقبال إضافة إيميلكِ إلى اشتراككِ."}</p>
+     <div class="acct two2"><button class="btn ghost" type="button" id="rs">إرسال رمز آخر</button>${fresh?`<button class="btn ghost" type="button" data-close>لاحقًا</button>`:`<button class="btn ghost" type="button" id="back">تغيير الإيميل</button>`}</div>${o.wa?`<p class="note acl"><a href="${esc(o.wa)}" target="_blank" rel="noopener">لم يفتح واتساب؟ افتحيه من هنا</a></p>`:""}`);
     const msg=(t,c)=>{const m=$("#vMsg");if(m){m.textContent=t;m.className="rvmsg "+c}},rs=$("#rs");$("#shBody").onclick=null;
-    $("#back").onclick=step1;const tick=()=>{if(!rs.isConnected){clearInterval(iv);return}rs.disabled=Date.now()-last<6e4};const iv=setInterval(tick,1000);tick();
+    if($("#back"))$("#back").onclick=step1;const tick=()=>{if(!rs.isConnected){clearInterval(iv);return}rs.disabled=Date.now()-last<6e4};const iv=setInterval(tick,1000);tick();
     rs.onclick=async()=>{rs.disabled=true;const x=await send();msg(x||"أرسلنا رمزًا جديدًا. الرمز السابق لا يعمل الآن",x?"bad":"ok")};
     $("#lCode").oninput=e=>{const v=CODE(e.target.value);if(v!==e.target.value)e.target.value=v;if(v.length===6&&!$("#vBtn").disabled)$("#cf2").requestSubmit()};
     $("#cf2").onsubmit=async e=>{e.preventDefault();const code=CODE($("#lCode").value),b=$("#vBtn");if(code.length!==6){msg("الرمز من ٦ أرقام","bad");return}if(b.disabled)return;
       b.disabled=true;const{data,error}=await GDB.rpc("member_login",{em:email,code});b.disabled=false;if(!b.isConnected)return;
       if(error){msg("تعذّر الاتصال. أعيدي المحاولة","bad");return}if(!data){msg("الرمز غير صحيح أو انتهت مدته","bad");$("#lCode").select();return}
-      MTK.set(data);await memLoad();renderHello();renderGrid();toast("أهلًا بكِ في حسابكِ");accView()}};
-  step1()}
+      MTK.set(data);try{localStorage.removeItem("gf-guest")}catch(x){}await memLoad();renderHello();renderGrid();toast(fresh?"صرتِ مسجلة معنا 🌸":"أهلًا بكِ في حسابكِ");accView()}};
+  if(fresh)send().then(x=>{if(!x&&$("#sheet").classList.contains("on"))step2()});else step1()}
 /* ما بقي لها من حصص وقياسات وتجميد */
 const useBox=u=>{if(!u)return"";const x=[];if(u.pt_max)x.push(["الحصص الباقية",Math.max(0,u.pt_max-u.pt),u.pt_max]);if(u.inbody_max)x.push(["قياسات InBody الباقية",Math.max(0,u.inbody_max-u.inbody),u.inbody_max]);if(u.freeze_times)x.push(["أيام التجميد الباقية",u.freeze_n>=u.freeze_times?0:Math.max(0,u.freeze_days-u.freeze_d),u.freeze_days]);return x.length?`<div class="muse">${x.map(([t,a,b])=>`<div><b data-ntr>${ar(a)} <small>${window.LANG==="en"?"of":"من"} ${ar(b)}</small></b><small>${t}</small></div>`).join("")}</div>`:""};
 async function accView(){open(`<h2 id="shT">حسابي</h2><p class="note">جارٍ فتح حسابكِ…</p>`);const d=await memLoad();if(!$("#sheet").classList.contains("on"))return;
   if(d===null){accLogin();return}if(d===false){open(`<h2 id="shT">حسابي</h2><p class="note">تعذّر الاتصال. تأكدي من الإنترنت.</p><button class="btn" type="button" id="aTry">إعادة المحاولة</button>`);$("#aTry").onclick=accView;return}
-  renderHello();const now=new Date(Date.now()+108e5).toISOString().slice(0,10),D=x=>Math.round((new Date(x)-new Date(now))/864e5),PN=k=>(P.find(p=>p.id===k)||{}).name||k;
+  const RQ=d.reqs||[];renderHello();const now=new Date(Date.now()+108e5).toISOString().slice(0,10),D=x=>Math.round((new Date(x)-new Date(now))/864e5),PN=k=>(P.find(p=>p.id===k)||{}).name||k;
   const card=m=>{const left=D(m.end)+1,all=Math.max(1,Math.round((new Date(m.end)-new Date(m.start))/864e5)+1),st=m.status==="frozen"?["f","مجمّد"]:m.status==="cancelled"?["c","ملغى"]:m.end<now?["c","منتهٍ"]:m.start>now?["f","يبدأ قريبًا"]:["a","ساري"];
     return`<section class="mcard"><div class="mct"><b data-ntr>${esc(m.name)}</b><span class="mst2 ${st[0]}">${st[1]}</span></div><p class="mpl">${esc(PN(m.plan))}</p>
      ${st[0]==="a"?`<div class="mbar" aria-hidden="true"><i style="width:${Math.max(3,Math.min(100,left/all*100)).toFixed(1)}%"></i></div><p class="mlf">باقٍ <b>${ar(left)}</b> يومًا</p>`:""}
      <dl><div><dt>يبدأ</dt><dd dir="ltr">${esc(m.start)}</dd></div><div><dt>ينتهي</dt><dd dir="ltr">${esc(m.end)}</dd></div><div><dt>رقم العضوية</dt><dd dir="ltr">${esc(m.id)}</dd></div></dl>${useBox(m.use)}
      <details${m.receipts.length?" open":""}><summary>إيصالاتي</summary>${m.receipts.length?m.receipts.map(r=>`<div class="myo"><div><b>${esc(r.plan)}</b><small>${ar(r.price)} ر.س</small></div><a class="inv" href="https://www.almaateeq.com/glow/r#${esc(r.token)}" target="_blank" rel="noopener">عرض الإيصال</a></div>`).join(""):`<p class="note">لا إيصالات بعد.</p>`}</details>
      <details><summary>آخر زياراتي</summary>${m.visits.length?`<ul class="mvs">${m.visits.map(v=>`<li dir="ltr">${new Date(v).toLocaleString(window.LANG==="en"?"en-GB":"ar-SA-u-ca-gregory",{timeZone:"Asia/Riyadh",weekday:"long",day:"numeric",month:"long",hour:"numeric",minute:"2-digit"})}</li>`).join("")}</ul>`:`<p class="note">لا زيارات بعد.</p>`}</details></section>`};
-  open(`<h2 id="shT">حسابي</h2><p class="acm"><bdi dir="ltr" data-ntr>${esc(d.email)}</bdi></p>${d.members.length?d.members.map(card).join(""):`<p class="note">لا اشتراك مسجّل بهذا الإيميل الآن. اسألي الاستقبال.</p>`}
-   <button class="btn" type="button" data-plans>تجديد الاشتراك</button><div class="acct two2"><button class="btn ghost" type="button" id="aOut">تسجيل الخروج</button><button class="btn ghost adel" type="button" id="aDel">حذف حسابي</button></div>
+  open(`<h2 id="shT">حسابي</h2><p class="acm"><bdi dir="ltr" data-ntr>${esc(d.email)}</bdi></p>${!d.members.length&&d.no?`${d.name?`<p class="acm"><b data-ntr>${esc(d.name)}</b></p>`:""}<p class="acm"><span>رقم التسجيل</span> <bdi data-ntr>${esc(d.no)}</bdi></p>`:""}${d.members.map(card).join("")}${RQ.map(x=>`<section class="mcard"><div class="mct"><b>${esc(x.plan)}</b><span class="mst2 ${x.status==="new"?"f":"c"}">${x.status==="new"?"قيد المراجعة":"لم يُقبل"}</span></div>${x.price?`<p class="mpl">${ar(x.price)} ر.س</p>`:""}<p class="note">${x.status==="new"?"وصل طلبكِ إلى إدارة النادي. يبدأ اشتراككِ ويُفتح لكِ الباب بعد الدفع والاعتماد.":"تواصلي مع النادي لمعرفة السبب."}</p></section>`).join("")}${d.members.length||RQ.length?"":`<p class="note">لا اشتراك مسجّل بهذا الإيميل الآن. اسألي الاستقبال.</p>`}
+   <button class="btn" type="button" data-plans>${d.members.length?"تجديد الاشتراك":"الباقات والأسعار"}</button><div class="acct two2"><button class="btn ghost" type="button" id="aOut">تسجيل الخروج</button><button class="btn ghost adel" type="button" id="aDel">حذف حسابي</button></div>
    <p class="note acl"><a href="/apps/glow/privacy.html">سياسة الخصوصية</a></p>`);
   $("#shBody").onclick=e=>{if(e.target.closest("[data-plans]")){close();document.getElementById("shop").scrollIntoView({behavior:"smooth"})}};
   $("#aOut").onclick=()=>{memOut();close();toast("خرجتِ من حسابكِ")};$("#aDel").onclick=accDel;
@@ -1243,7 +1274,7 @@ function subscribe(p){const t=new Date(),iso=d=>d.toISOString().slice(0,10);
     me.name=n;me.phone=ph;if(em)me.email=em;
     if(pay==="card"){const g=$("#sGo");g.disabled=true;GDB.rpc("pay_new",{pkg:String(p.id),nm:n,ph:ph?ph.replace(/^966/,"0"):"",em,sd:d||null}).then(r=>{if(r.error||!r.data){g.disabled=false;toast("تعذّر فتح الدفع. جرّبي مرة أخرى، أو اختاري الدفع في النادي");return}location.href="pay.html?o="+r.data});return}
     const msg=`طلب اشتراك جديد في Glow Fitness\n\nالباقة: ${p.name}\nالسعر: ${kd(p.price)} شامل الضريبة\nالاسم: ${n}${ph?"\nالجوال: "+ph:""}${em?"\nالإيميل: "+em:""}\nموعد البدء المفضّل: ${d||"—"}\nالدفع: ${pay}${m?"\nملاحظة: "+m:""}`;
-    trk("order",p.id);if(GDB)GDB.from("requests").insert({package_id:String(p.id),package_name:p.name,price:p.price,name:n,phone:ph?ph.replace(/^966/,"0"):null,start_date:d||null,pay,note:m||null,email:em||null}).then(r=>{if(r.error)console.warn(r.error)});/* window.open هنا هي دالة نافذة الموقع نفسها، فيُفتح واتساب برابط */{const a=document.createElement("a");a.href="https://wa.me/"+WA+"?text="+encodeURIComponent(msg);a.target="_blank";a.rel="noopener";document.body.appendChild(a);a.click();a.remove()}
+    trk("order",p.id);if(GDB)GDB.from("requests").insert({package_id:String(p.id),package_name:p.name,price:p.price,name:n,phone:ph?ph.replace(/^966/,"0"):null,start_date:d||null,pay,note:m||null,email:em||null}).then(r=>{if(r.error){console.warn(r.error);return}if(em&&user&&user.email===em)memLoad();else if(em&&!STF()&&$("#sheet").classList.contains("on"))accLogin({email:em,fresh:1,wa:"https://wa.me/"+WA+"?text="+encodeURIComponent(msg)})});/* window.open هنا هي دالة نافذة الموقع نفسها، فيُفتح واتساب برابط */{const a=document.createElement("a");a.href="https://wa.me/"+WA+"?text="+encodeURIComponent(msg);a.target="_blank";a.rel="noopener";document.body.appendChild(a);a.click();a.remove()}
     open(`<div class="done"><div class="ok"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><h2 id="shT">وصل طلبكِ ✓</h2><p class="note">أُرسل طلب ${esc(p.name)} إلى إدارة النادي على واتساب، وستتواصل معكِ قريبًا لتأكيد الموعد والدفع.</p><p class="note">إن لم يفتح واتساب، فاضغطي الزر.</p><a class="btn wa" href="https://wa.me/${WA}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">افتحي واتساب</a></div>`);
   };
 }
@@ -1294,6 +1325,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("#sheet").classLi
  if(S.email){m.classList.remove("nolink");m.querySelector("bdi").textContent=S.email;mail(m,S.email)}const d=document.querySelector(".dev a[href^=mailto]");if(d)mail(d,d.getAttribute("href").slice(7))}
 applyNews();loadLayout();renderSched();loadCls();
 if(MTK.get()){memSet({email:""});memLoad().then(()=>renderHello())}
+staffSync();addEventListener("pageshow",e=>{if(e.persisted){staffNav();renderHello();staffSync()}});document.addEventListener("visibilitychange",()=>{if(!document.hidden)staffSync()});
 {const hs=()=>{if(location.hash==="#account"){history.replaceState(null,"",location.pathname+location.search);showAccount()}};addEventListener("hashchange",hs);setTimeout(hs,300)}
 /* رابط مباشر لمنتج: ?p=رقم المنتج (للمشاركة من اللوحة) */
 {const pid=new URLSearchParams(location.search).get("p");if(pid){let n=0;const t=setInterval(()=>{n++;const x=P.find(p=>String(p.id)===pid);if(x&&(db?n>3:true)){clearInterval(t);showProduct(x.id)}else if(n>40)clearInterval(t)},250)}}
@@ -1567,6 +1599,8 @@ footer .dev{margin-top:10px;padding-top:10px}
 .slide .im::after{opacity:.22}
 /* شريط الترحيب تحت الشعار */
 .hello{padding-bottom:10px}
+.eyeW{position:relative;display:block}.eyeW>input{padding-right:54px}.lock .eyeW>input{padding-left:54px}.eyeB{position:absolute;right:3px;top:50%;transform:translateY(-50%);width:44px;height:44px;display:grid;place-items:center;border:0;border-radius:10px;background:none;color:inherit;opacity:.75;cursor:pointer;padding:0}.eyeB:focus-visible{outline:2px solid var(--gold);opacity:1}.eyeB[aria-pressed=true]{color:var(--gold);opacity:1}.eyeB:active{transform:translateY(-50%) scale(.94)}@media (hover:hover){.eyeB:hover{opacity:1}}
+.hba{display:inline-grid;place-items:center;min-height:44px;padding:4px 14px;border-radius:12px;border:1px solid var(--line);color:inherit;font-weight:700;text-decoration:none}
 .hello .hb{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:52px;padding:6px 8px 6px 14px;border-radius:14px;border:1px solid var(--line);background:var(--fld);color:var(--cink);animation:pop .3s var(--ease)}
 .hello .hb b{font-weight:800;font-size:.98rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hello .hb small{display:block;font-size:.78rem;color:var(--cmute);font-weight:500}
@@ -1913,7 +1947,13 @@ L.forEach(h=>{if(!h.offsetHeight||(ok&&(h===g||h===n)))return;const p=parseFloat
 const go=()=>{if(!t)t=requestAnimationFrame(run)};addEventListener("load",go);addEventListener("resize",go);document.fonts&&document.fonts.ready.then(go);
 const w=()=>{const m=Q("main");if(m&&window.ResizeObserver)new ResizeObserver(go).observe(m);new MutationObserver(go).observe(D,{attributes:true,attributeFilter:["data-skin","data-mode"]});go()};document.readyState==="loading"?addEventListener("DOMContentLoaded",w):w()})();</script>
 <script>/* تحديث الصفحة: يجلب آخر نسخة من الموقع. HEAD لا يمر بالمحفوظ، فإن انقطع الاتصال بقيت النسخة المحفوظة */
-document.getElementById("rfB").onclick=async e=>{const b=e.currentTarget;b.disabled=true;b.classList.add("go");const w=new Promise(r=>setTimeout(r,2500));try{await Promise.race([w,(async()=>{if(!(await fetch("index.html",{method:"HEAD",cache:"no-store"})).ok)return;const r=await navigator.serviceWorker?.getRegistration();if(r)await r.update();for(const k of await caches.keys())if(k.startsWith("gf-"))await caches.delete(k)})()])}catch(x){}location.reload()};</script>
+document.getElementById("rfB").onclick=async e=>{const b=e.currentTarget;b.disabled=true;b.classList.add("go");const w=new Promise(r=>setTimeout(r,2500));try{await Promise.race([w,(async()=>{if(!(await fetch("index.html",{method:"HEAD",cache:"no-store"})).ok)return;const r=await navigator.serviceWorker?.getRegistration();if(r)await r.update();for(const k of await caches.keys())if(k.startsWith("gf-"))await caches.delete(k)})()])}catch(x){}location.reload()};/* العين: ضغطة تُظهر كلمة السر وتبقى ظاهرة، وضغطة تخفيها وتبقى مخفية. تعمل في كل خانة سرية، وتبدأ مخفية */
+(()=>{const I=on=>`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>${on?"":'<path d="M4 4l16 16"/>'}</svg>`;
+const put=i=>{if(i.closest(".eyeW"))return;const w=document.createElement("span"),b=document.createElement("button"),f=document.activeElement===i;w.className="eyeW";i.before(w);w.append(i,b);if(f)i.focus();b.type="button";b.className="eyeB";i.autocapitalize="none";i.spellcheck=false;
+  const show=on=>{i.type=on?"text":"password";b.innerHTML=I(on);b.setAttribute("aria-pressed",on);const en=typeof LANG!=="undefined"&&LANG==="en",t=on?(en?"Hide":"إخفاء"):(en?"Show":"إظهار");b.title=t;b.setAttribute("aria-label",t)};show(false);
+  b.onpointerdown=e=>e.preventDefault();b.onclick=()=>{const s=i.selectionStart,z=i.selectionEnd;show(i.type==="password");try{i.setSelectionRange(s,z)}catch(x){}}};
+const all=()=>document.querySelectorAll("input[type=password]").forEach(put);all();new MutationObserver(all).observe(document.body,{childList:true,subtree:true})})();
+</script>
 <style>html[data-skin=maktabi][data-mode=light] .chip[aria-pressed=true]{background:linear-gradient(180deg,#2F5A46,#1F4032);color:#F8F1E1}</style>
 </body>
 </html>

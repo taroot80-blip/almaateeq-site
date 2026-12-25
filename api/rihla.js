@@ -35,8 +35,14 @@ module.exports = async (req, res) => {
   try { q = typeof req.body === 'string' ? JSON.parse(req.body) : req.body; } catch (e) { q = null; }
   if (!q || typeof q !== 'object') return fail(400, 'body', 'طلب غير مقروء.');
   try {
-    for (let i = 0; i < 6; i++) {
+    for (let i = 0; i < 8; i++) {
       const { db, etag } = await read();
+      // أول تشغيل: يُنشأ الملف ثم يُعاد حفظه بشرط ETag، فيثبت أن المخزن يقرأ ويكتب قبل أول تسجيل
+      if (!etag || !db.ready) {
+        if (etag) db.ready = true;
+        try { await write(db, etag); } catch (e) { if (!clash(e)) throw e; }
+        continue;
+      }
       const r = await core.handle(db, q, crypt, Date.now());
       if (r.save) {
         try { await write(db, etag); } catch (e) {

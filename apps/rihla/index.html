@@ -53,7 +53,7 @@ main>*{animation:pop .5s var(--out) backwards}main>:nth-child(2){animation-delay
 @keyframes spin{to{--a:360deg}}
 .scene{position:relative;margin:0 -16px;overflow:hidden}
 .scene svg{display:block;width:100%;height:auto}
-@media(min-width:760px){.scene{margin:0;border-radius:22px}}
+@media(min-width:760px){.scene{margin:8px auto 0;max-width:min(560px,62vh);border-radius:22px}}
 .road{fill:none;stroke:#7a571b;stroke-width:3;opacity:.75}
 .beam{fill:none;stroke:#ffdc87;stroke-width:2.4;stroke-linecap:round;stroke-dasharray:26 400;animation:beam 5s linear infinite;filter:drop-shadow(0 0 5px #F2B632)}
 @keyframes beam{from{stroke-dashoffset:426}to{stroke-dashoffset:0}}

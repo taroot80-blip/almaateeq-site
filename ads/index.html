@@ -29,7 +29,7 @@ body{background:
   linear-gradient(160deg,var(--bg),var(--bg2) 55%,var(--bg3));
   overflow-x:hidden}
 ::selection{background:var(--gold);color:#1a120b}
-button,input{font:inherit}
+button,input,textarea{font:inherit}
 :focus-visible{outline:2px solid var(--gold2);outline-offset:3px;border-radius:10px}
 
 /* نقش وليزر في الخلفية */
@@ -198,6 +198,48 @@ body.dragging,body.dragging *{-webkit-user-select:none!important;user-select:non
 .card.landed.glow{animation:landed .9s var(--ease-out)}
 @keyframes landed{0%{box-shadow:0 0 0 2px var(--gold),0 0 40px rgba(242,182,50,.5)}}
 
+/* هوية التطبيق: خيط المنشأ (إيميل ← مستودع ← قاعدة بيانات)، ثم خدمات المواقع الأخرى */
+.chain{position:relative;list-style:none;margin:12px 0 0;padding:0}
+.chain li{position:relative;display:flex;align-items:center;gap:12px;min-height:58px;padding:5px 0}
+.node{position:relative;z-index:1;flex-shrink:0;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--gold2);
+  background:#1f150c;border:1px solid rgba(242,182,50,.45)}
+.node svg,.svc svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.chain li:not(:last-child)::before{content:"";position:absolute;right:19.5px;top:50%;height:100%;width:1px;background:rgba(242,182,50,.4)}
+.chain-w{position:relative}
+.run{position:absolute;right:17px;top:28px;bottom:28px;width:6px;overflow:hidden;pointer-events:none}
+.run i{display:block;width:2px;height:100%;margin:0 auto;background:linear-gradient(180deg,transparent 40%,#fff3cf 88%,transparent);filter:drop-shadow(0 0 5px var(--gold));opacity:0}
+.lit .run i{animation:run 1.5s var(--ease-io) .15s}
+@keyframes run{0%{transform:translateY(-100%);opacity:1}90%{opacity:1}100%{transform:translateY(100%);opacity:0}}
+.lit .node{animation:node .5s var(--ease-out) backwards}
+.lit li:nth-child(1) .node{animation-delay:.2s}.lit li:nth-child(2) .node{animation-delay:.65s}.lit li:nth-child(3) .node{animation-delay:1.1s}
+@keyframes node{40%{box-shadow:0 0 0 6px rgba(242,182,50,.18),0 0 22px rgba(242,182,50,.55);transform:scale(1.08)}}
+.chain .tx{flex:1;min-width:0}
+.chain .lb{display:block;font-size:12.5px;color:var(--mute)}
+.chain .vl{display:block;font-size:15px;font-weight:700;color:var(--ink);line-height:1.5;overflow-wrap:anywhere}
+.chain .sb{display:block;font-size:12.5px;color:var(--mute);line-height:1.6;overflow-wrap:anywhere}
+.chain .vl.miss,.svc .miss{color:#ffcf7a}
+.icon-b{flex-shrink:0;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;cursor:pointer;color:var(--gold2);text-decoration:none;
+  background:rgba(242,182,50,.05);border:1px solid var(--line);transition:transform .14s var(--ease-out),background .2s}
+.icon-b svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.icon-b:active{transform:scale(.94)}
+.icon-b.did{color:#7ef0a6;border-color:rgba(34,197,94,.5)}
+.svc-h{margin-top:18px}
+.stat.yes .v{color:#7ef0a6}.stat.no .v{color:var(--mute);font-weight:500}
+.fold{display:grid;grid-template-rows:0fr;transition:grid-template-rows .34s var(--ease-out)}
+.fold>div{overflow:hidden;min-height:0;visibility:hidden;transition:visibility .34s}
+.fold.open{grid-template-rows:1fr}.fold.open>div{visibility:visible}
+.svcs{list-style:none;margin:8px 0 0;padding:0}
+.svc{display:flex;gap:12px;padding:12px 0;border-top:1px solid rgba(242,182,50,.12)}
+.svc:first-child{border-top:0}
+.fold.open.first .svc{animation:popIn .32s var(--ease-out) backwards;animation-delay:calc(var(--i)*45ms)}
+.svc .ic{flex-shrink:0;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;color:var(--c,var(--gold2));background:color-mix(in srgb,var(--c,#F2B632) 14%,transparent)}
+.svc .tx{min-width:0;flex:1}
+.svc b{display:block;font-size:15px;line-height:1.5}
+.svc span{display:block;font-size:14px;line-height:1.7;color:#e6d6b6}
+.svc small{display:block;font-size:12.5px;line-height:1.7;color:var(--mute);overflow-wrap:anywhere}
+textarea.field{min-height:150px;padding:10px 14px;line-height:1.8;resize:vertical}
+.hint-row{display:block;margin:0 0 14px}
+
 .section-title{font-family:'Markazi Text',serif;font-size:22px;color:var(--gold2);margin:26px 4px 10px}
 .empty{color:var(--mute);text-align:center;padding:14px 0}
 .skel{height:120px;border-radius:var(--r);background:linear-gradient(90deg,rgba(255,255,255,.03),rgba(255,255,255,.07),rgba(255,255,255,.03));
@@ -230,7 +272,8 @@ body.dragging,body.dragging *{-webkit-user-select:none!important;user-select:non
 footer{color:var(--mute);font-size:12.5px;text-align:center;margin-top:28px;line-height:1.8}
 
 @media (prefers-reduced-motion:reduce){
-  .laser,.btn::after,.master::before,.chip.on::before,.skel,.bar i,.warn,.card.landed.glow{animation:none}
+  .laser,.btn::after,.master::before,.chip.on::before,.skel,.bar i,.warn,.card.landed.glow,.lit .node,.lit .run i,.fold .svc{animation:none!important}
+  .fold{transition:none}
   .card{animation-duration:.01s}
   .card.bye{animation-duration:.01s}
 }
@@ -295,6 +338,7 @@ footer{color:var(--mute);font-size:12.5px;text-align:center;margin-top:28px;line
     <div class="card" id="admobCard" style="animation-delay:.08s"><div class="skel" style="height:96px"></div></div>
 
     <h2 class="section-title">التطبيقات</h2>
+    <p class="note hint-row hidden" id="orgHint">بند «أين أُنشئ» وخدمات كل تطبيق جاهز، ويظهر في البطاقات بعد تشغيل كوده مرة واحدة في Supabase.</p>
     <div id="apps"><div class="skel"></div><div class="skel"></div></div>
 
     <button class="btn block" id="addBtn" type="button">＋ أضف الإعلانات للتطبيق الجديد</button>
@@ -361,6 +405,32 @@ footer{color:var(--mute);font-size:12.5px;text-align:center;margin-top:28px;line
   </div>
 </div>
 
+<!-- بيانات المنشأ والخدمات -->
+<div id="orgWrap">
+  <div class="sheet-bg" id="orgBg"></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="orgTitle">
+    <h2 id="orgTitle"></h2>
+    <p>تظهر هذه البيانات برمز لوحتك وحده. لا تكتب هنا كلمة سر ولا مفتاحًا.</p>
+    <form id="orgForm">
+      <label class="lbl" for="oEmail">إيميل حساب GitHub</label>
+      <input class="field ltr" id="oEmail" type="email" maxlength="120" autocomplete="off">
+      <label class="lbl" for="oRepo">المستودع (الحساب/المستودع)</label>
+      <input class="field ltr" id="oRepo" maxlength="140" pattern="[A-Za-z0-9_.\-]+/[A-Za-z0-9_.\-]+" placeholder="account/repo" autocomplete="off">
+      <label class="lbl" for="oPlace">الفرع أو المجلد (اختياري)</label>
+      <input class="field" id="oPlace" maxlength="160" autocomplete="off">
+      <label class="lbl" for="oDb">مشروع قاعدة البيانات في Supabase (اختياري)</label>
+      <input class="field ltr" id="oDb" maxlength="80" autocomplete="off">
+      <label class="lbl" for="oDbMail">إيميل حساب قاعدة البيانات (اختياري)</label>
+      <input class="field ltr" id="oDbMail" type="email" maxlength="120" autocomplete="off">
+      <label class="lbl" for="oSvc">الخدمات: كل خدمة في سطر، اسمها ثم نقطتان ثم وظيفتها</label>
+      <textarea class="field" id="oSvc" maxlength="6000" placeholder="خرائط Google: رابط يفتح المكان في الخرائط"></textarea>
+      <p class="err" id="orgErr" role="alert"></p>
+      <button class="btn block" id="orgSave" type="submit">احفظ البيانات</button>
+      <button class="btn ghost block" id="orgCancel" type="button">إلغاء</button>
+    </form>
+  </div>
+</div>
+
 <!-- تأكيد الحذف -->
 <div class="ask-bg" id="askBg" role="alertdialog" aria-modal="true" aria-labelledby="askTitle" aria-describedby="askText">
   <div class="ask">
@@ -414,7 +484,7 @@ async function login(p, keep){
   pass = p; store.set(p, keep);
   $('#login').classList.add('hidden'); $('#panel').classList.remove('hidden');
   await load();
-  loadNumbers();   // بعد المفاتيح، ومنفصلة عنها: لا تؤخر تشغيلًا ولا إيقافًا
+  loadOrigins(); loadNumbers();   // بعد المفاتيح، ومنفصلة عنها: لا تؤخر تشغيلًا ولا إيقافًا
 }
 
 // القراءة العامة قد لا تُظهر إلا الصفوف المشغّلة، فتُقرأ كلها برمز اللوحة حتى لا يغيب تطبيق مطفأ
@@ -591,6 +661,130 @@ function paintInsights(){
   });
 }
 
+// ———— هوية التطبيق: أين أُنشئ، وما أخذه من مواقع أخرى ————
+// تأتي من جدول مقفل برمز اللوحة، بعد المفاتيح ومنفصلة عنها. لا يُكتب منها شيء في هذا الملف لأنه عام.
+let origins = null, seenOrg = new Set(), openSvc = new Set();
+const SVG = {
+  mail:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/>',
+  repo:'<circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="8" r="2"/><path d="M6 7v10M18 10c0 4-6 3-11 7"/>',
+  data:'<ellipse cx="12" cy="5.5" rx="7" ry="2.8"/><path d="M5 5.5v13c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-13M5 12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8"/>',
+  copy:'<rect x="8" y="8" width="12" height="12" rx="3"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
+  done:'<path d="m5 13 4 4L19 7"/>', open:'<path d="M14 5h5v5M19 5l-8 8M10 6H7a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2v-3"/>',
+  otp:'<rect x="3" y="7" width="18" height="10" rx="3"/><path d="M8 12h.01M12 12h.01M16 12h.01"/>',
+  call:'<path d="M6 3h3l2 5-2.5 1.5a12 12 0 0 0 6 6L16 13l5 2v3a3 3 0 0 1-3 3A15 15 0 0 1 3 6a3 3 0 0 1 3-3z"/>',
+  map:'<path d="m3 6 6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/>', loc:'<path d="M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>',
+  voice:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>', text:'<path d="M4 8V5h3M17 5h3v3M20 16v3h-3M7 19H4v-3M8 9h8M8 12h8M8 15h5"/>',
+  pay:'<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M7 15h4"/>', ads:'<path d="M4 10v4h3l7 4V6l-7 4zM18 9a4 4 0 0 1 0 6"/>',
+  host:'<path d="M7 18a4 4 0 0 1-.5-8 6 6 0 0 1 11.3 1.5A3.3 3.3 0 0 1 17.5 18z"/>', store:'<path d="M12 4v10m-4-4 4 4 4-4M5 19h14"/>',
+  device:'<rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 18h2"/>', web:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>'};
+const TINT = {map:'#5eead4', loc:'#5eead4', call:'#7ef0a6', otp:'#7ef0a6', voice:'#7dd3fc', text:'#7dd3fc'};
+const PERMIT = {key:'مرتبطة بحساب أو مفتاح', open:'مفتوحة، بلا حساب ولا مفتاح', user:'تعمل بإذن المستخدم في هاتفه', own:'من موقعك أنت',
+  ask:'تعمل بلا حساب، وشروط الموقع تطلب إذنًا للاستعمال التجاري'};
+const draw = k => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); s.innerHTML = SVG[k] || SVG.web; return s; };
+const ltr = t => { const b = el('bdi', null, t); b.dir = 'ltr'; return b; };
+const originFor = x => (origins || []).find(o => (x.store_id && o.package === x.store_id) || plain(o.name) === plain(x.name) || o.app_id === (CODES[x.id.split('~')[1]] || [])[0]);
+
+async function loadOrigins(){
+  try { origins = await api('/rest/v1/rpc/ad_origins_list', {p_pass: pass}); $('#orgHint').classList.add('hidden'); }
+  catch (e) { origins = null; $('#orgHint').classList.toggle('hidden', !/Could not find the function|schema cache|PGRST202/i.test(e.message)); }
+  document.querySelectorAll('#apps [data-app]').forEach(c => { const a = rows.find(r => r.app_id === c.dataset.app); if (a) origin(a, c.querySelector('.org-box')); });
+}
+const lit = 'IntersectionObserver' in window ? new IntersectionObserver(L => L.forEach(x => {
+  if (x.isIntersecting) { lit.unobserve(x.target); seenOrg.add(x.target.dataset.org); x.target.classList.add('lit'); } }), {threshold:.6}) : null;
+
+function copyBtn(text, what){
+  const b = el('button', 'icon-b'); b.type = 'button'; b.setAttribute('aria-label', 'انسخ ' + what); b.append(draw('copy'));
+  b.onclick = async () => {
+    try { await navigator.clipboard.writeText(text); } catch { toast('لم يُسمح بالنسخ في هذا المتصفح', true); return; }
+    b.classList.add('did'); b.replaceChildren(draw('done')); vibe(); toast('نُسخ ' + what);
+    setTimeout(() => { b.classList.remove('did'); b.replaceChildren(draw('copy')); }, 1600);
+  };
+  return b;
+}
+function openBtn(href, what){
+  const l = el('a', 'icon-b'); l.href = href; l.target = '_blank'; l.rel = 'noopener'; l.setAttribute('aria-label', 'افتح ' + what); l.append(draw('open')); return l;
+}
+function origin(a, box){
+  box.replaceChildren(); if (!origins) return;           // لم تصل البيانات: البطاقة كما كانت
+  const o = origins.find(x => x.app_id === a.app_id) || (a.package && origins.find(x => x.package === a.package)) || {services: []};
+  const S = Array.isArray(o.services) ? o.services : [], w = el('div', 'ins'), miss = 'غير معروف، اكتبه من «عدّل»';
+  const day = o.checked_on && new Intl.DateTimeFormat('ar-u-nu-latn', {day:'numeric', month:'long', timeZone:'UTC'}).format(new Date(o.checked_on));
+  const h = el('p', 'ins-h', 'أين أُنشئ'); if (day) h.append(el('small', null, 'من كوده في ' + day)); w.append(h);
+
+  const chain = el('div', 'chain-w'), ul = el('ul', 'chain'); chain.dataset.org = a.app_id; chain.append(ul);
+  const node = (ic, label, val, sub, btn) => {
+    const li = el('li'), n = el('span', 'node'), t = el('span', 'tx'), v = el('span', 'vl' + (val ? '' : ' miss')); n.append(draw(ic));
+    v.append(val || miss); t.append(el('span', 'lb', label), v); if (sub) t.append(sub); li.append(n, t); if (btn) li.append(btn); ul.append(li);
+  };
+  const repoOk = /^[\w.-]+\/[\w.-]+$/.test(o.repo || '');
+  node('mail', 'الإيميل (حساب GitHub)', o.email && ltr(o.email), null, o.email && copyBtn(o.email, 'الإيميل'));
+  node('repo', 'المستودع' + (o.is_private == null ? '' : o.is_private ? ' · خاص' : ' · عام'), o.repo && ltr(o.repo),
+    o.place && el('span', 'sb', o.place), repoOk && openBtn('https://github.com/' + o.repo, 'المستودع في GitHub'));
+  let sub = null; if (o.db_project) { sub = el('span', 'sb'); sub.append('تحت ', o.db_email ? ltr(o.db_email) : 'إيميل غير معروف'); }
+  const db = o.db_project ? ltr('Supabase · ' + o.db_project) : o.db_note;
+  node('data', 'قاعدة البيانات', db, sub, o.db_project && openBtn('https://supabase.com/dashboard/projects', 'مشاريع Supabase'));
+  const run = el('div', 'run'); run.append(el('i')); chain.append(run);
+  w.append(chain);
+
+  const h2 = el('p', 'ins-h svc-h', 'خدمات من مواقع أخرى');
+  if (S.length) h2.append(el('small', null, count(S.length, 'خدمة واحدة', 'خدمتان', 'خدمات', 'خدمة'))); w.append(h2);
+  const meta = el('div', 'meta');
+  if (!S.length) w.append(el('p', 'story' + (day ? '' : ' care'), day ? 'لا يستعمل خدمة من موقع آخر.' : 'لم تُسجَّل خدماته بعد. اكتبها من «عدّل».'));
+  else {
+    const st = el('div', 'stats');
+    for (const [k, t] of [['otp', 'رمز التحقق OTP'], ['call', 'الاتصال والمراسلة'], ['map', 'الخريطة']]) {
+      const yes = S.some(s => s.k === k), x = el('div', 'stat ' + (yes ? 'yes' : 'no')); x.append(el('div', 'v', yes ? 'نعم' : 'لا'), el('div', 'k', t)); st.append(x);
+    }
+    const fold = el('div', 'fold'), inner = el('div'), list = el('ul', 'svcs'); inner.append(list); fold.append(inner); fold.id = 'svc-' + a.app_id;
+    S.forEach((s, i) => {
+      const li = el('li', 'svc'), ic = el('span', 'ic'), t = el('span', 'tx'); li.style.setProperty('--i', i); if (TINT[s.k]) li.style.setProperty('--c', TINT[s.k]);
+      ic.append(draw(s.k)); t.append(el('b', null, s.n), el('span', null, s.f));
+      if (PERMIT[s.p]) {
+        const p = el('small', s.p === 'ask' ? 'miss' : null, PERMIT[s.p]);
+        if (s.p === 'key') p.append(' · ', s.a ? ltr(s.a) : 'الإيميل غير مؤكد');
+        t.append(p);
+      }
+      li.append(ic, t); list.append(li);
+    });
+    const b = el('button', 'link'); b.type = 'button'; b.setAttribute('aria-controls', fold.id);
+    const set = (on, first) => { fold.classList.toggle('open', on); fold.classList.toggle('first', !!first); b.setAttribute('aria-expanded', on);
+      b.textContent = on ? 'أخفِ الخدمات' : 'اعرض الخدمات ووظيفة كل منها'; };
+    set(openSvc.has(a.app_id));
+    b.onclick = () => { const on = !openSvc.has(a.app_id); on ? openSvc.add(a.app_id) : openSvc.delete(a.app_id); set(on, on); };
+    w.append(st, fold); meta.append(b);
+  }
+  const ed = el('button', 'link', 'عدّل'); ed.type = 'button'; ed.setAttribute('aria-label', 'عدّل منشأ «' + a.name + '» وخدماته'); ed.onclick = () => openOrg(a, o);
+  meta.append(ed); w.append(meta); box.append(w);
+  if (lit && !seenOrg.has(a.app_id)) lit.observe(chain);
+}
+
+const orgWrap = $('#orgWrap'), closeOrg = () => orgWrap.classList.remove('open');
+$('#orgBg').addEventListener('click', closeOrg); $('#orgCancel').addEventListener('click', closeOrg);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeOrg(); });
+function openOrg(a, o){
+  $('#orgTitle').textContent = 'منشأ «' + a.name + '» وخدماته'; $('#orgErr').textContent = '';
+  for (const [id, k] of [['#oEmail', 'email'], ['#oRepo', 'repo'], ['#oPlace', 'place'], ['#oDb', 'db_project'], ['#oDbMail', 'db_email']]) $(id).value = o[k] || '';
+  $('#oSvc').value = (o.services || []).map(s => s.n + ': ' + s.f).join('\n');
+  orgWrap.classList.add('open');
+  $('#orgForm').onsubmit = async ev => {
+    ev.preventDefault(); const btn = $('#orgSave'); btn.disabled = true; $('#orgErr').textContent = '';
+    const services = $('#oSvc').value.split('\n').map(l => l.trim()).filter(Boolean).slice(0, 40).map(l => {
+      const i = l.search(/[:：]/), n = (i < 0 ? l : l.slice(0, i)).trim(), f = i < 0 ? '' : l.slice(i + 1).trim();
+      return {...((o.services || []).find(s => s.n === n) || {k: guess(n + ' ' + f)}), n, f};
+    });
+    try {
+      const r = await api('/rest/v1/rpc/ad_origin_save', {p_pass: pass, p_app: o.app_id || a.app_id, p_data: {name: a.name, email: $('#oEmail').value, repo: $('#oRepo').value,
+        place: $('#oPlace').value, db_project: $('#oDb').value, db_email: $('#oDbMail').value, services}});
+      const saved = Array.isArray(r) ? r[0] : r; origins = [...origins.filter(x => x.app_id !== saved.app_id), saved];
+      closeOrg(); toast('حُفظت بيانات «' + a.name + '»'); vibe();
+      const c = [...document.querySelectorAll('#apps [data-app]')].find(x => x.dataset.app === a.app_id); if (c) origin(a, c.querySelector('.org-box'));
+    } catch (e) { $('#orgErr').textContent = e.message; }
+    finally { btn.disabled = false; }
+  };
+}
+const guess = t => /otp|رمز (ال)?تحقق/i.test(t) ? 'otp' : /خريط|خرائط|maps?\b/i.test(t) ? 'map' : /واتساب|هاتف|اتصال|بريد|whatsapp|mail/i.test(t) ? 'call' : /صوت|voice|speech/i.test(t) ? 'voice'
+  : /دفع|شراء|اشتراك|billing/i.test(t) ? 'pay' : /إعلان|admob/i.test(t) ? 'ads' : /قاعدة|supabase|firebase/i.test(t) ? 'data' : 'web';
+
 // ———— تطبيقات الحساب ————
 const importWrap = $('#importWrap');
 // رموز التطبيقات المكتوبة في كودها، لمن لم يُربط بعد بمتجر Play في AdMob فلا تأتي حزمته منه
@@ -608,6 +802,7 @@ function openImport(){
     const b = el('button'); b.type = 'button'; const inside = have.has(x.id), t = el('span', 'nt');
     const state = {APPROVED:'جاهز لعرض الإعلانات', IN_REVIEW:'قيد مراجعة جوجل', ACTION_REQUIRED:'يحتاج إجراءً منك في AdMob'}[x.state];
     t.append(el('span', null, x.name), el('small', null, [state, x.cur.impressions ? num(x.cur.impressions) + ' ظهور · ' + money(x.cur.earnings) : 'لا ظهور هذا الأسبوع'].filter(Boolean).join(' · ')));
+    const o = originFor(x); if (o && o.repo) t.append(el('small', null, 'المستودع: ' + o.repo.split('/')[1] + (o.email ? ' · ' + o.email : '')));
     b.append(t, el('span', 'tag', inside ? 'في اللوحة ✓' : 'أضف')); b.disabled = inside;
     b.onclick = () => {
       closeImport(); openSheet(true);
@@ -724,6 +919,7 @@ function render(){
         ${a.package ? `<a class="link" target="_blank" rel="noopener" href="https://play.google.com/store/apps/details?id=${encodeURIComponent(a.package)}">▶ صفحته في Google Play</a>` : ''}
       </div>
       <div class="ins-box"></div>
+      <div class="org-box"></div>
       <p class="when">آخر تغيير: ${fmt(a.updated_at)}</p>
       <div class="acts">
         <button class="btn ghost" type="button" data-act="edit">✎ تعديل</button>
@@ -734,6 +930,7 @@ function render(){
     pk.textContent = a.package || 'الحزمة تُلتقط وحدها عند أول فتح لنسخة الإعلانات، أو اكتبها من «تعديل»';
     pk.classList.toggle('pkg-miss', !a.package);
     insight(a, c.querySelector('.ins-box'), live, on);
+    origin(a, c.querySelector('.org-box'));
     const gr = c.querySelector('.grip'); gr.setAttribute('aria-label', 'رتّب «' + a.name + '»: اسحب، أو استعمل سهمي لوحة المفاتيح');
     gr.addEventListener('pointerdown', ev => { if (ev.button > 0 || held) return; startDrag(c, gr, ev); });
     gr.addEventListener('contextmenu', ev => ev.preventDefault());

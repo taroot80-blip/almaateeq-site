@@ -76,6 +76,8 @@ main>*{animation:pop .5s var(--out) backwards}main>:nth-child(2){animation-delay
 .pick{position:relative;display:block;margin:0!important}.pick input{position:absolute;inset:0;height:100%;opacity:0;cursor:pointer}.pick input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
 .pick b{display:grid;align-items:center;min-height:56px;padding:6px 14px;border:1px solid var(--edge);border-radius:12px;background:var(--field);color:var(--ink);font-size:16.5px;line-height:1.45;pointer-events:none}.pick b.none{color:var(--soft);font-weight:400}
 .pick input:focus+b{border-color:var(--gold);box-shadow:0 0 0 3px rgba(242,182,50,.22)}.pick input.bad+b{border-color:var(--bad);box-shadow:0 0 0 3px rgba(255,138,128,.2)}
+.steps{list-style:none;margin:0 0 6px;padding:0;counter-reset:s}.steps li{counter-increment:s;position:relative;padding:0 42px 14px 0;color:var(--soft);line-height:1.6}.steps li::before{content:counter(s);position:absolute;right:0;top:0;width:28px;height:28px;border-radius:50%;border:2px solid var(--edge);display:grid;place-items:center;font-weight:700;font-size:15px;background:var(--field);z-index:1}.steps li:not(:last-child)::after{content:"";position:absolute;right:13px;top:28px;bottom:0;width:2px;background:var(--edge)}.steps span{display:block;font-size:15.5px}.steps li b{color:inherit!important}
+.steps .ok{color:var(--ok)}.steps .ok::before{content:"✓";border-color:var(--ok)}.steps .now{color:var(--ink)}.steps .now::before{border-color:var(--gold);color:var(--gold);animation:beat2 1.8s ease-out infinite}@keyframes beat2{0%{box-shadow:0 0 0 0 rgba(242,182,50,.6)}80%,100%{box-shadow:0 0 0 12px rgba(242,182,50,0)}}
 .alarm{display:flex;align-items:center;gap:12px;max-width:1048px;margin:0 auto 8px;width:calc(100% - 32px);min-height:48px;padding:6px 16px;border-radius:14px;background:#3a150d;border:1px solid #ff8a80;color:#ffe3de;font-weight:700;text-decoration:none}.alarm span{flex:1}
 .alarm i{width:13px;height:13px;border-radius:50%;background:#ff6b5e;flex:none;animation:beat 1.6s ease-out infinite}@keyframes beat{0%{box-shadow:0 0 0 0 rgba(255,107,94,.75)}80%,100%{box-shadow:0 0 0 15px rgba(255,107,94,0)}}
 .alarm.calm{background:var(--field);border-color:var(--line);color:var(--soft)}.alarm.calm i{background:var(--ok);animation:none}
@@ -165,7 +167,7 @@ const KIND={m:'ذكر',f:'أنثى',boy:'ولد',girl:'بنت',worker:'عامل'
 const PERIOD={annual:'سنوية',half:'نصف سنوية'};
 const HOW={none:'لم ندفع بعد',cash:'كاش',transfer:'تحويل'};
 // WEB يطابق web في version.json، ويُرفعان معًا مع كل تحديث
-const WEB=4,APP=+(/RihlaApp\/(\d+)/.exec(navigator.userAgent)||[])[1]||0;
+const WEB=5,APP=+(/RihlaApp\/(\d+)/.exec(navigator.userAgent)||[])[1]||0;
 let S=null,token=store.get('token'),F=null,mode='login',busy=false,editing=null,find='';
 
 // حين يُفتح التطبيق ملفًا على الجهاز يتصل بالموقع نفسه
@@ -216,7 +218,11 @@ ${field('pass','كلمة السر','',`type="password" dir="ltr" autocomplete="$
 <p class="err" role="alert"></p><button class="btn gold wide">${reg?'سجّل حسابي':'ادخل'}</button>
 <p class="note">${reg?'تتأكد إدارة الرحلة من اسمك ورقمك ثم تعتمد حسابك. وتستطيع تسجيل عائلتك فور إنشاء الحساب.':'البوابة لأفراد العائلة المسجَّلين فقط. إن نسيت كلمة السر فاطلب من إدارة الرحلة كلمة جديدة.'}</p>${/Android/.test(navigator.userAgent)&&!APP?'<a class="btn wide" href="${BASE}/rihla/android">نزّل تطبيق أندرويد</a>':''}</div></form>`;
 }
-const waiting=()=>S.me.status==='pending'?`<div class="card wait"><b>حسابك بانتظار اعتماد الإدارة.</b> ${S.mine&&!S.mine.stale?'تسجيل عائلتك محفوظ، ويظهر لبقية العوائل بعد الاعتماد.':'سجّل عائلتك من الآن، وتظهر لبقية العوائل بعد الاعتماد.'}</div>`:'';
+const waiting=()=>{
+  if(S.me.status!=='pending')return'';
+  const reg=S.mine&&!S.mine.stale,fam=location.hash==='#family';
+  return`<section class="card wait"><h3>انتظر موافقة الإدارة، وأكمل خطواتك</h3><ol class="steps"><li class="ok"><b>أنشأت حسابك</b></li><li class="${reg?'ok':'now'}"><b>${reg?'سجّلت عائلتك':'سجّل عائلتك الآن'}</b><span>${reg?'التسجيل محفوظ، وتستطيع تعديله.':'لا يلزم أن تنتظر الموافقة.'}</span></li><li class="${reg?'now':''}"><b>موافقة الإدارة</b><span>تتأكد من اسمك ورقمك، وتتحدث هذه الشاشة وحدها حين توافق.</span></li><li><b>تفتح لك العوائل والمشاركات</b></li></ol>${reg||fam?'':'<a class="btn gold wide" href="#family">سجّل عائلتي</a>'}</section>`;
+};
 
 const CATS=[['men','الرجال'],['women','النساء'],['boys','الأولاد'],['girls','البنات'],['workers','العمال'],['maids','الخادمات'],['guests','الضيوف']];
 function crowd(n){
@@ -400,8 +406,8 @@ document.addEventListener('input',e=>{
 document.addEventListener('submit',e=>{
   e.preventDefault();const f=e.target,b=$('button.gold:not([type=button])',f);
   if(f.id==='auth'&&(wipe()||!val(f,'login').trim()))return fail(f,{code:'login',msg:'اكتب رقم هاتفك وكلمة سرك. الدخول بالهاتف لا بالبريد.'});
-  if(f.id==='auth')run(b,async()=>{await api(mode,{name:val(f,'name'),login:val(f,'login'),pass:val(f,'pass')});F=null;if(mode==='register'){go('family');toast('سُجّل حسابك. أكمل بيانات عائلتك.')}else draw(true)},f);
-  if(f.id==='fam')run(b,async()=>{const ed=editing;await api('family',{family:F,...(ed?{id:ed}:{})});if(!ed)store.set('draft.'+S.me.id,null);F=null;editing=null;go(ed?'admin':'trip');toast('حُفظ تسجيل العائلة.')},f);
+  if(f.id==='auth')run(b,async()=>{await api(mode,{name:val(f,'name'),login:val(f,'login'),pass:val(f,'pass')});F=null;if(mode==='register'){stay=location.hash!=='#family';go('family');dlg('<h2>سُجّل حسابك</h2><p style="margin:8px 0 16px">حسابك الآن بانتظار موافقة إدارة الرحلة. لا يصلك رمز ولا رسالة، فأكمل تسجيل عائلتك من الآن.</p><button class="btn gold wide" data-do="close">أكمل تسجيل عائلتي</button>')}else draw(true)},f);
+  if(f.id==='fam')run(b,async()=>{const ed=editing;await api('family',{family:F,...(ed?{id:ed}:{})});if(!ed)store.set('draft.'+S.me.id,null);F=null;editing=null;go(ed?'admin':'trip');toast(S.me.status==='pending'?'حُفظ تسجيل عائلتك. بقيت موافقة الإدارة.':'حُفظ تسجيل العائلة.')},f);
   if(f.dataset.post)run(b,async()=>{const k=f.dataset.post,lost=k==='lost',help=k==='idea'&&B.how==='help';await api('post',lost?{kind:'lost',text:B.lostname,type:B.losttype,place:B.lostplace,found:!!B.found,photo:B.photo}:{kind:help?'help':k,text:B[k],type:B.ideatype});for(const x of lost?['lostname','losttype','lostplace','photo']:[k,'ideatype'])delete B[x];draw();toast(lost?'أُعلن في جدول المفقودات.':help?'شكرًا لتطوعك.':k==='note'?'وصلت ملاحظتك إلى الإدارة.':'أُرسل اقتراحك.')},f);
   if(f.id==='trip')run(b,async()=>{await api('trip',{trip:{name:val(f,'tname'),dest:val(f,'dest'),map:val(f,'map'),date:val(f,'tdate'),time:val(f,'ttime'),payee:val(f,'payee'),child:val(f,'child'),note:val(f,'note'),period:$('[name=period]:checked',f).value,open:!!$('[name=open]:checked',f).value}});delete f.dataset.dirty;draw();toast('حُفظت تفاصيل الرحلة.')},f);
   if(f.id==='pw')run(b,async()=>{await api('password',{old:val(f,'old'),pass:val(f,'pass')});$('#dlg').close();toast('تغيّرت كلمة السر.')},f);
@@ -410,7 +416,7 @@ document.addEventListener('submit',e=>{
 function wipe(){const l=$('#auth [data-k=login]');if(l&&l.value.includes('@')){l.value='';$('#auth [data-k=pass]').value='';return true}}
 for(const ms of [400,1200,2500])setTimeout(wipe,ms);
 for(const ev of ['pointerdown','keydown'])document.addEventListener(ev,()=>setTimeout(wipe,0),true);
-addEventListener('hashchange',()=>{if($('#dlg').open)$('#dlg').close();draw(true)});
+let stay=false;addEventListener('hashchange',()=>{if($('#dlg').open&&!stay)$('#dlg').close();stay=false;draw(true)});
 // تحديث هادئ عند العودة إلى التطبيق، ولا يمس نموذجًا يُكتب فيه
 let seen=Date.now();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S&&Date.now()-seen>60e3&&last!=='family'&&!$('#dlg').open&&!document.activeElement?.matches('input,textarea,select')){seen=Date.now();api('load').then(()=>draw(),()=>{})}});
 async function fresh(){
@@ -421,6 +427,10 @@ async function fresh(){
     else return;n.hidden=false}catch{}
 }
 fresh();setInterval(fresh,30*60e3);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')fresh()});
+// من ينتظر الموافقة تتحدث شاشته وحدها حين توافق الإدارة
+setInterval(async()=>{if(S?.me.status!=='pending'||busy||document.visibilityState!=='visible')return;
+  try{await api('load')}catch(e){if(e.code==='rejected'){out(true);const p=$('.err');if(p)p.textContent=e.msg}return}
+  if(S?.me.status==='approved'&&!busy){const el=document.activeElement;if(!(last==='family'&&el?.matches('input,select')))draw();toast('وافقت الإدارة على حسابك.')}},45e3);
 window.RIHLA_GO=async(t,v)=>{token=t;F=null;editing=null;await api('load');go(v)};
 (async()=>{if(token){try{await api('load')}catch(e){if(e.code!=='auth'){$('#app').innerHTML=`<div class="empty" style="padding-top:34vh"><h3>تعذّر فتح الرحلة</h3><p style="margin-bottom:14px">${esc(e.msg||'')}</p><button class="btn gold" onclick="location.reload()">أعد المحاولة</button>${e.code==='rejected'?'<br><button class="link" data-do="out">ادخل بحساب آخر</button>':''}</div>`;return}}}draw(true)})();
 }

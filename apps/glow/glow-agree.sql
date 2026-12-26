@@ -26,13 +26,12 @@ begin
   b := '<div dir="rtl" lang="ar" style="background:#F6EFDC;padding:24px 12px;font-family:Tahoma,Arial,sans-serif;color:#2B1A10">'
     || '<table role="presentation" align="center" width="100%" style="max-width:520px;background:#FFFBEF;color:#2B1A10;border-radius:16px" cellpadding="0" cellspacing="0"><tr><td style="padding:26px;text-align:right" align="right">'
     || '<img src="https://www.almaateeq.com/apps/glow/icons/mail-logo.png" width="92" height="92" alt="Glow Fitness" style="display:block">'
-    || '<h1 style="font-size:20px;margin:16px 0 4px">إقرار السمات الحيوية</h1><p style="margin:0 0 14px;font-size:15px;line-height:1.8">أهلًا ' || h(n) || '، بقيت موافقتكِ لتكملي التسجيل في نادي Glow Fitness. اقرئي هذا الإقرار:</p>'
-    || '<p style="margin:0;padding:16px;background:#F6EFDC;border:1px solid #D9C48F;border-radius:12px;font-size:17px;line-height:2;font-weight:bold">' || h(c.body) || '</p>'
-    || '<p style="margin:22px 0;text-align:center"><a href="' || u || '" style="display:inline-block;background:#1F4A3A;color:#ffffff;text-decoration:none;font-weight:bold;padding:13px 28px;border-radius:12px">فتح الإقرار والموافقة</a></p>'
-    || '<p style="margin:0;font-size:13px;color:#6B5236;line-height:1.8">بعد الموافقة ارجعي إلى صفحة النادي، وتظهر العلامة وحدها. وإن لم تطلبي التسجيل، فلا توافقي وتجاهلي هذه الرسالة.</p></td></tr></table></div>';
+    || '<p style="margin:18px 0 0;font-size:20px;line-height:1.9;font-weight:bold">أوافق على أخذ سماتي الحيوية للدخول للنادي.</p>'
+    || '<p style="margin:22px 0"><a href="' || u || '" style="display:block;text-align:center;background:#1F4A3A;color:#ffffff;text-decoration:none;font-weight:bold;font-size:18px;padding:15px 28px;border-radius:12px">أوافق</a></p>'
+    || '<p style="margin:0;font-size:13px;color:#6B5236">لم تطلبي هذا؟ تجاهلي الرسالة.</p></td></tr></table></div>';
   perform net.http_post(url := 'https://api.resend.com/emails', headers := jsonb_build_object('Authorization', 'Bearer ' || k, 'Content-Type', 'application/json'),
-    body := jsonb_build_object('from', 'Glow Fitness <glow@almaateeq.com>', 'to', jsonb_build_array(e), 'subject', 'إقرار السمات الحيوية | Glow Fitness', 'html', b,
-      'text', 'أهلًا ' || n || E'،\nإقرار السمات الحيوية في نادي Glow Fitness:\n\n' || c.body || E'\n\nافتحي الإقرار ووافقي: ' || u || E'\n\nإن لم تطلبي التسجيل فتجاهلي هذه الرسالة.'));
+    body := jsonb_build_object('from', 'Glow Fitness <glow@almaateeq.com>', 'to', jsonb_build_array(e), 'subject', 'موافقة السمات الحيوية | Glow Fitness', 'html', b,
+      'text', E'أوافق على أخذ سماتي الحيوية للدخول للنادي.\n\nللموافقة: ' || u || E'\n\nلم تطلبي هذا؟ تجاهلي الرسالة.'));
   return jsonb_build_object('st', 'sent', 'w', w);
 end $$;
 

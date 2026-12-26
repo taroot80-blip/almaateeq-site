@@ -6,6 +6,8 @@
 })(typeof self !== 'undefined' ? self : this, function () {
   const DAY = 864e5, SESSION = 120 * DAY, LOCK_AFTER = 5, LOCK_FOR = 10 * 60e3, MAX_USERS = 600;
   const KINDS = ['m', 'f', 'boy', 'girl', 'worker', 'maid', 'guest'];
+  const HELP = ['الطبخ والضيافة', 'الشراء والتجهيز', 'النقل والسيارات', 'المسابقات والأنشطة', 'رعاية الأطفال', 'التصوير', 'التنظيف والترتيب', 'الإسعافات', 'أخرى'];
+  const THINGS = ['هاتف أو جهاز', 'مفاتيح', 'محفظة أو نقود', 'وثيقة أو بطاقة', 'ذهب أو ساعة', 'نظارة', 'ملابس أو حذاء', 'لعبة', 'حقيبة', 'أخرى'];
   const PAY = ['none', 'cash', 'transfer'];
 
   class Stop extends Error { constructor(code, msg) { super(msg); this.code = code; } }
@@ -75,6 +77,26 @@
     return out;
   }
 
+  function cleanPost(q, me, now) {
+    const kind = ['note', 'idea', 'help', 'lost'].includes(q.kind) ? q.kind : stop('kind', 'اختر نوع المشاركة.');
+    const out = { id: String(q.pid || ''), uid: me.id, kind, text: text(q.text, kind === 'lost' ? 80 : 600), at: now };
+    if (!/^[0-9a-f]{12,32}$/.test(out.id)) stop('kind', 'طلب غير مكتمل. أعد المحاولة.');
+    if (kind === 'lost') {
+      if (!out.text) stop('lostname', 'اكتب ما هو المفقود.');
+      out.type = THINGS.includes(q.type) ? q.type : stop('losttype', 'اختر نوع المفقود.');
+      out.found = !!q.found; out.place = text(q.place, 80); out.done = false;
+      if (q.photo) {
+        const m = /^data:image\/jpeg;base64,(\/9j\/[A-Za-z0-9+/=]+)$/.exec(String(q.photo));
+        if (!m) stop('photo', 'الصورة غير مقروءة. جرّب صورة أخرى.');
+        if (m[1].length > 900000) stop('photo', 'الصورة كبيرة. جرّب صورة أصغر.');
+        out.photo = true;
+      }
+    } else if (kind === 'help') out.type = HELP.includes(q.type) ? q.type : stop('ideatype', 'اختر المشاركة التي تتطوع لها.');
+    if (kind === 'note' && !out.text) stop('note', 'اكتب ملاحظتك.');
+    if (kind === 'idea' && !out.text) stop('idea', 'اكتب اقتراحك.');
+    return out;
+  }
+
   const isAdmin = u => !!u && u.role === 'admin' && u.status === 'approved';
   const pubUser = u => ({ id: u.id, name: u.name, login: u.login, phone: u.phone, role: u.role, status: u.status, at: u.at });
   // ما تراه العوائل عن غيرها: بلا أعمار ولا مبالغ
@@ -94,6 +116,10 @@
     if (me.status !== 'approved') return out;
     const live = Object.entries(db.fams).filter(([id, f]) => !f.stale && db.users[id] && db.users[id].status === 'approved');
     out.fams = live.map(([id, f]) => pubFam(id, f));
+    out.posts = (db.posts || []).filter(p => db.users[p.uid] && (p.kind !== 'note' || p.uid === me.id || isAdmin(me))).map(p => {
+      const { uid, ...rest } = p, u = db.users[uid];
+      return { ...rest, name: u.name, mine: uid === me.id, ...(p.kind === 'lost' ? { phone: u.phone } : {}) };
+    }).reverse();
     out.stats = count(live.flatMap(([, f]) => f.members), db.trip.child);
     if (isAdmin(me)) {
       out.admin = {
@@ -179,6 +205,24 @@
       return done(true);
     }
 
+    if (['post', 'postdone', 'postdel', 'photo'].includes(a)) {
+      if (me.status !== 'approved') stop('pending', 'تُفتح المشاركات بعد اعتماد حسابك.');
+      db.posts = db.posts || [];
+      if (a === 'post') {
+        if (db.posts.length >= 600 || db.posts.filter(p => p.uid === me.id).length >= 40) stop('many', 'بلغت المشاركات حدها. احذف قديمًا لا تحتاجه.');
+        const p = cleanPost(q, me, now);
+        db.posts.push(p);
+        return { ...done(true), put: p.photo ? { id: p.id, data: String(q.photo).split(',')[1] } : null };
+      }
+      const p = db.posts.find(x => x.id === String(q.id));
+      if (!p) stop('id', 'حُذفت هذه المشاركة.');
+      if (a === 'photo') return p.photo ? { save: false, photo: p.id } : stop('id', 'لا صورة لهذا المفقود.');
+      if (p.uid !== me.id && !isAdmin(me)) stop('id', 'التعديل لصاحب المشاركة أو الإدارة.');
+      if (a === 'postdone') { if (p.kind !== 'lost') stop('id', 'طلب غير معروف.'); p.done = !!q.done; return done(true); }
+      db.posts = db.posts.filter(x => x !== p);
+      return { ...done(true), drop: p.photo ? [p.id] : [] };
+    }
+
     if (!isAdmin(me)) stop('admin', 'هذا الإجراء للإدارة فقط.');
     if (a === 'trip') {
       const t = q.trip || {};
@@ -191,11 +235,13 @@
       return done(true);
     }
     if (a === 'newtrip') {
-      db.archive.push({ trip: { ...db.trip }, fams: Object.fromEntries(Object.entries(db.fams).filter(([, f]) => !f.stale)), at: now });
+      const drop = (db.posts || []).filter(p => p.photo).map(p => p.id);
+      db.archive.push({ trip: { ...db.trip }, posts: db.posts || [], fams: Object.fromEntries(Object.entries(db.fams).filter(([, f]) => !f.stale)), at: now });
       db.archive = db.archive.slice(-10);
       Object.assign(db.trip, { edition: db.trip.edition + 1, date: '', time: '', note: '', open: true });
       for (const f of Object.values(db.fams)) { f.stale = true; f.date = ''; f.time = ''; f.pay = { how: 'none', amount: 0, to: '', ok: false }; }
-      return done(true);
+      db.posts = [];
+      return { ...done(true), drop };
     }
     const u = Object.prototype.hasOwnProperty.call(db.users, String(q.id)) ? db.users[q.id] : null;
     if (!u) stop('id', 'الحساب غير موجود.');
@@ -209,7 +255,11 @@
     if (a === 'approve') { u.status = 'approved'; return done(true); }
     if (a === 'reject') { u.status = 'rejected'; u.role = 'member'; return done(true); }
     if (a === 'role') { if (u.status !== 'approved') stop('id', 'اعتمد الحساب أولًا.'); u.role = q.admin ? 'admin' : 'member'; return done(true); }
-    if (a === 'remove') { delete db.users[u.id]; delete db.fams[u.id]; return done(true); }
+    if (a === 'remove') {
+      const gone = (db.posts || []).filter(p => p.uid === u.id);
+      delete db.users[u.id]; delete db.fams[u.id]; db.posts = (db.posts || []).filter(p => p.uid !== u.id);
+      return { ...done(true), drop: gone.filter(p => p.photo).map(p => p.id) };
+    }
     if (a === 'reset') {
       const temp = String(parseInt(c.rand().slice(0, 12), 16)).slice(-8).padStart(8, '0');
       await setPass(u, temp, c); u.ver++; delete u.lock; delete u.fails;
@@ -217,5 +267,5 @@
     }
     stop('action', 'طلب غير معروف.');
   }
-  return { handle, fresh, phone, email, count, Stop };
+  return { handle, fresh, phone, email, count, HELP, THINGS, Stop };
 });

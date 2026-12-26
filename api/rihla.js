@@ -1,7 +1,7 @@
 // رحلة الجبيل المعاتيقية: بوابة التسجيل. كل البيانات في ملف واحد خاص داخل Vercel Blob،
 // ويُكتب بشرط ETag حتى لا تمحو عائلة تسجيل عائلة أخرى إن حفظتا في اللحظة نفسها.
 const crypto = require('crypto');
-const { put, get } = require('@vercel/blob');
+const { put, get, del } = require('@vercel/blob');
 const core = require('./_rihla-core.js');
 
 const PATH = 'rihla/db.json';
@@ -25,6 +25,7 @@ const write = (db, etag) => put(PATH, JSON.stringify(db), {
   ...TOKEN(), access: 'private', contentType: 'application/json', addRandomSuffix: false, cacheControlMaxAge: 60,
   ...(etag ? { allowOverwrite: true, ifMatch: etag } : { allowOverwrite: false }),
 });
+const photoPath = id => `rihla/photo/${id}.jpg`;
 const clash = e => /precondition|etag|already exists/i.test(`${e && e.name} ${e && e.message}`);
 
 module.exports = async (req, res) => {
@@ -34,6 +35,8 @@ module.exports = async (req, res) => {
   let q;
   try { q = typeof req.body === 'string' ? JSON.parse(req.body) : req.body; } catch (e) { q = null; }
   if (!q || typeof q !== 'object') return fail(400, 'body', 'طلب غير مقروء.');
+  q.pid = crypto.randomBytes(12).toString('hex');
+  let sent = false;
   try {
     for (let i = 0; i < 8; i++) {
       const { db, etag } = await read();
@@ -44,6 +47,15 @@ module.exports = async (req, res) => {
         continue;
       }
       const r = await core.handle(db, q, crypt, Date.now());
+      if (r.photo) {
+        const f = await get(photoPath(r.photo), { access: 'private', ...TOKEN() });
+        if (!f || f.statusCode !== 200) return fail(404, 'photo', 'الصورة غير موجودة.');
+        return res.json({ ok: true, photo: 'data:image/jpeg;base64,' + Buffer.from(await new Response(f.stream).arrayBuffer()).toString('base64') });
+      }
+      if (r.put && !sent) {
+        await put(photoPath(r.put.id), Buffer.from(r.put.data, 'base64'), { ...TOKEN(), access: 'private', contentType: 'image/jpeg', addRandomSuffix: false, allowOverwrite: true });
+        sent = true;
+      }
       if (r.save) {
         try { await write(db, etag); } catch (e) {
           if (!clash(e)) throw e;
@@ -51,6 +63,7 @@ module.exports = async (req, res) => {
           continue;
         }
       }
+      if (r.drop && r.drop.length) await del(r.drop.map(photoPath), TOKEN()).catch(e => console.error('rihla photo', e));
       return r.error ? fail(400, r.error.code, r.error.msg) : res.json({ ok: true, ...r.body });
     }
     return fail(409, 'busy', 'الحفظ مزدحم الآن. اضغط مرة أخرى.');

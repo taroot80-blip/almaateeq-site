@@ -14,6 +14,7 @@ import android.provider.MediaStore;
 import android.view.View;
 import android.view.WindowInsets;
 import android.webkit.JavascriptInterface;
+import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
@@ -33,6 +34,8 @@ public class MainActivity extends Activity {
   private static final String OFFLINE = "file:///android_asset/offline.html";
   private WebView web;
   private FrameLayout root;
+  private ValueCallback<Uri[]> pending;
+  private static final int PICK = 41;
 
   @Override protected void onCreate(Bundle b) {
     super.onCreate(b);
@@ -54,7 +57,16 @@ public class MainActivity extends Activity {
     s.setTextZoom(100);
     s.setUserAgentString(s.getUserAgentString() + " RihlaApp/" + BuildConfig.VERSION_CODE);
     web.addJavascriptInterface(new Bridge(), "RihlaApp");
-    web.setWebChromeClient(new WebChromeClient());
+    // صورة المفقود من معرض الهاتف
+    web.setWebChromeClient(new WebChromeClient() {
+      @Override public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams p) {
+        if (pending != null) pending.onReceiveValue(null);
+        pending = cb;
+        try { startActivityForResult(p.createIntent(), PICK); }
+        catch (Exception e) { pending = null; return false; }
+        return true;
+      }
+    });
     web.setWebViewClient(new WebViewClient() {
       @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) { return external(r.getUrl()); }
       @Override public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) {
@@ -72,6 +84,13 @@ public class MainActivity extends Activity {
     try { startActivity(new Intent(Intent.ACTION_VIEW, u)); }
     catch (Exception e) { Toast.makeText(this, "لا يوجد تطبيق يفتح هذا الرابط", Toast.LENGTH_SHORT).show(); }
     return true;
+  }
+
+  @Override protected void onActivityResult(int req, int res, Intent data) {
+    super.onActivityResult(req, res, data);
+    if (req != PICK || pending == null) return;
+    pending.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(res, data));
+    pending = null;
   }
 
   private void paint(boolean light) {

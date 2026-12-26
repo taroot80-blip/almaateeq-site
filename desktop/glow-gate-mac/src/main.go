@@ -21,7 +21,7 @@ import (
 //go:embed ui.html
 var page []byte
 
-const Version = "1.8.2-mac"
+const Version = "1.8.3-mac"
 const Port = "8787"
 
 type M = map[string]any

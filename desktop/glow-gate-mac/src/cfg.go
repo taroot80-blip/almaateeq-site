@@ -29,6 +29,9 @@ type Config struct {
 	Model    string `json:"model"`
 	AutoOpen bool   `json:"autoOpen"`
 	EvFrom   string `json:"evFrom"`
+	Refused  string `json:"refused"` // the terminal refused this saved password: never tried again by itself, even after a restart
+	LockTill int64  `json:"lockTill"`
+	MD5      bool   `json:"md5"`
 	PinOwner string `json:"pinOwner"`
 	PinStaff string `json:"pinStaff"`
 }
@@ -36,9 +39,15 @@ type Config struct {
 var cfg = Config{IP: "192.168.1.64", User: "admin", Door: 1, Auto: true, Mode: "auto", AutoOpen: true}
 var pass, token string
 
+// The gym's website. Both values are public: every visitor's browser receives them. The secret is the gate token
+const siteURL, siteKey = "https://vgjefkcizxhzmpvuodfw.supabase.co", "sb_publishable_5tW0i8vo4XIo2qZtg0Dbzg_7tfNhIlb"
+
 func loadCfg() {
 	if b, e := os.ReadFile(filepath.Join(dir, "gate-config.json")); e == nil {
 		must(json.Unmarshal(b, &cfg))
+	}
+	if cfg.CloudURL == "" && cfg.CloudKey == "" && !cfg.HasToken {
+		cfg.CloudURL, cfg.CloudKey = siteURL, siteKey
 	}
 	if cfg.HasPass {
 		pass = getSecret("terminal")

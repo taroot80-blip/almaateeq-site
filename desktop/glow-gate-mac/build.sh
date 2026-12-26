@@ -1,7 +1,7 @@
 #!/bin/bash
 # يبني ملف تنصيب الماك في dist (الأدوات اللازمة في README-AR.md)
 set -e
-cd "$(dirname "$0")"; T=${TOOLS:-$PWD/tools}; (cd src && python3 patch_ui.py); V=1.8.2; rm -rf root pkg dist; A="root/Applications/Glow Gate.app/Contents"; mkdir -p "$A/MacOS" "$A/Resources" pkg/GlowGate.pkg scripts dist
+cd "$(dirname "$0")"; T=${TOOLS:-$PWD/tools}; (cd src && python3 patch_ui.py); V=1.8.3; rm -rf root pkg dist; A="root/Applications/Glow Gate.app/Contents"; mkdir -p "$A/MacOS" "$A/Resources" pkg/GlowGate.pkg scripts dist
 for a in amd64 arm64; do (cd src; GOOS=darwin GOARCH=$a CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -B gobuildid" -o ../gg-$a .); done
 python3 - "$A" <<'P'
 import struct,sys,plistlib
@@ -17,7 +17,7 @@ open(A+'/MacOS/GlowGate','wb').write(f)
 im=Image.open('icon.png').convert('RGBA');c=Image.new('RGBA',(1024,1024));k=im.resize((824,824),3)
 from PIL import ImageDraw
 m=Image.new('L',(824,824));ImageDraw.Draw(m).rounded_rectangle((0,0,823,823),185,fill=255);c.paste(k,(100,100),m);c.save(A+'/Resources/AppIcon.icns')
-plistlib.dump(dict(CFBundleName='Glow Gate',CFBundleDisplayName='Glow Gate',CFBundleIdentifier='com.almaateeq.glowgate',CFBundleExecutable='GlowGate',CFBundleIconFile='AppIcon',CFBundlePackageType='APPL',CFBundleInfoDictionaryVersion='6.0',CFBundleShortVersionString='1.8.2',CFBundleVersion='1.8.2',LSMinimumSystemVersion='13.0',LSUIElement=True,NSHighResolutionCapable=True,NSHumanReadableCopyright='© 2026 Mohammad Ali Almaateeq',NSLocalNetworkUsageDescription='يتصل Glow Gate بجهاز البصمة والوجه على شبكة النادي ليفتح الباب للمشتركات.'),open(A+'/Info.plist','wb'))
+plistlib.dump(dict(CFBundleName='Glow Gate',CFBundleDisplayName='Glow Gate',CFBundleIdentifier='com.almaateeq.glowgate',CFBundleExecutable='GlowGate',CFBundleIconFile='AppIcon',CFBundlePackageType='APPL',CFBundleInfoDictionaryVersion='6.0',CFBundleShortVersionString='1.8.3',CFBundleVersion='1.8.3',LSMinimumSystemVersion='13.0',LSUIElement=True,NSHighResolutionCapable=True,NSHumanReadableCopyright='© 2026 Mohammad Ali Almaateeq',NSLocalNetworkUsageDescription='يتصل Glow Gate بجهاز البصمة والوجه على شبكة النادي ليفتح الباب للمشتركات.'),open(A+'/Info.plist','wb'))
 P
 chmod 755 "$A/MacOS/GlowGate"
 $T/rc/bin/rcodesign sign "root/Applications/Glow Gate.app" 2>&1 | tail -1
@@ -45,7 +45,7 @@ cat > $P/PackageInfo <<X
 <pkg-info overwrite-permissions="false" relocatable="false" identifier="com.almaateeq.glowgate.pkg" postinstall-action="none" version="$V" format-version="2" auth="root">
   <payload numberOfFiles="$N" installKBytes="$K"/>
   <scripts><preinstall file="./preinstall"/><postinstall file="./postinstall"/></scripts>
-  <bundle path="./Applications/Glow Gate.app" id="com.almaateeq.glowgate" CFBundleShortVersionString="1.8.2" CFBundleVersion="1.8.2"/>
+  <bundle path="./Applications/Glow Gate.app" id="com.almaateeq.glowgate" CFBundleShortVersionString="1.8.3" CFBundleVersion="1.8.3"/>
 </pkg-info>
 X
 cat > pkg/Distribution <<X

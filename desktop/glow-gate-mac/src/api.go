@@ -130,7 +130,7 @@ func route(p string, post bool, q *http.Request, b M, rawBody any) (int, any) {
 				fail("عنوان الجهاز غير صحيح")
 			}
 			if ip != cfg.IP { // another terminal was written by hand
-				cfg.Serial, cfg.Mac, cfg.Model = "", "", ""
+				cfg.Serial, cfg.Mac, cfg.Model, cfg.MD5, cfg.LockTill = "", "", "", false, 0
 			}
 			cfg.IP, cfg.User, cfg.Door = ip, strings.TrimSpace(str(b["user"])), max(1, num(b["door"]))
 			cfg.Probed, cfg.CertFP = false, ""
@@ -152,8 +152,9 @@ func route(p string, post bool, q *http.Request, b M, rawBody any) (int, any) {
 				setSecret("token", s)
 				token, cfg.HasToken = s, true
 			}
+			cfg.Refused = ""
 			saveCfg()
-			offUntil, authStop = time.Time{}, time.Time{}
+			offUntil = time.Time{}
 			Log("Settings saved (terminal %s)", cfg.IP)
 		}
 		return 200, M{"ip": cfg.IP, "user": cfg.User, "door": cfg.Door, "https": cfg.HTTPS, "hasPass": cfg.HasPass, "cloudUrl": cfg.CloudURL, "hasKey": cfg.CloudKey != "", "hasToken": cfg.HasToken, "cloud": cloudOn()}
@@ -165,6 +166,8 @@ func route(p string, post bool, q *http.Request, b M, rawBody any) (int, any) {
 			saveCfg()
 		}
 		return 200, M{"ok": true, "model": md, "name": tag(x, "deviceName"), "serial": sn, "firmware": tag(x, "firmwareVersion")}
+	case "/api/diag":
+		return 200, diag()
 	case "/api/members":
 		l := members()
 		if l == nil {
@@ -322,6 +325,7 @@ func route(p string, post bool, q *http.Request, b M, rawBody any) (int, any) {
 		for _, x := range found {
 			if x["ip"] == str(b["ip"]) {
 				cfg.Serial, cfg.Mac, cfg.Model, cfg.CertFP = "", "", "", ""
+				cfg.MD5, cfg.Refused, cfg.LockTill = false, "", 0
 				cfg.Probed = false
 				useTerminal(x)
 				saveCfg()
@@ -435,4 +439,63 @@ func nextID(l []M) string {
 		n = max(n, num(m["id"]))
 	}
 	return strconv.Itoa(n + 1)
+}
+
+// One look at everything the gate needs. It opens nothing, changes nothing, and never repeats a refused password
+func diag() M {
+	l := []M{}
+	add := func(k string, st string, d string) { l = append(l, M{"k": k, "st": st, "d": d}) }
+	n := netInfo()
+	if n["via"] == "" {
+		add("net", "bad", cfg.IP)
+	} else {
+		add("net", "ok", cfg.IP)
+	}
+	offUntil = time.Time{}
+	st, _, _, e := reach("http")
+	if e != nil {
+		st, _, _, e = reach("https")
+	}
+	if e != nil {
+		add("reach", "bad", "")
+	} else if st != 401 {
+		add("reach", "bad", "HTTP "+strconv.Itoa(st))
+	} else {
+		add("reach", "ok", "")
+	}
+	in := false
+	if e != nil {
+		add("login", "skip", "")
+	} else if pass == "" {
+		add("login", "bad", "اكتبي كلمة سر جهاز البصمة في الإعدادات")
+	} else if er := try(func() {
+		x := isapiXML("GET", "/ISAPI/System/deviceInfo", "")
+		add("login", "ok", tag(x, "model")+" · "+tag(x, "firmwareVersion"))
+		in = true
+	}); er != nil {
+		add("login", "bad", er.Error())
+	}
+	if in {
+		if m := clockGap(); m > 2 || m < -2 {
+			add("clock", "bad", strconv.Itoa(max(m, -m)))
+		} else {
+			add("clock", "ok", "")
+		}
+	} else {
+		add("clock", "skip", "")
+	}
+	if !cloudOn() {
+		add("site", "bad", "")
+	} else if er := try(func() { pullPins() }); er != nil {
+		add("site", "bad", er.Error())
+	} else {
+		add("site", "ok", "")
+	}
+	if cfg.AutoOpen {
+		add("auto", "ok", "")
+	} else {
+		add("auto", "bad", "")
+	}
+	Log("Check: %v", l)
+	return M{"list": l, "version": Version}
 }

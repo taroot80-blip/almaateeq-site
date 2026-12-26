@@ -21,11 +21,11 @@ import (
 )
 
 var (
-	offUntil, authStop time.Time
-	needFind           bool
-	isapiWait          = 15 * time.Second
-	errAuth            = errors.New("اسم مستخدم جهاز البصمة أو كلمة سره غير صحيحة")
-	errCert            = errors.New("تغيّرت شهادة جهاز البصمة. إن كان الجهاز نفسه، فاحفظي الإعدادات من جديد")
+	offUntil  time.Time
+	needFind  bool
+	isapiWait = 15 * time.Second
+	errAuth   = errors.New("اسم مستخدم جهاز البصمة أو كلمة سره غير صحيحة")
+	errCert   = errors.New("تغيّرت شهادة جهاز البصمة. إن كان الجهاز نفسه، فاحفظي الإعدادات من جديد")
 )
 
 func randHex(n int) string { b := make([]byte, n); rand.Read(b); return hex.EncodeToString(b) }
@@ -100,12 +100,49 @@ func ready() {
 	if time.Now().Before(offUntil) {
 		fail("Cannot reach the terminal at %s", cfg.IP)
 	}
-	if time.Now().Before(authStop) {
-		fail("%w", errAuth) // a wrong password is not tried again and again, or the terminal locks itself
+	if m := lockMsg(); m != "" {
+		fail("%s", m)
+	}
+	if cfg.Refused != "" {
+		fail("%s", cfg.Refused) // a wrong password is not tried again and again, or the terminal locks itself
 	}
 	if !cfg.Probed {
 		probe()
 	}
+}
+
+func lockMsg() string {
+	if left := cfg.LockTill - time.Now().Unix(); left > 0 {
+		return fmt.Sprintf("أقفل جهاز البصمة الدخول مؤقتًا بسبب محاولات خاطئة. ينتهي القفل بعد %d دقيقة", (left+59)/60)
+	}
+	return ""
+}
+
+var numRe = regexp.MustCompile(`(?i)["<](retryLoginTime|unlockTime|lockStatus)["]?\s*[>:]\s*"?(\w+)`)
+
+// What the terminal says when it refuses: tries left (-1: it did not say), and how long it is locked
+func refusal(t []byte) (left, lock int) {
+	left = -1
+	locked, wait := false, 0
+	for _, m := range numRe.FindAllStringSubmatch(string(t), -1) {
+		n := 0
+		fmt.Sscan(m[2], &n)
+		switch strings.ToLower(m[1]) {
+		case "retrylogintime":
+			left = n
+		case "unlocktime":
+			wait = n
+		case "lockstatus":
+			locked = strings.EqualFold(m[2], "lock") || strings.EqualFold(m[2], "locked")
+		}
+	}
+	if locked || left == 0 && wait > 0 {
+		if wait <= 0 || wait > 86400 {
+			wait = 1800
+		}
+		return 0, wait
+	}
+	return left, 0
 }
 
 var kv = regexp.MustCompile(`(\w+)\s*=\s*(?:"([^"]*)"|([^\s,]+))`)
@@ -121,7 +158,7 @@ func digest(method, uri string, heads []string) string {
 			c[strings.ToLower(m[1])] = m[2] + m[3]
 		}
 		a := strings.ToUpper(str(c["algorithm"]))
-		if (a == "" || a == "MD5" || a == "SHA-256") && (len(best) == 0 || a == "SHA-256") {
+		if (a == "" || a == "MD5" || a == "SHA-256" && !cfg.MD5) && (len(best) == 0 || a == "SHA-256") {
 			best, alg = c, a
 		}
 	}
@@ -186,15 +223,44 @@ func isapi(method, path string, body []byte, ctype string) []byte {
 			fail("اكتبي كلمة سر جهاز البصمة في الإعدادات")
 		}
 		u := path
-		a := digest(method, u, r.Header.Values("WWW-Authenticate"))
+		heads := r.Header.Values("WWW-Authenticate")
+		a := digest(method, u, heads)
 		if a == "" {
 			fail("جهاز البصمة لا يقبل طريقة الدخول الآمنة (Digest)")
 		}
 		r, t = do(a, body)
 		if r.StatusCode == 401 {
-			authStop = time.Now().Add(24 * time.Hour)
-			Log("The terminal refused the user name or password; not trying again until the settings are saved")
-			fail("%w", errAuth)
+			left, lock := refusal(t)
+			// A terminal never reached before may offer SHA-256 and still accept MD5 only: one more try, if it allows enough of them
+			if lock == 0 && (left < 0 || left > 2) && !cfg.MD5 && cfg.Serial == "" && strings.Contains(a, "SHA-256") {
+				cfg.MD5 = true
+				if b := digest(method, u, heads); b != "" {
+					if r, t = do(b, body); r.StatusCode != 401 {
+						Log("The terminal accepts MD5 only")
+						saveCfg()
+					} else {
+						left, lock = refusal(t)
+					}
+				}
+				if r.StatusCode == 401 {
+					cfg.MD5 = false
+				}
+			}
+			if r.StatusCode == 401 {
+				cfg.Refused = errAuth.Error()
+				if left > 0 {
+					cfg.Refused += fmt.Sprintf(". بقي %d من المحاولات قبل أن يقفل الجهاز الدخول", left)
+				}
+				if lock > 0 {
+					cfg.LockTill = time.Now().Unix() + int64(lock)
+				}
+				saveCfg()
+				Log("The terminal refused the user name or password (tries left %d, locked %d s); not trying again until the settings are saved", left, lock)
+				if m := lockMsg(); m != "" {
+					fail("%s", m)
+				}
+				fail("%s", cfg.Refused)
+			}
 		}
 	} else if r.StatusCode >= 300 {
 		cfg.Probed = false

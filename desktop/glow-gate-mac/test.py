@@ -1,6 +1,6 @@
 import http.server,ssl,threading,hashlib,json,re,subprocess,os,time,urllib.request,shutil,base64,socket
 from datetime import datetime,timedelta,timezone
-log=[];users={};bad=[0];mode={'redir':False};PW='T3st"pa\\ss é'
+log=[];users={};bad=[0];mode={'redir':False,'tell':None,'md5':False};PW='T3st"pa\\ss é'
 def H(s,a):return hashlib.new('sha256' if a else 'md5',s.encode()).hexdigest()
 def mk(tls,sha=True):
   class D(http.server.BaseHTTPRequestHandler):
@@ -20,7 +20,9 @@ def mk(tls,sha=True):
         s.send_header('Content-Length','0');s.end_headers();return
       f=dict((k,x or y) for k,x,y in re.findall(r'(\w+)=(?:"((?:[^"\\]|\\.)*)"|([^,\s]+))',a));sh=f.get('algorithm')=='SHA-256'
       ok=H(':'.join([H('admin:DS-K:'+PW,sh),f['nonce'],f['nc'],f['cnonce'],'auth',H(s.command+':'+s.path,sh)]),sh)==f['response'] and f['uri']==s.path
-      if not ok:bad[0]+=1;return s.out(401)
+      if mode['md5'] and sh:ok=False
+      if not ok:
+        bad[0]+=1;t=mode['tell'];return s.out(401,b'' if t is None else ('<userCheck><statusValue>401</statusValue><lockStatus>%s</lockStatus><unlockTime>%d</unlockTime><retryLoginTime>%d</retryLoginTime></userCheck>'%t).encode())
       log.append((s.command,s.path,b));p=s.path
       if 'deviceInfo' in p:return s.out(200,b'<?xml version="1.0"?><DeviceInfo version="2.0"><deviceName>Gate</deviceName><model>DS-K1T341CMF</model><serialNumber>SN1</serialNumber><macAddress>8c:22:d2:01:02:03</macAddress><firmwareVersion>V3</firmwareVersion></DeviceInfo>')
       if 'UserInfo/SetUp' in p:u=json.loads(b)['UserInfo'];users[u['employeeNo']]=u
@@ -71,6 +73,20 @@ mode['redir']=True;s=serve(443,'one');api('/api/config',C);r=api('/api/device');
 api('/api/config',C);ck('https only',api('/api/device').get('ok'),r);ck('door on https',api('/api/door',{}).get('ok'))
 stop(s);s=serve(443,'two');n=len(log);r=api('/api/device');ck('other certificate refused','شهادة' in r.get('error','') and len(log)==n,r);api('/api/config',C);ck('accepted after saving again',api('/api/device').get('ok'))
 b0=bad[0];api('/api/config',{**C,'pass':'wrong'});[api('/api/device') for _ in range(4)];r=api('/api/sync',{});ck('wrong password tried once',bad[0]-b0==1,(bad[0]-b0,r));api('/api/config',{**C,'pass':PW});ck('right password again',api('/api/device').get('ok'))
+# refusals explained, lock respected, nothing repeated after a restart
+def restart():
+  global P
+  P.terminate();P.wait();P=subprocess.Popen(['/tmp/gg','--serve'],env=env,stdout=open('/tmp/gg.log','a'));time.sleep(1)
+dg=lambda:{x['k']:(x['st'],x['d']) for x in api('/api/diag',{})['list']}
+d=dg();ck('check: all well but the site',d['login'][0]=='ok' and d['reach'][0]=='ok' and d['clock']==('bad','7') and d['site'][0]=='bad',d)
+mode['tell']=('unlock',0,4);b0=bad[0];api('/api/config',{**C,'pass':'wrong'});r=api('/api/device');ck('tries left are told','بقي 4' in r['error'],r)
+restart();api('/api/device');d=dg();ck('refused password not repeated after restart or by the check',bad[0]-b0==1 and 'بقي 4' in d['login'][1],(bad[0]-b0,d))
+mode['tell']=('lock',1500,0);b0=bad[0];api('/api/config',{**C,'pass':'wrong2'});r=api('/api/device');ck('lock is told','25 دقيقة' in r['error'],r)
+api('/api/config',{**C,'pass':PW});r=api('/api/device');restart();r2=api('/api/device');ck('no try while locked',bad[0]-b0==1 and 'أقفل' in r['error'] and 'أقفل' in r2['error'],(bad[0]-b0,r,r2))
+p=E1+'/gate-config.json';P.terminate();P.wait();j=json.load(open(p));j['lockTill']=int(time.time())-1;json.dump(j,open(p,'w'));P=subprocess.Popen(['/tmp/gg','--serve'],env=env,stdout=open('/tmp/gg.log','a'));time.sleep(1)
+ck('connects by itself after the lock ends',api('/api/device').get('ok'),api('/api/device'))
+mode.update(tell=None,md5=True);P.terminate();P.wait();j=json.load(open(p));j['serial']='';json.dump(j,open(p,'w'));P=subprocess.Popen(['/tmp/gg','--serve'],env=env,stdout=open('/tmp/gg.log','a'));time.sleep(1)
+b0=bad[0];r=api('/api/device');r2=api('/api/device');ck('terminal that accepts MD5 only',r.get('ok') and r2.get('ok') and bad[0]-b0==1,(r,r2,bad[0]-b0));mode['md5']=False
 r=api('/api/find',{});print('find:',{k:r.get(k) for k in('connected','found','has','error')})
 # website mock
 calls=[]

@@ -1,4 +1,4 @@
--- مفتاح الإعلانات (لوحتك الخاصة almaateeq.com/ads): أرقام AdMob في أي جهاز، وترتيب البطاقات المحفوظ
+-- مفتاح الإعلانات (لوحتك الخاصة almaateeq.com/ads): كل التطبيقات ولو كانت مطفأة، وأرقام AdMob، وترتيب البطاقات
 -- يُشغَّل مرة واحدة في Supabase ← SQL Editor ← Run، ولا ضرر من تشغيله مرة أخرى.
 -- لا يمسّ المفاتيح ولا ما تقرؤه التطبيقات.
 
@@ -17,6 +17,16 @@ begin
   update public.ad_switches s set sort = o.n
     from unnest(p_apps) with ordinality as o(app, n)
    where s.app_id = o.app and s.app_id <> 'all' and s.sort is distinct from o.n::int;
+end $$;
+
+-- كل صفوف اللوحة، المشغّل منها والمطفأ، لصاحب الرمز وحده
+create or replace function public.ad_panel_rows(p_pass text) returns setof public.ad_switches
+language plpgsql security definer set search_path = public as $$
+begin
+  if coalesce(public.ad_admin_check(p_pass)::text, '') not in ('true', 't') then
+    raise exception 'الرمز غير صحيح.';
+  end if;
+  return query select * from public.ad_switches order by app_id;
 end $$;
 
 -- ========== 2) قراءة أرقام AdMob برمز اللوحة ==========
@@ -53,7 +63,7 @@ begin
            where u.email = 'taroot80@gmail.com');
 end $$;
 
-revoke all on function public.ad_set_order(text, text[]), public.ad_admob_token(text, text) from public;
-grant execute on function public.ad_set_order(text, text[]), public.ad_admob_token(text, text) to anon, authenticated;
+revoke all on function public.ad_panel_rows(text), public.ad_set_order(text, text[]), public.ad_admob_token(text, text) from public;
+grant execute on function public.ad_panel_rows(text), public.ad_set_order(text, text[]), public.ad_admob_token(text, text) to anon, authenticated;
 
 notify pgrst, 'reload schema';

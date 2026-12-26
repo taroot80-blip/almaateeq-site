@@ -417,8 +417,17 @@ async function login(p, keep){
   loadNumbers();   // بعد المفاتيح، ومنفصلة عنها: لا تؤخر تشغيلًا ولا إيقافًا
 }
 
+// القراءة العامة قد لا تُظهر إلا الصفوف المشغّلة، فتُقرأ كلها برمز اللوحة حتى لا يغيب تطبيق مطفأ
+let allRows = true;
+async function readRows(){
+  if (allRows) {
+    try { return await api('/rest/v1/rpc/ad_panel_rows', {p_pass: pass}); }
+    catch (e) { if (!/Could not find the function|schema cache|PGRST202/i.test(e.message)) throw e; allRows = false; }
+  }
+  return api('/rest/v1/ad_switches?select=*&order=app_id');
+}
 async function load(){
-  rows = sorted(await api('/rest/v1/ad_switches?select=*&order=app_id'));
+  rows = sorted(await readRows());
   render();
   loadCloud();
 }
@@ -584,6 +593,9 @@ function paintInsights(){
 
 // ———— تطبيقات الحساب ————
 const importWrap = $('#importWrap');
+// رموز التطبيقات المكتوبة في كودها، لمن لم يُربط بعد بمتجر Play في AdMob فلا تأتي حزمته منه
+const CODES = {'8765938844': ['macro', 'com.almaateeq.macro'], '9544522252': ['mukarrar', 'com.almaateeq.mukarrar'],
+  '7574932055': ['khira', 'com.almaateeq.khira'], '8382821117': ['dajjal', 'com.almaateeq.dajjal']};
 const closeImport = () => importWrap.classList.remove('open');
 $('#importBg').addEventListener('click', closeImport); $('#importClose').addEventListener('click', closeImport);
 function openImport(){
@@ -599,8 +611,10 @@ function openImport(){
     b.append(t, el('span', 'tag', inside ? 'في اللوحة ✓' : 'أضف')); b.disabled = inside;
     b.onclick = () => {
       closeImport(); openSheet(true);
-      $('#fName').value = x.name; $('#fPkg').value = PKG_RE.test(x.store_id || '') ? x.store_id : ''; $('#fAdmob').value = x.id;
-      const id = String(x.store_id || '').split('.').pop().toLowerCase();
+      $('#fName').value = x.name; $('#fAdmob').value = x.id;
+      const code = CODES[x.id.split('~')[1]] || [], pkg = x.store_id || code[1] || '';
+      $('#fPkg').value = PKG_RE.test(pkg) ? pkg : '';
+      const id = code[0] || pkg.split('.').pop().toLowerCase();
       if (/^[a-z0-9_-]{2,30}$/.test(id) && !rows.some(r => r.app_id === id)) $('#fId').value = id;
     };
     return b;

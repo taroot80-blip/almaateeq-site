@@ -169,10 +169,10 @@ const WEB=4,APP=+(/RihlaApp\/(\d+)/.exec(navigator.userAgent)||[])[1]||0;
 let S=null,token=store.get('token'),F=null,mode='login',busy=false,editing=null,find='';
 
 // حين يُفتح التطبيق ملفًا على الجهاز يتصل بالموقع نفسه
-const BASE=location.protocol.startsWith('http')?'':'https://www.almaateeq.com';
+const BASE=/^https?:$/.test(location.protocol)&&/(^|\.)almaateeq\.com$|\.vercel\.app$|^localhost$/.test(location.hostname)?'':'https://www.almaateeq.com';
 const call=window.RIHLA_API||(async q=>{const r=await fetch(BASE+'/api/rihla',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(q)});return r.json()});
 async function api(action,o={}){
-  let r;try{r=await call({action,token,...o})}catch{throw{code:'net',msg:'لا يوجد اتصال. تأكد من الإنترنت ثم حاول مرة أخرى.'}}
+  let r;try{r=await call({action,token,...o})}catch{throw BASE&&navigator.onLine?{code:'viewer',msg:'هذا العارض يمنع الملف من الاتصال بالموقع. لم يُحفظ شيء. افتح الموقع في كروم وسجّل منه.'}:{code:'net',msg:'تعذّر الوصول إلى الموقع. تأكد من الإنترنت ثم حاول مرة أخرى.'}}
   if(!r.ok){if(r.code==='auth'&&token){out(true)}throw r}
   if(r.token){token=r.token;store.set('token',token)}
   if(action==='photo')return r;
@@ -330,6 +330,7 @@ function go(v){if(location.hash==='#'+v)draw(true);else location.hash=v}
 function fail(root,e){
   $$('.bad',root).forEach(x=>x.classList.remove('bad'));
   const p=$('.err[role=alert]',root);if(p)p.textContent=e.msg||'حدث خطأ غير متوقع. حاول مرة أخرى.';else toast(e.msg,true);
+  if(p&&e.code==='viewer')p.insertAdjacentHTML('beforeend',`<br><a class="btn sm gold" style="margin-top:8px" target="_blank" rel="noopener" href="${BASE}/rihla">افتح الموقع</a><br><span dir="ltr">almaateeq.com/rihla</span>`);
   let el=$(`[data-k="${e.code}"]`,root);
   if(el&&el.tagName!=='INPUT')el=$$('input,select',el).filter(i=>i.type!=='file').find(i=>!i.value.trim()||(i.dataset.m==='age'&&!/^[\d٠-٩]{1,3}$/.test(i.value.trim())))||$('input',el);
   if(el){el.classList.add('bad');el.focus({preventScroll:true});el.scrollIntoView({block:'center'})}

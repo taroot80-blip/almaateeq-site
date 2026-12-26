@@ -113,7 +113,7 @@ main,header,footer,.ann{position:relative;z-index:1}
 
 </style>
 <script>try{const d=document.documentElement,s=localStorage.getItem('gf-skin'),f=localStorage.getItem('gf-fs');d.dataset.font=localStorage.getItem('gf-font')||'markazi';const m=localStorage.getItem('gf-look')||'bardi',h=new Date().getHours(),dk=m==='auto'&&(matchMedia('(prefers-color-scheme: dark)').matches||h<6||h>=18);d.dataset.pref=m;d.dataset.skin=m==='light'?'tasweeq':m==='bardi'||m==='bardiday'?'maktabi':'gold';d.dataset.mode=m==='light'||m==='beige'||m==='bardiday'||(m==='auto'&&!dk)?'light':'dark';if(f)d.style.setProperty('--fs',f+'px')}catch(e){}</script>
-<script src="i18n-glow.js?v=41ba95bb"></script>
+<script src="i18n-glow.js?v=3421f14c"></script>
 <script src="i18n.js?v=6334d296"></script>
 <script src="sfx.js?v=5e73d2df" defer></script>
 <style>
@@ -165,8 +165,14 @@ input,textarea,[data-ntr]{unicode-bidi:plaintext}
 </style>
 </head>
 <body>
-<script>/* شريط الإدارة: لمن سجّلت دخولها مديرةً في هذا المتصفح وحدها، ويختفي بخروجها. الزائرات لا يرينه */
-try{if(localStorage.getItem("gf-staff")==="1"&&(localStorage.getItem("sb-vgjefkcizxhzmpvuodfw-auth-token")||sessionStorage.getItem("sb-vgjefkcizxhzmpvuodfw-auth-token"))){document.write('<nav aria-label="تنقل الموظفات" style="display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;padding:6px;padding-top:max(6px,env(safe-area-inset-top));background:#2b1a10;font-weight:700;text-align:center">'+[["./","الموقع",1],["admin.html","لوحة الإدارة"],["http://localhost:8787/","بوابة الدخول"]].filter(x=>x[1]!=="بوابة الدخول"||/Windows/i.test(navigator.userAgent)).map(x=>'<a href="'+x[0]+'" style="display:grid;place-items:center;min-height:44px;border-radius:8px;text-decoration:none;'+(x[2]?'background:#E3AE45;color:#24150b" aria-current="page':'color:#F8EDD8')+'">'+x[1]+'</a>').join("")+'</nav><script type="speculationrules">{"prerender":[{"urls":["admin.html"],"eagerness":"moderate"}]}<\/script>')}}catch(e){}</script>
+<script>/* شريط التنقل: لا يظهر إلا لمن فُتحت لها لوحة الإدارة أو البوابة. الزائرة والمشتركة والموظفة بلا صلاحية يرين الموقع وحده.
+   هذا عرض فقط: المنع الحقيقي في قاعدة البيانات */
+window.STF=()=>{try{const k="sb-vgjefkcizxhzmpvuodfw-auth-token";if(localStorage.getItem("gf-staff")!=="1"||!(localStorage.getItem(k)||sessionStorage.getItem(k)))return null;const p=JSON.parse(localStorage.getItem("gf-perm")||"null");return p||{role:"owner",panel:true,gate:true}}catch(e){return null}};
+window.staffNav=()=>{const o=document.getElementById("stNav"),p=STF();if(o)o.remove();if(!p||!(p.panel||p.gate))return;
+  const pc=/Windows|Macintosh/i.test(navigator.userAgent)&&!(navigator.maxTouchPoints>1),L=[["./","الموقع",1]];if(p.panel)L.push(["admin.html","لوحة الإدارة"]);if(p.gate&&pc)L.push(["http://localhost:8787/","بوابة الدخول"]);if(L.length<2)return;
+  const n=document.createElement("nav");n.id="stNav";n.setAttribute("aria-label","تنقل الموظفات");n.style.cssText="display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;padding:6px;padding-top:max(6px,env(safe-area-inset-top));background:#2b1a10;font-weight:700;text-align:center";
+  n.innerHTML=L.map(x=>'<a href="'+x[0]+'" style="display:grid;place-items:center;min-height:44px;border-radius:8px;text-decoration:none;'+(x[2]?'background:#E3AE45;color:#24150b" aria-current="page':'color:#F8EDD8')+'">'+x[1]+'</a>').join("");document.body.prepend(n)};
+staffNav();</script>
 <div class="lasers" aria-hidden="true"><i style="top:14%"></i><i></i><i></i></div>
 
 <style>
@@ -318,6 +324,12 @@ header{position:sticky;top:0;z-index:20;background:var(--hdbg);backdrop-filter:b
   <p class="sub vat"><span>الأسعار بالريال السعودي شاملة الضريبة.</span></p>
   <div class="cats" id="cats" role="toolbar" aria-label="الأقسام"></div>
   <div class="grid" id="grid"></div>
+</section>
+<section class="sec wrap" id="store" aria-labelledby="stT" hidden>
+  <h2 class="t" id="stT">متجر النادي</h2>
+  <p class="sub"><span>مستلزمات رياضية تستلمينها من النادي. الأسعار شاملة الضريبة.</span></p>
+  <div class="cats" id="stC" role="toolbar" aria-label="أقسام المتجر"></div>
+  <div class="grid" id="stG"></div>
 </section>
 
 <style>
@@ -880,10 +892,10 @@ async function saveInvoice(o){
 /* ===== المفضلة ===== */
 let FAV=[];try{FAV=(JSON.parse(localStorage.getItem("gf-fav")||"[]")||[]).map(String)}catch(e){}
 const isFav=id=>FAV.includes(String(id));
-function favBadge(){const n=FAV.filter(id=>P.some(p=>String(p.id)===id)).length,b=$("#favBtn");$("#favN").textContent="";if(b){const was=b.classList.contains("full");b.classList.toggle("full",n>0);if(n>0&&!was){b.classList.remove("beat");void b.offsetWidth;b.classList.add("beat")}}}
+function favBadge(){const n=FAV.filter(id=>P.some(p=>String(p.id)===id)||SP.some(p=>p.id===id)).length,b=$("#favBtn");$("#favN").textContent="";if(b){const was=b.classList.contains("full");b.classList.toggle("full",n>0);if(n>0&&!was){b.classList.remove("beat");void b.offsetWidth;b.classList.add("beat")}}}
 function togFav(id){id=String(id);const on=!isFav(id);FAV=on?[...FAV,id]:FAV.filter(x=>x!==id);try{localStorage.setItem("gf-fav",JSON.stringify(FAV))}catch(e){}
   document.querySelectorAll(`[data-fav="${CSS.escape(id)}"]`).forEach(b=>{b.setAttribute("aria-pressed",on);b.classList.remove("beat");void b.offsetWidth;b.classList.add("beat")});favBadge();toast(on?"أُضيف إلى المفضلة ♥":"حُذف من المفضلة")}
-function showFavs(){const L=P.filter(p=>isFav(p.id));
+function showFavs(){const L=[...P,...SP].filter(p=>isFav(p.id));
   open(`<h2 id="shT">المفضلة</h2>${L.length?L.map(p=>`<div class="ci" data-p="${esc(p.id)}" role="button" tabindex="0">${img(p.images&&p.images[0],p.name)}<div><h3>${nm(p.name)}</h3><small>${priceLabel(p)}</small>${stockOf(p.id)===0?`<small class="sold0">نفدت الكمية</small>`:""}</div><span class="fv in" data-fav="${esc(p.id)}" role="button" aria-label="إزالة من المفضلة" aria-pressed="true">${HV}</span></div>`).join(""):`<div class="empty">لم تضيف منتجات إلى المفضلة بعد. اضغط ♡ على أي منتج ليُحفظ هنا.</div>`}<button class="btn ghost" data-close>رجوع</button>`);
   $("#shBody").onclick=e=>{if(e.target.closest("[data-fav]"))return;const r=e.target.closest("[data-p]");if(r)showProduct(r.dataset.p)}}
 
@@ -925,7 +937,7 @@ function bindFont(){const dd=$("#fdd"),b=$("#fdb");if(!dd)return;
 /* ===== الترس: الإعدادات والقائمة ===== */
 function showMenu(){
   const cs=[...document.querySelectorAll("#cats [data-c]")].map(b=>b.dataset.c).filter(c=>c!=="الكل");
-  const L=[["#account","","حسابي"],["#news","","الإعلانات"],["#shop","الكل","الباقات والأسعار"],...cs.map(c=>["#shop",c,c]),["#programs","","برامج التدريب"],["#sport","","الثقافة الرياضية"],["#health","","الثقافة الصحية"],["#fav","","المفضلة"],["#terms","","الشروط والأحكام"],...(STANDALONE()?[]:[["#install","","ثبّت النادي على هاتفك"]]),["#about","","عن النادي"],["#contact","","التواصل"],["#suggest","","اقترحي فكرة"],["#report","","بلّغ عن مشكلة"]];
+  const L=[["#account","","حسابي"],["#news","","الإعلانات"],["#shop","الكل","الباقات والأسعار"],...cs.map(c=>["#shop",c,c]),...(SP.length?[["#store","","متجر النادي"]]:[]),["#programs","","برامج التدريب"],["#sport","","الثقافة الرياضية"],["#health","","الثقافة الصحية"],["#fav","","المفضلة"],["#terms","","الشروط والأحكام"],...(STANDALONE()?[]:[["#install","","ثبّت النادي على هاتفك"]]),["#about","","عن النادي"],["#contact","","التواصل"],["#suggest","","اقترحي فكرة"],["#report","","بلّغ عن مشكلة"]];
   const at={"#terms":"data-terms","#account":"data-acc","#skins":"data-skins","#fav":"data-favs","#ship":"data-ship","#install":"data-install","#suggest":"data-suggest","#gift":"data-gift","#report":"data-report"};
   open(`<h2 id="shT">الإعدادات والقائمة</h2>
    <div class="setp"><div class="sr lsr"><div class="lng" role="group" aria-label="اللغة"><button type="button" data-lang="ar" data-ntr lang="ar" aria-pressed="${window.LANG!=="en"}">العربية</button><button type="button" data-lang="en" aria-pressed="${window.LANG==="en"}" lang="en">English</button></div><button type="button" id="sndB" class="bell${window.SFX&&!SFX.on?" off":""}" aria-pressed="${!(window.SFX&&!SFX.on)}" aria-label="${window.SFX&&!SFX.on?"تشغيل الأصوات":"كتم الأصوات"}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/><path class="x" d="M4 4l16 16"/></svg></button></div><div class="sr"><span>حجم الخط</span><div class="fzb"><button type="button" id="fsDown" aria-label="تصغير الخط">أ−</button><b id="fsV"></b><button type="button" id="fsUp" aria-label="تكبير الخط">أ+</button></div></div>
@@ -963,9 +975,9 @@ document.addEventListener("click",e=>{
 });
 /* لوحة إدارة النادي: خمس ضغطات متتالية على الشعار خلال ثلاث ثوانٍ */
 /* الخروج بثلاث ضغطات: الأولى تنبّه، والثانية تحذّر، والثالثة تُخرج */
-function confirm3(btn,action,warn){const L=btn.textContent;let n=0,t;
+function confirm3(btn,action,warn,first){const L=btn.textContent;let n=0,t;
   btn.onclick=e=>{e.preventDefault();clearTimeout(t);n++;
-    if(n===1){btn.textContent="اضغط مرة أخرى للخروج";btn.classList.add("c3a")}
+    if(n===1){btn.textContent=first||"اضغطي مرة أخرى للخروج";btn.classList.add("c3a")}
     else if(n===2){btn.textContent=warn||"انتبه! ستخرج من الحساب · اضغط للتأكيد";btn.classList.add("c3b")}
     else{btn.classList.remove("c3a","c3b");btn.textContent="جارٍ الخروج…";action();return}
     t=setTimeout(()=>{n=0;btn.textContent=L;btn.classList.remove("c3a","c3b")},5000)}}
@@ -989,8 +1001,9 @@ async function pingV(name,phone){if(!db||!window.__meReady)return;const k=user?"
 function showBlocked(){if(document.getElementById("blkV"))return;const d=document.createElement("div");d.id="blkV";d.setAttribute("role","alertdialog");
   d.innerHTML=`<div><h2>عذرًا، دخولك إلى النادي موقوف</h2><p>أوقفت إدارة نادي Glow Fitness دخولك إلى النادي. إن كان في الأمر خطأ فتواصل مع النادي.</p></div>`;document.body.append(d);document.body.style.overflow="hidden"}
 /* الترحيب: حسابي أو ضيف، ثم «أهلًا وسهلًا» بالاسم أو البريد أو بضيفتنا العزيزة */
-function renderHello(){pingV();const h=document.getElementById("hello");if(!h)return;window.__in=!!user;window.helloPop&&helloPop.mark();
-  if(user){const n=(prof&&prof.name)||user.email||"";h.innerHTML=`<div class="hb u"><span><span class="top"><b>أهلًا وسهلًا يا 🌸</b><small>أنتِ داخل حسابكِ</small></span><bdi class="nm" dir="auto">${esc(n)}</bdi></span><span class="hbs"><button type="button" data-acc2>حسابي</button><button type="button" id="uOut">خروج</button></span></div>`}
+function renderHello(){pingV();const h=document.getElementById("hello");if(!h)return;const st=STF();window.__in=!!user||!!st;window.helloPop&&helloPop.mark();
+  if(st){const sf=st.role==="staff";h.innerHTML=`<div class="hb u"><span><span class="top"><b>أهلًا وسهلًا يا 🌸</b><small>${sf?"موظفة في النادي":"إدارة النادي"}</small></span><bdi class="nm" dir="auto">${esc(st.name||"المديرة")}</bdi></span><span class="hbs">${sf?`<a class="hba" href="training/">كتالوج التدريب</a>`:""}<button type="button" id="sOut">خروج</button></span></div>`;confirm3($("#sOut"),staffOut,"انتبهي! ستخرجين من حسابكِ · اضغطي للتأكيد");h.onclick=null;return}
+  if(user){const n=(prof&&prof.name)||user.email||"";h.innerHTML=`<div class="hb u"><span><span class="top"><b>أهلًا وسهلًا يا 🌸</b><small>${prof&&prof.no?`<span>${prof.mem?"رقم العضوية":"رقم التسجيل"}</span> <bdi data-ntr>${esc(prof.no)}</bdi>`:"أنتِ داخل حسابكِ"}</small></span><bdi class="nm" dir="auto">${esc(n)}</bdi></span><span class="hbs"><button type="button" data-acc2>حسابي</button><button type="button" id="uOut">خروج</button></span></div>`}
   else if(GUEST())h.innerHTML=`<div class="hb"><span><b>أهلًا وسهلًا بضيفتنا العزيزة 🌸</b><small>تتصفّح كضيفة</small></span><button type="button" id="gOut">خروج</button></div>`;
   else h.innerHTML=`<div class="two"><button type="button" data-acc2>حسابي · تسجيل الدخول</button><button type="button" data-guest2>تصفّح كضيفة</button></div>`;
   const uo=document.getElementById("uOut");if(uo){let n=0,t;uo.onclick=()=>{clearTimeout(t);n++;if(n===1){uo.textContent="اضغطي مرة أخرى";uo.classList.add("c3a")}if(n>=2){uo.textContent="اخرجي من الإعدادات ⚙";uo.classList.add("c3a");toast("الخروج من الداخل: حسابي ← تسجيل الخروج")}t=setTimeout(()=>{n=0;uo.textContent="خروج";uo.classList.remove("c3a")},5000)}}
@@ -998,7 +1011,7 @@ function renderHello(){pingV();const h=document.getElementById("hello");if(!h)re
   h.onclick=e=>{if(e.target.closest("#gOut,#uOut"))return;if(e.target.closest("[data-acc2]"))showAccount();else if(e.target.closest("[data-guest2]")){try{localStorage.setItem("gf-guest","1")}catch(x){}renderHello();toast("أهلًا وسهلًا بضيفتنا العزيزة 🌸")}}}
 document.addEventListener("click",e=>{if(e.target.closest("[data-guest]"))setTimeout(renderHello,0)});
 {let taps=[];const lg0=document.querySelector(".logo");["pointerdown","touchstart"].forEach(ev=>lg0.addEventListener(ev,()=>{window.__hdrLock=Date.now()+4000},{passive:true}));
-lg0.addEventListener("click",e=>{e.preventDefault();window.__hdrLock=Date.now()+4000;if(user?!window.IS_ADMIN:GUEST()){taps=[];return}const t=Date.now();taps=taps.filter(x=>t-x<3000);taps.push(t);
+lg0.addEventListener("click",e=>{e.preventDefault();window.__hdrLock=Date.now()+4000;const sp=STF();if(!sp||!sp.panel){taps=[];return}/* لا أثر للضغط على الشعار إلا لمن فُتحت لها لوحة الإدارة ودخلت بحسابها */const t=Date.now();taps=taps.filter(x=>t-x<3000);taps.push(t);
   if(taps.length>=2)e.preventDefault();
   const lg=e.currentTarget;lg.animate([{transform:"scale(1)"},{transform:`scale(${1+taps.length*.05})`},{transform:"scale(1)"}],{duration:220});
   if(taps.length>=5){taps=[];location.href="admin.html"}})}
@@ -1102,53 +1115,136 @@ function showEntry(){open(`<div class="entry"><h2 id="shT">أهلًا بك في 
   <button class="btn" data-go="login">تسجيل الدخول أو حساب جديد</button><p class="note" style="text-align:center;margin:6px 0 12px">تُحفظ بياناتك وعنوانك، وتتابع طلباتك، وتقيّم المنتجات</p>
   <button class="btn ghost" data-close data-guest>تصفّح كضيفة</button></div>`);
   $("#shBody").onclick=e=>{if(e.target.closest("[data-go]"))showAccount()};}
+/* ===== متجر النادي: شراء مباشر لكل أحد ما دامت الكمية، وحجز مسبق بالأولوية لصاحبة الاشتراك الساري ===== */
+let SP=[],scat="الكل",sall=false;const EN=()=>window.LANG==="en",whole=n=>ar(n).split(/[٫.]/)[0],sp=id=>SP.find(p=>p.id===id);
+const SDEV=(()=>{let d="";try{d=localStorage.getItem("gf-dev")||"";if(d.length<8){d=[...crypto.getRandomValues(new Uint8Array(12))].map(x=>x.toString(16).padStart(2,"0")).join("");localStorage.setItem("gf-dev",d)}}catch(e){}return d})();
+let MYLK={};try{MYLK=JSON.parse(localStorage.getItem("gf-likes")||"{}")||{}}catch(e){}
+const inBag=id=>cart.filter(c=>c.id===id).reduce((a,c)=>a+c.qty,0),actMem=()=>{const t=new Date(Date.now()+108e5).toISOString().slice(0,10);return!!(MD&&MD.members.some(m=>m.status==="active"&&m.start<=t&&m.end>=t))};
+const SCART='<svg viewBox="0 0 24 24"><path d="M2.6 4.6h2.6l2 11.2h10.6"/><path d="M5.8 7.6h14.4a.8.8 0 0 1 .8 1l-1.4 4.6a1.4 1.4 0 0 1-1.3 1H7.4"/><circle cx="9" cy="19.2" r="1.6"/><circle cx="16.6" cy="19.2" r="1.6"/></svg>';
+const sStars=(v,c="")=>`<span class="stars ${c}" aria-hidden="true">${[1,2,3,4,5].map(i=>`<i class="${v>=i-.25?"on":v>=i-.75?"half":""}">★</i>`).join("")}</span>`;
+async function loadShop(){if(!GDB)return;try{const{data,error}=await GDB.rpc("shop_public");if(error||!Array.isArray(data))return;
+  SP=data.map(x=>({...x,pid:x.id,id:"s"+x.id,name:EN()&&x.name_en||x.name,description:EN()&&x.about_en||x.about||""}));
+  cart=cart.filter(c=>{const p=sp(c.id);if(!p||!p.stock)return false;c.unit=+p.price;c.name=p.name;c.qty=Math.min(c.qty,p.stock,5);return true});save();badge();favBadge();renderShop()}catch(e){}}
+function renderShop(){const S0=$("#store");S0.hidden=!SP.length;$("#cartBtn").hidden=!SP.length;if(!SP.length)return;
+  const C=["الكل",...new Set(SP.map(p=>p.category))];if(!C.includes(scat))scat="الكل";$("#stC").hidden=C.length<3;$("#stC").innerHTML=C.map(c=>`<button class="cat" type="button" data-sc="${esc(c)}" aria-pressed="${c===scat}">${esc(c)}</button>`).join("");
+  let L=SP.filter(p=>scat==="الكل"||p.category===scat);L=[...L.filter(p=>p.stock),...L.filter(p=>!p.stock)];/* ما نفد ينزل إلى الآخر */
+  const g=$("#stG"),lim=3*Math.max(1,getComputedStyle(g).gridTemplateColumns.split(" ").filter(Boolean).length),hid=sall?0:Math.max(0,L.length-lim);if(hid)L=L.slice(0,lim);
+  g.innerHTML=L.map((p,i)=>`<button class="card" data-p="${p.id}" style="animation-delay:${Math.min(i,10)*50}ms"><div class="im">${img(p.images[0],p.name)}<span class="sts">${p.stock?`<span class="st">${p.stock<10?"متبقٍ":"متوفر"} <bdi>${whole(p.stock)}</bdi></span>`:`<span class="st out">نفدت الكمية</span>${p.pre?`<span class="st tag2">حجز مسبق</span>`:""}`}</span></div>
+    <div class="cbar"><span class="pr">${kd(p.price)}</span><span class="fv in" data-fav="${p.id}" role="button" tabindex="0" aria-label="المفضلة" aria-pressed="${isFav(p.id)}">${HV}</span>${p.stock?`<span class="qadd" data-qadd="${p.id}" role="button" tabindex="0" aria-label="أضيفي إلى السلة"><b>أضيفي</b>${SCART}</span>`:""}</div>
+    <div class="b"><h3>${nm(p.name)}</h3><span class="mini">${p.n?`<i class="g">★</i> ${ar(p.avg)} (${whole(p.n)})`:`<i>★</i> <span>جديد</span>`}<i class="h">♥</i> ${whole(p.likes)}</span></div></button>`).join("");
+  let m=$("#stM");if(!m){m=document.createElement("div");m.id="stM";m.className="gmore";g.after(m);m.onclick=e=>{if(e.target.closest("button")){sall=true;renderShop()}}}m.hidden=!hid;m.innerHTML=hid?`<button type="button"><span>عرض المزيد</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>`:"";g.classList.toggle("clip",!!hid)}
+document.addEventListener("click",e=>{const c=e.target.closest("[data-sc]");if(c){scat=c.dataset.sc;sall=false;renderShop()}});
+function shopAdd(id,q,el){const p=sp(id);if(!p)return false;const have=inBag(id),max=Math.min(5,p.stock);if(have+q>max){toast(p.stock<=have?"كل الكمية المتوفرة في سلتكِ":max===5?"خمس قطع على الأكثر من كل منتج":"لم يبقَ ما يكفي");return false}
+  const x=cart.find(c=>c.id===id);if(x)x.qty+=q;else cart.push({key:id,id,name:p.name,option:"",unit:+p.price,qty:q,img:p.images[0]||"",at:Date.now()});save();badge();if(el){el.classList.remove("ok");void el.offsetWidth;el.classList.add("ok")}toast("أُضيف إلى السلة ✓");return true}
+function shopShow(id){const p=sp(id);if(!p)return;let q=1,pick=0,SMx=null;
+  const draw=()=>{const left=Math.min(5,p.stock)-inBag(id);if(p.stock)q=Math.max(1,Math.min(q,Math.max(1,left)));window.__pimgs=p.images;window.__pname=p.name;const am=actMem(),mine=SMx&&SMx.rated&&SMx.rated[p.pid],w=SMx&&(SMx.waits||[]).find(x=>x.pid===p.pid);if(mine&&!pick)pick=mine.r;
+   open(`<div class="pimw">${img(p.images[0],p.name,"pimg")}</div><div class="pth"><h2 id="shT">${nm(p.name)}</h2><button class="fv big" data-fav="${p.id}" aria-label="المفضلة" aria-pressed="${isFav(p.id)}">${HV}</button></div>
+    <div class="price">${kd(p.price)} <small class="vat">شامل الضريبة</small></div>${p.description?`<p class="note" data-ntr style="white-space:pre-line">${esc(p.description)}</p>`:""}
+    ${p.stock?`<p class="note"><b>${p.stock<10?"الكمية الباقية":"الكمية المتوفرة"}: <bdi>${whole(p.stock)}</bdi></b></p><div class="fld"><label>الكمية</label><div class="qty"><button data-q="1" aria-label="زيادة" ${q>=left?"disabled":""}>+</button><b>${whole(q)}</b><button data-q="-1" aria-label="إنقاص" ${q<2?"disabled":""}>−</button></div></div><button class="btn" id="spB" ${left<1?"disabled":""}>اشتري الآن · ${kd(p.price*q)}</button><button class="btn ghost" id="spA" ${left<1?"disabled":""}>أضيفي إلى السلة</button>`
+     :`<p class="sold0 big">نفدت الكمية</p>${!p.pre?`<p class="note">أضيفيه إلى المفضلة لتجديه حين يتوفر.</p>`:w?`<p class="note"><b>حجزتِ هذا المنتج. ترتيبكِ: <bdi>${whole(w.place)}</bdi></b></p><p class="note">حين يصل نحفظه لكِ ثلاثة أيام ونرسل لكِ إيميلًا.</p><button class="btn ghost" id="spX">إلغاء الحجز</button>`:am?`<div class="fld"><label>الكمية</label><div class="qty"><button data-pq="2" aria-label="زيادة" ${q>1?"disabled":""}>+</button><b>${whole(Math.min(q,2))}</b><button data-pq="1" aria-label="إنقاص" ${q<2?"disabled":""}>−</button></div></div><button class="btn" id="spR">احجزيه مسبقًا · لكِ الأولوية</button><p class="note">حين تصل الكمية يُحفظ لكِ قبل أن يُعرض للبيع. الدفع عند الاستلام.</p>`:`<p class="note">الحجز المسبق بالأولوية لصاحبة الاشتراك الساري. وحين تتوفر الكمية يستطيع الجميع الشراء.</p>${user||STF()?"":`<button class="btn ghost" id="spL">تسجيل الدخول</button>`}`}`}
+    <div class="rv"><div class="rvtop"><button type="button" class="like ${MYLK[p.pid]?"on":""}" id="spK" aria-pressed="${!!MYLK[p.pid]}" aria-label="إعجاب"><svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.1C.9 8.6 3 5 6.6 5c2 0 3.6 1.1 5.4 3 1.8-1.9 3.4-3 5.4-3C21 5 23.1 8.6 21.6 11.9 19.5 16.4 12 21 12 21z"/></svg><b>${whole(p.likes)}</b></button><div class="avg">${sStars(p.avg||0)}<span>${p.n?`${ar(p.avg)} · ${whole(p.n)} `:""}<span>${p.n?"تقييم":"لا تقييم بعد"}</span></span></div></div>
+    ${user?`<div class="rate"><label>قيّمي المنتج</label><div class="pick" role="radiogroup" aria-label="عدد النجوم">${[1,2,3,4,5].map(i=>`<button type="button" data-star="${i}" aria-label="${i} / 5" class="${pick>=i?"on":""}">★</button>`).join("")}</div><div class="cline"><input id="spC" maxlength="140" dir="auto" placeholder="سطر تعليق (اختياري)" value="${esc(mine&&mine.c)}"><button type="button" class="btn sm" id="spS">${mine?"تعديل":"إرسال"}</button></div></div>`:STF()?"":`<button type="button" class="btn ghost" id="spL2">سجّلي الدخول لتقييم المنتج</button>`}
+    ${p.says.map(x=>`<p class="cm">${sStars(x.r,"sm")}<span data-ntr>${esc(x.c)}</span><small data-ntr>${esc(x.n||"")}</small></p>`).join("")}</div>`);
+   $("#shBody").onclick=async e=>{const t=e.target,b=t.closest("[data-q],[data-pq],[data-star],button");if(!b)return;
+    if(b.dataset.q){q+=+b.dataset.q;draw()}else if(b.dataset.pq){q=+b.dataset.pq;draw()}else if(b.dataset.star){pick=+b.dataset.star;document.querySelectorAll("#shBody [data-star]").forEach(x=>x.classList.toggle("on",+x.dataset.star<=pick))}
+    else if(b.id==="spA"){if(shopAdd(id,q))close()}else if(b.id==="spB"){if(shopAdd(id,q))shopCart()}else if(b.id==="spL"||b.id==="spL2")accLogin();
+    else if(b.id==="spR"){b.disabled=true;const{data,error}=await GDB.rpc("shop_reserve",{tk:MTK.get(),pid:p.pid,q:Math.min(q,2)});if(error||!data||data.err){toast(data&&data.err==="instock"?"توفرت الكمية الآن. يمكنكِ الشراء مباشرة":data&&data.err==="member"?"الحجز المسبق لصاحبة الاشتراك الساري":"تعذّر الحجز. أعيدي المحاولة");await loadShop();if(sp(id))shopShow(id);return}toast("حُجز لكِ ✓");await more()}
+    else if(b.id==="spX"){b.disabled=true;await GDB.rpc("shop_drop",{tk:MTK.get(),k:"wait",i:SMx.waits.find(x=>x.pid===p.pid).id});toast("أُلغي الحجز");await more()}
+    else if(b.id==="spK"){const up=!MYLK[p.pid];if(up)MYLK[p.pid]=1;else delete MYLK[p.pid];try{localStorage.setItem("gf-likes",JSON.stringify(MYLK))}catch(x){}p.likes=Math.max(0,p.likes+(up?1:-1));b.classList.toggle("on",up);b.setAttribute("aria-pressed",up);b.querySelector("b").textContent=whole(p.likes);GDB.rpc("shop_like",{pid:p.pid,d:SDEV,up}).then(r=>{if(typeof r.data==="number"){p.likes=r.data;renderShop()}})}
+    else if(b.id==="spS"){if(!pick){toast("اختاري عدد النجوم أولًا");return}b.disabled=true;const{data}=await GDB.rpc("shop_rate",{tk:MTK.get(),pid:p.pid,r:pick,c:$("#spC").value});toast(data?"شكرًا لكِ، حُفظ تقييمكِ":"لم يُحفظ التقييم");await loadShop();if(data&&sp(id)&&$("#sheet").classList.contains("on"))shopShow(id)}}};
+  const more=async()=>{if(!MTK.get()||!user)return;const{data}=await GDB.rpc("shop_mine",{tk:MTK.get()});if(data&&$("#sheet").classList.contains("on")&&$("#spK")){SMx=data;draw()}};draw();more()}
+function shopCart(){if(!cart.length){open(`<h2 id="shT">سلة المشتريات</h2><div class="empty">سلتكِ فارغة.</div><button class="btn" type="button" id="scG">متجر النادي</button>`);$("#scG").onclick=()=>{close();$("#store").scrollIntoView({behavior:"smooth"})};return}
+  const st=STF(),in_=!!user;open(`<h2 id="shT">سلة المشتريات</h2><div id="scL"></div><div class="stot"><span>المجموع</span><span id="scT"></span></div>
+   <form id="scF" novalidate><div class="fld"><label for="scN">الاسم</label><input id="scN" dir="auto" maxlength="60" autocomplete="name" value="${esc(prof&&prof.name||st&&st.name||me.name||"")}"><span class="err">اكتبي اسمكِ</span></div>
+   <div class="fld"><label for="scP">${in_?"رقم الجوال (اختياري)":"رقم الجوال"}</label><input id="scP" dir="ltr" inputmode="tel" maxlength="14" autocomplete="tel" placeholder="05XXXXXXXX" value="${esc((me.phone||"").replace(/^966/,"0"))}"><span class="err">اكتبي رقم جوال سعوديًا صحيحًا يبدأ بـ 05</span></div>
+   ${in_?`<p class="note">يُحفظ الشراء في حسابكِ: <bdi dir="ltr" data-ntr>${esc(user.email)}</bdi></p>`:`<div class="fld"><label for="scE">الإيميل (بدل الجوال أو معه)</label><input id="scE" type="email" dir="ltr" maxlength="120" autocomplete="email" value="${esc(me.email||"")}"><span class="err">الإيميل غير صحيح</span></div>`}
+   <div class="fld"><label>طريقة الدفع</label><div class="opts"><button type="button" class="opt" aria-pressed="true">عند الاستلام في النادي</button><button type="button" class="opt" disabled style="border-style:dashed;cursor:default">مدى أو بطاقة ائتمان (قريبًا)</button></div></div>
+   <button class="btn" id="scB">تأكيد الشراء</button><p class="rvmsg" id="scM" role="status"></p><p class="note">يُؤكَّد شراؤكِ فورًا بلا انتظار موافقة، ونحفظه لكِ ثلاثة أيام لتستلميه من النادي.</p></form>`);
+  const list=()=>{if(!cart.length){shopCart();return}$("#scL").innerHTML=cart.map(c=>{const p=sp(c.id)||{stock:c.qty};return`<div class="svy">${img(c.img,c.name)}<div><h3>${nm(c.name)}</h3><small>${kd(c.unit*c.qty)}</small></div><div class="qty"><button type="button" data-cq="${c.id}|1" aria-label="زيادة" ${c.qty>=Math.min(5,p.stock)?"disabled":""}>+</button><b>${whole(c.qty)}</b><button type="button" data-cq="${c.id}|-1" aria-label="${c.qty<2?"حذف":"إنقاص"}">${c.qty<2?"×":"−"}</button></div></div>`}).join("");$("#scT").textContent=kd(cartTotal())};list();
+  $("#shBody").onclick=e=>{const b=e.target.closest("[data-cq]");if(!b)return;const[i,d]=b.dataset.cq.split("|"),c=cart.find(x=>x.id===i);c.qty+=+d;if(c.qty<1)cart=cart.filter(x=>x!==c);save();badge();list()};
+  $("#scF").oninput=e=>e.target.parentNode.classList.remove("bad");
+  $("#scF").onsubmit=async e=>{e.preventDefault();const b=$("#scB"),M=t=>{const m=$("#scM");if(m){m.textContent=t;m.className="rvmsg bad"}},n=$("#scN").value.trim(),ph=$("#scP").value.replace(/[٠-٩]/g,c=>"٠١٢٣٤٥٦٧٨٩".indexOf(c)).replace(/\D/g,"").replace(/^966/,"0"),em=$("#scE")?$("#scE").value.trim().toLowerCase():"",bad=(k,x)=>{const i=$(k);if(i)i.parentNode.classList.toggle("bad",x);return x};
+    const x1=bad("#scN",n.length<2),x2=bad("#scP",ph?!/^05\d{8}$/.test(ph):!in_&&!em),x3=bad("#scE",!!em&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em));if(x1||x2||x3||b.disabled)return;b.disabled=true;M("");me.name=n;if(ph)me.phone=ph;if(em)me.email=em;
+    let d=null;try{const q=await(st?sdb():GDB).rpc("shop_buy",{p_items:cart.map(c=>({id:+c.id.slice(1),qty:c.qty})),p_name:n,p_phone:ph||null,p_email:em||null,tk:MTK.get()||null});if(!q.error)d=q.data}catch(x){}
+    if(!d||d.err){b.disabled=false;const k=d&&d.err;if(k==="stock"){await loadShop();if($("#scF"))list();M(d.left?`لم يبقَ من «${d.name}» إلا ${whole(d.left)}. عدّلنا سلتكِ`:`نفد «${d.name||""}» قبل أن تؤكدي. أزلناه من سلتكِ`)}else M(k==="many"?"عندكِ ثلاثة طلبات لم تستلميها بعد. استلميها أولًا، أو كلّمي النادي":k==="busy"?"كثرت الطلبات الآن. أعيدي المحاولة بعد قليل":"تعذّر الاتصال. لم يُسجَّل شيء، فأعيدي المحاولة");return}
+    const its=d.items||[],msg=`شراء من متجر Glow Fitness\nرقم الطلب: ${d.no}\nالاسم: ${n}\n${its.map(x=>`${x.name} × ${x.qty}`).join("\n")}\nالمجموع: ${d.total} ر.س`;cart=[];save();badge();loadShop();
+    open(`<div class="done"><div class="ok"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><h2 id="shT">تم الشراء ✓</h2><p class="note"><span>رقم الطلب</span> <b><bdi>${esc(d.no)}</bdi></b> · <b>${kd(d.total)}</b></p><p class="note">مشترياتكِ محفوظة لكِ ثلاثة أيام. استلميها من استقبال النادي، وادفعي عند الاستلام.</p>${in_?`<button class="btn" type="button" id="scO">مشترياتي</button>`:""}<a class="btn ${in_?"ghost":"wa"}" href="https://wa.me/${WA}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">أبلغي النادي على واتساب</a></div>`);if($("#scO"))$("#scO").onclick=accView}}
+/* ما اشترته وما حجزته، في حسابها */
+const OST={new:["f","بانتظار الاستلام"],done:["a","استلمتِه"],cancelled:["c","ملغى"],expired:["c","انتهت مدة الحفظ"]},inm=x=>EN()&&x.name_en||x.name;
+const buysBox=S=>{const O=S.orders||[],W=S.waits||[];return`<section class="mcard" id="buys"><div class="mct"><b>مشترياتي</b></div>${W.map(w=>`<div class="myo"><div><b data-ntr>${esc(inm(w))} × ${whole(w.qty)}</b><small><span>حجز مسبق · ترتيبكِ</span> <bdi>${whole(w.place)}</bdi></small></div><button type="button" class="inv" data-dw="${w.id}">إلغاء</button></div>`).join("")}${O.map(o=>`<div class="myo"><div><b data-ntr>${o.items.map(x=>`${esc(inm(x))} × ${whole(x.qty)}`).join("، ")}</b><small><bdi>#${o.no}</bdi> · ${kd(o.total)} · <bdi>${new Date(o.at).toLocaleDateString(EN()?"en-GB":"ar-SA-u-ca-gregory",{timeZone:"Asia/Riyadh"})}</bdi></small><small><span class="mst2 ${OST[o.status][0]}">${OST[o.status][1]}</span></small></div>${o.status==="new"?`<button type="button" class="inv" data-do="${o.no}">إلغاء</button>`:""}</div>`).join("")}${O.length||W.length?"":`<p class="note">لم تشتري شيئًا من متجر النادي بعد.</p>`}</section>`};
 /* ===== حسابي: دخول المشتركة برمز يصل إلى إيميلها المسجّل في النادي ===== */
 const MTK={get(){try{return localStorage.getItem("gf-mtk")||""}catch(e){return""}},set(v){try{v?localStorage.setItem("gf-mtk",v):localStorage.removeItem("gf-mtk")}catch(e){}}};
-const memSet=d=>{const m=d&&d.members&&d.members[0];user=d?{id:"m",email:d.email}:null;prof=m?{name:m.name}:null;$("#accDot").hidden=!user};
+let MD=null;const memSet=d=>{MD=d&&d.members?d:null;const m=d&&d.members&&d.members[0];user=d?{id:"m",email:d.email}:null;prof=m?{name:m.name,no:m.id,mem:1}:d&&d.no?{name:d.name,no:d.no}:null;$("#accDot").hidden=!user};
 const memGone=()=>{MTK.set("");memSet(null);renderHello();renderGrid()};
 async function memOut(){const t=MTK.get();memGone();if(t&&GDB)try{await GDB.rpc("member_logout",{tk:t})}catch(e){}}
 /* يرجع بيانات المشتركة، أو null إن انتهت الجلسة، أو false إن تعذّر الاتصال */
 async function memLoad(){const t=MTK.get();if(!t||!GDB)return null;try{const{data,error}=await GDB.rpc("member_me",{tk:t});if(error)return false;if(!data){memGone();return null}memSet(data);return data}catch(e){return false}}
 function showAccount(){if(!GDB){open(`<h2 id="shT">حسابي</h2><p class="note">الحساب غير متاح الآن. تأكدي من الإنترنت ثم أعيدي فتح الصفحة.</p>`);return}MTK.get()?accView():accLogin()}
-function accLogin(){let email="",last=0;const CODE=v=>v.replace(/[٠-٩]/g,c=>"٠١٢٣٤٥٦٧٨٩".indexOf(c)).replace(/\D/g,"");
+/* حساب الموظفة: تنشئه المديرة، وتدخل به من «حسابي» باسم المستخدم وكلمة السر. الجلسة نفسها تفتح لوحة الإدارة إن أُذن لها */
+const SKEY="sb-vgjefkcizxhzmpvuodfw-auth-token",SHR=()=>{try{return localStorage.getItem("gf-shared")==="1"}catch(e){return false}},SST={getItem:k=>{try{return(SHR()?sessionStorage:localStorage).getItem(k)}catch(e){return null}},setItem:(k,v)=>{try{(SHR()?sessionStorage:localStorage).setItem(k,v)}catch(e){}},removeItem:k=>{try{sessionStorage.removeItem(k);localStorage.removeItem(k)}catch(e){}}};
+let SDB=null;const sdb=()=>SDB||(SDB=window.supabase.createClient(S.gymUrl,S.gymKey,{auth:{storage:SST,storageKey:SKEY,detectSessionInUrl:false}}));
+const staffSet=d=>{try{if(d){localStorage.setItem("gf-staff","1");localStorage.setItem("gf-perm",JSON.stringify(d))}else{["gf-staff","gf-perm"].forEach(k=>localStorage.removeItem(k));sessionStorage.removeItem("gf-snap")}}catch(e){}staffNav();renderHello()};
+async function staffOut(){try{await sdb().auth.signOut({scope:"local"})}catch(e){}SST.removeItem(SKEY);staffSet(null);toast("خرجتِ من حسابكِ")}
+/* الصلاحية تُقرأ من القاعدة كلما فُتح الموقع أو رجعت إليه، فيظهر ما فُتح لها ويختفي ما أُغلق */
+async function staffSync(){if(!GDB||!STF())return;try{const{data:{session}}=await sdb().auth.getSession();if(!session){staffSet(null);return}const{data,error}=await sdb().rpc("staff_me");if(error)return;if(!data){await staffOut();return}if(JSON.stringify(data)!==localStorage.getItem("gf-perm"))staffSet(data)}catch(e){}}
+function staffLogin(u0){let us=[];try{us=JSON.parse(localStorage.getItem("gf-users")||"[]").filter(x=>typeof x==="string")}catch(e){}
+  open(`<h2 id="shT">دخول الموظفات</h2><p class="note">اكتبي اسم المستخدم وكلمة السر اللذين أعطتكِ إياهما المديرة.</p>
+   <form id="stf" novalidate><div class="fld"><label for="stU">اسم المستخدم</label><input id="stU" dir="ltr" autocapitalize="none" spellcheck="false" autocomplete="username" maxlength="120" list="stL" value="${esc(u0||us[0]||"")}"><datalist id="stL">${us.map(x=>`<option value="${esc(x)}">`).join("")}</datalist><span class="err">اكتبي اسم المستخدم</span></div>
+   <div class="fld"><label for="stP">كلمة السر</label><input id="stP" type="password" dir="ltr" autocomplete="current-password" maxlength="72"><span class="err">اكتبي كلمة السر</span></div>
+   <label class="chk"><input type="checkbox" id="stS" ${(()=>{try{const v=localStorage.getItem("gf-shared");return v===null?/Windows|Macintosh/i.test(navigator.userAgent):v==="1"}catch(e){return true}})()?"checked":""}> <span>يستعمل هذا الجهاز أكثر من شخص. فيُطلب الدخول من جديد بعد إغلاق المتصفح.</span></label>
+   <button class="btn" id="stB">دخول</button><p class="rvmsg" id="stM" role="status"></p></form>
+   <p class="note">نسيتِ كلمة السر؟ المديرة تعطيكِ غيرها.</p><button class="btn ghost" type="button" id="stX">دخول المشتركات</button>`);
+  $("#shBody").onclick=null;$("#stX").onclick=()=>accLogin();(u0?$("#stP"):$("#stU")).focus();
+  $("#stf").onsubmit=async e=>{e.preventDefault();const u=$("#stU").value.trim().toLowerCase(),p=$("#stP").value,b=$("#stB"),m=t=>{const x=$("#stM");if(x){x.textContent=t;x.className="rvmsg bad"}};
+    $("#stU").closest(".fld").classList.toggle("bad",!u);$("#stP").closest(".fld").classList.toggle("bad",!p);if(!u||!p||b.disabled)return;b.disabled=true;m("");
+    try{SST.removeItem(SKEY);localStorage.setItem("gf-shared",$("#stS").checked?"1":"0")}catch(x){}
+    let d=null,er=null;try{const a=await sdb().auth.signInWithPassword({email:u.includes("@")?u:u+"@staff.almaateeq.com",password:p});er=a.error;if(!er){const q=await sdb().rpc("staff_me");er=q.error;d=q.data}}catch(x){er=x}
+    if(er||!d){if(!er||!/Invalid login/i.test(er.message||""))try{await sdb().auth.signOut({scope:"local"})}catch(x){}if(b.isConnected)b.disabled=false;m(!er?"هذا الحساب موقوف أو ليس من حسابات الموظفات. اسألي المديرة":/Invalid login/i.test(er.message||"")?"اسم المستخدم أو كلمة السر غير صحيح":"تعذّر الاتصال. أعيدي المحاولة");return}
+    try{localStorage.setItem("gf-users",JSON.stringify([u,...us.filter(x=>x!==u)].slice(0,5)));localStorage.removeItem("gf-guest")}catch(x){}
+    staffSet(d);close();setTimeout(()=>window.helloPop&&helloPop.show(true),450)}}
+/* o.email و o.fresh: ضيفة أرسلت طلب باقة الآن، فتؤكد إيميلها وتصير مسجلة */
+function accLogin(o={}){let email=o.email||"",last=0;const fresh=o.fresh,CODE=v=>v.replace(/[٠-٩]/g,c=>"٠١٢٣٤٥٦٧٨٩".indexOf(c)).replace(/\D/g,"");
   const send=async()=>{const{data,error}=await GDB.rpc("member_code",{em:email});if(error||!["sent"].includes(data))return data==="busy"?"كثرت الطلبات اليوم. حاولي لاحقًا، أو اسألي الاستقبال":"تعذّر إرسال الرمز. تأكدي من الإنترنت ثم أعيدي المحاولة";last=Date.now();return""};
-  const step1=()=>{open(`<h2 id="shT">دخول المشتركات</h2><p class="note">اكتبي الإيميل المسجّل في النادي، ويصلكِ عليه رمز من ٦ أرقام. لا تحتاجين إلى كلمة سر.</p>
-     <form id="lf" novalidate><div class="fld"><label for="lEm">الإيميل</label><input id="lEm" type="email" dir="ltr" autocomplete="email" maxlength="120" value="${esc(email)}"><span class="err">الإيميل غير صحيح</span></div>
+  const step1=()=>{open(`<h2 id="shT">تسجيل الدخول</h2><p class="note">اكتبي إيميلكِ المسجّل لدينا، ويصلكِ عليه رمز من ٦ أرقام. لا تحتاجين إلى كلمة سر.</p>
+     <form id="lf" novalidate><div class="fld"><label for="lEm">الإيميل</label><input id="lEm" type="text" inputmode="email" dir="ltr" autocapitalize="none" spellcheck="false" autocomplete="email" maxlength="120" value="${esc(email)}"><span class="err">الإيميل غير صحيح</span></div>
      <button class="btn" id="lBtn">أرسلوا لي الرمز</button><p class="rvmsg" id="lMsg" role="status"></p></form>
-     <p class="note">لستِ مشتركة بعد؟ اختاري باقتكِ أولًا، ثم يصير لكِ حساب.</p><button class="btn ghost" type="button" data-plans>الباقات والأسعار</button>
-     <p class="note acl"><a href="/apps/glow/privacy.html">سياسة الخصوصية</a></p>`);
-    $("#shBody").onclick=e=>{if(e.target.closest("[data-plans]")){close();document.getElementById("shop").scrollIntoView({behavior:"smooth"})}};
-    $("#lf").onsubmit=async e=>{e.preventDefault();email=$("#lEm").value.trim().toLowerCase();const ok=/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email);$("#lEm").closest(".fld").classList.toggle("bad",!ok);if(!ok)return;
+     <p class="note">لستِ مسجلة بعد؟ اختاري باقتكِ واكتبي بياناتكِ، ثم يصير لكِ حساب.</p><button class="btn ghost" type="button" data-plans>الباقات والأسعار</button>
+     <p class="note acl"><button type="button" class="lnk" data-stf>دخول الموظفات</button> · <a href="/apps/glow/privacy.html">سياسة الخصوصية</a></p>`);
+    $("#shBody").onclick=e=>{if(e.target.closest("[data-stf]"))staffLogin();else if(e.target.closest("[data-plans]")){close();document.getElementById("shop").scrollIntoView({behavior:"smooth"})}};
+    $("#lf").onsubmit=async e=>{e.preventDefault();email=$("#lEm").value.trim().toLowerCase();if(/^[a-z0-9][a-z0-9._-]{2,29}$/.test(email)){const u=email;email="";staffLogin(u);return}/* بلا @: اسم مستخدم لموظفة */
+      const ok=/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email);$("#lEm").closest(".fld").classList.toggle("bad",!ok);if(!ok)return;
       const b=$("#lBtn");b.disabled=true;b.textContent="جارٍ الإرسال…";const x=await send();if(!$("#lBtn"))return;if(x){b.disabled=false;b.textContent="أرسلوا لي الرمز";$("#lMsg").textContent=x;$("#lMsg").className="rvmsg bad";return}step2()}};
-  const step2=()=>{open(`<h2 id="shT">اكتبي الرمز</h2><p class="note">إن كان هذا الإيميل مسجّلًا في النادي، فسيصلكِ الرمز خلال دقيقة:</p><p class="acm"><bdi dir="ltr" data-ntr>${esc(email)}</bdi></p>
+  const step2=()=>{open(`${fresh?`<h2 id="shT">وصل طلبكِ ✓ أكّدي إيميلكِ</h2><p class="note">أرسلنا رمزًا من ٦ أرقام إلى إيميلكِ. اكتبيه لتصيري مسجلة وتتابعي طلبكِ:</p>`:`<h2 id="shT">اكتبي الرمز</h2><p class="note">إن كان هذا الإيميل مسجّلًا في النادي، فسيصلكِ الرمز خلال دقيقة:</p>`}<p class="acm"><bdi dir="ltr" data-ntr>${esc(email)}</bdi></p>
      <form id="cf2" novalidate><div class="fld"><label for="lCode">الرمز</label><input id="lCode" class="acc6" inputmode="numeric" autocomplete="one-time-code" dir="ltr" maxlength="6" placeholder="••••••"></div>
-     <button class="btn" id="vBtn">دخول</button><p class="rvmsg" id="vMsg" role="status"></p></form>
-     <p class="note">لم يصل؟ انظري في الرسائل غير المرغوبة. وإن لم تجديه، فاطلبي من الاستقبال إضافة إيميلكِ إلى اشتراككِ.</p>
-     <div class="acct two2"><button class="btn ghost" type="button" id="rs">إرسال رمز آخر</button><button class="btn ghost" type="button" id="back">تغيير الإيميل</button></div>`);
+     <button class="btn" id="vBtn">${fresh?"تأكيد":"دخول"}</button><p class="rvmsg" id="vMsg" role="status"></p></form>
+     <p class="note">${fresh?"لم يصل؟ انظري في الرسائل غير المرغوبة. وطلبكِ محفوظ عندنا حتى إن لم تؤكدي الآن.":"لم يصل؟ انظري في الرسائل غير المرغوبة. وإن لم تجديه، فاطلبي من الاستقبال إضافة إيميلكِ إلى اشتراككِ."}</p>
+     <div class="acct two2"><button class="btn ghost" type="button" id="rs">إرسال رمز آخر</button>${fresh?`<button class="btn ghost" type="button" data-close>لاحقًا</button>`:`<button class="btn ghost" type="button" id="back">تغيير الإيميل</button>`}</div>${o.wa?`<p class="note acl"><a href="${esc(o.wa)}" target="_blank" rel="noopener">لم يفتح واتساب؟ افتحيه من هنا</a></p>`:""}`);
     const msg=(t,c)=>{const m=$("#vMsg");if(m){m.textContent=t;m.className="rvmsg "+c}},rs=$("#rs");$("#shBody").onclick=null;
-    $("#back").onclick=step1;const tick=()=>{if(!rs.isConnected){clearInterval(iv);return}rs.disabled=Date.now()-last<6e4};const iv=setInterval(tick,1000);tick();
+    if($("#back"))$("#back").onclick=step1;const tick=()=>{if(!rs.isConnected){clearInterval(iv);return}rs.disabled=Date.now()-last<6e4};const iv=setInterval(tick,1000);tick();
     rs.onclick=async()=>{rs.disabled=true;const x=await send();msg(x||"أرسلنا رمزًا جديدًا. الرمز السابق لا يعمل الآن",x?"bad":"ok")};
     $("#lCode").oninput=e=>{const v=CODE(e.target.value);if(v!==e.target.value)e.target.value=v;if(v.length===6&&!$("#vBtn").disabled)$("#cf2").requestSubmit()};
     $("#cf2").onsubmit=async e=>{e.preventDefault();const code=CODE($("#lCode").value),b=$("#vBtn");if(code.length!==6){msg("الرمز من ٦ أرقام","bad");return}if(b.disabled)return;
       b.disabled=true;const{data,error}=await GDB.rpc("member_login",{em:email,code});b.disabled=false;if(!b.isConnected)return;
       if(error){msg("تعذّر الاتصال. أعيدي المحاولة","bad");return}if(!data){msg("الرمز غير صحيح أو انتهت مدته","bad");$("#lCode").select();return}
-      MTK.set(data);await memLoad();renderHello();renderGrid();toast("أهلًا بكِ في حسابكِ");accView()}};
-  step1()}
+      MTK.set(data);try{localStorage.removeItem("gf-guest")}catch(x){}await memLoad();renderHello();renderGrid();toast(fresh?"صرتِ مسجلة معنا 🌸":"أهلًا بكِ في حسابكِ");accView()}};
+  if(fresh)send().then(x=>{if(!x&&$("#sheet").classList.contains("on"))step2()});else step1()}
 /* ما بقي لها من حصص وقياسات وتجميد */
 const useBox=u=>{if(!u)return"";const x=[];if(u.pt_max)x.push(["الحصص الباقية",Math.max(0,u.pt_max-u.pt),u.pt_max]);if(u.inbody_max)x.push(["قياسات InBody الباقية",Math.max(0,u.inbody_max-u.inbody),u.inbody_max]);if(u.freeze_times)x.push(["أيام التجميد الباقية",u.freeze_n>=u.freeze_times?0:Math.max(0,u.freeze_days-u.freeze_d),u.freeze_days]);return x.length?`<div class="muse">${x.map(([t,a,b])=>`<div><b data-ntr>${ar(a)} <small>${window.LANG==="en"?"of":"من"} ${ar(b)}</small></b><small>${t}</small></div>`).join("")}</div>`:""};
-async function accView(){open(`<h2 id="shT">حسابي</h2><p class="note">جارٍ فتح حسابكِ…</p>`);const d=await memLoad();if(!$("#sheet").classList.contains("on"))return;
+async function accView(){open(`<h2 id="shT">حسابي</h2><p class="note">جارٍ فتح حسابكِ…</p>`);const[d,SMq]=await Promise.all([memLoad(),GDB.rpc("shop_mine",{tk:MTK.get()}).then(x=>x.error?null:x.data,()=>null)]),SM=SMq||{};if(!$("#sheet").classList.contains("on"))return;
   if(d===null){accLogin();return}if(d===false){open(`<h2 id="shT">حسابي</h2><p class="note">تعذّر الاتصال. تأكدي من الإنترنت.</p><button class="btn" type="button" id="aTry">إعادة المحاولة</button>`);$("#aTry").onclick=accView;return}
-  renderHello();const now=new Date(Date.now()+108e5).toISOString().slice(0,10),D=x=>Math.round((new Date(x)-new Date(now))/864e5),PN=k=>(P.find(p=>p.id===k)||{}).name||k;
+  const RQ=d.reqs||[];renderHello();const now=new Date(Date.now()+108e5).toISOString().slice(0,10),D=x=>Math.round((new Date(x)-new Date(now))/864e5),PN=k=>(P.find(p=>p.id===k)||{}).name||k;
   const card=m=>{const left=D(m.end)+1,all=Math.max(1,Math.round((new Date(m.end)-new Date(m.start))/864e5)+1),st=m.status==="frozen"?["f","مجمّد"]:m.status==="cancelled"?["c","ملغى"]:m.end<now?["c","منتهٍ"]:m.start>now?["f","يبدأ قريبًا"]:["a","ساري"];
     return`<section class="mcard"><div class="mct"><b data-ntr>${esc(m.name)}</b><span class="mst2 ${st[0]}">${st[1]}</span></div><p class="mpl">${esc(PN(m.plan))}</p>
      ${st[0]==="a"?`<div class="mbar" aria-hidden="true"><i style="width:${Math.max(3,Math.min(100,left/all*100)).toFixed(1)}%"></i></div><p class="mlf">باقٍ <b>${ar(left)}</b> يومًا</p>`:""}
      <dl><div><dt>يبدأ</dt><dd dir="ltr">${esc(m.start)}</dd></div><div><dt>ينتهي</dt><dd dir="ltr">${esc(m.end)}</dd></div><div><dt>رقم العضوية</dt><dd dir="ltr">${esc(m.id)}</dd></div></dl>${useBox(m.use)}
+     ${SMq?`<details open><summary>برنامجي التدريبي</summary>${SM.programs&&SM.programs[m.id]?`<p class="prg" data-ntr dir="auto">${esc(SM.programs[m.id])}</p>`:`<p class="note">لم تكتب المدربة برنامجكِ بعد. اطلبيه منها في النادي.</p>`}</details>`:""}
      <details${m.receipts.length?" open":""}><summary>إيصالاتي</summary>${m.receipts.length?m.receipts.map(r=>`<div class="myo"><div><b>${esc(r.plan)}</b><small>${ar(r.price)} ر.س</small></div><a class="inv" href="https://www.almaateeq.com/glow/r#${esc(r.token)}" target="_blank" rel="noopener">عرض الإيصال</a></div>`).join(""):`<p class="note">لا إيصالات بعد.</p>`}</details>
      <details><summary>آخر زياراتي</summary>${m.visits.length?`<ul class="mvs">${m.visits.map(v=>`<li dir="ltr">${new Date(v).toLocaleString(window.LANG==="en"?"en-GB":"ar-SA-u-ca-gregory",{timeZone:"Asia/Riyadh",weekday:"long",day:"numeric",month:"long",hour:"numeric",minute:"2-digit"})}</li>`).join("")}</ul>`:`<p class="note">لا زيارات بعد.</p>`}</details></section>`};
-  open(`<h2 id="shT">حسابي</h2><p class="acm"><bdi dir="ltr" data-ntr>${esc(d.email)}</bdi></p>${d.members.length?d.members.map(card).join(""):`<p class="note">لا اشتراك مسجّل بهذا الإيميل الآن. اسألي الاستقبال.</p>`}
-   <button class="btn" type="button" data-plans>تجديد الاشتراك</button><div class="acct two2"><button class="btn ghost" type="button" id="aOut">تسجيل الخروج</button><button class="btn ghost adel" type="button" id="aDel">حذف حسابي</button></div>
+  open(`<h2 id="shT">حسابي</h2><p class="acm"><bdi dir="ltr" data-ntr>${esc(d.email)}</bdi></p>${!d.members.length&&d.no?`${d.name?`<p class="acm"><b data-ntr>${esc(d.name)}</b></p>`:""}<p class="acm"><span>رقم التسجيل</span> <bdi data-ntr>${esc(d.no)}</bdi></p>`:""}${d.members.map(card).join("")}${RQ.map(x=>`<section class="mcard"><div class="mct"><b>${esc(x.plan)}</b><span class="mst2 ${x.status==="new"?"f":"c"}">${x.status==="new"?"قيد المراجعة":"لم يُقبل"}</span></div>${x.price?`<p class="mpl">${ar(x.price)} ر.س</p>`:""}<p class="note">${x.status==="new"?"وصل طلبكِ إلى إدارة النادي. يبدأ اشتراككِ ويُفتح لكِ الباب بعد الدفع والاعتماد.":"تواصلي مع النادي لمعرفة السبب."}</p></section>`).join("")}${SMq?buysBox(SM):""}${d.members.length||RQ.length?"":`<p class="note">لا اشتراك مسجّل بهذا الإيميل الآن. اسألي الاستقبال.</p>`}
+   <button class="btn" type="button" data-plans>${d.members.length?"تجديد الاشتراك":"الباقات والأسعار"}</button><div class="acct two2"><button class="btn ghost" type="button" id="aOut">تسجيل الخروج</button><button class="btn ghost adel" type="button" id="aDel">حذف حسابي</button></div>
    <p class="note acl"><a href="/apps/glow/privacy.html">سياسة الخصوصية</a></p>`);
   $("#shBody").onclick=e=>{if(e.target.closest("[data-plans]")){close();document.getElementById("shop").scrollIntoView({behavior:"smooth"})}};
+  document.querySelectorAll("[data-dw],[data-do]").forEach(b=>confirm3(b,async()=>{const w=b.dataset.dw;const{data}=await GDB.rpc("shop_drop",{tk:MTK.get(),k:w?"wait":"order",i:+(w||b.dataset.do)});toast(data?"أُلغي":"لم يُلغَ. ربما سُلّم من قبل");loadShop();accView()},"انتبهي! سيُلغى ويرجع إلى البيع · اضغطي للتأكيد","اضغطي مرة أخرى للإلغاء"));
   $("#aOut").onclick=()=>{memOut();close();toast("خرجتِ من حسابكِ")};$("#aDel").onclick=accDel;
   if(d.members.some(m=>m.visits.length>4)&&window.GlowApp&&GlowApp.happy)try{GlowApp.happy()}catch(e){}}
 function accDel(){open(`<h2 id="shT">حذف حسابي</h2><p class="adw">سيُحذف حسابكِ في التطبيق ومفضلتكِ. أما اشتراككِ في النادي فلا يُلغى، ويبقى دخولكِ من الباب كما هو. لإلغاء الاشتراك تواصلي مع النادي.</p>
@@ -1208,7 +1304,7 @@ function renderGrid(){
     <div class="b"><h3>${nm(p.name)}</h3><span class="pr">${priceLabel(p)}</span></div></button>`).join("")
     :`<div class="empty">لا توجد باقة بهذا الاسم. جرّبي كلمة أخرى مثل: شهر أو تدريب.</div>`;
 }
-function showProduct(id){const p=P.find(x=>String(x.id)===String(id));if(!p)return;trk("view",p.id);
+function showProduct(id){if(/^s\d+$/.test(id)){shopShow(id);return}const p=P.find(x=>String(x.id)===String(id));if(!p)return;trk("view",p.id);
   open(`${art(p,"sheetart")}
     <div class="pth"><h2 id="shT">${nm(p.name)}</h2><button class="fv big" data-fav="${esc(p.id)}" aria-label="المفضلة" aria-pressed="${isFav(p.id)}">${HV}</button></div>
     <div class="price">${kd(p.price)} <small class="vat">شامل الضريبة</small></div>
@@ -1218,24 +1314,38 @@ function showProduct(id){const p=P.find(x=>String(x.id)===String(id));if(!p)retu
     <button class="btn ghost" type="button" data-terms>الشروط والأحكام</button>`);
   $("#shBody").onclick=e=>{if(e.target.closest("#subB"))subscribe(p)};
 }
-function quickAdd(id){showProduct(id)}
-function showCart(){document.querySelector("#shop")?.scrollIntoView({behavior:"smooth"})}
+function quickAdd(id,el){if(/^s\d+$/.test(id)){shopAdd(id,1,el);return}showProduct(id)}
+function showCart(){shopCart()}
+/* الإقرار أول التسجيل: يصل برابط، وحين توافق تظهر العلامة هنا وحدها وتصير مسجلة، ثم تُفتح بقية الخطوات */
+function agree1(){const B=$("#agX"),M=(t,c)=>{const m=$("#agM");if(m){m.textContent=t;m.className="rvmsg "+(c||"")}},rest=()=>{$("#sRest").hidden=false;$("#agN").hidden=true},K="gf-agw";let P0=null,iv=0;
+  const store=v=>{try{v?localStorage.setItem(K,JSON.stringify(v)):localStorage.removeItem(K)}catch(e){}},ok=em=>{B.className="bio y";$("#agS").hidden=true;$("#agW").hidden=true;M("وافقتِ ✓ أكملي بقية الخطوات","ok");$("#sE").value=em;$("#sE").readOnly=true;rest()};
+  if(user&&prof&&prof.mem){B.hidden=true;rest();return}
+  const look=async()=>{if(!P0||!B.isConnected){clearInterval(iv);return}if(document.hidden)return;let d=null;try{d=(await GDB.rpc("agree_watch",{w:P0.w})).data}catch(e){return}if(!d||!d.agreed||!B.isConnected||!P0)return;const em=P0.em;clearInterval(iv);P0=null;store({ok:1,em});
+    if(d.tk){MTK.set(d.tk);try{localStorage.removeItem("gf-guest")}catch(e){}await memLoad();renderHello()}if(B.isConnected){ok(em);$("#sD").scrollIntoView({behavior:"smooth",block:"center"})}};
+  const wait=p=>{P0=p;B.className="bio w";$("#sE").value=p.em;M("أرسلنا الموافقة إلى إيميلكِ. افتحيه ووافقي، وتظهر العلامة هنا وحدها. وانظري في الرسائل غير المرغوبة أيضًا.");$("#agS").textContent="إرسال مرة أخرى";{const a=$("#agW");a.hidden=!p.wa;if(p.wa)a.href=`https://wa.me/966${p.ph.slice(1)}?text=${encodeURIComponent(`Glow Fitness\nأهلًا ${p.n}\nالجوال: ${p.ph}\nالإيميل: ${p.em}\n\nأوافق على أخذ سماتي الحيوية للدخول للنادي.\nللموافقة: https://www.almaateeq.com/glow/c#${p.wa}`)}`}clearInterval(iv);iv=setInterval(look,3500);look();document.addEventListener("visibilitychange",look)};
+  let old=null;try{old=JSON.parse(localStorage.getItem(K)||"null")}catch(e){}if(old&&old.ok&&(!user||user.email===old.em))ok(old.em);else if(old&&old.w&&Date.now()-old.at<36e5)wait(old);
+  $("#agN").onclick=()=>{clearInterval(iv);P0=null;B.className="bio";$("#agS").hidden=true;$("#agW").hidden=true;M("حسنًا. اطلبي بطاقة الدخول من الاستقبال.");rest()};
+  $("#agS").onclick=async()=>{const n=$("#sN").value.trim(),em=$("#sE").value.trim().toLowerCase(),ph=$("#sP").value.replace(/[٠-٩]/g,c=>"٠١٢٣٤٥٦٧٨٩".indexOf(c)).replace(/\D/g,"").replace(/^966/,"0"),x3=!!ph&&!/^05\d{8}$/.test(ph),x1=n.length<2,x2=!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em);$("#sN").parentNode.classList.toggle("bad",x1);$("#sEe").textContent="اكتبي إيميلكِ ليصلكِ الإقرار، أو اختاري الدخول ببطاقة";$("#sE").parentNode.classList.toggle("bad",x2);$("#sP").parentNode.classList.toggle("bad",x3);if(x1||x2||x3)return;
+    const b=$("#agS");b.disabled=true;M("جارٍ الإرسال…");let d=null;try{d=(await GDB.rpc("agree_start",{nm:n,em,ph:ph||null})).data}catch(e){}if(!b.isConnected)return;setTimeout(()=>{b.disabled=false},d&&d.st==="sent"?4e4:800);
+    if(d&&d.st==="sent"){me.name=n;me.email=em;if(ph)me.phone=ph;const p={w:d.w,em,n,ph,wa:d.wa,at:Date.now()};store(p);wait(p)}else M(d&&d.st==="wait"?"أرسلناه قبل لحظات. انتظري قليلًا ثم أعيدي":d&&(d.st==="busy"||d.st==="many")?"كثرت الرسائل اليوم. تابعي ببطاقة الآن، ويؤخذ الإقرار في النادي":"تعذّر الإرسال. تأكدي من الإنترنت ثم أعيدي المحاولة","bad")}}
 function subscribe(p){const t=new Date(),iso=d=>d.toISOString().slice(0,10);
   open(`<h2 id="shT">طلب اشتراك</h2><p class="note">${esc(p.name)} · <b style="color:var(--gold)">${kd(p.price)}</b></p>
    <form id="sf" novalidate>
     <div class="fld"><label for="sN">الاسم</label><input id="sN" dir="auto" maxlength="60" autocomplete="name" value="${esc(me.name||"")}"><span class="err">اكتبي اسمكِ</span></div>
     <div class="fld"><p class="note" style="margin:0 0 8px">اكتبي الجوال أو الإيميل أو كليهما، ويصلكِ إيصال اشتراككِ على ما كتبتِه.</p><label for="sP">رقم الجوال</label><input id="sP" dir="ltr" inputmode="tel" maxlength="14" autocomplete="tel" placeholder="05XXXXXXXX" value="${esc(me.phone||"")}"><span class="err">اكتبي رقم جوال سعوديًا صحيحًا يبدأ بـ 05</span></div>
     <div class="fld"><label for="sE">الإيميل</label><input id="sE" type="email" dir="ltr" maxlength="120" autocomplete="email" placeholder="name@example.com" value="${esc(me.email||"")}"><span class="err" id="sEe">الإيميل غير صحيح</span></div>
+    <div class="bio" id="agX"><span class="tk" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><div><b>إقرار السمات الحيوية</b><p class="note">لدخول النادي بالوجه أو بصمة الإصبع. نرسل الموافقة إلى إيميلكِ، فتضغطين «أوافق»، بلا رمز. ويمكنكِ الموافقة من واتساب إن كتبتِ جوالكِ.</p><button class="btn sm" type="button" id="agS">أرسلوا الموافقة إلى إيميلي</button><p class="rvmsg" id="agM" role="status" aria-live="polite"></p><a class="btn wa sm" id="agW" target="_blank" rel="noopener" hidden>الموافقة من واتساب</a><button type="button" class="lnk" id="agN">لا أريد الوجه ولا البصمة، سأدخل ببطاقة</button></div></div>
+    <div id="sRest" hidden>
     <div class="fld"><label for="sD">متى تحبين البدء؟</label><input id="sD" type="date" min="${iso(t)}" value="${iso(new Date(Math.max(+t,+OPEN_AT)))}"></div>
     <div class="fld"><label>طريقة الدفع</label><div class="opts" id="sPay"><button type="button" class="opt" data-sp="في النادي" aria-pressed="true">الدفع في النادي</button><button type="button" class="opt" data-sp="رابط دفع" aria-pressed="false">أرسلوا لي رابط دفع</button><button type="button" class="opt" data-sp="card" aria-pressed="false" disabled style="border-style:dashed;cursor:default">مدى أو بطاقة ائتمان (قريبًا)</button></div></div>
     <div class="fld"><label for="sM">ملاحظة أو حالة صحية تودّين إخبار المدرّبة بها (اختياري)</label><textarea id="sM" rows="3" maxlength="300" dir="auto"></textarea></div>
     <label class="agree"><input type="checkbox" id="sA"> <span>قرأت <button type="button" class="lnk" data-terms>الشروط والأحكام</button> وأوافق عليها</span></label>
-    <button class="btn wa" id="sGo" type="submit">أرسلي الطلب على واتساب</button></form>`);
+    <button class="btn wa" id="sGo" type="submit">أرسلي الطلب على واتساب</button></div></form>`);agree1();
   let pay="في النادي";$("#sE").oninput=$("#sP").oninput=()=>["#sE","#sP"].forEach(k=>$(k).parentNode.classList.remove("bad"));
   $("#shBody").onclick=e=>{const b=e.target.closest("[data-sp]");if(b){pay=b.dataset.sp;document.querySelectorAll("#sPay [data-sp]").forEach(x=>x.setAttribute("aria-pressed",x===b));$("#sGo").textContent=pay==="card"?"متابعة إلى الدفع الآمن":"أرسلي الطلب على واتساب"}};
   /* الدفع بالبطاقة لا يظهر للزائرات إلا بعد تفعيل البوابة بمفتاحها الحقيقي */
   if(GDB)GDB.rpc("pay_mode").then(r=>{const b=document.querySelector("#sPay [data-sp=card]");if(b&&r.data==="live"){b.disabled=false;b.removeAttribute("style");b.textContent="مدى أو بطاقة ائتمان الآن"}}).catch(()=>{});
-  $("#sf").onsubmit=e=>{e.preventDefault();
+  $("#sf").onsubmit=e=>{e.preventDefault();if($("#sRest").hidden){$("#agS").click();return}
     const n=$("#sN").value.trim(),ph=$("#sP").value.replace(/[٠-٩]/g,c=>"٠١٢٣٤٥٦٧٨٩".indexOf(c)).replace(/\D/g,""),d=$("#sD").value,m=$("#sM").value.trim();
     $("#sN").parentNode.classList.toggle("bad",!n);const none=!ph&&!$("#sE").value.trim(),okP=!none&&(!ph||/^(05\d{8}|9665\d{8})$/.test(ph));$("#sP").parentNode.classList.toggle("bad",!okP&&!none);
     const em=$("#sE").value.trim().toLowerCase(),okE=!none&&(!em||/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em));$("#sEe").textContent=none?"اكتبي الجوال أو الإيميل":"الإيميل غير صحيح";$("#sE").parentNode.classList.toggle("bad",!okE);
@@ -1243,7 +1353,7 @@ function subscribe(p){const t=new Date(),iso=d=>d.toISOString().slice(0,10);
     me.name=n;me.phone=ph;if(em)me.email=em;
     if(pay==="card"){const g=$("#sGo");g.disabled=true;GDB.rpc("pay_new",{pkg:String(p.id),nm:n,ph:ph?ph.replace(/^966/,"0"):"",em,sd:d||null}).then(r=>{if(r.error||!r.data){g.disabled=false;toast("تعذّر فتح الدفع. جرّبي مرة أخرى، أو اختاري الدفع في النادي");return}location.href="pay.html?o="+r.data});return}
     const msg=`طلب اشتراك جديد في Glow Fitness\n\nالباقة: ${p.name}\nالسعر: ${kd(p.price)} شامل الضريبة\nالاسم: ${n}${ph?"\nالجوال: "+ph:""}${em?"\nالإيميل: "+em:""}\nموعد البدء المفضّل: ${d||"—"}\nالدفع: ${pay}${m?"\nملاحظة: "+m:""}`;
-    trk("order",p.id);if(GDB)GDB.from("requests").insert({package_id:String(p.id),package_name:p.name,price:p.price,name:n,phone:ph?ph.replace(/^966/,"0"):null,start_date:d||null,pay,note:m||null,email:em||null}).then(r=>{if(r.error)console.warn(r.error)});/* window.open هنا هي دالة نافذة الموقع نفسها، فيُفتح واتساب برابط */{const a=document.createElement("a");a.href="https://wa.me/"+WA+"?text="+encodeURIComponent(msg);a.target="_blank";a.rel="noopener";document.body.appendChild(a);a.click();a.remove()}
+    trk("order",p.id);if(GDB)GDB.from("requests").insert({package_id:String(p.id),package_name:p.name,price:p.price,name:n,phone:ph?ph.replace(/^966/,"0"):null,start_date:d||null,pay,note:m||null,email:em||null}).then(r=>{if(r.error){console.warn(r.error);return}if(em&&user&&user.email===em)memLoad();else if(em&&!STF()&&$("#sheet").classList.contains("on"))accLogin({email:em,fresh:1,wa:"https://wa.me/"+WA+"?text="+encodeURIComponent(msg)})});/* window.open هنا هي دالة نافذة الموقع نفسها، فيُفتح واتساب برابط */{const a=document.createElement("a");a.href="https://wa.me/"+WA+"?text="+encodeURIComponent(msg);a.target="_blank";a.rel="noopener";document.body.appendChild(a);a.click();a.remove()}
     open(`<div class="done"><div class="ok"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><h2 id="shT">وصل طلبكِ ✓</h2><p class="note">أُرسل طلب ${esc(p.name)} إلى إدارة النادي على واتساب، وستتواصل معكِ قريبًا لتأكيد الموعد والدفع.</p><p class="note">إن لم يفتح واتساب، فاضغطي الزر.</p><a class="btn wa" href="https://wa.me/${WA}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">افتحي واتساب</a></div>`);
   };
 }
@@ -1294,6 +1404,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("#sheet").classLi
  if(S.email){m.classList.remove("nolink");m.querySelector("bdi").textContent=S.email;mail(m,S.email)}const d=document.querySelector(".dev a[href^=mailto]");if(d)mail(d,d.getAttribute("href").slice(7))}
 applyNews();loadLayout();renderSched();loadCls();
 if(MTK.get()){memSet({email:""});memLoad().then(()=>renderHello())}
+loadShop();staffSync();addEventListener("pageshow",e=>{if(e.persisted){staffNav();renderHello();staffSync()}});document.addEventListener("visibilitychange",()=>{if(!document.hidden)staffSync()});
 {const hs=()=>{if(location.hash==="#account"){history.replaceState(null,"",location.pathname+location.search);showAccount()}};addEventListener("hashchange",hs);setTimeout(hs,300)}
 /* رابط مباشر لمنتج: ?p=رقم المنتج (للمشاركة من اللوحة) */
 {const pid=new URLSearchParams(location.search).get("p");if(pid){let n=0;const t=setInterval(()=>{n++;const x=P.find(p=>String(p.id)===pid);if(x&&(db?n>3:true)){clearInterval(t);showProduct(x.id)}else if(n>40)clearInterval(t)},250)}}
@@ -1567,6 +1678,28 @@ footer .dev{margin-top:10px;padding-top:10px}
 .slide .im::after{opacity:.22}
 /* شريط الترحيب تحت الشعار */
 .hello{padding-bottom:10px}
+.eyeW{position:relative;display:block}.eyeW>input{padding-right:54px}.lock .eyeW>input{padding-left:54px}.eyeB{position:absolute;right:3px;top:50%;transform:translateY(-50%);width:44px;height:44px;display:grid;place-items:center;border:0;border-radius:10px;background:none;color:inherit;opacity:.75;cursor:pointer;padding:0}.eyeB:focus-visible{outline:2px solid var(--gold);opacity:1}.eyeB[aria-pressed=true]{color:var(--gold);opacity:1}.eyeB:active{transform:translateY(-50%) scale(.94)}@media (hover:hover){.eyeB:hover{opacity:1}}
+.hba{display:inline-grid;place-items:center;min-height:44px;padding:4px 14px;border-radius:12px;border:1px solid var(--line);color:inherit;font-weight:700;text-decoration:none}
+.card .sts{position:absolute;top:8px;inset-inline-start:8px;inset-inline-end:8px;display:flex;flex-wrap:wrap;gap:5px;z-index:2;pointer-events:none}.card .sts .st{position:static}
+.card{container-type:inline-size}.card .cbar{display:flex;align-items:center;gap:4px;padding:8px 6px 0}
+.card .cbar .pr{flex:1;min-width:0;margin:0;text-align:start;font-size:clamp(.78rem,7cqi,1rem);font-weight:800;color:var(--gold2,var(--gold));white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-inline-start:2px}
+.card .cbar .fv{position:static;flex:none;width:32px;height:32px;background:transparent;border:1.5px solid var(--line);box-shadow:none}
+.card .cbar .fv[aria-pressed=true]{background:rgba(226,85,122,.12);border-color:#e2557a}
+.card .cbar .qadd{width:auto;height:32px;padding:0 8px 0 6px;border-radius:999px;display:flex;align-items:center;gap:4px;border:0;box-shadow:0 4px 12px rgba(0,0,0,.18)}
+.card .cbar .qadd b{font-size:.82rem;font-weight:800}.card .cbar .qadd svg{width:20px;height:20px;stroke-width:1.9}
+html[data-grid=s] .card .cbar{gap:3px;padding:5px 4px 0}html[data-grid=s] .card .cbar .pr{font-size:.72rem}html[data-grid=s] .card .cbar .fv{width:26px;height:26px}html[data-grid=s] .card .cbar .qadd{height:26px;padding:0 6px}html[data-grid=s] .card .cbar .qadd b{display:none}html[data-grid=s] .card .cbar .qadd svg{width:15px;height:15px}
+.grid.clip{-webkit-mask:linear-gradient(#000 calc(100% - 170px),transparent);mask:linear-gradient(#000 calc(100% - 170px),transparent)}
+.gmore[hidden]{display:none}.gmore{display:flex;justify-content:center;margin:-70px 0 10px;position:relative;z-index:2}
+.gmore button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 34px 8px;border-radius:999px;border:1.5px solid var(--gold);background:var(--hdbg,var(--bg2));color:var(--cink,var(--ink));font-weight:800;font-size:1.05rem;box-shadow:0 10px 26px rgba(0,0,0,.18);animation:gmb 2.4s ease-in-out infinite}
+.gmore small{font-size:.78rem;font-weight:600;opacity:.75}.gmore svg{width:22px;height:22px;fill:none;stroke:var(--gold);stroke-width:2.4;stroke-linecap:round}
+.gmore button:active{transform:scale(.95)}@keyframes gmb{50%{transform:translateY(4px)}}
+#store .mini{padding-bottom:4px}#store .qadd.ok{animation:qok .5s ease}.qadd.pre{background:var(--btnbg)!important;color:var(--btnink)!important}
+.svy{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.svy img,.svy .noimg{width:56px;height:56px;border-radius:12px;object-fit:cover}.svy h3{margin:0;font-size:1rem}.svy small{color:var(--cmute)}.svy .qty{gap:6px}
+#sheet .btn+.btn{margin-top:10px}.card .cbar .pr{color:var(--gold)}#sheet .qty button{width:48px;height:48px;font-size:1.6rem;font-weight:800;color:var(--gold)}#sheet .svy .qty button{width:42px;height:42px}#sheet .bio .lnk{margin-top:6px}
+.stot{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:1.15rem;padding:14px 0}
+.prg{white-space:pre-wrap;line-height:1.9;margin:0;padding:10px 0}
+.bio{display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;padding:14px;border:1.5px solid var(--gold);border-radius:14px;margin:4px 0 10px}.bio .tk{width:32px;height:32px;border:2px solid var(--gold);border-radius:8px;display:grid;place-items:center}.bio .tk svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:30;stroke-dashoffset:30}
+.bio.y .tk{background:#1d8a4a;border-color:#1d8a4a;animation:beat .45s ease}.bio.y .tk svg{stroke-dashoffset:0;transition:stroke-dashoffset .5s ease .1s}.bio b{display:block;margin-bottom:4px}.bio p{margin:0 0 8px;line-height:1.8}.bio.w .tk{animation:bwt 1.4s ease-in-out infinite}@keyframes bwt{50%{opacity:.35}}
 .hello .hb{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:52px;padding:6px 8px 6px 14px;border-radius:14px;border:1px solid var(--line);background:var(--fld);color:var(--cink);animation:pop .3s var(--ease)}
 .hello .hb b{font-weight:800;font-size:.98rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hello .hb small{display:block;font-size:.78rem;color:var(--cmute);font-weight:500}
@@ -1913,7 +2046,13 @@ L.forEach(h=>{if(!h.offsetHeight||(ok&&(h===g||h===n)))return;const p=parseFloat
 const go=()=>{if(!t)t=requestAnimationFrame(run)};addEventListener("load",go);addEventListener("resize",go);document.fonts&&document.fonts.ready.then(go);
 const w=()=>{const m=Q("main");if(m&&window.ResizeObserver)new ResizeObserver(go).observe(m);new MutationObserver(go).observe(D,{attributes:true,attributeFilter:["data-skin","data-mode"]});go()};document.readyState==="loading"?addEventListener("DOMContentLoaded",w):w()})();</script>
 <script>/* تحديث الصفحة: يجلب آخر نسخة من الموقع. HEAD لا يمر بالمحفوظ، فإن انقطع الاتصال بقيت النسخة المحفوظة */
-document.getElementById("rfB").onclick=async e=>{const b=e.currentTarget;b.disabled=true;b.classList.add("go");const w=new Promise(r=>setTimeout(r,2500));try{await Promise.race([w,(async()=>{if(!(await fetch("index.html",{method:"HEAD",cache:"no-store"})).ok)return;const r=await navigator.serviceWorker?.getRegistration();if(r)await r.update();for(const k of await caches.keys())if(k.startsWith("gf-"))await caches.delete(k)})()])}catch(x){}location.reload()};</script>
+document.getElementById("rfB").onclick=async e=>{const b=e.currentTarget;b.disabled=true;b.classList.add("go");const w=new Promise(r=>setTimeout(r,2500));try{await Promise.race([w,(async()=>{if(!(await fetch("index.html",{method:"HEAD",cache:"no-store"})).ok)return;const r=await navigator.serviceWorker?.getRegistration();if(r)await r.update();for(const k of await caches.keys())if(k.startsWith("gf-"))await caches.delete(k)})()])}catch(x){}location.reload()};/* العين: ضغطة تُظهر كلمة السر وتبقى ظاهرة، وضغطة تخفيها وتبقى مخفية. تعمل في كل خانة سرية، وتبدأ مخفية */
+(()=>{const I=on=>`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>${on?"":'<path d="M4 4l16 16"/>'}</svg>`;
+const put=i=>{if(i.closest(".eyeW"))return;const w=document.createElement("span"),b=document.createElement("button"),f=document.activeElement===i;w.className="eyeW";i.before(w);w.append(i,b);if(f)i.focus();b.type="button";b.className="eyeB";i.autocapitalize="none";i.spellcheck=false;
+  const show=on=>{i.type=on?"text":"password";b.innerHTML=I(on);b.setAttribute("aria-pressed",on);const en=typeof LANG!=="undefined"&&LANG==="en",t=on?(en?"Hide":"إخفاء"):(en?"Show":"إظهار");b.title=t;b.setAttribute("aria-label",t)};show(false);
+  b.onpointerdown=e=>e.preventDefault();b.onclick=()=>{const s=i.selectionStart,z=i.selectionEnd;show(i.type==="password");try{i.setSelectionRange(s,z)}catch(x){}}};
+const all=()=>document.querySelectorAll("input[type=password]").forEach(put);all();new MutationObserver(all).observe(document.body,{childList:true,subtree:true})})();
+</script>
 <style>html[data-skin=maktabi][data-mode=light] .chip[aria-pressed=true]{background:linear-gradient(180deg,#2F5A46,#1F4032);color:#F8F1E1}</style>
 </body>
 </html>

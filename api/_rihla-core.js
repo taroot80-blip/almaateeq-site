@@ -5,6 +5,7 @@
   else root.RihlaCore = make();
 })(typeof self !== 'undefined' ? self : this, function () {
   const DAY = 864e5, SESSION = 120 * DAY, LOCK_AFTER = 5, LOCK_FOR = 10 * 60e3, MAX_USERS = 600;
+  const KINDS = ['m', 'f', 'boy', 'girl', 'worker', 'maid', 'guest'];
   const PAY = ['none', 'cash', 'transfer'];
 
   class Stop extends Error { constructor(code, msg) { super(msg); this.code = code; } }
@@ -39,7 +40,7 @@
     f = f || {};
     const out = {
       fam: text(f.fam, 60), head: text(f.head, 60), phone: owner.phone, phone2: phone(f.phone2), email: email(f.email),
-      members: (Array.isArray(f.members) ? f.members : []).slice(0, 40).map(m => ({ name: text(m && m.name, 60), age: digits(m && m.age).trim(), sex: m && (m.sex === 'm' || m.sex === 'f') ? m.sex : '' })),
+      members: (Array.isArray(f.members) ? f.members : []).slice(0, 40).map(m => ({ name: text(m && m.name, 60), age: digits(m && m.age).trim(), sex: m && KINDS.includes(m.sex) ? m.sex : '' })),
       cars: (Array.isArray(f.cars) ? f.cars : []).slice(0, 8).map(c => text(c, 50)).filter(Boolean),
       point: text(f.point, 80), date: date(f.date), time: time(f.time),
       pay: { how: PAY.includes(f.pay && f.pay.how) ? f.pay.how : 'none', amount: 0, to: text(f.pay && f.pay.to, 60), ok: false },
@@ -53,7 +54,7 @@
     if (!out.members.length) stop('members', 'أضف فردًا واحدًا على الأقل.');
     out.members = out.members.map((m, i) => {
       if (!m.name) stop('members', `اكتب اسم الفرد رقم ${i + 1}، أو احذف سطره.`);
-      if (!m.sex) stop('members', `اختر ذكر أو أنثى أمام ${m.name}.`);
+      if (!m.sex) stop('members', `اختر صفة ${m.name}: ذكر، أنثى، ولد، بنت، عامل، خادمة أو ضيف.`);
       if (!/^\d{1,3}$/.test(m.age) || +m.age > 120) stop('members', `اكتب عمر ${m.name} بالسنوات (صفر لمن دون السنة).`);
       return { name: m.name, sex: m.sex, age: +m.age };
     });
@@ -80,8 +81,9 @@
   const pubFam = (id, f) => ({ id, fam: f.fam, head: f.head, phone: f.phone, names: f.members.map(m => m.name), cars: f.cars, point: f.point, date: f.date, time: f.time });
 
   function count(members, child) {
-    const n = { all: members.length, men: 0, women: 0, boys: 0, girls: 0, unset: 0 };
-    for (const m of members) n[!m.sex ? 'unset' : m.age < child ? (m.sex === 'm' ? 'boys' : 'girls') : (m.sex === 'm' ? 'men' : 'women')]++;
+    const n = { all: members.length, men: 0, women: 0, boys: 0, girls: 0, workers: 0, maids: 0, guests: 0, unset: 0 };
+    const own = { boy: 'boys', girl: 'girls', worker: 'workers', maid: 'maids', guest: 'guests' };
+    for (const m of members) n[own[m.sex] || (!m.sex ? 'unset' : m.age < child ? (m.sex === 'm' ? 'boys' : 'girls') : (m.sex === 'm' ? 'men' : 'women'))]++;
     return n;
   }
 

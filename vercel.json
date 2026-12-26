@@ -569,6 +569,15 @@
   ],
   "headers": [
     {
+      "source": "/apps/rihla/version.json",
+      "headers": [
+        {
+          "key": "Access-Control-Allow-Origin",
+          "value": "*"
+        }
+      ]
+    },
+    {
       "source": "/apps/mawarith/",
       "headers": [
         {

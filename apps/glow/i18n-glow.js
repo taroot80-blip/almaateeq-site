@@ -114,7 +114,7 @@ window.I18N_EXTRA={
 "تواصلي مع النادي لمعرفة السبب.":"Contact the gym to find out why.",
 "انتبهي! ستخرجين من حسابكِ · اضغطي للتأكيد":"Careful! You will sign out · tap to confirm",
 "تحديث الصفحة":"Refresh page",
-"ديسمبر":"December","الافتتاح الرسمي":"Grand opening","هنا يبدأ التوهّج":"Your glow starts here",
+"عروض الافتتاح":"Opening offers","جولة في النادي":"Tour the gym","ديسمبر":"December","الافتتاح الرسمي":"Grand opening","هنا يبدأ التوهّج":"Your glow starts here",
 "الافتتاح الرسمي يوم السبت 26 ديسمبر، الساعة 3:00 عصرًا، في M Square، الدور الثاني.":"Grand opening on Saturday, December 26 at 3:00 PM, M Square, 2nd floor.",
 "السبت، الساعة 3:00 عصرًا، في M Square، الدور الثاني. تعالي وتوهّجي معنا.":"Saturday at 3:00 PM, M Square, 2nd floor. Come and glow with us.",
 "السبت 26 ديسمبر، الساعة 3:00 عصرًا، في M Square، الدور الثاني. تعالي وتوهّجي معنا.":"Saturday, December 26 at 3:00 PM, M Square, 2nd floor. Come and glow with us.",

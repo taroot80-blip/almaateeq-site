@@ -113,7 +113,7 @@ main,header,footer,.ann{position:relative;z-index:1}
 
 </style>
 <script>try{const d=document.documentElement,s=localStorage.getItem('gf-skin'),f=localStorage.getItem('gf-fs');d.dataset.font=localStorage.getItem('gf-font')||'markazi';const m=localStorage.getItem('gf-look')||'bardi',h=new Date().getHours(),dk=m==='auto'&&(matchMedia('(prefers-color-scheme: dark)').matches||h<6||h>=18);d.dataset.pref=m;d.dataset.skin=m==='light'?'tasweeq':m==='bardi'||m==='bardiday'?'maktabi':'gold';d.dataset.mode=m==='light'||m==='beige'||m==='bardiday'||(m==='auto'&&!dk)?'light':'dark';if(f)d.style.setProperty('--fs',f+'px')}catch(e){}</script>
-<script src="i18n-glow.js?v=3421f14c"></script>
+<script src="i18n-glow.js?v=3b84738e"></script>
 <script src="i18n.js?v=6334d296"></script>
 <script src="sfx.js?v=5e73d2df" defer></script>
 <style>
@@ -280,6 +280,7 @@ header{position:sticky;top:0;z-index:20;background:var(--hdbg);backdrop-filter:b
 .nw{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:calc(22px*var(--rad));padding:16px;animation:pop .5s var(--ease) both}
 .nw .dt{width:74px;height:74px;border-radius:18px;display:grid;place-content:center;text-align:center;background:var(--btnbg);color:var(--btnink);box-shadow:0 0 22px rgba(242,182,50,.35)}
 .nw .dt b{font-size:1.7rem;line-height:1}.nw .dt small{font-weight:700;font-size:.8rem}
+.opm{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:520px}.opm button{position:relative;padding:0;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:#4b3b2f;cursor:pointer;display:block;transition:transform .25s var(--ease)}.opm button:active{transform:scale(.97)}.opm img{display:block;width:100%;height:auto;aspect-ratio:3/4;object-fit:cover}.opm span{display:block;padding:11px 6px 9px;font:800 1rem/1.2 Tajawal,sans-serif;background:var(--btnbg);color:var(--btnink)}.opm i{position:absolute;inset:0 0 44px;margin:auto;width:62px;height:62px;border-radius:50%;background:rgba(40,28,20,.8);border:2px solid #FFE9B8;animation:opp 2.2s ease-in-out infinite}.opm i:after{content:"";position:absolute;left:23px;top:17px;border:12px solid transparent;border-left:19px solid #FFE9B8;border-right:0}.opm [hidden]{display:none}@keyframes opp{50%{box-shadow:0 0 0 12px rgba(255,233,184,.18)}}.medv{display:block;width:100%;max-height:74vh;border-radius:16px;background:#33251b;object-fit:contain;margin:8px 0 12px}img.medv{height:auto;max-height:none}
 .nw h3{font-size:1.25rem;color:var(--cink);margin-bottom:4px}.nw p{margin:0;color:var(--cmute)}
 .sub{color:var(--cmute);margin:-6px 0 16px}
 .progs{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
@@ -311,7 +312,8 @@ header{position:sticky;top:0;z-index:20;background:var(--hdbg);backdrop-filter:b
 <section class="sec wrap" id="news" aria-labelledby="newsT">
   <h2 class="t" id="newsT">الإعلانات</h2>
   <div class="news">
-    <article class="nw" data-nid="open"><div class="dt"><b>٢٦</b><small>ديسمبر</small></div><div><h3>الافتتاح الرسمي لـ Glow Fitness</h3><p>السبت، الساعة ٣:٠٠ عصرًا، في M Square، الدور الثاني. تعالي وتوهّجي معنا.</p></div></article>
+    <article class="nw" data-nid="open"><div class="dt"><b>٢٦</b><small>ديسمبر</small></div><div><h3>الافتتاح الرسمي لـ Glow Fitness</h3><p>السبت، الساعة ٣:٠٠ عصرًا، في M Square، الدور الثاني. تعالي وتوهّجي معنا.</p></div>
+      <div class="opm"><button type="button" data-media="offers"><img src="media/offers-s.webp" alt="" width="360" height="480" loading="lazy"><span>عروض الافتتاح</span></button><button type="button" data-media="tour"><img src="media/tour-s.webp" alt="" width="360" height="480" loading="lazy"><i aria-hidden="true"></i><span>جولة في النادي</span></button></div></article>
     <article class="nw" data-nid="plans"><div class="dt"><b>٧</b><small>باقات</small></div><div><h3>الاشتراك مفتوح الآن</h3><p>أربع باقات جماعية من شهر إلى سنة، وثلاث باقات تدريب شخصي مع قياس InBody.</p><button class="lnk" data-go="#shop">اعرضي الباقات</button></div></article>
   </div>
 </section>
@@ -502,7 +504,7 @@ $("#waLink").href="https://wa.me/"+WA;
 
 function toast(t){if(window.SFX){if(/أُضيف إلى السلة/.test(t))SFX.add();else if(/✓|حُفظ|حُمّلت|أهلًا/.test(t))SFX.ok();else if(/نفدت|المتوفر|غير|لم |تعذّر|انتبه/.test(t))SFX.err()}const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),2400)}
 function open(html){if(!$("#sheet").classList.contains("on")){open.back=document.activeElement;window.SFX&&SFX.open()}$("#shBody").innerHTML=html;$("#sheet").classList.add("on");$("#scrim").classList.add("on");$("#sheet").scrollTop=0;document.body.style.overflow="hidden";setTimeout(()=>{const h=$("#shT"),ae=document.activeElement;if(h&&!(ae&&$("#sheet").contains(ae)&&ae.matches("input,textarea,select"))){h.tabIndex=-1;h.focus({preventScroll:true})}},60)}
-function close(){if($("#sheet").classList.contains("on"))window.SFX&&SFX.close();$("#sheet").classList.remove("on");$("#scrim").classList.remove("on");document.body.style.overflow="";const b=open.back;open.back=null;if(b&&b.focus&&document.contains(b))try{b.focus({preventScroll:true})}catch(e){}}
+function close(){if($("#sheet").classList.contains("on"))window.SFX&&SFX.close();const v=$("#shBody video");if(v)v.pause();$("#sheet").classList.remove("on");$("#scrim").classList.remove("on");document.body.style.overflow="";const b=open.back;open.back=null;if(b&&b.focus&&document.contains(b))try{b.focus({preventScroll:true})}catch(e){}}
 
 function blurb(p){
   if(p.description)return p.description.split("\n")[0];
@@ -1259,6 +1261,10 @@ function accDel(){open(`<h2 id="shT">حذف حسابي</h2><p class="adw">سيُ
 
 /* ===== Glow Fitness: الباقات بلا صور، وطلب الاشتراك، والأقسام الجديدة ===== */
 const OPEN_AT=new Date("2026-12-26T15:00:00+03:00");
+/* عروض الافتتاح أسبوع واحد من الافتتاح، ثم تختفي صورتها وحدها */
+const OFFER_END=+OPEN_AT+7*864e5;if(Date.now()>=OFFER_END)document.querySelectorAll('[data-media="offers"]').forEach(b=>b.hidden=true);
+function showMedia(k){const o=k==="offers";
+  open(`<h2 id="shT">${o?"عروض الافتتاح":"جولة في النادي"}</h2>${o?`<img class="medv" src="media/offers.webp" width="1296" height="1728" alt="عروض الافتتاح لمدة أسبوع: أجهزة فقط لشهر 400 بدل 450، شهر 490 بدل 550، 3 أشهر 1200 بدل 1350، 6 أشهر 2200 بدل 2390، سنة 3200 بدل 3700 ريال">`:`<video class="medv" src="media/glow-tour.mp4" controls playsinline autoplay preload="metadata" poster="media/tour-s.webp"></video>`}<button class="btn" data-go="#shop">اختاري باقتكِ</button>`)}
 /* قاعدة بيانات النادي: تُستعمل لحفظ طلبات الاشتراك فقط، ويبقى الموقع يعمل دونها */
 const GDB=(S.gymUrl&&S.gymKey&&window.supabase)?window.supabase.createClient(S.gymUrl,S.gymKey,{auth:{persistSession:false}}):null;
 const art=(p,cls="")=>`<div class="pk ${cls}${p.category==="تدريب شخصي"?" pt":""}" aria-hidden="true"><svg class="pkm" viewBox="44 26 284 262"><use href="#gmark"/></svg><b>${esc(p.big||"")}</b><small>${esc(p.unit||"")}</small><i class="pkl"></i></div>`;
@@ -1283,7 +1289,7 @@ function renderHero(){
   const ann=`<article class="slide gopen"><div class="im"><div class="pk big" aria-hidden="true"><svg class="pkm" viewBox="44 26 284 262"><use href="#gmark"/></svg><b>٢٦</b><small>ديسمبر</small><i class="pkl"></i></div><i></i></div>
     <div class="tx"><span class="pill">${left>0?"الافتتاح الرسمي":"افتُتح النادي"}</span><h2>هنا يبدأ التوهّج</h2>
     <p>${left>0?"الافتتاح الرسمي يوم السبت ٢٦ ديسمبر، الساعة ٣:٠٠ عصرًا، في M Square، الدور الثاني.":"أهلًا بكِ في Glow Fitness، في M Square، الدور الثاني."}</p>
-    ${left>0?`<div class="cd" id="cd" aria-live="off"></div>`:""}<button class="btn" data-go="#shop">اختاري باقتكِ</button></div></article>`;
+    ${left>0?`<div class="cd" id="cd" aria-live="off"></div>`:""}${Date.now()<OFFER_END?`<button class="lnk" type="button" data-media="offers" style="margin-bottom:12px">عروض الافتتاح</button>`:""}<button class="btn" data-go="#shop">اختاري باقتكِ</button></div></article>`;
   $("#hero").innerHTML=list.map((p,i)=>p.id==="open"?ann:`<article class="slide" style="animation-delay:${i*80}ms">
     <div class="im">${art(p,"big")}<i></i></div>
     <div class="tx"><span class="pill">${esc(p.category)}</span><h2>${nm(p.name)}</h2><p>${esc((p.perks||[]).slice(1).join(" · ")||p.category)} · <b style="color:var(--gold)">${priceLabel(p)}</b></p>
@@ -1384,6 +1390,7 @@ function renderGym(){
 }
 document.addEventListener("click",e=>{
   const c=e.target.closest("[data-cult]");if(c){const[k,i]=c.dataset.cult.split(":"),a=CULT[k][+i];open(`<div class="tipbig">${a[0]}</div><h2 id="shT">${a[1]}</h2><p class="artx">${a[2]}</p><p class="note">${k==="health"?"معلومات عامة للتثقيف، ولا تغني عن استشارة الطبيب.":"اسألي مدرّبتكِ في النادي لتطبيقها على برنامجكِ."}</p>`);return}
+  const md=e.target.closest("[data-media]");if(md){e.preventDefault();showMedia(md.dataset.media);return}
   if(e.target.closest("[data-terms]")){e.preventDefault();showTerms();return}
   const g=e.target.closest("[data-go]");if(g){e.preventDefault();close();document.querySelector(g.dataset.go)?.scrollIntoView({behavior:"smooth"})}
 });

@@ -50,4 +50,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release delete rihla-latest --yes --cleanup-tag 2>/dev/null || true
-          gh release create rihla-latest out/rihla.apk --title "رحلة الجبيل المعاتيقية — أحدث نسخة" --notes "بوابة تسجيل العوائل. يفتح الموقع الحي فيظهر كل تحديث وحده." --latest=false
+          gh release create rihla-latest out/rihla.apk out/shot-dark.png out/shot-light.png out/log.txt --title "رحلة الجبيل المعاتيقية — أحدث نسخة" --notes "بوابة تسجيل العوائل. يفتح الموقع الحي فيظهر كل تحديث وحده." --latest=false

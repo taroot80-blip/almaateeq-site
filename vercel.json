@@ -37,6 +37,11 @@
       "permanent": false
     },
     {
+      "source": "/glow/p",
+      "destination": "/apps/glow/link.html",
+      "permanent": false
+    },
+    {
       "source": "/glow/r",
       "destination": "/apps/glow/receipt.html",
       "permanent": false

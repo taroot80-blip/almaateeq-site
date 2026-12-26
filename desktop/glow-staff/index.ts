@@ -24,6 +24,18 @@ Deno.serve(async (req) => {
       try { if ((await rpc("staff_put", { usr: user, nm: name, on_: true })) !== true) throw 0; } catch (_) { await admin(`/${id}`, "DELETE"); return out(400, "name"); }
       return out(200, "ok");
     }
+    // the owner's own sign-in name: the database ties it to the caller, so it can never touch another owner
+    if (op === "boss") {
+      if (pass.length < 10) return out(400, "pass10");
+      const cur = await rpc("boss_id");
+      if (cur && cur.user === user && cur.id) { const ok = (await admin(`/${cur.id}`, "PUT", { password: pass })).ok; return out(ok ? 200 : 502, ok ? "ok" : "auth"); }
+      const r = await admin("", "POST", { email: `${user}@staff.almaateeq.com`, password: pass, email_confirm: true });
+      if (!r.ok) return out(r.status === 422 ? 409 : 502, r.status === 422 ? "taken" : "auth");
+      const { id } = await r.json();
+      try { if ((await rpc("boss_put", { usr: user })) !== true) throw 0; } catch (_) { await admin(`/${id}`, "DELETE"); return out(400, "taken"); }
+      if (cur && cur.id) await admin(`/${cur.id}`, "DELETE");
+      return out(200, "ok");
+    }
     const id = await rpc("staff_uid", { usr: user });
     if (op === "pass") { if (!id) return out(404, "gone"); const ok = (await admin(`/${id}`, "PUT", { password: pass })).ok; return out(ok ? 200 : 502, ok ? "ok" : "auth"); }
     if (op === "del") { await rpc("staff_del", { usr: user }); if (id && !(await admin(`/${id}`, "DELETE")).ok) return out(502, "auth"); return out(200, "ok"); }

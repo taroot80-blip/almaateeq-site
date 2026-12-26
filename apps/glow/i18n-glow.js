@@ -88,7 +88,7 @@ window.I18N_EXTRA={
 "المديرة":"Manager",
 "كتالوج التدريب":"Training catalog",
 "رقم التسجيل":"Registration no.",
-"دخول الموظفات":"Staff sign-in",
+"دخول الإدارة":"Management sign-in","اكتبي اسم المستخدم وكلمة السر اللذين اخترتِهما لنفسكِ.":"Enter the username and password you chose for yourself.","أول مرة، أو نسيتِ كلمة السر؟":"First time, or forgot the password?","ادخلي بالإيميل من لوحة الإدارة":"Sign in by email from the admin panel","ثم اختاري اسمكِ من تبويب «الصلاحيات».":"then choose your username in the “Permissions” tab.","الرمز يصل إلى المسجّلات فقط.":"The code is sent to registered members only.","لستِ مسجّلة؟":"Not registered?","اختاري باقتكِ أولًا":"Choose your plan first","دخول الموظفات":"Staff sign-in",
 "اكتبي اسم المستخدم وكلمة السر اللذين أعطتكِ إياهما المديرة.":"Enter the user name and password your manager gave you.",
 "اسم المستخدم":"User name",
 "اكتبي اسم المستخدم":"Enter the user name",

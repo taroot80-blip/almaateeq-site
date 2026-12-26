@@ -1,4 +1,4 @@
-# Glow Gate للماك (1.8.1)
+# Glow Gate للماك (1.8.2)
 
 برنامج بوابة Glow Fitness نفسه، مكتوب بلغة Go ليعمل على الماك (Intel وApple Silicon، من macOS 13).
 يستعمل واجهة ويندوز `apps/glow/gate/ui.html`، ويعدّلها `src/patch_ui.py` وقت البناء.

@@ -6,7 +6,7 @@
 <title>Glow Fitness | لوحة الإدارة</title>
 <meta name="robots" content="noindex,nofollow">
 <script>{let k="";try{k=localStorage.getItem("gf-admin-look")||""}catch(e){}document.documentElement.dataset.skin=k==="bunni"||k==="gold"?"bunni":"bardi"}</script>
-<script src="i18n-staff.js?v=6b74446c"></script>
+<script src="i18n-staff.js?v=31da378c"></script>
 <script type="speculationrules">{"prerender":[{"urls":["./"],"eagerness":"moderate"}]}</script>
 <link rel="preconnect" href="https://vgjefkcizxhzmpvuodfw.supabase.co" crossorigin>
 <link rel="icon" type="image/png" href="icons/favicon-64.png?v=1">
@@ -141,9 +141,9 @@ html #skB{width:46px;min-height:46px;height:46px;padding:0;border-radius:50%}#sk
 </div>
 <div class="toast" id="toast" role="status"></div>
 <template id="tmSrc"><script src="team.js?v=b125b4a1"></script></template>
-<template id="stSrc"><script src="admin-stats.js?v=15235cf5"></script></template>
+<template id="stSrc"><script src="admin-stats.js?v=012f54ff"></script></template>
 <script src="config.js?v=9ed7c2f7"></script>
-<script src="products.js?v=3936229d"></script>
+<script src="products.js?v=8af8cf84"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 const S=window.STORE||{},$=s=>document.querySelector(s),app=$("#app");
@@ -156,7 +156,7 @@ const TODAY=()=>iso(new Date());
 const PK=(window.SEED_PRODUCTS||[]);
 const PLAN=Object.fromEntries(PK.map(p=>[p.id,p.name]));
 /* مدة الباقة: الجماعية بالأشهر، والتدريب الشخصي ثلاثة أشهر لاستعمال الحصص (تُعدّل يدويًا عند الحاجة) */
-const MONTHS={g1:1,g3:3,g6:6,g12:12,pt12:3,pt16:3,pt20:3};
+const MONTHS={e1:1,g1:1,g3:3,g6:6,g12:12,pt12:3,pt16:3,pt20:3};
 const endOf=(start,plan)=>{const d=new Date(start+"T00:00");d.setMonth(d.getMonth()+(MONTHS[plan]||1));d.setDate(d.getDate()-1);return iso(d)};
 const state=m=>{const t=TODAY();if(m.status==="cancelled")return["c","ملغاة"];if(m.status==="frozen")return["f","مجمّدة"];if(m.end_date<t)return["x","منتهية"];if(m.start_date>t)return["w","تبدأ "+m.start_date];return["a","سارية"]};
 const daysLeft=m=>Math.ceil((new Date(m.end_date+"T23:59")-new Date())/864e5);
@@ -261,7 +261,7 @@ function drawMem(){
   $("#pane").innerHTML=`<div class="card"><div class="tools"><input id="q" type="search" placeholder="ابحثي بالاسم أو الجوال"><select id="fs"><option value="">الكل</option><option value="a">سارية</option><option value="soon">تنتهي قريبًا</option><option value="x">منتهية</option><option value="f">مجمّدة</option><option value="c">ملغاة</option></select><button class="btn" id="addB">مشتركة جديدة</button></div><div id="ml"></div></div>`;
   const list=()=>{const q=$("#q").value.trim(),f=$("#fs").value;const L=MEM.filter(m=>(!q||(m.name+" "+(m.phone||"")+" "+(m.email||"")).includes(q))&&(!f||(f==="soon"?state(m)[0]==="a"&&daysLeft(m)<=7:state(m)[0]===f)));
     $("#ml").innerHTML=L.length?L.map(m=>{const[c,t]=state(m),dl=daysLeft(m);return`<div class="item"><div><b><span data-ntr>${esc(m.name)}</span><span class="st ${c}">${dt(t)}</span></b><small>${esc(PLAN[m.plan]||m.plan)} · من <bdi dir="ltr">${esc(m.start_date)}</bdi> إلى <bdi dir="ltr">${esc(m.end_date)}</bdi>${c==="a"?` · باقٍ ${num(dl)} يومًا`:""}</small><small dir="ltr" style="text-align:end">#${m.id} · ${esc([m.phone,m.email].filter(Boolean).join(" · "))}</small>${accLine(m)}${useLine(m)}</div>
-      <div class="acts"><button class="btn ghost sm" data-ed="${m.id}">تعديل</button><button class="btn ghost sm" data-acs="${m.id}">وسائل الدخول</button>${USE[m.id]&&USE[m.id].pt_max?`<button class="btn ghost sm" data-use="${m.id}">الحصص</button>`:""}${SHOP?`<button class="btn ghost sm" data-pg="${m.id}">البرنامج</button>`:""}<button class="btn ghost sm" data-renew="${m.id}">تجديد</button><button class="btn ghost sm" data-rcp="${m.id}">الإيصال</button>${m.status==="active"?`<button class="btn ghost sm" data-fz="${m.id}">تجميد</button>`:`<button class="btn ghost sm" data-act="${m.id}">تفعيل</button>`}${m.status!=="cancelled"&&OWN()?`<button class="btn ghost sm red" data-cn="${m.id}">إلغاء</button>`:""}</div></div>`}).join(""):`<p class="empty">لا مشتركات هنا.</p>`};
+      <div class="acts"><button class="btn ghost sm" data-ed="${m.id}">تعديل</button><button class="btn ghost sm" data-acs="${m.id}">وسائل الدخول</button>${USE[m.id]&&(USE[m.id].pt_max||USE[m.id].inbody_max)?`<button class="btn ghost sm" data-use="${m.id}">${USE[m.id].pt_max?"الحصص":"قياس InBody"}</button>`:""}${SHOP?`<button class="btn ghost sm" data-pg="${m.id}">البرنامج</button>`:""}<button class="btn ghost sm" data-renew="${m.id}">تجديد</button><button class="btn ghost sm" data-rcp="${m.id}">الإيصال</button>${m.status==="active"?`<button class="btn ghost sm" data-fz="${m.id}">تجميد</button>`:`<button class="btn ghost sm" data-act="${m.id}">تفعيل</button>`}${m.status!=="cancelled"&&OWN()?`<button class="btn ghost sm red" data-cn="${m.id}">إلغاء</button>`:""}</div></div>`}).join(""):`<p class="empty">لا مشتركات هنا.</p>`};
   $("#q").oninput=list;$("#fs").onchange=list;$("#addB").onclick=()=>memberForm({});list();
 }
 /* ===== المبيعات ===== */
@@ -310,13 +310,13 @@ const ACC=[["face_n","الوجه"],["fp_n","بصمة الإصبع"],["card_n","�
 const accLine=m=>{const c=CONS[m.id];return m.access_at||c?`<small class="acl3">${m.access_at?ACC.map(([k,t])=>`<span class="${m[k]>0?"y":""}">${t} ${m[k]>0?"✓":"—"}</span>`).join(""):""}${c?`<span class="${c.a?"y":""}">${c.a?"الإقرار ✓":"الإقرار: بانتظارها"}</span>`:""}</small>`:""};
 /* حصص التدريب الشخصي وقياسات InBody والتجميد: الحد تطبّقه القاعدة، وهذه للعرض */
 const USEMSG={no_freeze:"باقتها لا تشمل التجميد",times:"استعملت كل مرات التجميد في باقتها",days:"الأيام أكثر من الباقي لها",none_left:"انتهى رصيدها من هذا النوع",not_active:"اشتراكها ليس ساريًا الآن",not_in_plan:"باقتها لا تشمل هذا",gone:"لم تعد هذه المشتركة موجودة",bad:"القيمة غير صحيحة"};
-const useLine=m=>{const u=USE[m.id];return u&&u.pt_max?`<small class="acl3"><span class="${u.pt<u.pt_max?"y":"nope"}">الحصص: ${num(u.pt)} من ${num(u.pt_max)}</span><span>قياس InBody: ${num(u.inbody)} من ${num(u.inbody_max||0)}</span></small>`:""};
+const useLine=m=>{const u=USE[m.id];return u&&(u.pt_max||u.inbody_max)?`<small class="acl3">${u.pt_max?`<span class="${u.pt<u.pt_max?"y":"nope"}">الحصص: ${num(u.pt)} من ${num(u.pt_max)}</span>`:""}<span>قياس InBody: ${num(u.inbody)} من ${num(u.inbody_max||0)}</span></small>`:""};
 const useIt=async(id,what,d)=>{const{data,error}=await db.rpc("use_member",{mid:id,what,d:d??null});if(error){toast("لم يُسجَّل شيء. تأكدي من الإنترنت");return false}if(data!=="ok"){toast(USEMSG[data]||data);return false}return true};
-async function useDlg(id){const m=MEM.find(x=>x.id==id);if(!m)return;const w=modal(`<h2>حصص <span data-ntr>${esc(m.name)}</span></h2><p class="note">${esc(PLAN[m.plan]||m.plan)}</p><div id="usB"></div>`);const B=w.querySelector("#usB");
+async function useDlg(id){const m=MEM.find(x=>x.id==id);if(!m)return;const w=modal(`<h2>${USE[id]&&!USE[id].pt_max?"قياس InBody":"حصص"} <span data-ntr>${esc(m.name)}</span></h2><p class="note">${esc(PLAN[m.plan]||m.plan)}</p><div id="usB"></div>`);const B=w.querySelector("#usB");
   const paint=async()=>{const u=USE[id]||{pt:0,inbody:0},{data,error}=await db.from("usage_log").select("*").eq("member_id",id).eq("cycle",m.cycle||1).order("id",{ascending:false}).limit(60);if(!w.isConnected)return;
     if(error){B.innerHTML=`<p class="note">تعذّر فتح السجل. تأكدي من الإنترنت.</p>`;return}
     const box=(k,t,a,b,bt)=>`<div class="ubox"><div><b>${t}</b><strong class="${a<b?"":"nope"}">${num(a)} <small>من ${num(b||0)}</small></strong></div><div class="ubar" aria-hidden="true"><i style="width:${b?Math.min(100,a/b*100):0}%"></i></div><button class="btn sm" type="button" data-u="${k}" ${a<b&&state(m)[0]==="a"?"":"disabled"}>${bt}</button></div>`;
-    B.innerHTML=`<div class="uboxs">${box("pt","الحصص",u.pt,u.pt_max,"تسجيل حصة الآن")}${box("inbody","قياس InBody",u.inbody,u.inbody_max,"تسجيل قياس الآن")}</div>${state(m)[0]==="a"?"":`<p class="note"><b>اشتراكها ليس ساريًا الآن، فلا تُسجَّل لها حصص.</b></p>`}<h3 style="margin:14px 0 4px;font-size:1.05rem">السجل</h3>${data.length?data.map(x=>`<div class="item${x.undone?" undone":""}"><div><b>${x.kind==="pt"?"حصة":x.kind==="inbody"?"قياس InBody":"تجميد "+num(x.days)+" يومًا"}</b>${x.undone?` <span class="st c">أُلغيت</span>`:""}<small>${new Date(x.at).toLocaleString(LOC)}</small></div>${x.undone||x.kind==="freeze"?"":`<button class="btn ghost sm red" type="button" data-un="${x.id}">تراجع</button>`}</div>`).join(""):`<p class="empty">لا شيء مسجّل بعد.</p>`}`};
+    B.innerHTML=`<div class="uboxs">${u.pt_max?box("pt","الحصص",u.pt,u.pt_max,"تسجيل حصة الآن"):""}${box("inbody","قياس InBody",u.inbody,u.inbody_max,"تسجيل قياس الآن")}</div>${state(m)[0]==="a"?"":`<p class="note"><b>اشتراكها ليس ساريًا الآن، فلا تُسجَّل لها حصص.</b></p>`}<h3 style="margin:14px 0 4px;font-size:1.05rem">السجل</h3>${data.length?data.map(x=>`<div class="item${x.undone?" undone":""}"><div><b>${x.kind==="pt"?"حصة":x.kind==="inbody"?"قياس InBody":"تجميد "+num(x.days)+" يومًا"}</b>${x.undone?` <span class="st c">أُلغيت</span>`:""}<small>${new Date(x.at).toLocaleString(LOC)}</small></div>${x.undone||x.kind==="freeze"?"":`<button class="btn ghost sm red" type="button" data-un="${x.id}">تراجع</button>`}</div>`).join(""):`<p class="empty">لا شيء مسجّل بعد.</p>`}`};
   const again=async()=>{await loadAll();draw();await paint()};
   B.onclick=async e=>{let b;if(b=e.target.closest("[data-u]")){const k=b.dataset.u,u=USE[id];if(!await ask({title:(k==="pt"?"تسجيل حصة لـ ":"تسجيل قياس InBody لـ ")+m.name,what:[k==="pt"?`تصير حصصها ${num(u.pt+1)} من ${num(u.pt_max)}، ويبقى لها ${num(u.pt_max-u.pt-1)}.`:`تصير قياساتها ${num(u.inbody+1)} من ${num(u.inbody_max)}.`,"يُسجَّل الوقت الآن، وتراه في حسابها."],back:"سجّليها بعد حضورها فعلًا. ويمكن التراجع من السجل.",yes:k==="pt"?"تسجيل الحصة":"تسجيل القياس"}))return;if(await useIt(id,k)){toast("سُجّلت ✓");await again()}}
     else if(b=e.target.closest("[data-un]")){if(!await ask({title:"التراجع عن تسجيل "+m.name,what:["لا يُحسب هذا السطر من رصيدها بعد الآن.","يبقى في السجل وعليه كلمة «أُلغيت»."],yes:"تراجع عن التسجيل"}))return;const{data,error}=await db.rpc("undo_use",{uid:+b.dataset.un});if(error||!data){toast("لم يتغير شيء. أعيدي المحاولة");return}toast("أُلغي التسجيل ✓");await again()}};

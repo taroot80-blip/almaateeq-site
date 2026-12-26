@@ -110,7 +110,7 @@ const W={r:["إيصال واحد","إيصالين","إيصالات","إيصال�
 const Z=(n,k)=>{const w=W[k],m=n%100;return n===1?w[0]:n===2?w[1]:N(n)+" "+(m>=3&&m<=10?w[2]:m>=11?w[3]:w[4])};
 let RAW=null,AT=0,DEMO=null,demo=false,pre="30",cf="",ct="",grp="",sec="sum",sel=new Set(),cmpT="plan",cA="",cB="",O=null,PL=[],root=null;
 /* اسم قصير تحت الأعمدة وعند أطراف الخطوط */
-const sh=id=>/^pt/.test(id)?L("تدريب ","PT ")+id.slice(2):id==="g1"?L("شهر","1 mo"):id==="g12"?L("سنة","1 yr"):id.slice(1)+L(" أشهر"," mo");
+const sh=id=>/^pt/.test(id)?L("تدريب ","PT ")+id.slice(2):id==="e1"?L("أجهزة","Equip."):id==="g1"?L("شهر","1 mo"):id==="g12"?L("سنة","1 yr"):id.slice(1)+L(" أشهر"," mo");
 const pn=id=>{const p=PL.find(x=>x.id===id);return p?window.T(p.name):id};
 
 /* القاعدة تعطي 1000 صف في المرة، فتُطلب الصفحات معًا */

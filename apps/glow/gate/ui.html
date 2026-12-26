@@ -245,13 +245,14 @@ html[data-role=staff] .nav a[href*=admin]{display:none}
     <p class="note">الجوال أو الإيميل: أحدهما لازم، ويُقبل الاثنان. ويصدر الإيصال من لوحة الإدارة.</p>
     <label for="mPlan">الباقة</label>
     <select id="mPlan">
-     <option value="g1">اشتراك شهر · 490 ر.س</option>
-     <option value="g3">اشتراك ٣ أشهر · 1290 ر.س</option>
-     <option value="g6">اشتراك ٦ أشهر · 2390 ر.س</option>
-     <option value="g12">اشتراك سنة · 3700 ر.س</option>
-     <option value="pt12">تدريب شخصي ١٢ حصة · 1500 ر.س</option>
-     <option value="pt16">تدريب شخصي ١٦ حصة · 1800 ر.س</option>
-     <option value="pt20">تدريب شخصي ٢٠ حصة · 2000 ر.س</option>
+     <option value="e1">أجهزة فقط، شهر</option>
+     <option value="g1">اشتراك شهر</option>
+     <option value="g3">اشتراك ٣ أشهر</option>
+     <option value="g6">اشتراك ٦ أشهر</option>
+     <option value="g12">اشتراك سنة</option>
+     <option value="pt12">تدريب شخصي ١٢ حصة</option>
+     <option value="pt16">تدريب شخصي ١٦ حصة</option>
+     <option value="pt20">تدريب شخصي ٢٠ حصة</option>
     </select>
     <div class="row"><div><label for="mStart">من</label><input id="mStart" type="date" required></div><div><label for="mEnd">إلى</label><input id="mEnd" type="date" required></div></div>
     <p class="note">تاريخ النهاية يُحسب من الباقة، ويمكن تعديله (مثلًا بعد التجميد).</p>
@@ -400,7 +401,7 @@ window.GlowTeam={mount,calc}})();
 /*team:end*/</script>
 <script>
 const $=s=>document.querySelector(s),esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const PLAN={"g1":"اشتراك شهر","g3":"اشتراك ٣ أشهر","g6":"اشتراك ٦ أشهر","g12":"اشتراك سنة","pt12":"تدريب شخصي ١٢ حصة","pt16":"تدريب شخصي ١٦ حصة","pt20":"تدريب شخصي ٢٠ حصة"};
+const PLAN={"e1":"أجهزة فقط، شهر","g1":"اشتراك شهر","g3":"اشتراك ٣ أشهر","g6":"اشتراك ٦ أشهر","g12":"اشتراك سنة","pt12":"تدريب شخصي ١٢ حصة","pt16":"تدريب شخصي ١٦ حصة","pt20":"تدريب شخصي ٢٠ حصة"};
 let M=[];
 const toast=t=>{if(/locked$/.test(t))return;const e=$("#toast");e.textContent=T(t);e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),3200)};
 const dt=v=>esc(v).replace(/\d{4}-\d\d-\d\d/g,'<bdi dir="ltr">$&</bdi>');
@@ -433,7 +434,7 @@ setInterval(()=>{if(PINS&&KEY&&Date.now()-LAST>6e5){fetch("/api/logout",{method:
 async function api(p,b){if(document.querySelector(".lock"))throw new Error("locked");const r=await fetch(p,b===undefined?{headers:{"X-Glow":KEY}}:{method:"POST",headers:{"Content-Type":"application/json","X-Glow":KEY},body:JSON.stringify(b)});const j=await r.json().catch(()=>({}));if(r.status===401&&j.error==="locked"){PINS=true;lock();throw new Error("locked")}if(!r.ok)throw new Error(j.error==="owner only"?"هذا يحتاج إلى رقم المديرة":/members_phone_key/.test(j.error||"")?"رقم الجوال مسجّل لمشتركة أخرى":/Cannot reach the terminal/.test(j.error||"")?"جهاز البصمة غير متصل":j.error||"خطأ "+r.status);return j}
 const iso=d=>new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
 function calcEnd(){const s=$("#mStart").value;if(!s)return;const v=$("#mPlan").value,d=new Date(s+"T00:00");
-  d.setMonth(d.getMonth()+({g1:1,g3:3,g6:6,g12:12}[v]||3));d.setDate(d.getDate()-1);$("#mEnd").value=iso(d)}
+  d.setMonth(d.getMonth()+({e1:1,g1:1,g3:3,g6:6,g12:12}[v]||3));d.setDate(d.getDate()-1);$("#mEnd").value=iso(d)}
 $("#mPlan").onchange=calcEnd;$("#mStart").onchange=calcEnd;
 function resetForm(){$("#f").reset();$("#mId").value="";$("#mStart").value=iso(new Date());calcEnd();$("#fT").textContent="إضافة مشتركة";$("#newB").hidden=true}
 resetForm();

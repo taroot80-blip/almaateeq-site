@@ -1,7 +1,10 @@
 // «مفتاح الإعلانات» للمطوّرين: قراءة حساب AdMob الخاص بالمشتري (قراءة فقط)
 // - المشتري يرسل جلسته في Supabase (Authorization: Bearer ...)، فلا يقرأ إلا رمزه هو (دالة mf_google_token).
 // - سرّ عميل Google في متغيرات Vercel وحدها: MIFTAH_GOOGLE_CLIENT_ID و MIFTAH_GOOGLE_CLIENT_SECRET.
+// - لوحة صاحب الموقع (/ads/) ترسل رمزها في X-Admin-Pass بدل الجلسة، فيُقرأ حسابه هو وحده (دالة ad_admob_token).
 // الإجراءات: ?action=apps (التطبيقات والوحدات) و ?action=report&days=7 (الأرباح ومرات الظهور لكل تطبيق)
+//            و ?action=panel (للوحة /ads/: التطبيقات وحالتها، وأرقام آخر 7 أيام والسبعة التي قبلها)
+const crypto = require('crypto');
 const SB = 'https://ckounswwbsfbvtwczoqn.supabase.co';
 const KEY = 'sb_publishable_5reApMleeJ9PPRSdmAD0MQ_kNlNuECa'; // مفتاح عام منشور أصلًا
 const ADMOB = 'https://admob.googleapis.com/v1';
@@ -12,6 +15,23 @@ async function refreshToken(jwt) {
     headers: { apikey: KEY, Authorization: 'Bearer ' + jwt, 'Content-Type': 'application/json' },
     body: '{}',
   });
+  if (r.status === 401 || r.status === 403) return { error: 'signed_out' };
+  if (!r.ok) return { error: 'db' };
+  const t = await r.json();
+  return t ? { token: t } : { error: 'not_linked' };
+}
+
+// صاحب الموقع برمز لوحته: القاعدة لا تعطي الرمز إلا مع بصمة هذا الخادم، فلا يصل إليه متصفح ولو عرف رمز اللوحة
+async function ownerToken(pass) {
+  const secret = process.env.MIFTAH_GOOGLE_CLIENT_SECRET;
+  if (!secret) return { error: 'server_not_ready' };
+  const proof = crypto.createHmac('sha256', secret).update('ads-panel-v1').digest('hex');
+  const r = await fetch(SB + '/rest/v1/rpc/ad_admob_token', {
+    method: 'POST',
+    headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ p_pass: pass, p_proof: proof }),
+  });
+  if (r.status === 404) return { error: 'need_sql' };
   if (r.status === 401 || r.status === 403) return { error: 'signed_out' };
   if (!r.ok) return { error: 'db' };
   const t = await r.json();
@@ -60,9 +80,10 @@ module.exports = async (req, res) => {
   if (req.method !== 'GET') return res.status(405).json({ error: 'get_only' });
   const auth = String(req.headers.authorization || '');
   const jwt = auth.startsWith('Bearer ') ? auth.slice(7) : '';
-  if (!jwt || jwt.length > 4000) return res.status(401).json({ error: 'signed_out' });
+  const pass = String(req.headers['x-admin-pass'] || '');
+  if (jwt ? jwt.length > 4000 : (!pass || pass.length > 200)) return res.status(401).json({ error: 'signed_out' });
 
-  const rt = await refreshToken(jwt);
+  const rt = jwt ? await refreshToken(jwt) : await ownerToken(pass);
   if (rt.error) return res.status(rt.error === 'signed_out' ? 401 : 409).json({ error: rt.error });
   const at = await accessToken(rt.token);
   if (at.error) return res.status(at.error === 'relink' ? 409 : 503).json({ error: at.error });
@@ -107,6 +128,44 @@ module.exports = async (req, res) => {
         };
       });
       return res.status(200).json({ days, currency: acc.currencyCode, rows: list });
+    }
+
+    if (req.query.action === 'panel') {
+      const DAYS = 7, day = n => new Date(Date.now() - n * 864e5);
+      const key = d => d.toISOString().slice(0, 10).replace(/-/g, '');
+      const dates = Array.from({ length: DAYS }, (_, i) => key(day(DAYS - 1 - i))); // من الأقدم إلى اليوم
+      const [apps, raw] = await Promise.all([
+        listAll('/' + pub + '/apps', at.token, 'apps'),
+        g('/' + pub + '/networkReport:generate', at.token, {
+          reportSpec: {
+            dateRange: { startDate: ymd(day(DAYS * 2 - 1)), endDate: ymd(day(0)) },
+            dimensions: ['DATE', 'APP'],
+            metrics: ['ESTIMATED_EARNINGS', 'IMPRESSIONS', 'CLICKS', 'AD_REQUESTS', 'MATCHED_REQUESTS'],
+            localizationSettings: { currencyCode: acc.currencyCode || 'USD' },
+          },
+        }),
+      ]);
+      const zero = () => ({ earnings: 0, impressions: 0, clicks: 0, requests: 0, matched: 0 });
+      const out = new Map(apps.map(a => [a.appId, {
+        id: a.appId, platform: a.platform, state: a.appApprovalState || null,
+        name: (a.linkedAppInfo && a.linkedAppInfo.displayName) || (a.manualAppInfo && a.manualAppInfo.displayName) || a.appId,
+        store_id: (a.linkedAppInfo && a.linkedAppInfo.appStoreId) || null,
+        cur: zero(), prev: zero(), days: dates.map(() => 0), last: null,
+      }]));
+      for (const x of Array.isArray(raw) ? raw : []) {
+        if (!x.row) continue;
+        const d = x.row.dimensionValues || {}, m = x.row.metricValues || {}, id = d.APP && d.APP.value, date = d.DATE && d.DATE.value;
+        if (!id || !date) continue;
+        // تطبيق حُذف من الحساب وبقيت أرقامه: يدخل في المجموع حتى يطابق AdMob
+        if (!out.has(id)) out.set(id, { id, platform: null, state: null, name: d.APP.displayLabel || id, store_id: null, gone: true, cur: zero(), prev: zero(), days: dates.map(() => 0), last: null });
+        const a = out.get(id), t = date >= dates[0] ? a.cur : a.prev, n = k => Number((m[k] && m[k].integerValue) || 0);
+        const imp = n('IMPRESSIONS');
+        t.earnings += Number((m.ESTIMATED_EARNINGS && m.ESTIMATED_EARNINGS.microsValue) || 0) / 1e6;
+        t.impressions += imp; t.clicks += n('CLICKS'); t.requests += n('AD_REQUESTS'); t.matched += n('MATCHED_REQUESTS');
+        const i = dates.indexOf(date); if (i >= 0) a.days[i] += imp;
+        if (imp && (!a.last || date > a.last)) a.last = date;
+      }
+      return res.status(200).json({ publisher: acc.publisherId, currency: acc.currencyCode, dates, apps: [...out.values()] });
     }
     return res.status(400).json({ error: 'bad_action' });
   } catch (e) {

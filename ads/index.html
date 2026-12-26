@@ -79,7 +79,7 @@ h1{font-family:'Markazi Text','Noto Naskh Arabic',serif;font-size:clamp(26px,6vw
 
 /* المفتاح العام */
 .master{display:grid;gap:12px;text-align:center;overflow:hidden}
-.master .state{font-family:'Markazi Text',serif;font-size:26px;margin:0}
+.master .state{font-family:'Markazi Text',serif;font-size:26px;margin:0;line-height:1.5}
 .master .hint{color:var(--mute);font-size:14px;margin:0;line-height:1.7}
 .big{min-height:64px;font-size:19px;border-radius:18px}
 .big.stop{background:linear-gradient(180deg,#ff6b6b,var(--bad));color:#fff;box-shadow:0 5px 0 #9b1c1c,0 12px 30px rgba(239,68,68,.35)}
@@ -144,6 +144,60 @@ h1{font-family:'Markazi Text','Noto Naskh Arabic',serif;font-size:clamp(26px,6vw
 .ask .row{display:flex;gap:10px}
 .ask .row .btn{flex:1}
 
+/* تحذيرا الزر الأحمر */
+.warn{border-radius:14px;border:1px solid rgba(239,68,68,.6);background:rgba(239,68,68,.12);padding:12px 14px;text-align:start;
+  animation:popIn .34s cubic-bezier(.34,1.56,.64,1)}
+.warn b{display:block;color:#ffb4b4;font-size:16px;margin-bottom:4px}
+.warn span{color:#f3d9c9;font-size:14.5px;line-height:1.75}
+.warn.two{border-color:var(--bad);background:rgba(239,68,68,.24)}
+.warn.two b{color:#fff}
+@keyframes popIn{from{opacity:0;transform:scale(.95)}}
+.big svg{width:22px;height:22px;vertical-align:-4px;margin-inline-end:8px}
+.big.last{box-shadow:0 5px 0 #7f1515,0 0 34px rgba(239,68,68,.6)}
+
+/* أرقام AdMob */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.stat{min-width:0;text-align:center;padding:10px 4px;border-radius:14px;background:rgba(0,0,0,.28);border:1px solid rgba(242,182,50,.14)}
+.stat .v{font-size:20px;font-weight:700;color:var(--gold2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.stat .k{font-size:12.5px;color:var(--mute);margin-top:2px}
+.note{margin:0;color:var(--mute);font-size:13.5px;line-height:1.75}
+.ins{margin-top:16px;padding-top:14px;border-top:1px solid rgba(242,182,50,.18)}
+.ins-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:0;font-weight:700;color:var(--gold2)}
+.ins-h small{font-weight:400;color:var(--mute);font-size:12.5px}
+.story{margin:12px 0 0;line-height:1.8;font-size:14.5px;color:var(--ink)}
+.story.care{color:#ffcf7a}
+.bars{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;height:74px;margin-top:12px;align-items:end}
+.bar{display:grid;grid-template-rows:1fr auto;gap:4px;height:100%;text-align:center;font-size:11px;color:var(--mute)}
+.bar i{align-self:end;justify-self:center;width:100%;max-width:26px;min-height:3px;border-radius:5px 5px 2px 2px;background:rgba(242,182,50,.25);
+  transform-origin:bottom;animation:grow .6s var(--ease-out)}
+.bar.has i{background:linear-gradient(180deg,var(--gold2),var(--gold))}
+@keyframes grow{from{transform:scaleY(0)}}
+.pick{display:grid;gap:8px;margin-top:10px}
+.pick button{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:right;min-height:58px;padding:8px 12px;border-radius:14px;cursor:pointer;
+  color:var(--ink);background:rgba(242,182,50,.05);border:1px solid var(--line);transition:transform .14s var(--ease-out)}
+.pick button:active{transform:scale(.97)}
+.pick button[disabled]{cursor:default;opacity:.85}
+.pick .nt{min-width:0}
+.pick small{display:block;color:var(--mute);font-size:12.5px;margin-top:2px;overflow-wrap:anywhere}
+.pick .tag{flex-shrink:0;font-size:13px;font-weight:700;color:var(--gold2)}
+.pick button[disabled] .tag{color:#7ef0a6}
+
+/* ترتيب البطاقات باليد */
+.grip{flex-shrink:0;width:44px;height:48px;margin-inline-start:-8px;border:0;border-radius:12px;background:transparent;cursor:grab;touch-action:none;
+  display:grid;align-content:center;justify-items:center;gap:5px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.grip i{display:block;width:20px;height:2.5px;border-radius:2px;background:var(--gold);pointer-events:none}
+.grip:active{background:rgba(242,182,50,.14)}
+#apps{overflow-anchor:none}
+#apps.sorting .card{animation:none;opacity:1;transform:none;transition:transform .22s var(--ease-out);margin-top:0;margin-bottom:10px;padding:10px 14px}
+#apps.sorting .card>:not(.app-head){display:none}
+#apps.sorting .card.held{transition:none;z-index:5;border-color:var(--gold);background:#22170d;box-shadow:0 16px 34px rgba(0,0,0,.6),0 0 26px rgba(242,182,50,.3)}
+body.dragging{overscroll-behavior:none}
+body.dragging,body.dragging *{-webkit-user-select:none!important;user-select:none!important;cursor:grabbing!important}
+.card.landed{animation:none;opacity:1;transform:none}
+.card.landed .bar i{animation:none}
+.card.landed.glow{animation:landed .9s var(--ease-out)}
+@keyframes landed{0%{box-shadow:0 0 0 2px var(--gold),0 0 40px rgba(242,182,50,.5)}}
+
 .section-title{font-family:'Markazi Text',serif;font-size:22px;color:var(--gold2);margin:26px 4px 10px}
 .empty{color:var(--mute);text-align:center;padding:14px 0}
 .skel{height:120px;border-radius:var(--r);background:linear-gradient(90deg,rgba(255,255,255,.03),rgba(255,255,255,.07),rgba(255,255,255,.03));
@@ -156,7 +210,7 @@ h1{font-family:'Markazi Text','Noto Naskh Arabic',serif;font-size:clamp(26px,6vw
 .sheet{position:fixed;inset-inline:0;bottom:0;max-width:560px;margin:0 auto;z-index:21;background:#17100a;border:1px solid var(--line);
   border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));transform:translateY(105%);
   transition:transform .42s cubic-bezier(.32,.72,0,1);max-height:92dvh;overflow:auto}
-.open .sheet-bg{opacity:1;pointer-events:auto}
+.open>.sheet-bg{opacity:1;pointer-events:auto}
 .open .sheet{transform:none}
 .sheet h2{font-family:'Markazi Text',serif;font-size:24px;color:var(--gold2);margin:0 0 6px}
 .sheet p{color:var(--mute);margin:0 0 12px;line-height:1.7;font-size:14px}
@@ -176,7 +230,7 @@ h1{font-family:'Markazi Text','Noto Naskh Arabic',serif;font-size:clamp(26px,6vw
 footer{color:var(--mute);font-size:12.5px;text-align:center;margin-top:28px;line-height:1.8}
 
 @media (prefers-reduced-motion:reduce){
-  .laser,.btn::after,.master::before,.chip.on::before,.skel{animation:none}
+  .laser,.btn::after,.master::before,.chip.on::before,.skel,.bar i,.warn,.card.landed.glow{animation:none}
   .card{animation-duration:.01s}
   .card.bye{animation-duration:.01s}
 }
@@ -232,8 +286,13 @@ footer{color:var(--mute);font-size:12.5px;text-align:center;margin-top:28px;line
     <div class="card master" id="master">
       <p class="state" id="masterState">…</p>
       <p class="hint" id="masterHint"></p>
+      <div id="masterWarn" role="alert"></div>
       <button class="btn big" id="masterBtn" type="button"></button>
+      <button class="btn ghost hidden" id="masterNo" type="button">تراجع، أبقِ الإعلانات تعمل</button>
     </div>
+
+    <h2 class="section-title">أرباحك من AdMob</h2>
+    <div class="card" id="admobCard" style="animation-delay:.08s"><div class="skel" style="height:96px"></div></div>
 
     <h2 class="section-title">التطبيقات</h2>
     <div id="apps"><div class="skel"></div><div class="skel"></div></div>
@@ -291,6 +350,17 @@ footer{color:var(--mute);font-size:12.5px;text-align:center;margin-top:28px;line
   </div>
 </div>
 
+<!-- تطبيقات الحساب في AdMob -->
+<div id="importWrap">
+  <div class="sheet-bg" id="importBg"></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="importTitle">
+    <h2 id="importTitle">تطبيقات حسابك في AdMob</h2>
+    <p id="importText"></p>
+    <div class="pick" id="importList"></div>
+    <button class="btn ghost block" id="importClose" type="button">إغلاق</button>
+  </div>
+</div>
+
 <!-- تأكيد الحذف -->
 <div class="ask-bg" id="askBg" role="alertdialog" aria-modal="true" aria-labelledby="askTitle" aria-describedby="askText">
   <div class="ask">
@@ -344,10 +414,11 @@ async function login(p, keep){
   pass = p; store.set(p, keep);
   $('#login').classList.add('hidden'); $('#panel').classList.remove('hidden');
   await load();
+  loadNumbers();   // بعد المفاتيح، ومنفصلة عنها: لا تؤخر تشغيلًا ولا إيقافًا
 }
 
 async function load(){
-  rows = await api('/rest/v1/ad_switches?select=*&order=app_id');
+  rows = sorted(await api('/rest/v1/ad_switches?select=*&order=app_id'));
   render();
   loadCloud();
 }
@@ -376,7 +447,234 @@ async function loadCloud(){
 }
 
 
+// ———— أرقام AdMob: الظهور والسعر والربح ————
+let nums = null, numsErr = null;
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const num = v => new Intl.NumberFormat('ar-u-nu-latn').format(v);
+function money(v){
+  const cur = (nums && nums.currency) || 'USD', d = v > 0 && v < .01 ? 3 : 2;
+  try { return new Intl.NumberFormat('ar-u-nu-latn', {style:'currency', currency:cur, minimumFractionDigits:d, maximumFractionDigits:d}).format(v); }
+  catch { return v.toFixed(d) + ' ' + cur; }
+}
+const cpm = t => t.impressions ? money(t.earnings / t.impressions * 1000) : '—';
+const count = (n, one, two, few, many) => n === 1 ? one : n === 2 ? two : num(n) + ' ' + (n % 100 >= 3 && n % 100 <= 10 ? few : many);
+const times = n => count(n, 'مرة واحدة', 'مرتين', 'مرات', 'مرة');
+const dayDate = k => new Date(Date.UTC(+k.slice(0,4), +k.slice(4,6) - 1, +k.slice(6,8)));
+const dayName = k => new Intl.DateTimeFormat('ar-u-nu-latn', {weekday:'long', day:'numeric', month:'long', timeZone:'UTC'}).format(dayDate(k));
+
+// جلسة لوحة المشتركين إن كانت مفتوحة في هذا المتصفح، وإلا فرمز هذه اللوحة
+async function session(){
+  try {
+    if (!localStorage.getItem('sb-ckounswwbsfbvtwczoqn-auth-token')) return null;
+    const { createClient } = await import('https://esm.sh/@supabase/supabase-js@2');
+    const sb = createClient(SB, KEY, {auth: {flowType:'implicit', persistSession:true, autoRefreshToken:false, detectSessionInUrl:false}});
+    const { data } = await sb.auth.getSession();
+    return data.session ? data.session.access_token : null;
+  } catch { return null; }
+}
+async function askNumbers(headers){
+  const r = await fetch('/api/miftah-admob?action=panel', {headers, cache:'no-store'});
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw Object.assign(new Error('admob'), {code: j.error || 'http'});
+  if (j.publisher && j.publisher !== PUB.replace('ca-app-', '')) throw Object.assign(new Error('admob'), {code: 'other_account'});
+  return j;
+}
+async function loadNumbers(){
+  numsErr = null; $('#admobCard').replaceChildren(el('div', 'skel')); $('#admobCard').firstChild.style.height = '96px';
+  try {
+    let got = null;
+    try { got = await askNumbers({'X-Admin-Pass': pass}); }
+    catch (e) {
+      const t = await session(); if (!t) throw e;
+      got = await askNumbers({Authorization: 'Bearer ' + t});
+    }
+    nums = got;
+  } catch (e) { numsErr = e.code || 'http'; }
+  renderAdmob(); paintInsights();
+}
+function renderAdmob(){
+  const c = $('#admobCard');
+  if (numsErr) {
+    const relink = ['relink', 'not_linked', 'admob_denied', 'no_admob_account', 'other_account'].includes(numsErr), need = numsErr === 'need_sql' || numsErr === 'server_not_ready';
+    const p = el('p', 'note', relink ? 'انقطع ربط حسابك في AdMob. أعد الربط من لوحة المشتركين، ثم ارجع إلى هنا. المفاتيح تعمل كاملة من دونه.'
+      : need ? 'لعرض أرقامك على هذا الجهاز، ادخل مرة واحدة بحساب Google في لوحة المشتركين، ثم ارجع إلى هنا.'
+      : 'لم تصل أرقام AdMob الآن. المفاتيح تعمل كاملة من دونها.');
+    const m = el('div', 'meta');
+    if (relink || need) { const a = el('a', 'link', 'افتح لوحة المشتركين'); a.href = '/miftah/'; m.append(a); }
+    const b = el('button', 'link', 'حاول مرة أخرى'); b.type = 'button'; b.onclick = loadNumbers; m.append(b);
+    c.replaceChildren(p, m); return;
+  }
+  const t = nums.apps.reduce((s, a) => { for (const k in s) s[k] += a.cur[k]; return s; }, {earnings:0, impressions:0, clicks:0});
+  const stats = el('div', 'stats');
+  for (const [v, k] of [[money(t.earnings), 'مجموع الأرباح'], [num(t.impressions), 'مجموع الظهور'], [num(t.clicks), 'النقرات']]) {
+    const x = el('div', 'stat'); x.append(el('div', 'v', v), el('div', 'k', k)); stats.append(x);
+  }
+  const p = el('p', 'note', 'كل تطبيقاتك في آخر 7 أيام.' + (t.impressions ? ' السعر نحو ' + cpm(t) + ' لكل ألف ظهور.' : '') + ' الأرقام تقديرية ويحدّثها AdMob خلال اليوم.');
+  const m = el('div', 'meta');
+  const b = el('button', 'link', '⬇ استورد تطبيقاتك'); b.type = 'button'; b.onclick = openImport;
+  const r = el('button', 'link', '↻ حدّث الأرقام'); r.type = 'button'; r.onclick = loadNumbers;
+  m.append(b, r); c.replaceChildren(p, stats, m);
+}
+
+// صف اللوحة ↔ تطبيق الحساب: برقم AdMob، ثم بالحزمة، ثم بالاسم نفسه
+const plain = t => String(t || '').replace(/[\u064B-\u0652\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/\s+/g, ' ').trim().toLowerCase();
+function admobOf(a){
+  if (!nums) return null;
+  const L = nums.apps.filter(x => !x.gone || x.id === a.admob_app_id);
+  const one = f => { const m = L.filter(f); return m.length === 1 ? m[0] : null; };
+  if (a.admob_app_id) return L.find(x => x.id === a.admob_app_id) || null;
+  return (a.package && one(x => x.store_id === a.package)) || one(x => plain(x.name) === plain(a.name));
+}
+function story(a, x, live, on){
+  const c = x.cur, p = x.prev, out = [];
+  if (c.impressions) {
+    let s = 'ظهرت إعلاناته ' + times(c.impressions);
+    if (!p.impressions) s += '، ولم تظهر في الأسبوع الذي قبله.';
+    else {
+      const d = Math.round((c.impressions - p.impressions) / p.impressions * 100);
+      s += Math.abs(d) < 10 ? '، مثل الأسبوع الذي قبله تقريبًا.' : '، ' + (d > 0 ? 'أكثر' : 'أقل') + ' من الأسبوع الذي قبله (' + num(p.impressions) + ').';
+    }
+    out.push(s);
+    if (c.requests >= 20 && c.matched / c.requests < .5) out.push('لم تجد جوجل إعلانًا مناسبًا لنحو ' + num(Math.round((1 - c.matched / c.requests) * 100)) + '% من الطلبات.');
+    if (!live) out.push(on ? 'إعلاناته متوقفة الآن من مفتاحه.' : 'الإعلانات متوقفة الآن من المفتاح العام.');
+  } else {
+    if (!live) out.push(on ? 'إعلاناته متوقفة من مفتاحه، فلا ظهور ولا ربح.' : 'الإعلانات متوقفة من المفتاح العام، فلا ظهور ولا ربح.');
+    else if (!c.requests) out.push('لم يطلب التطبيق أي إعلان هذا الأسبوع. الأغلب أن أحدًا لم يفتحه، أو أن نسخته المنشورة بلا إعلانات.');
+    else if (!c.matched) out.push('طلب التطبيق إعلانًا ' + times(c.requests) + '، ولم تجد جوجل إعلانًا مناسبًا.');
+    else out.push('وجدت جوجل إعلانات للتطبيق، لكنها لم تُعرض على الشاشة.');
+    if (x.last) out.push('آخر ظهور: ' + dayName(x.last) + '.');
+  }
+  if (x.state === 'ACTION_REQUIRED') out.push('عرض إعلاناته محدود، لأن AdMob ينتظر منك إجراءً في صفحة التطبيق.');
+  if (x.state === 'IN_REVIEW') out.push('جوجل تراجع التطبيق الآن، وعرض إعلاناته محدود حتى تنتهي.');
+  return out.join(' ');
+}
+function insight(a, box, live, on){
+  box.replaceChildren();
+  if (!nums) return;                       // لم تصل الأرقام: البطاقة كما كانت
+  const x = admobOf(a), h = el('p', 'ins-h', 'ما حدث لإعلاناته'); h.append(el('small', null, 'آخر 7 أيام'));
+  const w = el('div', 'ins'); w.append(h); box.append(w);
+  if (!x) {
+    w.append(el('p', 'story care', a.admob_app_id ? 'رقم AdMob المكتوب هنا غير موجود في حسابك. صحّحه من «تعديل» لتظهر أرقامه.'
+      : 'لا يظهر هذا التطبيق في حسابك في AdMob. اكتب رقمه من «تعديل» لتظهر أرقامه.'));
+    return;
+  }
+  const st = el('div', 'stats');
+  for (const [v, k] of [[num(x.cur.impressions), 'الظهور'], [cpm(x.cur), 'سعر الألف ظهور'], [money(x.cur.earnings), 'الربح']]) {
+    const s = el('div', 'stat'); s.append(el('div', 'v', v), el('div', 'k', k)); st.append(s);
+  }
+  w.append(st);
+  if (x.cur.impressions) {
+    const max = Math.max(...x.days), bars = el('div', 'bars'); bars.setAttribute('role', 'img');
+    bars.setAttribute('aria-label', 'الظهور يومًا بيوم: ' + x.days.map((v, i) => dayName(nums.dates[i]) + ' ' + v).join('، '));
+    x.days.forEach((v, i) => {
+      const b = el('div', 'bar' + (v ? ' has' : '')), f = el('i'); f.style.height = Math.max(4, v / max * 100) + '%'; f.style.animationDelay = i * 40 + 'ms';
+      b.title = dayName(nums.dates[i]) + ': ' + v; b.append(f, el('span', null, String(+nums.dates[i].slice(6)))); bars.append(b);
+    });
+    w.append(bars);
+  }
+  w.append(el('p', 'story' + (live && (!x.cur.impressions || x.state === 'ACTION_REQUIRED') ? ' care' : ''), story(a, x, live, on)));
+}
+function paintInsights(){
+  const all = rows.find(r => r.app_id === 'all'), on = all ? all.enabled : true;
+  document.querySelectorAll('#apps [data-app]').forEach(c => {
+    const a = rows.find(r => r.app_id === c.dataset.app);
+    if (a) insight(a, c.querySelector('.ins-box'), on && a.enabled, on);
+  });
+}
+
+// ———— تطبيقات الحساب ————
+const importWrap = $('#importWrap');
+const closeImport = () => importWrap.classList.remove('open');
+$('#importBg').addEventListener('click', closeImport); $('#importClose').addEventListener('click', closeImport);
+function openImport(){
+  const mine = rows.filter(r => r.app_id !== 'all'), have = new Set(mine.map(a => (admobOf(a) || {}).id).filter(Boolean));
+  const L = nums.apps.filter(x => !x.gone).sort((p, q) => have.has(p.id) - have.has(q.id));
+  const left = L.filter(x => !have.has(x.id)).length;
+  $('#importText').textContent = !L.length ? 'لا تطبيقات في حسابك بعد.' : 'في حسابك ' + count(L.length, 'تطبيق واحد', 'تطبيقان', 'تطبيقات', 'تطبيقًا')
+    + (left ? '، منها ' + num(left) + ' خارج اللوحة. اضغط على التطبيق لإضافته.' : '، وكلها في اللوحة.');
+  $('#importList').replaceChildren(...L.map(x => {
+    const b = el('button'); b.type = 'button'; const inside = have.has(x.id), t = el('span', 'nt');
+    const state = {APPROVED:'جاهز لعرض الإعلانات', IN_REVIEW:'قيد مراجعة جوجل', ACTION_REQUIRED:'يحتاج إجراءً منك في AdMob'}[x.state];
+    t.append(el('span', null, x.name), el('small', null, [state, x.cur.impressions ? num(x.cur.impressions) + ' ظهور · ' + money(x.cur.earnings) : 'لا ظهور هذا الأسبوع'].filter(Boolean).join(' · ')));
+    b.append(t, el('span', 'tag', inside ? 'في اللوحة ✓' : 'أضف')); b.disabled = inside;
+    b.onclick = () => {
+      closeImport(); openSheet(true);
+      $('#fName').value = x.name; $('#fPkg').value = PKG_RE.test(x.store_id || '') ? x.store_id : ''; $('#fAdmob').value = x.id;
+      const id = String(x.store_id || '').split('.').pop().toLowerCase();
+      if (/^[a-z0-9_-]{2,30}$/.test(id) && !rows.some(r => r.app_id === id)) $('#fId').value = id;
+    };
+    return b;
+  }));
+  importWrap.classList.add('open');
+}
+
+// ———— ترتيب البطاقات باليد: للعرض فقط، ولا يمسّ المفاتيح ————
+const localOrder = { get(){ try { return JSON.parse(localStorage.getItem('adsOrder') || '[]'); } catch { return []; } },
+  set(v){ try { localStorage.setItem('adsOrder', JSON.stringify(v)); } catch {} } };
+function sorted(list){
+  const saved = list.some(r => r.sort != null), lo = localOrder.get();
+  const pos = r => saved ? (r.sort ?? 1e6) : (i => i < 0 ? 1e6 : i)(lo.indexOf(r.app_id));
+  return list.map((r, i) => [r, i]).sort((p, q) => pos(p[0]) - pos(q[0]) || p[1] - q[1]).map(p => p[0]);
+}
+async function saveOrder(){
+  const ids = rows.filter(r => r.app_id !== 'all').map(r => r.app_id); localOrder.set(ids);
+  try { await api('/rest/v1/rpc/ad_set_order', {p_pass: pass, p_apps: ids}); toast('حُفظ الترتيب'); }
+  catch (e) {
+    if (/Could not find the function|schema cache|PGRST202/i.test(e.message)) toast('حُفظ الترتيب على هذا الجهاز');
+    else toast('لم يُحفظ الترتيب: ' + e.message, true);
+  }
+}
+let held = null, renderLater = false;
+function moveApp(card, to){                 // to: موضعها الجديد بين البطاقات
+  const box = $('#apps'), cards = [...box.children].filter(c => c !== card);
+  cards.forEach(c => c.classList.add('landed')); card.classList.add('landed');
+  box.insertBefore(card, cards[to] || null);
+  const order = [...box.children].map(c => c.dataset.app);
+  rows = [...rows.filter(r => r.app_id === 'all'), ...order.map(id => rows.find(r => r.app_id === id)).filter(Boolean)];
+}
+function startDrag(card, grip, ev){
+  const box = $('#apps'), y0 = ev.clientY; let y = y0, on = false, raf = 0, from, to, items, rel, hs, H, grab;
+  const top = e => e.getBoundingClientRect().top;
+  const begin = () => {
+    on = true; held = card; items = [...box.children]; from = to = items.indexOf(card);
+    const inGrip = y0 - top(grip);
+    // البطاقات تُطوى إلى رؤوسها، وتبقى الممسوكة تحت الإصبع
+    box.classList.add('sorting'); document.body.classList.add('dragging'); card.classList.add('held'); vibe();
+    grab = top(grip) - top(card) + inGrip;
+    rel = items.map(c => top(c) - top(box)); hs = items.map(c => c.offsetHeight); H = hs[from] + 10;
+    scrollBy(0, top(card) - (y - grab)); raf = requestAnimationFrame(tick);
+  };
+  const place = () => {
+    const at = y - grab - top(box), mid = at + hs[from] / 2;     // موضع البطاقة المطلوب داخل القائمة
+    card.style.transform = 'translateY(' + (at - rel[from]) + 'px) scale(1.02)';
+    to = from;
+    items.forEach((c, i) => { const m = rel[i] + hs[i] / 2; if (i < from && mid < m) to = Math.min(to, i); if (i > from && mid > m) to = i; });
+    items.forEach((c, i) => { if (c !== card) c.style.transform = i > from && i <= to ? 'translateY(' + -H + 'px)' : i < from && i >= to ? 'translateY(' + H + 'px)' : ''; });
+  };
+  const tick = () => {
+    if (y < 90) scrollBy(0, -10); else if (y > innerHeight - 90) scrollBy(0, 10);
+    place(); raf = requestAnimationFrame(tick);
+  };
+  const move = e => { if (e.pointerId !== ev.pointerId) return; y = e.clientY; if (!on && Math.abs(y - y0) > 5) begin(); };
+  const end = e => {
+    if (e.pointerId !== ev.pointerId) return;
+    grip.removeEventListener('pointermove', move); ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(n => grip.removeEventListener(n, end));
+    if (!on) { if (e.type === 'pointerup') toast('اسحب الخطوط الثلاثة إلى أعلى أو أسفل لترتيب التطبيق'); return; }
+    cancelAnimationFrame(raf); held = null;
+    const go = e.type === 'pointerup' && to !== from;
+    items.forEach(c => { c.style.transform = ''; c.classList.remove('held'); c.classList.add('landed'); });
+    if (go) moveApp(card, to);
+    box.classList.remove('sorting'); document.body.classList.remove('dragging');
+    scrollBy(0, card.getBoundingClientRect().top - Math.max(16, innerHeight * .2));
+    if (go) { card.classList.remove('glow'); void card.offsetWidth; card.classList.add('glow'); vibe(); saveOrder(); }
+    if (renderLater) { renderLater = false; render(); }
+  };
+  try { grip.setPointerCapture(ev.pointerId); } catch {}
+  grip.addEventListener('pointermove', move); ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(n => grip.addEventListener(n, end));
+}
+
 function render(){
+  if (held) { renderLater = true; return; }  // لا تُستبدل البطاقات والإصبع ممسك بإحداها
   const all = rows.find(r => r.app_id === 'all');
   const apps = rows.filter(r => r.app_id !== 'all');
   const on = all ? all.enabled : true;
@@ -385,19 +683,19 @@ function render(){
   $('#masterHint').textContent = on
     ? 'يعمل كل تطبيق حسب مفتاحه الخاص أدناه.'
     : 'المفتاح العام مطفأ، فلا يظهر أي إعلان مهما كانت مفاتيح التطبيقات.';
-  const mb = $('#masterBtn');
-  mb.className = 'btn big ' + (on ? 'stop' : 'go');
-  mb.textContent = on ? '⏻ أوقف الإعلانات في كل التطبيقات' : '▶ أعد تشغيل الإعلانات';
+  paintMaster(on, apps.length);
 
   const box = $('#apps'); box.innerHTML = '';
   if (!apps.length) { box.innerHTML = '<div class="card empty">لا توجد تطبيقات بعد. أضف أول تطبيق من الزر أدناه.</div>'; return; }
+  const first = !render.done; render.done = true;   // الدخول المتحرك مرة واحدة، لا مع كل ضغطة مفتاح
   apps.forEach((a, i) => {
     const live = on && a.enabled;
     const c = document.createElement('article');
-    c.className = 'card'; c.style.animationDelay = (i * 60) + 'ms';
+    c.className = first ? 'card' : 'card landed'; c.dataset.app = a.app_id; if (first) c.style.animationDelay = (i * 60) + 'ms';
     const admobNum = a.admob_app_id ? a.admob_app_id.split('~')[1] : '';
     c.innerHTML = `
       <div class="app-head">
+        <button class="grip" type="button"><i></i><i></i><i></i></button>
         <div class="app-ico" aria-hidden="true">${ICONS[a.app_id] || '📱'}</div>
         <div style="min-width:0"><p class="app-name"></p><p class="app-pkg"></p></div>
         <span class="chip ${live ? 'on' : 'off'}">${live ? 'تعمل' : 'متوقفة'}</span>
@@ -411,6 +709,7 @@ function render(){
         ${admobNum ? `<a class="link" target="_blank" rel="noopener" href="https://admob.google.com/v2/apps/${admobNum}/overview">📊 التطبيق في AdMob</a>` : ''}
         ${a.package ? `<a class="link" target="_blank" rel="noopener" href="https://play.google.com/store/apps/details?id=${encodeURIComponent(a.package)}">▶ صفحته في Google Play</a>` : ''}
       </div>
+      <div class="ins-box"></div>
       <p class="when">آخر تغيير: ${fmt(a.updated_at)}</p>
       <div class="acts">
         <button class="btn ghost" type="button" data-act="edit">✎ تعديل</button>
@@ -420,6 +719,15 @@ function render(){
     const pk = c.querySelector('.app-pkg');
     pk.textContent = a.package || 'الحزمة تُلتقط وحدها عند أول فتح لنسخة الإعلانات، أو اكتبها من «تعديل»';
     pk.classList.toggle('pkg-miss', !a.package);
+    insight(a, c.querySelector('.ins-box'), live, on);
+    const gr = c.querySelector('.grip'); gr.setAttribute('aria-label', 'رتّب «' + a.name + '»: اسحب، أو استعمل سهمي لوحة المفاتيح');
+    gr.addEventListener('pointerdown', ev => { if (ev.button > 0 || held) return; startDrag(c, gr, ev); });
+    gr.addEventListener('contextmenu', ev => ev.preventDefault());
+    gr.addEventListener('keydown', ev => {
+      const d = ev.key === 'ArrowUp' ? -1 : ev.key === 'ArrowDown' ? 1 : 0; if (!d) return; ev.preventDefault();
+      const L = [...box.children], t = L.indexOf(c) + d; if (t < 0 || t >= L.length) return;
+      moveApp(c, t); gr.focus(); clearTimeout(saveOrder.h); saveOrder.h = setTimeout(saveOrder, 600);
+    });
     c.querySelector('[data-act="edit"]').addEventListener('click', () => openSheet(true, a));
     c.querySelector('[data-act="del"]').addEventListener('click', () => askDelete(a, c));
     c.querySelectorAll('.tog').forEach(t => {
@@ -481,12 +789,38 @@ async function toggle(a, k, el){
   finally { el.disabled = false; }
 }
 
+// ———— الزر الأحمر: تحذير، ثم تحذير، ثم التنفيذ في الضغطة الثالثة ————
+const POWER = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 3v9"/><path d="M18 7.2a8.5 8.5 0 1 1-12 0"/></svg>';
+let press = 0, pressAt = 0, pressH = 0;
+function paintMaster(on, n){
+  clearTimeout(pressH);
+  if (!on) press = 0;
+  const mb = $('#masterBtn'), w = $('#masterWarn');
+  mb.className = 'btn big ' + (on ? 'stop' : 'go') + (press === 2 ? ' last' : '');
+  mb.innerHTML = on ? POWER : ''; mb.append(!on ? '▶ أعد تشغيل الإعلانات' : ['أوقف الإعلانات في كل التطبيقات', 'اضغط مرة ثانية للمتابعة', 'أوقفها الآن في كل التطبيقات'][press]);
+  $('#masterNo').classList.toggle('hidden', !press);
+  w.replaceChildren();
+  if (!press) return;
+  const b = el('div', 'warn' + (press === 2 ? ' two' : ''));
+  b.append(el('b', null, press === 1 ? 'تحذير 1 من 2' : 'تحذير 2 من 2، وهو الأخير'),
+    el('span', null, press === 1 ? 'هذا الزر يوقف الإعلانات في كل تطبيقاتك (' + num(n) + ')، ويتوقف معها الربح حتى تعيد تشغيلها.'
+      : 'الضغطة التالية توقف الإعلانات فعلًا عند كل المستخدمين. لإيقاف تطبيق واحد، استعمل مفتاحه في بطاقته.'));
+  w.append(b);
+  pressH = setTimeout(calm, 15000);          // لم يكمل: يعود الزر إلى حاله
+}
+function calm(){ press = 0; const all = rows.find(r => r.app_id === 'all'); paintMaster(all ? all.enabled : true, rows.filter(r => r.app_id !== 'all').length); }
+$('#masterNo').addEventListener('click', calm);
 $('#masterBtn').addEventListener('click', async () => {
-  const all = rows.find(r => r.app_id === 'all'); const v = !(all ? all.enabled : true);
-  if (!v && !confirm('ستتوقف الإعلانات في كل التطبيقات خلال دقائق. هل تريد المتابعة؟')) return;
+  const all = rows.find(r => r.app_id === 'all'), on = all ? all.enabled : true, now = Date.now();
+  if (on) {
+    if (press && now - pressAt < 1000) return;   // نقرات متلاحقة لا تتخطى التحذير
+    pressAt = now;
+    if (press < 2) { press++; vibe(); paintMaster(on, rows.filter(r => r.app_id !== 'all').length); return; }
+    press = 0; clearTimeout(pressH);
+  }
   const b = $('#masterBtn'); b.disabled = true; vibe();
-  try { await setSwitch('all', {enabled: v}); toast(v ? 'عادت الإعلانات للعمل' : 'توقفت الإعلانات في كل التطبيقات'); flash(); await load(); }
-  catch (e) { toast(e.message, true); }
+  try { await setSwitch('all', {enabled: !on}); toast(on ? 'توقفت الإعلانات في كل التطبيقات' : 'عادت الإعلانات للعمل'); flash(); await load(); }
+  catch (e) { toast(e.message, true); calm(); }
   finally { b.disabled = false; }
 });
 

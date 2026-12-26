@@ -30,6 +30,10 @@ const clash = e => /precondition|etag|already exists/i.test(`${e && e.name} ${e 
 
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
+  // نسخة الملف المفتوحة على الجهاز تتصل من خارج الموقع؛ والدخول برمز داخل الطلب لا بملفات الارتباط
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Headers', 'content-type');
+  if (req.method === 'OPTIONS') return res.status(204).end();
   const fail = (s, code, msg) => res.status(s).json({ ok: false, code, msg });
   if (req.method !== 'POST') return fail(405, 'method', 'طلب غير مدعوم.');
   let q;

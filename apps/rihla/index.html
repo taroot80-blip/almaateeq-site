@@ -168,7 +168,9 @@ const HOW={none:'لم ندفع بعد',cash:'كاش',transfer:'تحويل'};
 const WEB=4,APP=+(/RihlaApp\/(\d+)/.exec(navigator.userAgent)||[])[1]||0;
 let S=null,token=store.get('token'),F=null,mode='login',busy=false,editing=null,find='';
 
-const call=window.RIHLA_API||(async q=>{const r=await fetch('/api/rihla',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(q)});return r.json()});
+// حين يُفتح التطبيق ملفًا على الجهاز يتصل بالموقع نفسه
+const BASE=location.protocol.startsWith('http')?'':'https://www.almaateeq.com';
+const call=window.RIHLA_API||(async q=>{const r=await fetch(BASE+'/api/rihla',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(q)});return r.json()});
 async function api(action,o={}){
   let r;try{r=await call({action,token,...o})}catch{throw{code:'net',msg:'لا يوجد اتصال. تأكد من الإنترنت ثم حاول مرة أخرى.'}}
   if(!r.ok){if(r.code==='auth'&&token){out(true)}throw r}
@@ -212,7 +214,7 @@ function vAuth(){
 ${field('login','رقم الهاتف','','dir="ltr" type="tel" inputmode="tel" autocomplete="tel" placeholder="05XXXXXXXX"')}
 ${field('pass','كلمة السر','',`type="password" dir="ltr" autocomplete="${reg?'new-password':'current-password'}"`)}
 <p class="err" role="alert"></p><button class="btn gold wide">${reg?'سجّل حسابي':'ادخل'}</button>
-<p class="note">${reg?'تتأكد إدارة الرحلة من اسمك ورقمك ثم تعتمد حسابك. وتستطيع تسجيل عائلتك فور إنشاء الحساب.':'البوابة لأفراد العائلة المسجَّلين فقط. إن نسيت كلمة السر فاطلب من إدارة الرحلة كلمة جديدة.'}</p>${/Android/.test(navigator.userAgent)&&!APP?'<a class="btn wide" href="/rihla/android">نزّل تطبيق أندرويد</a>':''}</div></form>`;
+<p class="note">${reg?'تتأكد إدارة الرحلة من اسمك ورقمك ثم تعتمد حسابك. وتستطيع تسجيل عائلتك فور إنشاء الحساب.':'البوابة لأفراد العائلة المسجَّلين فقط. إن نسيت كلمة السر فاطلب من إدارة الرحلة كلمة جديدة.'}</p>${/Android/.test(navigator.userAgent)&&!APP?'<a class="btn wide" href="${BASE}/rihla/android">نزّل تطبيق أندرويد</a>':''}</div></form>`;
 }
 const waiting=()=>S.me.status==='pending'?`<div class="card wait"><b>حسابك بانتظار اعتماد الإدارة.</b> ${S.mine&&!S.mine.stale?'تسجيل عائلتك محفوظ، ويظهر لبقية العوائل بعد الاعتماد.':'سجّل عائلتك من الآن، وتظهر لبقية العوائل بعد الاعتماد.'}</div>`:'';
 
@@ -362,7 +364,7 @@ const DO={
   role(b){act(b,'role',{admin:!!b.dataset.ok},'تغيّرت الصلاحية.')},received(b){act(b,'received',{ok:!!b.dataset.ok},b.dataset.ok?'تأكد الاستلام.':'أُلغي التأكيد.')},
   reset(b){run(b,async()=>{const u=S.admin.users.find(x=>x.id===b.dataset.v),r=await api('reset',{id:u.id});draw();dlg(`<h2>كلمة سر جديدة</h2><p>أرسلها إلى ${esc(u.name)}، وليغيّرها بعد دخوله. لن تظهر مرة أخرى.</p><p class="temp">${esc(r.temp)}</p>`)})},
   newtrip(b){run(b,async()=>{await api('newtrip');F=null;draw(true);toast('بدأت رحلة جديدة. اكتب موعدها.')})},
-  async invite(){const m=`${S.trip.name}\nسجّل عائلتك من هنا:\n${window.RIHLA_URL||location.origin+location.pathname}`;try{await navigator.clipboard.writeText(m);toast('نُسخت الدعوة. ألصقها في مجموعة العائلة.')}catch{dlg(`<h2>دعوة التسجيل</h2><textarea readonly rows="4">${esc(m)}</textarea>`)}},
+  async invite(){const m=`${S.trip.name}\nسجّل عائلتك من هنا:\n${window.RIHLA_URL||(BASE?BASE+'/rihla':location.origin+location.pathname)}`;try{await navigator.clipboard.writeText(m);toast('نُسخت الدعوة. ألصقها في مجموعة العائلة.')}catch{dlg(`<h2>دعوة التسجيل</h2><textarea readonly rows="4">${esc(m)}</textarea>`)}},
   csv(){const s=sheet(),c=v=>{v=String(v);if(/^[=+\-@]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'};if(window.RIHLA_API)return toast('التنزيل يعمل في النسخة المنشورة.',true);const out='\ufeff'+s.map(r=>r.map(c).join(',')).join('\r\n');if(window.RihlaApp?.save)return RihlaApp.save(S.trip.name+'.csv',out);const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([out],{type:'text/csv'}));a.download=S.trip.name+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3)},
   print(){if(window.RIHLA_API)return toast('الطباعة تعمل في النسخة المنشورة.',true);const[h,...r]=sheet();$('#print').innerHTML=`<h1>${esc(S.trip.name)}</h1><p style="text-align:center">${dt(S.trip.date)}</p><p>الجميع ${S.stats.all}: ${CATS.map(([k,l])=>`${l} ${S.stats[k]}`).join('، ')}</p><table><thead><tr>${h.map(x=>`<th>${esc(x)}</th>`).join('')}</tr></thead><tbody>${r.map(x=>`<tr>${x.map(y=>`<td>${esc(y)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;window.RihlaApp?.print?RihlaApp.print(S.trip.name):print()},
 };
@@ -412,9 +414,9 @@ addEventListener('hashchange',()=>{if($('#dlg').open)$('#dlg').close();draw(true
 let seen=Date.now();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S&&Date.now()-seen>60e3&&last!=='family'&&!$('#dlg').open&&!document.activeElement?.matches('input,textarea,select')){seen=Date.now();api('load').then(()=>draw(),()=>{})}});
 async function fresh(){
   if(window.RIHLA_API)return;
-  try{const v=await(await fetch('/apps/rihla/version.json?'+Date.now(),{cache:'no-store'})).json(),n=$('#new');
+  try{const v=await(await fetch(BASE+'/apps/rihla/version.json?'+Date.now(),{cache:'no-store'})).json(),n=$('#new');
     if(APP&&v.apk>APP)n.innerHTML='<span>صدرت نسخة أحدث من التطبيق</span><a class="btn sm gold" href="https://www.almaateeq.com/rihla/android">نزّلها</a>';
-    else if(v.web>WEB)n.innerHTML='<span>وصل تحديث جديد</span><button class="btn sm gold" onclick="location.reload()">حدّث الآن</button>';
+    else if(v.web>WEB)n.innerHTML=BASE?`<span>صدرت نسخة أحدث من هذا الملف</span><a class="btn sm gold" href="${BASE}/rihla">افتحها</a>`:'<span>وصل تحديث جديد</span><button class="btn sm gold" onclick="location.reload()">حدّث الآن</button>';
     else return;n.hidden=false}catch{}
 }
 fresh();setInterval(fresh,30*60e3);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')fresh()});

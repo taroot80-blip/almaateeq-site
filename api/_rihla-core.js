@@ -32,7 +32,7 @@
 
   const fresh = secret => ({
     v: 1, secret,
-    trip: { name: 'رحلة الجبيل المعاتيقية', edition: 1, dest: 'الجبيل', map: '', date: '', time: '', payee: '', note: '', open: true, child: 15 },
+    trip: { name: 'رحلة الجبيل المعاتيقية', edition: 1, dest: 'الجبيل', map: '', date: '', time: '', payee: '', note: '', open: true, child: 15, period: 'annual' },
     users: {}, fams: {}, archive: [],
   });
 
@@ -89,6 +89,7 @@
 
   function view(db, me) {
     if (!db.trip.child) db.trip.child = 15;
+    if (!db.trip.period) db.trip.period = 'annual';
     const out = { me: pubUser(me), trip: db.trip, mine: db.fams[me.id] || null };
     if (me.status !== 'approved') return out;
     const live = Object.entries(db.fams).filter(([id, f]) => !f.stale && db.users[id] && db.users[id].status === 'approved');
@@ -98,7 +99,7 @@
       out.admin = {
         users: Object.values(db.users).map(pubUser),
         fams: Object.fromEntries(Object.entries(db.fams)),
-        archive: db.archive.map(a => ({ edition: a.trip.edition, name: a.trip.name, date: a.trip.date, fams: Object.keys(a.fams).length, people: Object.values(a.fams).reduce((n, f) => n + f.members.length, 0) })),
+        archive: db.archive.map(a => ({ edition: a.trip.edition, name: a.trip.name, date: a.trip.date, period: a.trip.period, fams: Object.keys(a.fams).length, people: Object.values(a.fams).reduce((n, f) => n + f.members.length, 0) })),
       };
     }
     return out;
@@ -186,7 +187,7 @@
       if (!text(t.name, 80)) stop('tname', 'اكتب اسم الرحلة.');
       const child = +digits(t.child);
       if (!(child >= 5 && child <= 21 && Number.isInteger(child))) stop('child', 'اكتب سن الأطفال رقمًا بين 5 و21.');
-      Object.assign(db.trip, { child, name: text(t.name, 80), dest: text(t.dest, 100), map, date: date(t.date), time: time(t.time), payee: text(t.payee, 60), note: text(t.note, 600), open: !!t.open });
+      Object.assign(db.trip, { child, period: t.period === 'half' ? 'half' : 'annual', name: text(t.name, 80), dest: text(t.dest, 100), map, date: date(t.date), time: time(t.time), payee: text(t.payee, 60), note: text(t.note, 600), open: !!t.open });
       return done(true);
     }
     if (a === 'newtrip') {

@@ -7,6 +7,7 @@
 const OWNER = 'taroot80-blip';
 // المفتاح: [المستودع، وسم الإصدار أو latest، اسم الملف]
 const FILES = {
+  rihla: ['almaateeq-site', 'rihla-latest', 'rihla.apk'],
   site: ['almaateeq-site', 'site-latest', 'almaateeq.apk'],
   raqeeb: ['almaateeq-site', 'raqeeb-latest', 'raqeeb.apk'],
   bawsala: ['almaateeq-site', 'bawsala-latest', 'bawsala.apk'],

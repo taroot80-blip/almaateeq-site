@@ -347,6 +347,11 @@
       "permanent": false
     },
     {
+      "source": "/rihla/android",
+      "destination": "/api/dl?f=rihla",
+      "permanent": false
+    },
+    {
       "source": "/rihla",
       "destination": "/apps/rihla/",
       "permanent": false

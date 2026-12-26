@@ -8,7 +8,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#120c07">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
-<script>{const q=matchMedia('(prefers-color-scheme: light)');window.RIHLA_THEME={get(){let m;try{m=localStorage.getItem('rihla.theme')}catch{}return m==='light'||m==='dark'?m:'auto'},apply(){const m=this.get(),t=m==='auto'?(q.matches?'light':'dark'):m;document.documentElement.dataset.theme=t;document.querySelector('meta[name=theme-color]').content=t==='light'?'#f4e7d0':'#120c07'},set(m){try{localStorage.setItem('rihla.theme',m)}catch{}this.apply()}};RIHLA_THEME.apply();q.addEventListener('change',()=>RIHLA_THEME.apply())}</script>
+<script>{const q=matchMedia('(prefers-color-scheme: light)');window.RIHLA_THEME={get(){let m;try{m=localStorage.getItem('rihla.theme')}catch{}return m==='light'||m==='dark'?m:'auto'},apply(){const m=this.get(),t=m==='auto'?(q.matches?'light':'dark'):m;document.documentElement.dataset.theme=t;document.querySelector('meta[name=theme-color]').content=t==='light'?'#f4e7d0':'#120c07';window.RihlaApp?.theme?.(t)},set(m){try{localStorage.setItem('rihla.theme',m)}catch{}this.apply()}};RIHLA_THEME.apply();q.addEventListener('change',()=>RIHLA_THEME.apply())}</script>
 <style>
 @font-face{font-family:Amiri;font-weight:700;font-display:swap;src:url(fonts/amiri-arabic-700-normal.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+200C-200E,U+FB50-FDFF,U+FE70-FEFF}
 @font-face{font-family:Amiri;font-weight:700;font-display:swap;src:url(fonts/amiri-latin-700-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-200B,U+2010-206F}
@@ -113,6 +113,7 @@ dialog[open]{animation:pop .3s var(--spring)}dialog::backdrop{background:rgba(5,
 .empty{text-align:center;padding:26px 12px;color:var(--soft)}.empty h3{color:var(--ink);margin-bottom:4px}
 .temp{font:700 30px/1.4 Naskh;letter-spacing:3px;color:var(--gold);text-align:center;direction:ltr;user-select:all}
 #print{display:none}
+#new{position:fixed;z-index:15;inset:auto 12px calc(88px + env(safe-area-inset-bottom));margin:auto;max-width:520px;background:#ffe9b8;color:#1a120b;border-radius:16px;padding:10px 14px;display:flex;gap:10px;align-items:center;justify-content:space-between;font-weight:700;box-shadow:0 12px 34px -8px rgba(0,0,0,.6);animation:pop .4s var(--spring)}#new[hidden]{display:none}#new .btn{flex:none}
 #app{position:relative}.sun{position:absolute;z-index:4;top:calc(10px + env(safe-area-inset-top));inset-inline-end:12px}
 [data-theme=light]{color-scheme:light;--night:#f4e7d0;--card:rgba(255,251,243,.95);--line:rgba(138,93,12,.32);--gold:#855200;--edge:#a3855a;--ink:#2a1a0c;--soft:#674d2c;--sea:#0f766e;--ok:#146c37;--bad:#ad2018;--field:#fffdf9;--sk1:#8fd0ea;--sk2:#fbe3b4;--se1:#2aa7a5;--se2:#62cdc2;--sa1:#e9c98f;--sa2:#efd9b2;--lbl:#2a1a0c;--halo:#f8ebd3;--road:#a97a2c}
 [data-theme=light] body{background:radial-gradient(120% 60% at 50% 0,#fff6e2 0,transparent 70%),linear-gradient(#f4e7d0,#ecd8b4 55%,#f4e7d0) fixed}
@@ -132,6 +133,7 @@ dialog[open]{animation:pop .3s var(--spring)}dialog::backdrop{background:rgba(5,
 <body>
 <div id="app"><p class="empty" style="padding-top:40vh">نجهّز الطريق…</p></div>
 <dialog id="dlg" aria-label="نافذة"></dialog>
+<div id="new" hidden></div>
 <div id="toast" role="status"></div>
 <div id="print"></div>
 <script>
@@ -147,7 +149,10 @@ const dt=(d,o)=>d?new Intl.DateTimeFormat('ar-u-nu-latn-ca-gregory',o||{weekday:
 const tm=t=>{if(!t)return'';const[h,m]=t.split(':');return`${h%12||12}:${m} ${h<12?'صباحًا':'مساءً'}`};
 const money=n=>new Intl.NumberFormat('en-US').format(n)+' ريال';
 const KIND={m:'ذكر',f:'أنثى',boy:'ولد',girl:'بنت',worker:'عامل',maid:'خادمة',guest:'ضيف'};
+const PERIOD={annual:'سنوية',half:'نصف سنوية'};
 const HOW={none:'لم ندفع بعد',cash:'كاش',transfer:'تحويل'};
+// WEB يطابق web في version.json، ويُرفعان معًا مع كل تحديث
+const WEB=2,APP=+(/RihlaApp\/(\d+)/.exec(navigator.userAgent)||[])[1]||0;
 let S=null,token=store.get('token'),F=null,mode='login',busy=false,editing=null,find='';
 
 const call=window.RIHLA_API||(async q=>{const r=await fetch('/api/rihla',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(q)});return r.json()});
@@ -190,7 +195,7 @@ function vAuth(){
 ${field('login','رقم الهاتف','','dir="ltr" type="tel" inputmode="tel" autocomplete="tel" placeholder="05XXXXXXXX"')}
 ${field('pass','كلمة السر','',`type="password" dir="ltr" autocomplete="${reg?'new-password':'current-password'}"`)}
 <p class="err" role="alert"></p><button class="btn gold wide">${reg?'سجّل حسابي':'ادخل'}</button>
-<p class="note">${reg?'تتأكد إدارة الرحلة من اسمك ورقمك ثم تعتمد حسابك. وتستطيع تسجيل عائلتك فور إنشاء الحساب.':'البوابة لأفراد العائلة المسجَّلين فقط. إن نسيت كلمة السر فاطلب من إدارة الرحلة كلمة جديدة.'}</p></div></form>`;
+<p class="note">${reg?'تتأكد إدارة الرحلة من اسمك ورقمك ثم تعتمد حسابك. وتستطيع تسجيل عائلتك فور إنشاء الحساب.':'البوابة لأفراد العائلة المسجَّلين فقط. إن نسيت كلمة السر فاطلب من إدارة الرحلة كلمة جديدة.'}</p>${/Android/.test(navigator.userAgent)&&!APP?'<a class="btn wide" href="/rihla/android">نزّل تطبيق أندرويد</a>':''}</div></form>`;
 }
 const waiting=()=>S.me.status==='pending'?`<div class="card wait"><b>حسابك بانتظار اعتماد الإدارة.</b> ${S.mine&&!S.mine.stale?'تسجيل عائلتك محفوظ، ويظهر لبقية العوائل بعد الاعتماد.':'سجّل عائلتك من الآن، وتظهر لبقية العوائل بعد الاعتماد.'}</div>`:'';
 
@@ -212,7 +217,7 @@ function vTrip(){
   const days=t.date?Math.round((new Date(t.date+'T00:00')-new Date().setHours(0,0,0,0))/864e5):null;
   const when=days==null?'':days>1?`باقي ${plural(days,'','يومان','أيام','يومًا')}`:days===1?'الرحلة غدًا':days===0?'الرحلة اليوم':'';
   const mine=S.mine&&!S.mine.stale;
-  return`${scene(show.length?show:[{n:1},{n:1},{n:1}],show.length>0)}<div class="intro"><h1>${esc(t.name)}</h1>${when?`<p>${when}</p>`:''}</div>${waiting()}
+  return`${scene(show.length?show:[{n:1},{n:1},{n:1}],show.length>0)}<div class="intro"><h1>${esc(t.name)}</h1><p>رحلة ${PERIOD[t.period]}${when?'، '+when:''}</p></div>${waiting()}
 ${S.fams?`<div class="card"><h2>المشاركون في الرحلة</h2>${crowd(S.stats)}<p class="note" style="margin-top:6px">${famN(f.length)}، و${plural(f.reduce((s,x)=>s+x.cars.length,0),'سيارة واحدة','سيارتان','سيارات','سيارة')}.</p></div>`:''}
 <div class="card laser"><h2>${mine?'عائلتك مسجَّلة':S.mine?'أكّد مشاركتك هذه المرة':'سجّل عائلتك'}</h2><p style="margin-bottom:14px">${mine?`${esc(S.mine.fam)}، ${people(S.mine.members.length)}، والانطلاق من ${esc(S.mine.point)} ${dt(S.mine.date,{weekday:'long',day:'numeric',month:'long'})} الساعة ${tm(S.mine.time)}.`:S.mine?'أفراد عائلتك محفوظون من الرحلة السابقة. راجعهم واكتب موعد الانطلاق والدفع.':'الأفراد وأعمارهم، والسيارة، ونقطة الانطلاق ووقته، والمبلغ.'}</p><a class="btn gold wide" href="#family">${mine?'راجع التسجيل أو عدّله':'ابدأ التسجيل'}</a></div>
 <div class="card"><h2>تفاصيل الرحلة</h2><dl class="facts"><div><dt>الوجهة</dt><dd>${esc(t.dest)||'لم تُحدَّد بعد'}</dd></div><div><dt>الموعد</dt><dd>${t.date?dt(t.date)+(t.time?'، '+tm(t.time):''):'لم يُحدَّد بعد'}</dd></div>${t.payee?`<div><dt>تسليم المبلغ</dt><dd>${esc(t.payee)}</dd></div>`:''}<div><dt>التسجيل</dt><dd>${t.open?'مفتوح':'مغلق'}</dd></div></dl>${t.note?`<p style="margin-top:12px;white-space:pre-line">${esc(t.note)}</p>`:''}${t.map?`<a class="btn wide" style="margin-top:14px" target="_blank" rel="noopener" href="${esc(t.map)}">افتح موقع الوجهة على الخريطة</a>`:''}</div>`;
@@ -254,13 +259,13 @@ function vAll(){
 function vAdmin(){
   const A=S.admin,ok=A.users.filter(u=>u.status==='approved'),wait=A.users.filter(u=>u.status==='pending'),no=A.users.filter(u=>u.status==='rejected');
   const L=Object.entries(A.fams).filter(([id,f])=>!f.stale),U=Object.fromEntries(A.users.map(u=>[u.id,u])),t=S.trip;
-  return`<h2 style="margin-top:6px">إدارة الرحلة</h2>
+  return`<div class="row sp" style="margin-top:6px"><h2>إدارة الرحلة</h2><button class="btn sm" style="flex:none" data-do="refresh">حدّث القائمة</button></div>
 ${wait.length?`<section class="card laser"><h3>حسابات تنتظر الاعتماد</h3>${wait.map(u=>`<div class="item"><div><b>${esc(u.name)}</b><br>${tel(u.phone)}${u.login.includes('@')?`<br><span dir="ltr">${esc(u.login)}</span>`:''}</div>${contact(u.phone,u.name)}<div class="row"><button class="btn sm gold" data-do="approve" data-v="${u.id}">اعتمد الحساب</button><button class="btn sm danger" data-do="reject" data-v="${u.id}" data-ask="اضغط للتأكيد">ارفض</button></div></div>`).join('')}</section>`:''}
 <div class="cols"><div><section class="card"><h3>إحصاء الأفراد</h3>${crowd(S.stats)}</section><section class="card">${cash(L.filter(([id])=>U[id]?.status==='approved').map(x=>x[1]))}<div class="row" style="margin-top:14px"><button class="btn sm" data-do="csv">نزّل كشف إكسل</button><button class="btn sm" data-do="print">اطبع الكشف</button></div></section>
 <section class="card"><h3>العوائل والمدفوعات</h3>${L.length?L.map(([id,f])=>`<div class="item"><div class="row sp"><b>${esc(f.fam)}</b><span class="tag ${f.pay.ok?'g':f.pay.how==='none'?'r':'y'}">${f.pay.ok?'استُلم':f.pay.how==='none'?'لم يُدفع':'ينتظر التأكيد'}</span></div><div>${people(f.members.length)}، ${f.pay.how==='none'?(f.pay.amount?'سيدفع '+money(f.pay.amount):'لم يُكتب مبلغ'):`${money(f.pay.amount)} ${HOW[f.pay.how]} إلى ${esc(f.pay.to)}`}${U[id]?.status!=='approved'?'<br><span class="tag y">الحساب غير معتمد</span>':''}</div><details><summary>الأفراد والهواتف</summary><ul class="names">${f.members.map(m=>`<li>${esc(m.name)} (${m.sex?KIND[m.sex]+'، ':''}${m.age})</li>`).join('')}</ul><p style="padding-bottom:10px">الأساسي ${tel(f.phone)}${f.phone2?`<br>الاحتياطي ${tel(f.phone2)}`:''}${f.email?`<br><span dir="ltr">${esc(f.email)}</span>`:''}</p></details><div class="row">${f.pay.how==='none'?'':`<button class="btn sm ${f.pay.ok?'':'good'}" data-do="received" data-v="${id}" data-ok="${f.pay.ok?'':1}">${f.pay.ok?'تراجع عن التأكيد':'أكّد استلام المبلغ'}</button>`}<button class="btn sm" data-do="edit" data-v="${id}">عدّل التسجيل</button></div></div>`).join(''):'<p class="note">لم تُسجَّل عائلة بعد. أرسل رابط الدعوة إلى مجموعة العائلة.</p>'}</section></div>
-<div><form class="card stack" id="trip" novalidate><h3>تفاصيل الرحلة</h3>${field('tname','اسم الرحلة',t.name)}${field('dest','الوجهة',t.dest)}${field('map','رابط الوجهة في خرائط جوجل',t.map,'dir="ltr" type="url" placeholder="https://"')}<div class="two">${field('tdate','يوم الرحلة',t.date,'type="date"')}${field('ttime','وقت التجمع',t.time,'type="time"')}</div>${field('payee','من يستلم المبالغ',t.payee)}${field('child','يُحسب طفلًا من عمره أقل من (سنة)',t.child,'inputmode="numeric" maxlength="2"')}<label><span>ملاحظات للعوائل</span><textarea data-k="note">${esc(t.note)}</textarea></label><fieldset class="seg" style="grid-template-columns:1fr 1fr"><legend>التسجيل</legend><label><input type="radio" name="open" value="1" ${t.open?'checked':''}><span>مفتوح</span></label><label><input type="radio" name="open" value="" ${t.open?'':'checked'}><span>مغلق</span></label></fieldset><p class="err" role="alert"></p><button class="btn gold">احفظ التفاصيل</button><button type="button" class="btn" data-do="invite">انسخ دعوة التسجيل</button></form>
+<div><form class="card stack" id="trip" novalidate><h3>تفاصيل الرحلة</h3>${field('tname','اسم الرحلة',t.name)}<fieldset class="seg" style="grid-template-columns:1fr 1fr"><legend>نوع الرحلة</legend>${Object.entries(PERIOD).map(([k,l])=>`<label><input type="radio" name="period" value="${k}" ${t.period===k?'checked':''}><span>${l}</span></label>`).join('')}</fieldset>${field('dest','الوجهة',t.dest)}${field('map','رابط الوجهة في خرائط جوجل',t.map,'dir="ltr" type="url" placeholder="https://"')}<div class="two">${field('tdate','يوم الرحلة',t.date,'type="date"')}${field('ttime','وقت التجمع',t.time,'type="time"')}</div>${field('payee','من يستلم المبالغ',t.payee)}${field('child','يُحسب طفلًا من عمره أقل من (سنة)',t.child,'inputmode="numeric" maxlength="2"')}<label><span>ملاحظات للعوائل</span><textarea data-k="note">${esc(t.note)}</textarea></label><fieldset class="seg" style="grid-template-columns:1fr 1fr"><legend>التسجيل</legend><label><input type="radio" name="open" value="1" ${t.open?'checked':''}><span>مفتوح</span></label><label><input type="radio" name="open" value="" ${t.open?'':'checked'}><span>مغلق</span></label></fieldset><p class="err" role="alert"></p><button class="btn gold">احفظ التفاصيل</button><button type="button" class="btn" data-do="invite">انسخ دعوة التسجيل</button></form>
 <section class="card"><h3>الحسابات</h3>${[...ok,...no].map(u=>`<details class="item" style="padding:4px 0"><summary><span>${esc(u.name)}${u.role==='admin'?' <span class="tag y">إدارة</span>':''}${u.status==='rejected'?' <span class="tag r">مرفوض</span>':!A.fams[u.id]||A.fams[u.id].stale?' <span class="tag r">لم يسجّل عائلته</span>':''}</span></summary><p style="margin-bottom:10px">${tel(u.phone)}</p>${u.id===S.me.id?'<p class="note">هذا حسابك.</p>':`<div class="row">${u.status==='rejected'?`<button class="btn sm" data-do="approve" data-v="${u.id}">اعتمد الحساب</button>`:`<button class="btn sm" data-do="role" data-v="${u.id}" data-ok="${u.role==='admin'?'':1}" data-ask="اضغط للتأكيد">${u.role==='admin'?'أزل من الإدارة':'أضف إلى الإدارة'}</button><button class="btn sm" data-do="reset" data-v="${u.id}" data-ask="اضغط للتأكيد">كلمة سر جديدة</button>`}<button class="btn sm danger" data-do="remove" data-v="${u.id}" data-ask="يُحذف مع عائلته نهائيًا. اضغط للتأكيد">احذف الحساب</button></div>`}</details>`).join('')}</section>
-<section class="card stack"><h3>رحلة جديدة</h3><p class="note">للرحلة السنوية أو نصف السنوية القادمة: تُحفظ هذه الرحلة في السجل، وتبقى الحسابات وأسماء الأفراد، وتؤكد كل عائلة مشاركتها وموعدها ودفعها من جديد.</p>${A.archive.length?`<ul style="margin:0;padding-inline-start:20px">${A.archive.map(a=>`<li>${esc(a.name)} ${a.date?dt(a.date,{month:'long',year:'numeric'}):''}: ${famN(a.fams)}، ${people(a.people)}</li>`).join('')}</ul>`:''}<button class="btn danger" data-do="newtrip" data-ask="تُصفَّر المدفوعات والمواعيد. اضغط للتأكيد">ابدأ رحلة جديدة</button></section></div></div>`;
+<section class="card stack"><h3>رحلة جديدة</h3><p class="note">للرحلة السنوية أو نصف السنوية القادمة: تُحفظ هذه الرحلة في السجل، وتبقى الحسابات وأسماء الأفراد، وتؤكد كل عائلة مشاركتها وموعدها ودفعها من جديد.</p>${A.archive.length?`<ul style="margin:0;padding-inline-start:20px">${A.archive.map(a=>`<li>${esc(a.name)}${a.period?` (${PERIOD[a.period]})`:''} ${a.date?dt(a.date,{month:'long',year:'numeric'}):''}: ${famN(a.fams)}، ${people(a.people)}</li>`).join('')}</ul>`:''}<button class="btn danger" data-do="newtrip" data-ask="تُصفَّر المدفوعات والمواعيد. اضغط للتأكيد">ابدأ رحلة جديدة</button></section></div></div>`;
 }
 
 const views={trip:vTrip,family:vFamily,all:vAll,admin:vAdmin};
@@ -271,8 +276,9 @@ function draw(top){
   let v=location.hash.slice(1);if(!views[v]||(v==='admin'&&!isAdmin()))v='trip';
   if(v!=='family'&&editing){editing=null;F=null}
   const n=isAdmin()?S.admin.users.filter(u=>u.status==='pending').length:0;
-  const y=scrollY;
+  const y=scrollY,draft=v==='admin'&&last==='admin'&&$('#trip[data-dirty]');
   app.innerHTML=`<header class="top"><b>${v==='trip'?'':esc(S.trip.name)}</b><button class="x" data-do="look" aria-label="الوضع الداكن والفاتح">${ic('sun')}</button><button class="x" data-do="account" aria-label="حسابي">${ic('user')}</button></header><main>${views[v]()}</main><nav class="nav" aria-label="أقسام التطبيق"><div>${[['trip','الرحلة','road'],['family','عائلتي','home'],['all','العوائل','list'],...(isAdmin()?[['admin','الإدارة','key']]:[])].map(([k,l,i])=>`<a href="#${k}" ${k===v?'aria-current="page"':''}>${ic(i)}${l}${k==='admin'&&n?`<i aria-label="${n} بانتظار الاعتماد">${n}</i>`:''}</a>`).join('')}</div></nav>`;
+  if(draft)$('#trip').replaceWith(draft);
   if(v===last&&!top)$$('main>*').forEach(e=>e.style.animationDuration='0s');
   scrollTo(0,v===last&&!top?y:0);last=v;
 }
@@ -296,6 +302,7 @@ const DO={
   mode(b){mode=b.dataset.v;const v=val(document,'login');draw();$('[data-k=login]').value=v;$('main>.scene').style.animation='none'},
   close(){$('#dlg').close()},
   account(){dlg(`<h2>${esc(S.me.name)}</h2><p style="margin-bottom:12px"><span dir="ltr">${'+'+esc(S.me.phone)}</span></p><details><summary>غيّر كلمة السر</summary><form id="pw" class="stack" novalidate>${field('old','كلمة السر الحالية','','type="password" dir="ltr" autocomplete="current-password"')}${field('pass','كلمة السر الجديدة','','type="password" dir="ltr" autocomplete="new-password"')}<p class="err" role="alert"></p><button class="btn gold">غيّرها</button></form></details>${isAdmin()?'':`<details><summary>لدي رمز الإدارة</summary><form id="claim" class="stack" novalidate>${field('code','رمز الإدارة','','dir="ltr" autocomplete="off" autocapitalize="characters"')}<p class="err" role="alert"></p><button class="btn gold">فعّل الإدارة</button></form></details>`}<button class="btn danger wide" style="margin-top:14px" data-do="out" data-ask="هل أنت متأكد؟ اضغط للخروج">اخرج من حسابي</button>`)},
+  refresh(b){run(b,async()=>{await api('load');draw();const n=S.admin.users.filter(u=>u.status==='pending').length;toast(n?`حسابات تنتظر الاعتماد: ${n}`:'لا حسابات تنتظر الاعتماد.')})},
   look(){const m=RIHLA_THEME.get();dlg(`<h2 style="margin-bottom:10px">مظهر التطبيق</h2><fieldset class="seg"><legend>«تلقائي» يتبع وضع جهازك</legend>${[['auto','تلقائي'],['light','فاتح'],['dark','داكن']].map(([k,l])=>`<label><input type="radio" name="look" value="${k}" ${m===k?'checked':''}><span>${l}</span></label>`).join('')}</fieldset>`)},
   out(){out()},
   addmem(){if(F.members.length>=40)return toast('الحد الأعلى 40 فردًا لكل تسجيل.',true);F.members.push({name:'',age:'',sex:''});mems(true)},
@@ -311,8 +318,8 @@ const DO={
   reset(b){run(b,async()=>{const u=S.admin.users.find(x=>x.id===b.dataset.v),r=await api('reset',{id:u.id});draw();dlg(`<h2>كلمة سر جديدة</h2><p>أرسلها إلى ${esc(u.name)}، وليغيّرها بعد دخوله. لن تظهر مرة أخرى.</p><p class="temp">${esc(r.temp)}</p>`)})},
   newtrip(b){run(b,async()=>{await api('newtrip');F=null;draw(true);toast('بدأت رحلة جديدة. اكتب موعدها.')})},
   async invite(){const m=`${S.trip.name}\nسجّل عائلتك من هنا:\n${window.RIHLA_URL||location.origin+location.pathname}`;try{await navigator.clipboard.writeText(m);toast('نُسخت الدعوة. ألصقها في مجموعة العائلة.')}catch{dlg(`<h2>دعوة التسجيل</h2><textarea readonly rows="4">${esc(m)}</textarea>`)}},
-  csv(){const s=sheet(),c=v=>{v=String(v);if(/^[=+\-@]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'};if(window.RIHLA_API)return toast('التنزيل يعمل في النسخة المنشورة.',true);const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+s.map(r=>r.map(c).join(',')).join('\r\n')],{type:'text/csv'}));a.download=S.trip.name+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3)},
-  print(){if(window.RIHLA_API)return toast('الطباعة تعمل في النسخة المنشورة.',true);const[h,...r]=sheet();$('#print').innerHTML=`<h1>${esc(S.trip.name)}</h1><p style="text-align:center">${dt(S.trip.date)}</p><p>الجميع ${S.stats.all}: ${CATS.map(([k,l])=>`${l} ${S.stats[k]}`).join('، ')}</p><table><thead><tr>${h.map(x=>`<th>${esc(x)}</th>`).join('')}</tr></thead><tbody>${r.map(x=>`<tr>${x.map(y=>`<td>${esc(y)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;print()},
+  csv(){const s=sheet(),c=v=>{v=String(v);if(/^[=+\-@]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'};if(window.RIHLA_API)return toast('التنزيل يعمل في النسخة المنشورة.',true);const out='\ufeff'+s.map(r=>r.map(c).join(',')).join('\r\n');if(window.RihlaApp?.save)return RihlaApp.save(S.trip.name+'.csv',out);const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([out],{type:'text/csv'}));a.download=S.trip.name+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3)},
+  print(){if(window.RIHLA_API)return toast('الطباعة تعمل في النسخة المنشورة.',true);const[h,...r]=sheet();$('#print').innerHTML=`<h1>${esc(S.trip.name)}</h1><p style="text-align:center">${dt(S.trip.date)}</p><p>الجميع ${S.stats.all}: ${CATS.map(([k,l])=>`${l} ${S.stats[k]}`).join('، ')}</p><table><thead><tr>${h.map(x=>`<th>${esc(x)}</th>`).join('')}</tr></thead><tbody>${r.map(x=>`<tr>${x.map(y=>`<td>${esc(y)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;window.RihlaApp?.print?RihlaApp.print(S.trip.name):print()},
 };
 const act=(b,a,o,m)=>run(b,async()=>{await api(a,{id:b.dataset.v,...o});draw();toast(m)});
 const tally=m=>{const k=S.trip.child,n=(s,c)=>m.filter(x=>x.sex===s&&(c==null||(x.age<k)===c)).length;return[n('m',false),n('f',false),n('m',true)+n('boy'),n('f',true)+n('girl'),n('worker'),n('maid'),n('guest')]};
@@ -330,6 +337,7 @@ document.addEventListener('input',e=>{
   const t=e.target;t.classList.remove('bad');
   if(t.name==='look'){RIHLA_THEME.set(t.value);return}
   if(t.id==='find'){find=t.value;$('#cards').innerHTML=famCards();return}
+  if(t.closest('#trip'))t.closest('#trip').dataset.dirty=1;
   if(!t.closest('#fam'))return;
   if(t.dataset.m)F.members[t.dataset.i][t.dataset.m]=t.value;else if(t.dataset.c!=null)F.cars[t.dataset.c]=t.value;
   else if(t.name==='how'){F.pay.how=t.value;const p=t.value!=='none';$('#amtl').textContent=p?'المبلغ الذي دفعناه (ريال)':'المبلغ الذي سندفعه (ريال)';$('#tol').textContent=p?'لمن دفعناه':'لمن سندفعه'}
@@ -338,15 +346,27 @@ document.addEventListener('input',e=>{
 });
 document.addEventListener('submit',e=>{
   e.preventDefault();const f=e.target,b=$('button.gold:not([type=button])',f);
+  if(f.id==='auth'&&(wipe()||!val(f,'login').trim()))return fail(f,{code:'login',msg:'اكتب رقم هاتفك وكلمة سرك. الدخول بالهاتف لا بالبريد.'});
   if(f.id==='auth')run(b,async()=>{await api(mode,{name:val(f,'name'),login:val(f,'login'),pass:val(f,'pass')});F=null;if(mode==='register'){go('family');toast('سُجّل حسابك. أكمل بيانات عائلتك.')}else draw(true)},f);
   if(f.id==='fam')run(b,async()=>{const ed=editing;await api('family',{family:F,...(ed?{id:ed}:{})});if(!ed)store.set('draft.'+S.me.id,null);F=null;editing=null;go(ed?'admin':'trip');toast('حُفظ تسجيل العائلة.')},f);
-  if(f.id==='trip')run(b,async()=>{await api('trip',{trip:{name:val(f,'tname'),dest:val(f,'dest'),map:val(f,'map'),date:val(f,'tdate'),time:val(f,'ttime'),payee:val(f,'payee'),child:val(f,'child'),note:val(f,'note'),open:!!$('[name=open]:checked',f).value}});draw();toast('حُفظت تفاصيل الرحلة.')},f);
+  if(f.id==='trip')run(b,async()=>{await api('trip',{trip:{name:val(f,'tname'),dest:val(f,'dest'),map:val(f,'map'),date:val(f,'tdate'),time:val(f,'ttime'),payee:val(f,'payee'),child:val(f,'child'),note:val(f,'note'),period:$('[name=period]:checked',f).value,open:!!$('[name=open]:checked',f).value}});delete f.dataset.dirty;draw();toast('حُفظت تفاصيل الرحلة.')},f);
   if(f.id==='pw')run(b,async()=>{await api('password',{old:val(f,'old'),pass:val(f,'pass')});$('#dlg').close();toast('تغيّرت كلمة السر.')},f);
   if(f.id==='claim')run(b,async()=>{await api('claim',{code:val(f,'code')});$('#dlg').close();go('admin');toast('صرت من إدارة الرحلة.')},f);
 });
+function wipe(){const l=$('#auth [data-k=login]');if(l&&l.value.includes('@')){l.value='';$('#auth [data-k=pass]').value='';return true}}
+for(const ms of [400,1200,2500])setTimeout(wipe,ms);
+for(const ev of ['pointerdown','keydown'])document.addEventListener(ev,()=>setTimeout(wipe,0),true);
 addEventListener('hashchange',()=>{if($('#dlg').open)$('#dlg').close();draw(true)});
 // تحديث هادئ عند العودة إلى التطبيق، ولا يمس نموذجًا يُكتب فيه
-let seen=Date.now();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S&&Date.now()-seen>60e3&&last!=='family'&&last!=='admin'&&!$('#dlg').open){seen=Date.now();api('load').then(()=>draw(),()=>{})}});
+let seen=Date.now();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S&&Date.now()-seen>60e3&&last!=='family'&&!$('#dlg').open){seen=Date.now();api('load').then(()=>draw(),()=>{})}});
+async function fresh(){
+  if(window.RIHLA_API)return;
+  try{const v=await(await fetch('/apps/rihla/version.json?'+Date.now(),{cache:'no-store'})).json(),n=$('#new');
+    if(APP&&v.apk>APP)n.innerHTML='<span>صدرت نسخة أحدث من التطبيق</span><a class="btn sm gold" href="https://www.almaateeq.com/rihla/android">نزّلها</a>';
+    else if(v.web>WEB)n.innerHTML='<span>وصل تحديث جديد</span><button class="btn sm gold" onclick="location.reload()">حدّث الآن</button>';
+    else return;n.hidden=false}catch{}
+}
+fresh();setInterval(fresh,30*60e3);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')fresh()});
 window.RIHLA_GO=async(t,v)=>{token=t;F=null;editing=null;await api('load');go(v)};
 (async()=>{if(token){try{await api('load')}catch(e){if(e.code!=='auth'){$('#app').innerHTML=`<div class="empty" style="padding-top:34vh"><h3>تعذّر فتح الرحلة</h3><p style="margin-bottom:14px">${esc(e.msg||'')}</p><button class="btn gold" onclick="location.reload()">أعد المحاولة</button>${e.code==='rejected'?'<br><button class="link" data-do="out">ادخل بحساب آخر</button>':''}</div>`;return}}}draw(true)})();
 }

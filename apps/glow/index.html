@@ -113,7 +113,7 @@ main,header,footer,.ann{position:relative;z-index:1}
 
 </style>
 <script>try{const d=document.documentElement,s=localStorage.getItem('gf-skin'),f=localStorage.getItem('gf-fs');d.dataset.font=localStorage.getItem('gf-font')||'markazi';const m=localStorage.getItem('gf-look')||'bardi',h=new Date().getHours(),dk=m==='auto'&&(matchMedia('(prefers-color-scheme: dark)').matches||h<6||h>=18);d.dataset.pref=m;d.dataset.skin=m==='light'?'tasweeq':m==='bardi'||m==='bardiday'?'maktabi':'gold';d.dataset.mode=m==='light'||m==='beige'||m==='bardiday'||(m==='auto'&&!dk)?'light':'dark';if(f)d.style.setProperty('--fs',f+'px')}catch(e){}</script>
-<script src="i18n-glow.js?v=dc2f5402"></script>
+<script src="i18n-glow.js?v=12d18da3"></script>
 <script src="i18n.js?v=6334d296"></script>
 <script src="sfx.js?v=5e73d2df" defer></script>
 <style>
@@ -275,8 +275,8 @@ header{position:sticky;top:0;z-index:20;background:var(--hdbg);backdrop-filter:b
 .news{display:grid;gap:14px}
 .nw{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:calc(22px*var(--rad));padding:16px;animation:pop .5s var(--ease) both}
 .nw .dt{width:74px;height:74px;border-radius:18px;display:grid;place-content:center;text-align:center;background:var(--btnbg);color:var(--btnink);box-shadow:0 0 22px rgba(242,182,50,.35)}
-.nw .dt b{font-size:1.7rem;line-height:1}.nw .dt small{font-weight:700;font-size:.8rem}
-.adi{grid-column:1/-1;display:block;width:100%;height:auto;max-height:560px;object-fit:contain;border-radius:18px;background:rgba(0,0,0,.12)}.nw.ad p{white-space:pre-line;overflow-wrap:anywhere}.nw.ad{grid-template-columns:minmax(0,1fr)}.was{font-weight:500;font-size:.78em;opacity:.7;margin-inline-start:4px;white-space:nowrap}.opm{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:520px}.opm button{position:relative;padding:0;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:#4b3b2f;cursor:pointer;display:block;transition:transform .25s var(--ease)}.opm button:active{transform:scale(.97)}.opm img{display:block;width:100%;height:auto;aspect-ratio:3/4;object-fit:cover}.opm span{display:block;padding:11px 6px 9px;font:800 1rem/1.2 Tajawal,sans-serif;background:var(--btnbg);color:var(--btnink)}.opm i{position:absolute;inset:0 0 44px;margin:auto;width:62px;height:62px;border-radius:50%;background:rgba(40,28,20,.8);border:2px solid #FFE9B8;animation:opp 2.2s ease-in-out infinite}.opm i:after{content:"";position:absolute;left:23px;top:17px;border:12px solid transparent;border-left:19px solid #FFE9B8;border-right:0}.opm [hidden]{display:none}@keyframes opp{50%{box-shadow:0 0 0 12px rgba(255,233,184,.18)}}.medv{display:block;width:100%;max-height:74vh;border-radius:16px;background:#33251b;object-fit:contain;margin:8px 0 12px}img.medv{height:auto;max-height:none}
+.nw .dt b{font-size:1.7rem;line-height:1}.nw .dt small{font-weight:700;font-size:.8rem}.nw .dt.sn b{font-size:1.15rem;line-height:1.4}.pk.big b.sn{font-size:clamp(3rem,14vw,5.4rem);line-height:1.25}
+.adi{grid-column:1/-1;display:block;width:100%;height:auto;max-height:560px;object-fit:contain;border-radius:18px;background:rgba(0,0,0,.12)}.nw.ad p{white-space:pre-line;overflow-wrap:anywhere}.nw.ad{grid-template-columns:minmax(0,1fr)}.was{font-weight:500;font-size:.78em;opacity:.7;margin-inline-start:4px;white-space:nowrap}.opm{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:520px}.opm:has([data-media=tour][hidden]){grid-template-columns:minmax(0,250px)}.opm button{position:relative;padding:0;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:#4b3b2f;cursor:pointer;display:block;transition:transform .25s var(--ease)}.opm button:active{transform:scale(.97)}.opm img{display:block;width:100%;height:auto;aspect-ratio:3/4;object-fit:cover}.opm span{display:block;padding:11px 6px 9px;font:800 1rem/1.2 Tajawal,sans-serif;background:var(--btnbg);color:var(--btnink)}.opm i{position:absolute;inset:0 0 44px;margin:auto;width:62px;height:62px;border-radius:50%;background:rgba(40,28,20,.8);border:2px solid #FFE9B8;animation:opp 2.2s ease-in-out infinite}.opm i:after{content:"";position:absolute;left:23px;top:17px;border:12px solid transparent;border-left:19px solid #FFE9B8;border-right:0}.opm [hidden]{display:none}@keyframes opp{50%{box-shadow:0 0 0 12px rgba(255,233,184,.18)}}.medv{display:block;width:100%;max-height:74vh;border-radius:16px;background:#33251b;object-fit:contain;margin:8px 0 12px}img.medv{height:auto;max-height:none}
 .nw h3{font-size:1.25rem;color:var(--cink);margin-bottom:4px}.nw p{margin:0;color:var(--cmute)}
 .sub{color:var(--cmute);margin:-6px 0 16px}
 .progs{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
@@ -308,8 +308,8 @@ header{position:sticky;top:0;z-index:20;background:var(--hdbg);backdrop-filter:b
 <section class="sec wrap" id="news" aria-labelledby="newsT">
   <h2 class="t" id="newsT">الإعلانات</h2>
   <div class="news">
-    <article class="nw" data-nid="open"><div class="dt"><b>٢٦</b><small>ديسمبر</small></div><div><h3>الافتتاح الرسمي لـ Glow Fitness</h3><p>السبت، الساعة ٣:٠٠ عصرًا، في M Square، الدور الثاني. تعالي وتوهّجي معنا.</p></div>
-      <div class="opm"><button type="button" data-media="offers"><img src="media/offers-s.webp" alt="" width="360" height="480" loading="lazy"><span>عروض الافتتاح</span></button><button type="button" data-media="tour"><img src="media/tour-s.webp" alt="" width="360" height="480" loading="lazy"><i aria-hidden="true"></i><span>جولة في النادي</span></button></div></article>
+    <article class="nw" data-nid="open"><div class="dt sn"><b>قريبًا</b></div><div><h3>الافتتاح الرسمي لـ Glow Fitness</h3><p>نعلن الموعد قريبًا، في M Square، الدور الثاني. سجّلي الآن وتوهّجي معنا.</p></div>
+      <div class="opm"><button type="button" data-media="offers"><img src="media/offers-s.webp" alt="" width="360" height="480" loading="lazy"><span>عروض الافتتاح</span></button><button type="button" data-media="tour" hidden><img src="media/tour-s.webp" alt="" width="360" height="480" loading="lazy"><i aria-hidden="true"></i><span>جولة في النادي</span></button></div></article>
     <article class="nw" data-nid="plans"><div class="dt"><b>٨</b><small>باقات</small></div><div><h3>الاشتراك مفتوح الآن</h3><p>باقة للأجهزة وحدها، وأربع باقات جماعية من شهر إلى سنة، وثلاث باقات تدريب شخصي.</p><button class="lnk" data-go="#shop">اعرضي الباقات</button></div></article>
   </div>
 </section>
@@ -363,7 +363,7 @@ header{position:sticky;top:0;z-index:20;background:var(--hdbg);backdrop-filter:b
       <div class="facts">
         <div><b>المكان</b><span>M Square، الدور الثاني</span></div>
         <div><b>العنوان الوطني</b><span dir="ltr">EGAA6200</span></div>
-        <div><b>الافتتاح</b><span>السبت ٢٦ ديسمبر، ٣:٠٠ عصرًا</span></div>
+        <div><b>الافتتاح</b><span>يُعلن موعده قريبًا</span></div>
       </div>
       <button class="btn ghost" type="button" data-terms>الشروط والأحكام</button>
     </div>
@@ -1237,7 +1237,8 @@ function accDel(){open(`<h2 id="shT">حذف حسابي</h2><p class="adw">سيُ
     open(`<h2 id="shT">حُذف حسابكِ ✓</h2><p class="note">اشتراككِ في النادي كما هو، ولم يتغير دخولكِ من الباب.</p><button class="btn" type="button" data-close>إغلاق</button>`)}}
 
 /* ===== Glow Fitness: الباقات بلا صور، وطلب الاشتراك، والأقسام الجديدة ===== */
-const OPEN_AT=new Date("2026-12-26T15:00:00+03:00");
+/* موعد الافتتاح. null: لم يُحدَّد، فتقول المنصة «يُعلن قريبًا». حين يتحدد: new Date("2027-01-02T15:00:00+03:00")، ومعه اليوم في الشريحة الأولى وخبر الافتتاح وقسم «عن Glow Fitness» */
+const OPEN_AT=null;
 /* عروض الافتتاح أسبوع واحد من الافتتاح، ثم تختفي صورتها وحدها */
 const OFFER_END=window.OFFER_UNTIL||0;addEventListener("glow-prices",()=>{document.querySelectorAll('[data-media="offers"]').forEach(b=>b.hidden=true);renderHero();renderGrid()});if(Date.now()>=OFFER_END)document.querySelectorAll('[data-media="offers"]').forEach(b=>b.hidden=true);
 function showMedia(k){const o=k==="offers";
@@ -1262,11 +1263,11 @@ function renderSched(){const b=document.getElementById("sched");if(!b)return;con
 async function loadCls(){if(!GDB)return;try{const{data,error}=await GDB.from("classes").select("day,start_at,mins,name,name_en,about,about_en,coach");if(error||!data)return;const x=JSON.stringify(data);if(x===JSON.stringify(CLS))return;CLS=data;try{localStorage.setItem("gf-cls",x)}catch(e){}renderSched()}catch(e){}}
 function renderHero(){
   const list=heroList(),hs=document.getElementById("heroSec");if(hs)hs.classList.remove("solo");
-  const left=OPEN_AT-Date.now();
-  const ann=`<article class="slide gopen"><div class="im"><div class="pk big" aria-hidden="true"><svg class="pkm" viewBox="44 26 284 262"><use href="#gmark"/></svg><b>٢٦</b><small>ديسمبر</small><i class="pkl"></i></div><i></i></div>
+  const soon=!OPEN_AT,left=soon?1:OPEN_AT-Date.now();
+  const ann=`<article class="slide gopen"><div class="im"><div class="pk big" aria-hidden="true"><svg class="pkm" viewBox="44 26 284 262"><use href="#gmark"/></svg>${soon?`<b class="sn">قريبًا</b><small>موعد الافتتاح</small>`:`<b>٢٦</b><small>ديسمبر</small>`}<i class="pkl"></i></div><i></i></div>
     <div class="tx"><span class="pill">${left>0?"الافتتاح الرسمي":"افتُتح النادي"}</span><h2>هنا يبدأ التوهّج</h2>
-    <p>${left>0?"الافتتاح الرسمي يوم السبت ٢٦ ديسمبر، الساعة ٣:٠٠ عصرًا، في M Square، الدور الثاني.":"أهلًا بكِ في Glow Fitness، في M Square، الدور الثاني."}</p>
-    ${left>0?`<div class="cd" id="cd" aria-live="off"></div>`:""}${Date.now()<OFFER_END?`<button class="lnk" type="button" data-media="offers" style="margin-bottom:12px">عروض الافتتاح</button>`:""}<button class="btn" data-go="#shop">اختاري باقتكِ</button></div></article>`;
+    <p>${soon?"نعلن موعد الافتتاح قريبًا، في M Square، الدور الثاني. والتسجيل مفتوح الآن.":left>0?"الافتتاح الرسمي يوم السبت ٢٦ ديسمبر، الساعة ٣:٠٠ عصرًا، في M Square، الدور الثاني.":"أهلًا بكِ في Glow Fitness، في M Square، الدور الثاني."}</p>
+    ${left>0&&!soon?`<div class="cd" id="cd" aria-live="off"></div>`:""}${Date.now()<OFFER_END?`<button class="lnk" type="button" data-media="offers" style="margin-bottom:12px">عروض الافتتاح</button>`:""}<button class="btn" data-go="#shop">اختاري باقتكِ</button></div></article>`;
   $("#hero").innerHTML=list.map((p,i)=>p.id==="open"?ann:`<article class="slide" style="animation-delay:${i*80}ms">
     <div class="im">${art(p,"big")}<i></i></div>
     <div class="tx"><span class="pill">${esc(p.category)}</span><h2>${nm(p.name)}</h2><p>${esc((p.perks||[]).slice(1).join(" · ")||p.category)} · <b style="color:var(--gold)">${priceLabel(p)}</b></p>

@@ -8,7 +8,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 6
-    strategy: { fail-fast: false, matrix: { api: [33] } }
+    strategy: { fail-fast: false, matrix: { api: [36, 35] } }
     env:
       HAS_KEY: ${{ secrets.GLOW_KS_B64 != '' && 'yes' || 'no' }}
     steps:
@@ -77,5 +77,5 @@ jobs:
           ram-size: 4096M
           heap-size: 512M
           disable-animations: true
-          emulator-options: -no-window -gpu ${{ matrix.api == 34 && 'swiftshader_indirect' || 'guest' }} -no-snapshot -noaudio -no-boot-anim -no-metrics
+          emulator-options: -no-window -gpu guest -no-snapshot -noaudio -no-boot-anim -no-metrics
           script: timeout 170 bash android/glow/emu-test.sh out/glow-fitness.apk old.apk

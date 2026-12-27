@@ -12,4 +12,8 @@ img 1-open
 adb shell input swipe 500 1300 500 500 300; sleep 2; snap 2-scroll
 adb shell settings put system accelerometer_rotation 0; adb shell settings put system user_rotation 1; sleep 14; echo "R rotated $(top)"; snap 3-land; img 3-land; adb shell dumpsys activity top | grep -E 'WebView|FrameLayout' | tail -4 | sed 's/^/R view /'; adb shell input tap 960 300; sleep 5; snap 3b-land; img 3b-land
 adb shell settings put system user_rotation 0; sleep 4; snap 4-back-portrait
+adb shell settings put system user_rotation 0; sleep 6
+adb shell input keyevent 4; sleep 3; echo "R after-back $(top)"
+adb shell am start -n $P/.MainActivity > /dev/null; sleep 4; echo "R reopened $(top)"
+echo "R crashes $(adb logcat -d | grep -c 'FATAL EXCEPTION')"
 exit 0

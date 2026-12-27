@@ -110,6 +110,8 @@ public final class MiftahAds {
     private static volatile boolean on, bannerOn, interOn, rewardOn, openOn, started, openShown;
     private static volatile boolean fetching;
     private static volatile long gapMs = 180_000;
+    private static volatile String rating = "G";   // تقييم المحتوى الأقصى من اللوحة: G أو PG أو T أو MA
+    private static int gen;                         // يزيد مع كل تغيير في التقييم، فيُهمل إعلان طُلب بالتقييم السابق
     private static long lastInter, lastFetch;
 
     // الاستماع المباشر: ما دام التطبيق ظاهرًا يقرأ المفتاح كل LIVE_MS، فيصل التبديل خلال ثوانٍ
@@ -143,6 +145,7 @@ public final class MiftahAds {
         rewardOn = prefs.getBoolean("rewarded", false);
         openOn = prefs.getBoolean("app_open", false);
         gapMs = prefs.getLong("gap", 180_000);
+        rating = cleanRating(prefs.getString("rating", "G"));
         fetch();
         ConsentInformation ci = UserMessagingPlatform.getConsentInformation(act);
         ci.requestConsentInfoUpdate(act, new ConsentRequestParameters.Builder().build(),
@@ -154,9 +157,30 @@ public final class MiftahAds {
     private static void init(Activity act) {
         if (started) return;
         started = true;
-        MobileAds.setRequestConfiguration(new RequestConfiguration.Builder()
-                .setMaxAdContentRating(RequestConfiguration.MAX_AD_CONTENT_RATING_G).build());
+        setRating();
         MobileAds.initialize(app, s -> MAIN.post(() -> apply(act)));
+    }
+
+    /** ما لا نعرفه يُعامل بالأشد: G. */
+    private static String cleanRating(String r) { return "PG".equals(r) || "T".equals(r) || "MA".equals(r) ? r : "G"; }
+
+    /** لا يُعرض إعلان أعلى من هذا التقييم. قيمه في مكتبة جوجل هي نفسها G وPG وT وMA. */
+    private static void setRating() {
+        MobileAds.setRequestConfiguration(MobileAds.getRequestConfiguration().toBuilder().setMaxAdContentRating(rating).build());
+    }
+
+    /** تغيّر التقييم في اللوحة: تُرمى الإعلانات المحمّلة بالتقييم السابق ويُطلب غيرها. */
+    private static void changeRating(String r) {
+        rating = r;
+        if (!started) return;
+        gen++;
+        setRating();
+        inter = null; reward = null; loadingInter = false; loadingReward = false;
+        if (banner != null) {
+            if (holder != null) { holder.setVisibility(View.GONE); holder.removeAllViews(); }
+            banner.destroy();
+            banner = null;
+        }
     }
 
     /** هل نوع الإعلان مسموح الآن؟ النوع: banner, interstitial, rewarded, app_open */
@@ -260,9 +284,10 @@ public final class MiftahAds {
         String id = units.i();
         if (id.isEmpty() || inter != null || loadingInter || app == null || !isOn("interstitial")) return;
         loadingInter = true;
+        final int g = gen;
         InterstitialAd.load(app, id, new AdRequest.Builder().build(), new InterstitialAdLoadCallback() {
-            @Override public void onAdLoaded(InterstitialAd ad) { loadingInter = false; inter = ad; }
-            @Override public void onAdFailedToLoad(LoadAdError e) { loadingInter = false; inter = null; }
+            @Override public void onAdLoaded(InterstitialAd ad) { if (g != gen) return; loadingInter = false; inter = ad; }
+            @Override public void onAdFailedToLoad(LoadAdError e) { if (g != gen) return; loadingInter = false; inter = null; }
         });
     }
 
@@ -270,9 +295,10 @@ public final class MiftahAds {
         String id = units.r();
         if (id.isEmpty() || reward != null || loadingReward || app == null || !isOn("rewarded")) return;
         loadingReward = true;
+        final int g = gen;
         RewardedAd.load(app, id, new AdRequest.Builder().build(), new RewardedAdLoadCallback() {
-            @Override public void onAdLoaded(RewardedAd ad) { loadingReward = false; reward = ad; }
-            @Override public void onAdFailedToLoad(LoadAdError e) { loadingReward = false; reward = null; }
+            @Override public void onAdLoaded(RewardedAd ad) { if (g != gen) return; loadingReward = false; reward = ad; }
+            @Override public void onAdFailedToLoad(LoadAdError e) { if (g != gen) return; loadingReward = false; reward = null; }
         });
     }
 
@@ -280,12 +306,13 @@ public final class MiftahAds {
         String id = units.o();
         if (id.isEmpty() || open != null || loadingOpen || app == null) return;
         loadingOpen = true;
+        final int g = gen;
         final long asked = System.currentTimeMillis();
         AppOpenAd.load(app, id, new AdRequest.Builder().build(), new AppOpenAd.AppOpenAdLoadCallback() {
             @Override public void onAdLoaded(AppOpenAd ad) {
                 loadingOpen = false;
                 // لا نعرضه إن تأخر أكثر من 4 ثوانٍ، حتى لا يفاجئ المستخدم وسط استعماله
-                if (openShown || !isOn("app_open") || System.currentTimeMillis() - asked > 4000
+                if (g != gen || openShown || !isOn("app_open") || System.currentTimeMillis() - asked > 4000
                         || act.isFinishing() || act.isDestroyed()) return;
                 openShown = true;
                 ad.show(act);
@@ -321,12 +348,15 @@ public final class MiftahAds {
                 final boolean nB = j.optBoolean("banner", false), nI = j.optBoolean("interstitial", false);
                 final boolean nR = j.optBoolean("rewarded", false), nO = j.optBoolean("app_open", false);
                 final long nGap = Math.max(30, j.optLong("gap", 180)) * 1000L;
-                final boolean changed = nOn != on || nB != bannerOn || nI != interOn || nR != rewardOn || nO != openOn || nGap != gapMs;
+                final String nRate = cleanRating(j.optString("rating", "G"));
+                final boolean rateChanged = !nRate.equals(rating);
+                final boolean changed = rateChanged || nOn != on || nB != bannerOn || nI != interOn || nR != rewardOn || nO != openOn || nGap != gapMs;
                 if (changed) prefs.edit().putBoolean("on", nOn).putBoolean("banner", nB).putBoolean("interstitial", nI)
-                        .putBoolean("rewarded", nR).putBoolean("app_open", nO).putLong("gap", nGap).apply();
+                        .putBoolean("rewarded", nR).putBoolean("app_open", nO).putLong("gap", nGap).putString("rating", nRate).apply();
                 // الأولوية للمفتاح: تُطبَّق حالته فورًا قبل أي خطوة أخرى
                 if (changed || !started) MAIN.post(() -> {
                     on = nOn; bannerOn = nB; interOn = nI; rewardOn = nR; openOn = nO; gapMs = nGap;
+                    if (!nRate.equals(rating)) changeRating(nRate);
                     Activity a = last.get();
                     if (a != null && !a.isFinishing() && !a.isDestroyed()) apply(a);
                 });

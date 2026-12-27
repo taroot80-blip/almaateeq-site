@@ -351,6 +351,11 @@ header{position:relative}
       <div class="skel" style="height:70px"></div>
     </div>
 
+    <div id="filterBox" class="hidden">
+      <h2 class="section-title nt" id="filterTitle"></h2>
+      <div class="card" id="filterCard" style="animation-delay:.12s"></div>
+    </div>
+
     <h2 class="section-title">تطبيقاتك</h2>
     <div id="apps"><div class="skel"></div></div>
     <button class="btn block" id="addBtn" type="button">＋ أضف تطبيقًا</button>
@@ -445,6 +450,7 @@ header{position:relative}
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="/assets/ads-filters.js?v=1"></script>
 <script type="module">
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
@@ -613,12 +619,25 @@ async function start() {
   const { data: me, error } = await sb.rpc('mf_me');
   if (error) { toast(niceErr(error), true); }
   state.me = me || { master_enabled: true, plan: 'free' };
-  renderMaster(); renderPlan();
+  renderMaster(); renderPlan(); renderFilters();
   await loadApps();
   loadAdmob();
   initBilling();
   let tab = 'ads'; try { tab = sessionStorage.getItem('mf-tab') || 'ads'; } catch {}
   showTab(tab);
+}
+
+/* ———— أنواع الإعلانات والحظر (تظهر بعد تشغيل ads/sql/filters.sql) ———— */
+const filters = window.AdsFilters({
+  lang: LANG, toast, locked: () => locked(), base: () => state.me, changed: () => { renderFilters(); renderApps(); },
+  save: async (r, isBase, v) => {
+    const q = isBase ? sb.from('mf_accounts').update(v).eq('owner', state.user.id) : sb.from('mf_apps').update(v).eq('id', r.id);
+    const { error } = await q; if (error) throw new Error(niceErr(error));
+  }
+});
+function renderFilters() {
+  const ok = !!state.me && 'blocked' in state.me; $('filterBox').classList.toggle('hidden', !ok); if (!ok) return;
+  $('filterTitle').textContent = L('أنواع الإعلانات والحظر', 'Ad types and blocking'); filters.card($('filterCard'));
 }
 
 function renderMaster() {
@@ -792,7 +811,7 @@ function appCard(a, i) {
   if (!GAPS.some(g => g[0] === a.gap_sec)) { const o = el('option', null, a.gap_sec + L(' ث', ' s')); o.value = a.gap_sec; o.selected = true; sel.append(o); }
   sel.disabled = locked();
   sel.onchange = () => setField(a, 'gap_sec', Number(sel.value));
-  gr.append(gl, sel); sw.append(gr); c.append(sw);
+  gr.append(gl, sel); sw.append(gr); const fr = filters.row(a); if (fr.firstChild) sw.append(fr); c.append(sw);
 
   const earn = earningsFor(a);
   if (earn) c.append(earn);

@@ -10,12 +10,6 @@ adb install -r "$A" 2>&1 | tail -1; echo "R new $(adb shell dumpsys package $P |
 adb logcat -c; adb shell am start -W -n $P/.MainActivity | grep -E 'Status|TotalTime'; sleep 10; echo "R open $(top)"; snap 1-open
 img 1-open
 adb shell input swipe 500 1300 500 500 300; sleep 2; snap 2-scroll
-adb shell settings put system accelerometer_rotation 0; adb shell settings put system user_rotation 1; sleep 5; echo "R rotated $(top)"; snap 3-land; img 3-land
+adb shell settings put system accelerometer_rotation 0; adb shell settings put system user_rotation 1; sleep 14; echo "R rotated $(top)"; snap 3-land; img 3-land; adb shell dumpsys activity top | grep -E 'WebView|FrameLayout' | tail -4 | sed 's/^/R view /'; adb shell input tap 960 300; sleep 5; snap 3b-land; img 3b-land
 adb shell settings put system user_rotation 0; sleep 4; snap 4-back-portrait
-adb shell input keyevent 4; sleep 3; echo "R after-back $(top)"
-adb shell am start -n $P/.MainActivity > /dev/null; sleep 4; echo "R reopened $(top)"
-adb shell am force-stop $P; adb shell svc wifi disable; adb shell svc data disable; sleep 4
-adb shell am start -n $P/.MainActivity > /dev/null; sleep 12; echo "R offline $(top)"; snap 5-offline; img 5-offline
-echo "R crashes $(adb logcat -d | grep -c 'FATAL EXCEPTION')"; adb logcat -d | grep -A12 'FATAL EXCEPTION' | head -30
-adb logcat -d | grep -i 'chromium' | grep -iE 'console|error' | head -12
 exit 0

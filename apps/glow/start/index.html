@@ -43,14 +43,14 @@ a:focus-visible{outline:3px solid #38BDF8;outline-offset:4px}
 
 main{position:relative;max-width:560px;margin:-64px auto 0;padding:0 20px calc(26px + env(safe-area-inset-bottom));z-index:3}
 .k{margin:0;font-weight:700;font-size:clamp(14px,4.5vw,21px);text-shadow:0 2px 10px #000c}
-h1{margin:2px 0 0;font-weight:800;font-size:clamp(36px,12.4vw,72px);line-height:1.18;text-shadow:0 3px 18px #0008}
+h1{margin:2px 0 0;font-weight:800;font-size:clamp(34px,11.7vw,72px);line-height:1.18;text-shadow:0 3px 18px #0008}
 h1 span{display:block;font-weight:700;font-size:.45em;line-height:1.4;color:var(--y)}
 
 /* الزر الأصفر */
 .go{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:14px;min-height:84px;margin:16px 0 0;padding:10px 20px;border-radius:22px;background:var(--g);color:#1a120b;font-weight:800;font-size:29px;line-height:1.2;box-shadow:inset 0 2px 0 #ffe3a0,inset 0 -5px 0 #c98a12,0 12px 28px #0009;transition:transform .14s var(--o)}
 svg.i,svg.ar{flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .go svg.i{width:38px}.go svg.ar{width:24px;stroke-width:3;animation:nudge 1.8s ease-in-out infinite}
-.go span{flex:1}.go b{display:block;font-weight:800;font-size:29px;line-height:1.25}.go small{display:block;font-size:17px;font-weight:700;line-height:1.35;color:#3a2708}
+.go span{flex:1}.go b{display:block;font-weight:800;font-size:29px;line-height:1.25}.go small{display:block;font-size:clamp(14px,4.3vw,17px);font-weight:700;line-height:1.35;color:#3a2708}
 .go::after{content:"";position:absolute;inset:0 auto 0 0;width:40%;background:linear-gradient(100deg,transparent,#fffbe8b8,transparent);transform:translateX(-130%);animation:shine 4.2s ease-in-out infinite}
 .gw{position:relative;animation:float 3.8s ease-in-out .9s infinite}
 .gw::before{content:"";position:absolute;inset:22px 4px 0;border-radius:24px;background:var(--g);filter:blur(22px);opacity:.3;animation:pulse 2.6s ease-in-out infinite}
@@ -62,9 +62,9 @@ svg.i,svg.ar{flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-lin
 
 /* أزرار الصفحة */
 ul{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:10px}
-ul a{display:flex;flex-direction:column;gap:5px;height:100%;padding:12px 14px;border-radius:18px;background:#1a110af2;border:1px solid #f2b63266;transition:transform .14s var(--o),border-color .2s ease}
+ul a{display:flex;flex-direction:column;gap:5px;height:100%;padding:12px;border-radius:18px;background:#1a110af2;border:1px solid #f2b63266;transition:transform .14s var(--o),border-color .2s ease}
 ul a:active{transform:scale(.97)}
-ul svg.i{width:28px;color:var(--g)}ul b{display:block;font-weight:700;font-size:19px;line-height:1.35}ul small{display:block;font-size:15px;line-height:1.4;color:var(--s);overflow-wrap:anywhere}
+ul svg.i{width:28px;color:var(--g)}ul b{display:block;font-weight:700;font-size:clamp(15.5px,4.7vw,19px);line-height:1.35}ul small{display:block;font-size:15px;line-height:1.4;color:var(--s);overflow-wrap:anywhere}
 .con a{flex-direction:row;align-items:center;gap:11px;min-height:64px;padding:9px 12px}.con b{font-size:17px}.con small{font-size:14px}
 h2{margin:30px 0 0;font-size:20px;line-height:1.3;color:#ffd98a}
 
@@ -82,8 +82,8 @@ ol li:not(:last-child)::before{content:"";position:absolute;inset-inline-start:2
 ol strong{display:block;font-weight:800;font-size:26px;line-height:1.3}
 ol span{display:block;font-size:19px;color:var(--s);line-height:1.45}
 
-.end{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:2px 16px;margin:28px 0 0;padding:10px 18px;border-radius:18px;background:rgba(242,182,50,.12);border:1.5px solid rgba(242,182,50,.45);font-weight:700;font-size:18px}
-.end a{display:flex;align-items:center;min-height:44px;font-weight:800;font-size:21px;color:var(--y)}
+.end{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:2px 10px;margin:28px 0 0;padding:10px 14px;border-radius:18px;background:rgba(242,182,50,.12);border:1.5px solid rgba(242,182,50,.45);font-weight:700;font-size:clamp(15px,4.2vw,18px)}
+.end a{display:flex;align-items:center;min-height:44px;font-weight:800;font-size:clamp(17px,5vw,21px);color:var(--y)}
 footer{margin-top:18px;text-align:center;font-size:16px;font-weight:700;color:#EBD9B4}
 footer a{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;color:var(--y)}
 
@@ -97,7 +97,7 @@ footer a{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;c
 .hall::after{background:rgba(42,26,16,.12)}
 main{max-width:1200px;margin:0 auto;padding:44px 40px 24px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);grid-template-rows:auto auto auto auto 1fr;column-gap:64px}
 .hd,.gw,.tiles,section,.end{grid-column:1}
-.alt{grid-column:2;grid-row:1/6;padding-top:calc(min(52vw,900px)*.5 - 44px)}
+.alt{grid-column:2;grid-row:1/6;padding-top:calc(min(52vw,900px)*.53 - 44px)}
 footer{grid-column:1/-1;display:flex;justify-content:center;align-items:center;gap:6px}
 h1{font-size:clamp(62px,6vw,78px)}
 .alt .or{display:none}.qr{width:290px}ol{width:max-content;max-width:100%;margin:26px auto 0}ol li{padding-bottom:16px}
@@ -130,7 +130,7 @@ h1{font-size:clamp(62px,6vw,78px)}
 <li><b>٣</b><div><strong>أو سجّلي الآن</strong><span>وأكّدي تسجيلكِ من إيميلكِ</span></div></li>
 </ol></div>
 <section><h2>للتواصل</h2>
-<ul class="con"><li><a href="https://wa.me/966563999742" target="_blank" rel="noopener"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.300-3.900A8 8 0 1 1 8 19z"/><path d="M9 9.500c.5 2.500 2.500 4.500 5 5l1.200-1.200-2-1-.8.8a5 5 0 0 1-2-2l.8-.8-1-2z"/></svg><span><b>واتساب</b><small><bdi dir="ltr">0563999742</bdi></small></span></a></li><li><a href="tel:+966563999742"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.500 1.500a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><span><b>اتصال</b><small><bdi dir="ltr">0563999742</bdi></small></span></a></li><li><a href="mailto:Albadr_22@hotmail.com"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg><span><b>الإيميل</b><small><bdi dir="ltr">Albadr_22@hotmail.com</bdi></small></span></a></li><li><a href="https://www.google.com/maps/search/?api=1&amp;query=EGAA6200" target="_blank" rel="noopener"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.200-7-11.500A7 7 0 0 1 19 9.500C19 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/></svg><span><b>موقع النادي</b><small><bdi dir="ltr">M Square · EGAA6200</bdi></small></span></a></li></ul></section>
+<ul class="con"><li><a href="https://wa.me/966563999742" target="_blank" rel="noopener"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.300-3.900A8 8 0 1 1 8 19z"/><path d="M9 9.500c.5 2.500 2.500 4.500 5 5l1.200-1.200-2-1-.8.8a5 5 0 0 1-2-2l.8-.8-1-2z"/></svg><span><b>واتساب</b><small><bdi dir="ltr">0563999742</bdi></small></span></a></li><li><a href="tel:+966563999742"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.500 1.500a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><span><b>اتصال</b><small><bdi dir="ltr">0563999742</bdi></small></span></a></li><li><a href="mailto:Albadr_22@hotmail.com"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg><span><b>الإيميل</b><small><bdi dir="ltr">Albadr_22<wbr>@hotmail.com</bdi></small></span></a></li><li><a href="https://www.google.com/maps/search/?api=1&amp;query=EGAA6200" target="_blank" rel="noopener"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.200-7-11.500A7 7 0 0 1 19 9.500C19 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/></svg><span><b>موقع النادي</b><small><bdi dir="ltr">M Square · EGAA6200</bdi></small></span></a></li></ul></section>
 <div class="end"><span>الدفع عبر المنصة قريبًا</span><a href="https://glowfitness.app/" dir="ltr">glowfitness.app</a></div>
 <footer>تصميم مواقع وتطبيقات ومنصات <a href="mailto:taroot80@gmail.com" dir="ltr">taroot80@gmail.com</a></footer>
 </main></body></html>

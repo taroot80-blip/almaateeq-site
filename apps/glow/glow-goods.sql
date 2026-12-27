@@ -1,0 +1,17 @@
+-- Glow Fitness: السلع الأولى في المبيعات، بصورها وأسعارها كما أرسلها محمد في 27 ديسمبر 2026. يُشغَّل بعد glow-stock.sql، ولا يكرر سلعة موجودة
+insert into shop_products(name, name_en, category, about, about_en, price, images, state, sort)
+select v.name, v.name_en, v.cat, v.about, v.about_en, v.price, array['https://www.almaateeq.com/apps/glow/media/shop/' || v.img || '.webp'], 'available', v.sort from (values
+ (1, 'جاتوريد زيرو كول بلو 500 مل', 'Gatorade Zero Cool Blue 500 ml', 'مشروبات', 'مشروب إلكترولايت بدون سكر، معزز بفيتامين B3 وB6.', 'Electrolyte drink, no sugar, with vitamins B3 and B6.', 7, 'gatorade-zero-cool-blue'),
+ (2, 'مشروب الطاقة ABE بنكهة البرتقال', 'ABE Energy Drink, Orange Burst', 'مشروبات', 'السعر للعلبة الواحدة. فيها 200 ملغ من الكافيين، بلا سكر ولا سعرات.', 'Price per can. 200 mg caffeine, zero sugar, zero calories.', 7, 'abe-orange-burst'),
+ (3, 'ويفر البروتين QNT بالشوكولاتة البلجيكية', 'QNT LIIFE Protein Wafer, Belgian Chocolate', 'وجبات خفيفة', 'السعر للحبة الواحدة، 35 غ. 32% بروتين مصل اللبن. فيه حليب وصويا وقمح (غلوتين).', 'Price per 35 g bar. 32% whey protein. Contains milk, soy and wheat (gluten).', 12, 'qnt-protein-wafer'),
+ (4, 'ميلكي SNAQ FABRIQ بالشوكولاتة والكريمة', 'SNAQ FABRIQ Milky, Milk Chocolate + Cream', 'وجبات خفيفة', 'السعر للحبة الواحدة، 34 غ. بلا سكر مضاف. راجعي مسببات الحساسية على الغلاف.', 'Price per 34 g bar. No sugar added. Check the wrapper for allergens.', 10, 'snaq-fabriq-milky'),
+ (5, 'براوني البروتين Born Winner', 'Born Winner Protein Brownie', 'وجبات خفيفة', 'السعر للحبة الواحدة. فيها 20 غ من البروتين، بلا سكر مضاف. راجعي مسببات الحساسية على الغلاف.', 'Price per piece. 20 g protein per pack, no added sugar. Check the wrapper for allergens.', 17, 'born-winner-brownie'),
+ (6, 'ويفر البروتين CHIKALAB بالمكسرات والشوكولاتة', 'CHIKALAB Protein Wafers, Creamy Nut and Milk Chocolate', 'وجبات خفيفة', 'السعر للحبة الواحدة. 20% بروتين و20% ألياف، بلا سكر مضاف، وخالٍ من الغلوتين. فيه مكسرات وحليب.', 'Price per piece. 20% protein, 20% fiber, no sugar added, gluten free. Contains nuts and milk.', 15, 'chikalab-protein-wafers'),
+ (7, 'مقرمشات البروتين balance بالكريمة والبصل', 'balance Protein Crackers, Sour Cream & Onion', 'وجبات خفيفة', 'السعر للكيس الواحد. 15 غ من البروتين و280 سعرة، مخبوزة في الفرن. راجعي مسببات الحساسية على الغلاف.', 'Price per bag. 15 g protein, 280 cal, oven baked. Check the bag for allergens.', 10, 'balance-protein-crackers'),
+ (8, 'سناك HOW بالفلفل الحار', 'HOW Snack, Hot Chili', 'وجبات خفيفة', 'السعر للكيس الواحد. 10 غ من البروتين. راجعي مسببات الحساسية على الغلاف.', 'Price per bag. 10 g protein. Check the bag for allergens.', 15, 'how-hot-chili'),
+ (9, 'أربطة المقاومة GromPeach', 'GromPeach Fitness Resistance Band', 'مستلزمات رياضية', 'السعر للعلبة الواحدة. الألوان الظاهرة في العلبة: كريمي وبيج وبني.', 'Price per box. Colours seen in the box: cream, beige and brown.', 40, 'grompeach-resistance-band'),
+ (10, 'قفازات تمرين بلا أصابع', 'Fingerless Training Gloves', 'مستلزمات رياضية', 'السعر للزوج الواحد. اللون وردي ورمادي.', 'Price per pair. Pink and grey.', 30, 'sport-gloves'),
+ (11, 'جوارب رمادية', 'Socks, Grey', 'مستلزمات رياضية', 'السعر للزوج الواحد.', 'Price per pair.', 20, 'grey-socks'),
+ (12, 'مطّارة Glow Fitness', 'Glow Fitness Mug', 'مستلزمات رياضية', 'السعر للواحدة. لونها أصفر فاتح، وعليها شعار النادي.', 'Price each. Pale yellow, with the gym logo.', 40, 'glow-mug')
+) v(sort, name, name_en, cat, about, about_en, price, img)
+where not exists (select 1 from shop_products p where p.name = v.name);

@@ -30,6 +30,7 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
+import android.widget.LinearLayout;
 import com.google.android.play.core.review.ReviewManager;
 import com.google.android.play.core.review.ReviewManagerFactory;
 import java.io.ByteArrayOutputStream;
@@ -49,6 +50,7 @@ public class MainActivity extends Activity {
     private static final int REQ = 7;
     private WebView web;
     private FrameLayout root;
+    private AdsManager ads;
     private TextToSpeech tts;
     private boolean ttsReady, pageReady;
     private SpeechRecognizer rec;
@@ -62,11 +64,20 @@ public class MainActivity extends Activity {
         web.setBackgroundColor(Color.parseColor("#150e08"));
         root = new FrameLayout(this);
         root.setBackgroundColor(Color.parseColor("#150e08"));
-        root.addView(web);
+        // الصفحة فوق والإعلان تحتها منفصلًا عنها بفاصل، فلا يلاصق زر الميكروفون ولا يغطي شيئًا
+        LinearLayout col = new LinearLayout(this);
+        col.setOrientation(LinearLayout.VERTICAL);
+        col.addView(web, new LinearLayout.LayoutParams(-1, 0, 1));
+        FrameLayout holder = new FrameLayout(this);
+        holder.setPadding(0, Math.round(12 * getResources().getDisplayMetrics().density), 0, 0);
+        col.addView(holder, new LinearLayout.LayoutParams(-1, -2));
+        root.addView(col, new FrameLayout.LayoutParams(-1, -1));
+        ads = new AdsManager(this, holder);
         // أندرويد 15 فما بعد يمدّ الشاشة خلف الأشرطة ولوحة المفاتيح
         if (Build.VERSION.SDK_INT >= 30) root.setOnApplyWindowInsetsListener((v, in) -> {
             android.graphics.Insets i = in.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime());
             v.setPadding(i.left, i.top, i.right, i.bottom);
+            ads.keyboard(in.isVisible(WindowInsets.Type.ime()));
             return WindowInsets.CONSUMED;
         });
         setContentView(root);
@@ -90,6 +101,7 @@ public class MainActivity extends Activity {
         });
         web.addJavascriptInterface(new Bridge(), "AlbariNative");
         web.loadUrl(URL);
+        ads.start();
         tts = new TextToSpeech(this, st -> runOnUiThread(() -> {
             if (st != TextToSpeech.SUCCESS || tts == null) return;
             ttsReady = true;
@@ -232,6 +244,13 @@ public class MainActivity extends Activity {
                 } catch (Throwable ignored) { }
             });
         }
+        /** استراحة طبيعية: انتقال المتعلم إلى مستوى آخر. */
+        @JavascriptInterface public void adBreak() { runOnUiThread(() -> { if (recId == null) ads.maybeShowInterstitial(); }); }
+        @JavascriptInterface public boolean adPrivacyNeeded() { return ads.privacyNeeded(); }
+        @JavascriptInterface public void adPrivacy() { runOnUiThread(() -> ads.showPrivacy()); }
+        @JavascriptInterface public void share(String t) {
+            runOnUiThread(() -> startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, t), null)));
+        }
         @JavascriptInterface public void copy(String t) {
             runOnUiThread(() -> ((ClipboardManager) getSystemService(CLIPBOARD_SERVICE)).setPrimaryClip(ClipData.newPlainText("ملاحظات", t)));
         }
@@ -244,6 +263,9 @@ public class MainActivity extends Activity {
         if (r.length > 0 && r[0] == PackageManager.PERMISSION_GRANTED) startRec(lang); else endRec("not-allowed");
     }
 
+    @Override protected void onResume() { super.onResume(); ads.resume(); }
+    @Override protected void onPause() { ads.pause(); super.onPause(); }
+
     @Override protected void onStop() {
         super.onStop();
         if (ttsReady) tts.stop();
@@ -254,6 +276,7 @@ public class MainActivity extends Activity {
     @Override protected void onDestroy() {
         endRec(null);
         if (tts != null) { tts.shutdown(); tts = null; }
+        ads.destroy();
         web.destroy();
         web = null;
         super.onDestroy();

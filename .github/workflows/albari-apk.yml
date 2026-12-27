@@ -26,7 +26,8 @@ jobs:
           BT="$ANDROID_HOME/build-tools/36.0.0"; mkdir -p unsigned
           "$BT/zipalign" -f -p 4 android/albari/app/build/outputs/apk/release/app-release-unsigned.apk unsigned/albari-unsigned.apk
           cp "$BT/lib/apksigner.jar" unsigned/
-          cp android/albari/app/build/outputs/bundle/release/app-release.aab unsigned/albari-unsigned.aab
+          # ملف المتجر لا يخرج إلا بأرقام AdMob الحقيقية
+          if grep -qE '^albari\.interstitial=ca-app-pub-3387103384174605' android/albari/gradle.properties; then cp android/albari/app/build/outputs/bundle/release/app-release.aab unsigned/albari-unsigned.aab; fi
           [ -n "$KEY_B64" ] && echo "sign=yes" >> "$GITHUB_OUTPUT" || echo "sign=no" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
         with: { name: albari-unsigned, path: unsigned/ }

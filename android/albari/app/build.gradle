@@ -1,5 +1,9 @@
 plugins { id 'com.android.application' }
 
+// أرقام AdMob في gradle.properties. إن نقص منها رقم خرجت نسخة تجربة بإعلانات Google التجريبية، ولا تُرفع إلى المتجر.
+def ad = { k -> (project.findProperty(k) ?: '').toString().trim() }
+def adsReal = ['albari.admobApp', 'albari.banner', 'albari.interstitial'].every { ad(it) ==~ /ca-app-pub-3387103384174605[~\/]\d+/ }
+
 android {
     namespace 'com.almaateeq.albari'
     compileSdk 36
@@ -7,9 +11,14 @@ android {
         applicationId 'com.almaateeq.albari'
         minSdk 24
         targetSdk 36
-        versionCode 4
-        versionName '2.1'
+        versionCode 5
+        versionName adsReal ? '2.2' : '2.2-test'
+        manifestPlaceholders = [admobApp: adsReal ? ad('albari.admobApp') : 'ca-app-pub-3940256099942544~3347511713']
+        buildConfigField 'boolean', 'ADS_TEST', "${!adsReal}"
+        buildConfigField 'String', 'ADS_BANNER', "\"${adsReal ? ad('albari.banner') : 'ca-app-pub-3940256099942544/6300978111'}\""
+        buildConfigField 'String', 'ADS_INTERSTITIAL', "\"${adsReal ? ad('albari.interstitial') : 'ca-app-pub-3940256099942544/1033173712'}\""
     }
+    buildFeatures { buildConfig true }
     // تخرج النسخة بلا توقيع، ثم يوقّعها سير العمل بمفتاح في أسرار GitHub (ALBARI_KS_B64 وALBARI_KS_PASSWORD).
     // R8: تصغير الكود وتشويشه لحمايته
     buildTypes { release { minifyEnabled true; shrinkResources true; proguardFiles getDefaultProguardFile('proguard-android-optimize.txt') } }
@@ -20,4 +29,6 @@ android {
 }
 
 dependencies { implementation 'com.google.android.play:app-update:2.1.0'
-    implementation 'com.google.android.play:review:2.0.2' }
+    implementation 'com.google.android.play:review:2.0.2'
+    implementation 'com.google.android.gms:play-services-ads:25.4.0'
+    implementation 'com.google.android.ump:user-messaging-platform:4.0.0' }

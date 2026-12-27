@@ -1,4 +1,4 @@
-# Alparia على Google Play — com.almaateeq.albari — النسخة 2.1 (4)
+# Alparia على Google Play — com.almaateeq.albari — النسخة 2.2 (5)
 
 ## الاسم (30 حرفًا على الأكثر)
 Alparia: تعلّم الإنجليزية
@@ -18,7 +18,7 @@ Alparia تطبيق للناطقين بالعربية الذين يريدون أ�
 
 عشرة مستويات للمبتدئين: الضمائر، وأسماء الإشارة، وفعل الكون، والملكية، والمضارع، وكلمات السؤال، والماضي، والأسماء الموصولة، والمستقبل.
 
-الوضع النهاري والليلي، وواجهة بالعربية أو الإنجليزية، دون تسجيل دخول ودون إعلانات في هذه النسخة.
+الوضع النهاري والليلي، وواجهة بالعربية أو الإنجليزية، دون تسجيل دخول.
 
 ملاحظات:
 يعتمد التعرّف على الكلام والنطق على خدمات الصوت في هاتفك. ويراجع التطبيق النطق من الكلمات التي سمعها، ولا يقيس اللكنة صوتًا صوتًا. البحث عن الاختصارات وترجمة الكلمات يحتاجان إلى الإنترنت.
@@ -33,7 +33,7 @@ Alparia helps Arabic speakers start speaking English. Mango the parrot asks shor
 • Write: look at a word, hide it, and write it from memory.
 • Free talk about your day, with a stop at common mistakes and ideas for what to say next.
 • 130+ abbreviations in 13 fields, plus an internet lookup by context.
-Ten beginner levels, day and night looks, Arabic or English interface, no sign-in, and no ads in this version.
+Ten beginner levels, day and night looks, Arabic or English interface, and no sign-in.
 Speech features use your phone's own voice services. Pronunciation is checked by the words the phone recognizes, not sound by sound.
 
 ## إعدادات المتجر
@@ -42,16 +42,23 @@ Speech features use your phone's own voice services. Pronunciation is checked by
 
 ## محتوى التطبيق
 - سياسة الخصوصية: https://www.almaateeq.com/apps/albari/privacy.html
-- الإعلانات: لا. معرّف الإعلانات: لا.
+- الإعلانات: نعم. معرّف الإعلانات: نعم، لغرض الإعلان (إذن AD_ID موجود في الحزمة).
 - الوصول: كل الوظائف متاحة دون تسجيل دخول.
 - الجمهور: 13–15، 16–17، 18+
 - تصنيف المحتوى: «كل أنواع التطبيقات الأخرى»، والإجابات: لا.
 - ليس تطبيقًا حكوميًا، ولا ماليًا، ولا صحيًا.
 - أمان البيانات (يختلف عن الحاسبة لأن البحث يرسل نصًا إلى خدمتين خارجيتين):
   جمع/مشاركة: نعم. النوع: نشاط التطبيق ← سجل البحث داخل التطبيق (In-app search history): يُجمع ويُشارَك، اختياري، الغرض: وظائف التطبيق.
+  ولأجل AdMob، يُجمع ويُشارَك: الموقع التقريبي، ومعرّفات الجهاز، والتفاعل مع التطبيق، وسجلات الأعطال وبيانات الأداء. الغرض: الإعلان والتحليلات ومنع الاحتيال. إلزامي (غير اختياري).
   مشفّر أثناء النقل: نعم. لا حساب، والبيانات المحلية تُحذف بحذف التطبيق.
   الصوت تعالجه خدمة التعرّف على الكلام في الجهاز، ولا يستلمه التطبيق ولا خادمه.
 - إن فُعّل المعلّم الذكي للعموم: يُحدَّث هذا القسم قبل النشر.
+
+## AdMob (الناشر ca-app-pub-3387103384174605)
+- تطبيق أندرويد: Alparia، ثم يُربط بصفحة المتجر بعد نشره.
+- وحدتان: albari_banner_bottom (شريطي)، albari_interstitial_level (بيني عند تغيير المستوى).
+- تُكتب الأرقام الثلاثة في android/albari/gradle.properties، ثم يُبنى 2.2 الحقيقي.
+- لوحة «مفتاح الإعلانات»: صف برمز albari، والحزمة com.almaateeq.albari، والشريطي والبيني مشغّلان.
 
 ## الاختبار المغلق
 مساران: Alpha (قائمة mwareeth)، وTesters Community (testers-community@googlegroups.com). بلدان الحاسبة نفسها. البريد: taroot80@gmail.com.

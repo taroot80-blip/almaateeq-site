@@ -2,7 +2,7 @@
    القاعدة هي التي تقرر من يراها (glow-licences.sql). ولا تُحفظ الصور في الجهاز، فإن أخفتها الإدارة لم تصل إلى أحد بعدها */
 (()=>{
 const EN=window.LANG==="en",L=(a,e)=>EN?e:a;
-if(typeof GDB==="undefined"||!GDB)return;
+const G=window.GLIC;if(!G)return;const{db:DB,$,esc}=G;
 const head=document.querySelector("#about .about h2");if(!head)return;
 const BADGE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.3 1.7 2.8-.1.8 2.7 2.3 1.6-.9 2.7.9 2.7-2.3 1.6-.8 2.7-2.8-.1L12 20l-2.3-1.7-2.8.1-.8-2.7-2.3-1.6.9-2.7-.9-2.7 2.3-1.6.8-2.7 2.8.1z"/><path d="M8.6 11.5l2.3 2.3 4.5-4.7"/></svg>';
 const css=document.createElement("style");css.textContent=`
@@ -25,12 +25,12 @@ const css=document.createElement("style");css.textContent=`
 const row=document.createElement("div"),b=document.createElement("button");
 row.className="lich";head.before(row);row.append(head,b);
 b.type="button";b.className="licb";b.id="licB";b.hidden=true;b.setAttribute("data-ntr","");b.innerHTML=`<i>${BADGE}</i><span>${L("تراخيصنا الرسمية","Our official licences")}</span>`;
-const who=()=>({tk:MTK.get()||null,g:GUEST()});
+const who=()=>({tk:G.tk()||null,g:G.guest()});
 
 /* تظهر الأيقونة لمن سمحت لها الإدارة. ويُعاد السؤال حين تدخل بحسابها أو تخرج أو تصير ضيفة */
 let last="",turn=0;
 async function look(force){const w=who(),k=JSON.stringify(w);if(!force&&k===last)return;last=k;const t=++turn;
-  try{const{data,error}=await GDB.rpc("lic_count",w);if(t!==turn)return;if(error){last="";b.hidden=true;return}b.hidden=!(data>0)}catch(e){if(t===turn){last="";b.hidden=true}}}
+  try{const{data,error}=await DB.rpc("lic_count",w);if(t!==turn)return;if(error){last="";b.hidden=true;return}b.hidden=!(data>0)}catch(e){if(t===turn){last="";b.hidden=true}}}
 look();
 const hello=document.getElementById("hello");if(hello)new MutationObserver(()=>look()).observe(hello,{childList:true,subtree:true});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)look(true)});
@@ -38,14 +38,14 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden)look(true)
 const H=t=>`<h2 id="shT" data-ntr>${L("تراخيصنا الرسمية","Our official licences")}</h2><p class="note" data-ntr>${t}</p>`;
 b.onclick=async()=>{
   open(H(L("جارٍ فتح التراخيص…","Opening the licences…")));$("#shBody").onclick=null;
-  let D=null;try{const{data,error}=await GDB.rpc("lic_list",who());if(!error)D=data}catch(e){}
+  let D=null;try{const{data,error}=await DB.rpc("lic_list",who());if(!error)D=data}catch(e){}
   if(!$("#sheet").classList.contains("on")||!$("#shT")||!/licences|تراخيصنا/.test($("#shT").textContent))return;
   if(!Array.isArray(D)){$("#shBody").innerHTML=H(L("تعذّر فتح التراخيص. تأكدي من الإنترنت ثم اضغطي الأيقونة مرة أخرى.","The licences did not open. Check your internet, then tap the icon again."));return}
   if(!D.length){b.hidden=true;$("#shBody").innerHTML=H(L("التراخيص غير معروضة الآن.","The licences are not on display right now."));return}
   $("#shBody").innerHTML=H(L("اضغطي أي ترخيص لتكبيره. حجبنا الأسماء والأرقام الشخصية حفظًا للخصوصية.","Tap a licence to enlarge it. Names and personal numbers are covered for privacy."))+
     `<ul class="licg" data-ntr>${D.map((x,i)=>`<li><button type="button" data-lic="${+x.id}" style="animation-delay:${i*45}ms"><img src="${esc(x.thumb)}" alt="" draggable="false"><b>${esc(EN?x.title_en:x.title)}</b><small>${L("رقم التصريح","Permit no.")}<bdi dir="ltr">${esc(x.no)}</bdi></small></button></li>`).join("")}</ul>`;
   $("#shBody").onclick=async e=>{const c=e.target.closest("[data-lic]");if(!c||c.getAttribute("aria-busy")==="true")return;c.setAttribute("aria-busy","true");
-    let im=null,er=null;try{const r=await GDB.rpc("lic_img",{i:+c.dataset.lic,...who()});im=r.data;er=r.error}catch(x){er=x}c.removeAttribute("aria-busy");if(!c.isConnected)return;
+    let im=null,er=null;try{const r=await DB.rpc("lic_img",{i:+c.dataset.lic,...who()});im=r.data;er=r.error}catch(x){er=x}c.removeAttribute("aria-busy");if(!c.isConnected)return;
     if(er){toast(L("تعذّر فتح الترخيص. تأكدي من الإنترنت","The licence did not open. Check your internet"));return}
     if(!im){toast(L("لم يعد هذا الترخيص معروضًا","This licence is no longer on display"));look(true);return}
     openViewer([im],0,c.querySelector("b").textContent,true)}};

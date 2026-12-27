@@ -29,6 +29,13 @@ jobs:
           [ -n "$KEY_B64" ] && echo "sign=yes" >> "$GITHUB_OUTPUT" || echo "sign=no" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
         with: { name: albari-unsigned, path: unsigned/ }
+      # نسخة غير موقّعة في فرع albari-build، لا يصل إليها الموقع
+      - name: Unsigned build branch
+        if: steps.align.outputs.sign == 'no'
+        run: |
+          cd unsigned && git init -q -b albari-build && git add . 
+          git -c user.name=github-actions -c user.email=actions@github.com commit -qm "albari unsigned ${{ github.run_number }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" albari-build
       - name: Sign and publish
         if: steps.align.outputs.sign == 'yes'
         env:

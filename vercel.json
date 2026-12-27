@@ -72,6 +72,11 @@
       "permanent": false
     },
     {
+      "source": "/glow/start",
+      "destination": "/apps/glow/start/",
+      "permanent": false
+    },
+    {
       "source": "/glow",
       "destination": "/apps/glow/",
       "permanent": false

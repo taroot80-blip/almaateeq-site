@@ -3,7 +3,7 @@ const F=document.getElementById("f"),O=document.getElementById("o"),wait=m=>new 
 async function load(src,x,lang,fs,guest){localStorage.clear();sessionStorage.clear();localStorage.setItem("gf-lang",lang);localStorage.setItem("gf-look","light");localStorage.setItem("gf-fs",fs);sessionStorage.setItem("gf-hi","1");if(guest)localStorage.setItem("gf-guest","1");F.style.width=x+15+"px";F.src=src+"index.html?"+Math.random();await new Promise(r=>F.onload=r);await wait(1300);const w=F.contentWindow;const e=w.document.getElementById("pvB");if(e)e.remove();return w}
 const ov=(a,b)=>Math.max(0,Math.min(a.right,b.right)-Math.max(a.left,b.left))*Math.max(0,Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top));
 const txt=e=>{const r=e.ownerDocument.createRange();r.selectNodeContents(e);return r.getBoundingClientRect()};
-(async()=>{for(const [n,src] of [["BEFORE","../glow-pv/"],["AFTER","./"]])for(const lang of ["ar","en"])for(const x of [320,360,412]){const fs=17;
+(async()=>{for(const [n,src] of [["AFTER","./"]])for(const lang of ["ar","en"])for(const x of [320,360,412]){const fs=17;
  let w=await load(src,x,lang,fs),d=w.document;const cw=d.documentElement.clientWidth;w.helloPop.show(false);await wait(700);d.querySelector("#hello [data-acc2]").click();await wait(500);
  const B=[...d.querySelectorAll("#preD button")].find(b=>/سجّلي الآن|Register now/.test(b.textContent));B.click();await wait(1900);
  const T=d.getElementById("hdrTab"),H=d.querySelector("header");let h=txt(d.querySelector("#shop h2")),t=T.getBoundingClientRect(),hd=H.getBoundingClientRect();

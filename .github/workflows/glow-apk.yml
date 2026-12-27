@@ -7,6 +7,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 9
     env:
       HAS_KEY: ${{ secrets.GLOW_KS_B64 != '' && 'yes' || 'no' }}
     steps:
@@ -66,4 +67,4 @@ jobs:
           curl -sLo old.apk https://github.com/taroot80-blip/almaateeq-site/releases/download/glow-latest/glow.apk; ls -la old.apk
       - name: Try on a virtual phone
         uses: reactivecircus/android-emulator-runner@v2
-        with: { api-level: 36, target: google_apis, arch: x86_64, profile: pixel_6, disable-animations: true, script: bash android/glow/emu-test.sh out/glow-fitness.apk old.apk }
+        with: { api-level: 36, target: google_apis, arch: x86_64, profile: Nexus 5, cores: 4, ram-size: 4096M, heap-size: 512M, disable-animations: true, emulator-options: '-no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -no-metrics', script: bash android/glow/emu-test.sh out/glow-fitness.apk old.apk }

@@ -7,7 +7,7 @@ echo "R sdk $(adb shell getprop ro.build.version.sdk)"
 adb install -r "$OLD" | tail -1; echo "R old $(adb shell dumpsys package $P | grep -m1 versionName)"
 adb install -r "$A" 2>&1 | tail -1; echo "R new $(adb shell dumpsys package $P | grep -m1 versionName)"
 adb logcat -c; adb shell am start -W -n $P/.MainActivity | grep -E 'Status|TotalTime'; sleep 25; echo "R open $(top)"; snap 1-open
-adb shell input swipe 500 1500 500 500 300; sleep 2; snap 2-scroll
+adb shell input swipe 500 1300 500 500 300; sleep 2; snap 2-scroll
 adb shell settings put system accelerometer_rotation 0; adb shell settings put system user_rotation 1; sleep 5; echo "R rotated $(top)"; snap 3-land
 adb shell settings put system user_rotation 0; sleep 4; snap 4-back-portrait
 adb shell input keyevent 4; sleep 3; echo "R after-back $(top)"

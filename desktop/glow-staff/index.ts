@@ -20,7 +20,7 @@ const handle = async (req: Request) => {
     if (op !== "del" && (typeof pass !== "string" || pass.length < 8 || pass.length > 72)) return out(400, "pass");
     if (op === "add") {
       if (String(name || "").trim().length < 2) return out(400, "name");
-      const r = await admin("", "POST", { email: `${user}@staff.glowfitness.app`, password: pass, email_confirm: true });
+      const r = await admin("", "POST", { email: `${user}@staff.almaateeq.com`, password: pass, email_confirm: true });
       if (!r.ok) return out(r.status === 422 ? 409 : 502, r.status === 422 ? "taken" : "auth");
       const { id } = await r.json();
       try { if ((await rpc("staff_put", { usr: user, nm: name, on_: true })) !== true) throw 0; } catch (_) { await admin(`/${id}`, "DELETE"); return out(400, "name"); }
@@ -31,7 +31,7 @@ const handle = async (req: Request) => {
       if (pass.length < 10) return out(400, "pass10");
       const cur = await rpc("boss_id");
       if (cur && cur.user === user && cur.id) { const ok = (await admin(`/${cur.id}`, "PUT", { password: pass })).ok; return out(ok ? 200 : 502, ok ? "ok" : "auth"); }
-      const r = await admin("", "POST", { email: `${user}@staff.glowfitness.app`, password: pass, email_confirm: true });
+      const r = await admin("", "POST", { email: `${user}@staff.almaateeq.com`, password: pass, email_confirm: true });
       if (!r.ok) return out(r.status === 422 ? 409 : 502, r.status === 422 ? "taken" : "auth");
       const { id } = await r.json();
       try { if ((await rpc("boss_put", { usr: user })) !== true) throw 0; } catch (_) { await admin(`/${id}`, "DELETE"); return out(400, "taken"); }

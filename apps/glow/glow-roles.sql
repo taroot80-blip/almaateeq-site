@@ -69,7 +69,7 @@ begin if not is_owner() then raise exception 'not allowed'; end if;
     'staff', coalesce((select jsonb_agg(jsonb_build_object('user', split_part(a.email, '@', 1), 'name', a.name, 'active', a.active, 'seen', u.last_sign_in_at) order by a.name) from admins a left join auth.users u on lower(u.email::text) = lower(a.email) where a.role = 'staff'), '[]'),
     'pins', jsonb_build_object('owner', exists(select 1 from gate_settings where k = 'pin_owner'), 'staff', exists(select 1 from gate_settings where k = 'pin_staff'))); end $$;
 create or replace function staff_put(usr text, nm text, on_ boolean) returns boolean language plpgsql security definer set search_path = public as $$
-declare e text := lower(usr) || '@staff.glowfitness.app';
+declare e text := lower(usr) || '@staff.almaateeq.com';
 begin
   if not is_owner() then raise exception 'not allowed'; end if;
   if usr !~ '^[a-z0-9][a-z0-9._-]{2,29}$' or length(trim(coalesce(nm,''))) not between 2 and 40 then raise exception 'bad name'; end if;
@@ -77,10 +77,10 @@ begin
   return found; end $$;
 create or replace function staff_uid(usr text) returns uuid language plpgsql stable security definer set search_path = public, auth as $$
 begin if not is_owner() then raise exception 'not allowed'; end if;
-  return (select u.id from auth.users u join admins a on lower(a.email) = lower(u.email::text) and a.role = 'staff' where lower(u.email::text) = lower(usr) || '@staff.glowfitness.app'); end $$;
+  return (select u.id from auth.users u join admins a on lower(a.email) = lower(u.email::text) and a.role = 'staff' where lower(u.email::text) = lower(usr) || '@staff.almaateeq.com'); end $$;
 create or replace function staff_del(usr text) returns boolean language plpgsql security definer set search_path = public as $$
 begin if not is_owner() then raise exception 'not allowed'; end if;
-  delete from admins where role = 'staff' and lower(email) = lower(usr) || '@staff.glowfitness.app'; return found; end $$;
+  delete from admins where role = 'staff' and lower(email) = lower(usr) || '@staff.almaateeq.com'; return found; end $$;
 
 -- ===== رقما برنامج البوابة: يُحفظ أثر الرقم فقط (PBKDF2)، لا الرقم نفسه =====
 create or replace function gate_pin_set(which text, h text) returns void language plpgsql security definer set search_path = public as $$

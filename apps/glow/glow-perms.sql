@@ -18,13 +18,13 @@ create or replace function staff_secs(usr text, s text[]) returns boolean langua
 declare ok text[] := array['p:req','p:mem','p:ent','p:shop','p:ads','t:start','t:req','t:mem','t:cls','t:rcp','t:door','t:ads','t:st','t:gate','t:team','t:perm','t:app'];
 begin if not is_owner() then raise exception 'not allowed'; end if;
   if s is null or not s <@ ok then raise exception 'bad section'; end if;
-  update admins set secs = (select coalesce(array_agg(distinct x order by x), '{}') from unnest(s) x), panel = exists (select 1 from unnest(s) x where x like 'p:%') where role = 'staff' and lower(email) = lower(usr) || '@staff.glowfitness.app'; return found; end $$;
+  update admins set secs = (select coalesce(array_agg(distinct x order by x), '{}') from unnest(s) x), panel = exists (select 1 from unnest(s) x where x like 'p:%') where role = 'staff' and lower(email) = lower(usr) || '@staff.almaateeq.com'; return found; end $$;
 -- المفتاح القديم للوحة: يفتح أقسامها كلها أو يغلقها كلها
 create or replace function staff_perm(usr text, p boolean, g boolean) returns boolean language plpgsql security definer set search_path = public as $$
 begin if not is_owner() then raise exception 'not allowed'; end if;
   update admins set panel = coalesce(p, panel), gate = coalesce(g, gate),
     secs = case when p is null then secs else (select coalesce(array_agg(x), '{}') from unnest(secs) x where x not like 'p:%') || case when p then array['p:req','p:mem','p:ent','p:shop','p:ads'] else '{}'::text[] end end
-    where role = 'staff' and lower(email) = lower(usr) || '@staff.glowfitness.app'; return found; end $$;
+    where role = 'staff' and lower(email) = lower(usr) || '@staff.almaateeq.com'; return found; end $$;
 update admins set secs = secs || array['p:req','p:mem','p:ent','p:shop','p:ads'] where role = 'staff' and panel and not exists (select 1 from unnest(secs) x where x like 'p:%');
 create or replace function staff_list() returns jsonb language plpgsql stable security definer set search_path = public, auth as $$
 declare me admins := my_admin();
@@ -38,7 +38,7 @@ create or replace function boss_id() returns jsonb language plpgsql stable secur
 declare me admins := my_admin(); begin if not is_owner() then raise exception 'not allowed'; end if;
   return (select jsonb_build_object('user', split_part(a.email, '@', 1), 'id', u.id) from admins a left join auth.users u on lower(u.email::text) = lower(a.email) where a.boss_of = coalesce(me.boss_of, me.email)); end $$;
 create or replace function boss_put(usr text) returns boolean language plpgsql security definer set search_path = public as $$
-declare me admins := my_admin(); root text := coalesce(me.boss_of, me.email); e text := lower(usr) || '@staff.glowfitness.app'; begin if not is_owner() then raise exception 'not allowed'; end if;
+declare me admins := my_admin(); root text := coalesce(me.boss_of, me.email); e text := lower(usr) || '@staff.almaateeq.com'; begin if not is_owner() then raise exception 'not allowed'; end if;
   if usr !~ '^[a-z0-9][a-z0-9._-]{2,29}$' or exists (select 1 from admins where lower(email) = e and boss_of is distinct from root) then raise exception 'bad name'; end if;
   delete from admins where boss_of = root;
   insert into admins(email, role, name, active, boss_of) select e, 'owner', b.name, true, root from admins b where b.email = root; return found; end $$;

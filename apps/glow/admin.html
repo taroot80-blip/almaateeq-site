@@ -170,7 +170,7 @@ if(!(S.gymUrl&&S.gymKey&&window.supabase)){
 const SHARED=()=>{try{return localStorage.getItem("gf-shared")==="1"}catch(e){return false}},ST0={getItem:k=>{try{return(SHARED()?sessionStorage:localStorage).getItem(k)}catch(e){return null}},setItem:(k,v)=>{try{(SHARED()?sessionStorage:localStorage).setItem(k,v)}catch(e){}},removeItem:k=>{try{sessionStorage.removeItem(k);localStorage.removeItem(k)}catch(e){}}};
 const db=window.supabase.createClient(S.gymUrl,S.gymKey,{auth:{storage:ST0}});
 /* owner: المديرة. staff: الموظفة. المنع الحقيقي في القاعدة، وهنا تُخفى الأزرار فقط */
-let ROLE="owner";const OWN=()=>ROLE==="owner",PERM=()=>{try{return(JSON.parse(localStorage.getItem("gf-perm")||"null")||{}).secs}catch(e){return null}},CAN=s=>OWN()||(PERM()||["p:req","p:mem","p:ent","p:shop","p:ads"]).includes("p:"+s),STAFFTABS=["req","mem","ent","ads","shop"],STAFFMAIL="@staff.glowfitness.app";
+let ROLE="owner";const OWN=()=>ROLE==="owner",PERM=()=>{try{return(JSON.parse(localStorage.getItem("gf-perm")||"null")||{}).secs}catch(e){return null}},CAN=s=>OWN()||(PERM()||["p:req","p:mem","p:ent","p:shop","p:ads"]).includes("p:"+s),STAFFTABS=["req","mem","ent","ads","shop"],STAFFMAIL="@staff.almaateeq.com";
 let PL={},ADS=null,SHOP=null,TAB="req",REQ=[],MEM=[],ENT=[],USE={},CLS=null,CONS={};
 /* رابط يفتح تبويبًا بعينه: admin.html#tab=mem */
 const hashTab=()=>{const h=/^#tab=(req|mem|ent|gate|ads|cls|team|perm|st|shop)$/.exec(location.hash);if(h){TAB=h[1];history.replaceState(null,"",location.pathname);return true}};hashTab();addEventListener("hashchange",()=>{if(hashTab()&&$(".tabs"))draw()});

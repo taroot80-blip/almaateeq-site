@@ -15,7 +15,7 @@ $$ select jsonb_build_object('role', role, 'name', name, 'panel', role = 'owner'
 
 create or replace function staff_perm(usr text, p boolean, g boolean) returns boolean language plpgsql security definer set search_path = public as $$
 begin if not is_owner() then raise exception 'not allowed'; end if;
-  update admins set panel = coalesce(p, panel), gate = coalesce(g, gate) where role = 'staff' and lower(email) = lower(usr) || '@staff.glowfitness.app'; return found; end $$;
+  update admins set panel = coalesce(p, panel), gate = coalesce(g, gate) where role = 'staff' and lower(email) = lower(usr) || '@staff.almaateeq.com'; return found; end $$;
 
 create or replace function staff_list() returns jsonb language plpgsql stable security definer set search_path = public, auth as $$
 begin if not is_owner() then raise exception 'not allowed'; end if;

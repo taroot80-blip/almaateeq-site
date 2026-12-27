@@ -28,32 +28,32 @@
     },
     {
       "source": "/glow/training",
-      "destination": "https://glowfitness.app/training",
+      "destination": "/apps/glow/training/",
       "permanent": false
     },
     {
       "source": "/glow/info",
-      "destination": "https://glowfitness.app/info",
+      "destination": "/apps/glow/overview/",
       "permanent": false
     },
     {
       "source": "/glow/pay",
-      "destination": "https://glowfitness.app/pay",
+      "destination": "/apps/glow/pay.html",
       "permanent": false
     },
     {
       "source": "/glow/c",
-      "destination": "https://glowfitness.app/c",
+      "destination": "/apps/glow/consent.html",
       "permanent": false
     },
     {
       "source": "/glow/p",
-      "destination": "https://glowfitness.app/p",
+      "destination": "/apps/glow/link.html",
       "permanent": false
     },
     {
       "source": "/glow/r",
-      "destination": "https://glowfitness.app/r",
+      "destination": "/apps/glow/receipt.html",
       "permanent": false
     },
     {
@@ -68,272 +68,32 @@
     },
     {
       "source": "/glow/admin",
-      "destination": "https://glowfitness.app/admin",
+      "destination": "/apps/glow/admin.html",
       "permanent": false
     },
     {
       "source": "/glow/start",
-      "destination": "https://glowfitness.app/start",
+      "destination": "/apps/glow/start/",
       "permanent": false
     },
     {
       "source": "/glow/start/",
-      "destination": "https://glowfitness.app/start",
+      "destination": "/apps/glow/start/",
       "permanent": false
     },
     {
       "source": "/glow",
-      "destination": "https://glowfitness.app/",
+      "destination": "/apps/glow/",
       "permanent": false
     },
     {
       "source": "/glow/",
-      "destination": "https://glowfitness.app/",
+      "destination": "/apps/glow/",
       "permanent": false
     },
     {
       "source": "/zainab",
-      "destination": "https://glowfitness.app/",
-      "permanent": false
-    },
-    {
-      "source": "/apps/glow",
-      "missing": [
-        {
-          "type": "header",
-          "key": "user-agent",
-          "value": ".*; wv\\).*"
-        }
-      ],
-      "destination": "https://glowfitness.app/",
-      "permanent": false
-    },
-    {
-      "source": "/apps/glow/",
-      "missing": [
-        {
-          "type": "header",
-          "key": "user-agent",
-          "value": ".*; wv\\).*"
-        }
-      ],
-      "destination": "https://glowfitness.app/",
-      "permanent": false
-    },
-    {
-      "source": "/apps/glow/index.html",
-      "missing": [
-        {
-          "type": "header",
-          "key": "user-agent",
-          "value": ".*; wv\\).*"
-        }
-      ],
-      "destination": "https://glowfitness.app/",
-      "permanent": false
-    },
-    {
-      "source": "/apps/glow/admin.html",
-      "missing": [
-        {
-          "type": "header",
-          "key": "user-agent",
-          "value": ".*; wv\\).*"
-        }
-      ],
-      "destination": "https://glowfitness.app/admin.html",
-      "permanent": false
-    },
-    {
-      "source": "/apps/glow/confirm.html",
-      "missing": [
-        {
-          "type": "header",
-          "key": "user-agent",
-          "value": ".*; wv\\).*"
-        }
-      ],
-      "destination": "https://glowfitness.app/confirm.html",
-      "permanent": false
-    },
-    {
-      "source": "/apps/glow/consent.html",
-      "missing": [
-        {
-          "type": "header",
-          "key": "user-agent",
-          "value": ".*; wv\\).*"
-        }
-      ],
-      "destination": "https://glowfitness.app/consent.html",
-      "permanent": false
-    },
-    {
-      "source": "/apps/glow/delete-account.html",
-      "missing": [
-        {
-          "type": "header",
-          "key": "user-agent",
-          "value": ".*; wv\\).*"
-        }
-      ],
-      "destination": "https://glowfitness.app/delete-account.html",
-      "permanent": false
-    },
-    {
-      "source": "/apps/glow/link.html",
-      "missing": [
-        {
-          "type": "header",
-          "key": "user-agent",
-          "value": ".*; wv\\).*"
-        }
-      ],
-      "destination": "https://glowfitness.app/link.html",
-      "permanent": false
-    },
-    {
-      "source": "/apps/glow/pay.html",
-      "missing": [
-        {
-          "type": "header",
-          "key": "user-agent",
-          "value": ".*; wv\\).*"
-        }
-      ],
-      "destination": "https://glowfitness.app/pay.html",
-      "permanent": false
-    },
-    {
-      "source": "/apps/glow/privacy.html",
-      "missing": [
-        {
-          "type": "header",
-          "key": "user-agent",
-          "value": ".*; wv\\).*"
-        }
-      ],
-      "destination": "https://glowfitness.app/privacy.html",
-      "permanent": false
-    },
-    {
-      "source": "/apps/glow/receipt.html",
-      "missing": [
-        {
-          "type": "header",
-          "key": "user-agent",
-          "value": ".*; wv\\).*"
-        }
-      ],
-      "destination": "https://glowfitness.app/receipt.html",
-      "permanent": false
-    },
-    {
-      "source": "/apps/glow/start",
-      "missing": [
-        {
-          "type": "header",
-          "key": "user-agent",
-          "value": ".*; wv\\).*"
-        }
-      ],
-      "destination": "https://glowfitness.app/start/",
-      "permanent": false
-    },
-    {
-      "source": "/apps/glow/start/",
-      "missing": [
-        {
-          "type": "header",
-          "key": "user-agent",
-          "value": ".*; wv\\).*"
-        }
-      ],
-      "destination": "https://glowfitness.app/start/",
-      "permanent": false
-    },
-    {
-      "source": "/apps/glow/start/index.html",
-      "missing": [
-        {
-          "type": "header",
-          "key": "user-agent",
-          "value": ".*; wv\\).*"
-        }
-      ],
-      "destination": "https://glowfitness.app/start/",
-      "permanent": false
-    },
-    {
-      "source": "/apps/glow/training",
-      "missing": [
-        {
-          "type": "header",
-          "key": "user-agent",
-          "value": ".*; wv\\).*"
-        }
-      ],
-      "destination": "https://glowfitness.app/training/",
-      "permanent": false
-    },
-    {
-      "source": "/apps/glow/training/",
-      "missing": [
-        {
-          "type": "header",
-          "key": "user-agent",
-          "value": ".*; wv\\).*"
-        }
-      ],
-      "destination": "https://glowfitness.app/training/",
-      "permanent": false
-    },
-    {
-      "source": "/apps/glow/training/index.html",
-      "missing": [
-        {
-          "type": "header",
-          "key": "user-agent",
-          "value": ".*; wv\\).*"
-        }
-      ],
-      "destination": "https://glowfitness.app/training/",
-      "permanent": false
-    },
-    {
-      "source": "/apps/glow/overview",
-      "missing": [
-        {
-          "type": "header",
-          "key": "user-agent",
-          "value": ".*; wv\\).*"
-        }
-      ],
-      "destination": "https://glowfitness.app/overview/",
-      "permanent": false
-    },
-    {
-      "source": "/apps/glow/overview/",
-      "missing": [
-        {
-          "type": "header",
-          "key": "user-agent",
-          "value": ".*; wv\\).*"
-        }
-      ],
-      "destination": "https://glowfitness.app/overview/",
-      "permanent": false
-    },
-    {
-      "source": "/apps/glow/overview/index.html",
-      "missing": [
-        {
-          "type": "header",
-          "key": "user-agent",
-          "value": ".*; wv\\).*"
-        }
-      ],
-      "destination": "https://glowfitness.app/overview/",
+      "destination": "/apps/glow/",
       "permanent": false
     },
     {

@@ -6,6 +6,7 @@ import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.content.res.Configuration;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
@@ -16,7 +17,9 @@ import android.speech.SpeechRecognizer;
 import android.speech.tts.TextToSpeech;
 import android.speech.tts.UtteranceProgressListener;
 import android.speech.tts.Voice;
+import android.view.View;
 import android.view.WindowInsets;
+import android.view.WindowInsetsController;
 import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebChromeClient;
@@ -27,6 +30,8 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
+import com.google.android.play.core.review.ReviewManager;
+import com.google.android.play.core.review.ReviewManagerFactory;
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.util.ArrayList;
@@ -43,6 +48,7 @@ public class MainActivity extends Activity {
     private static final String URL = "https://" + HOST + "/apps/albari/";
     private static final int REQ = 7;
     private WebView web;
+    private FrameLayout root;
     private TextToSpeech tts;
     private boolean ttsReady, pageReady;
     private SpeechRecognizer rec;
@@ -54,7 +60,7 @@ public class MainActivity extends Activity {
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         web = new WebView(this);
         web.setBackgroundColor(Color.parseColor("#150e08"));
-        FrameLayout root = new FrameLayout(this);
+        root = new FrameLayout(this);
         root.setBackgroundColor(Color.parseColor("#150e08"));
         root.addView(web);
         // أندرويد 15 فما بعد يمدّ الشاشة خلف الأشرطة ولوحة المفاتيح
@@ -96,8 +102,28 @@ public class MainActivity extends Activity {
         }));
     }
 
+    /** لون الأشرطة وأيقوناتها مع الوضع النهاري والليلي. */
+    @SuppressWarnings("deprecation")
+    private void paint(boolean day) {
+        int c = Color.parseColor(day ? "#f5e8c9" : "#150e08");
+        root.setBackgroundColor(c);
+        web.setBackgroundColor(c);
+        getWindow().setStatusBarColor(c);
+        getWindow().setNavigationBarColor(c);
+        if (Build.VERSION.SDK_INT >= 30) {
+            WindowInsetsController w = getWindow().getInsetsController();
+            int m = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+            if (w != null) w.setSystemBarsAppearance(day ? m : 0, m);
+        } else getWindow().getDecorView().setSystemUiVisibility(day ? View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | (Build.VERSION.SDK_INT >= 26 ? View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR : 0) : 0);
+    }
+
+    @Override public void onConfigurationChanged(Configuration c) {
+        super.onConfigurationChanged(c);
+        if (web != null) web.evaluateJavascript("window.__knLook&&__knLook()", null);
+    }
+
     private static boolean ours(Uri u) {
-        return "https".equals(u.getScheme()) && HOST.equals(u.getHost()) && u.getPath() != null && u.getPath().startsWith("/apps/albari");
+        return "https".equals(u.getScheme()) && HOST.equals(u.getHost()) && u.getPath() != null && u.getPath().startsWith("/apps/albari") && !u.getPath().endsWith("privacy.html");
     }
 
     /** بلا إنترنت: تُعرض النسخة المحفوظة في التطبيق بالعنوان نفسه، فيبقى التقدم محفوظًا. */
@@ -193,6 +219,19 @@ public class MainActivity extends Activity {
         }
         @JavascriptInterface public void stopListening() { runOnUiThread(() -> { if (rec != null) rec.stopListening(); }); }
         @JavascriptInterface public void cancelListening() { runOnUiThread(() -> { recId = null; pendingLang = null; endRec(null); }); }
+        @JavascriptInterface public boolean isNight() {
+            return (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+        }
+        @JavascriptInterface public void setDay(boolean day) { runOnUiThread(() -> paint(day)); }
+        /** نافذة التقييم الرسمية من Google Play، تُطلب بعد نجاح حقيقي في التدريب. */
+        @JavascriptInterface public void askReview() {
+            runOnUiThread(() -> {
+                try {
+                    ReviewManager m = ReviewManagerFactory.create(MainActivity.this);
+                    m.requestReviewFlow().addOnCompleteListener(t -> { if (t.isSuccessful() && !isFinishing()) m.launchReviewFlow(MainActivity.this, t.getResult()); });
+                } catch (Throwable ignored) { }
+            });
+        }
         @JavascriptInterface public void copy(String t) {
             runOnUiThread(() -> ((ClipboardManager) getSystemService(CLIPBOARD_SERVICE)).setPrimaryClip(ClipData.newPlainText("ملاحظات", t)));
         }

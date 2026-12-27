@@ -16,7 +16,7 @@ jobs:
       - name: Build
         working-directory: android/albari
         run: |
-          gradle :app:assembleRelease --no-daemon --stacktrace
+          gradle :app:assembleRelease :app:bundleRelease --no-daemon --stacktrace
       # بلا السرين ALBARI_KS_B64 وALBARI_KS_PASSWORD: تُرفع النسخة غير الموقّعة مع أداة التوقيع لتُوقَّع خارج المستودع
       - name: Align
         id: align
@@ -26,6 +26,7 @@ jobs:
           BT="$ANDROID_HOME/build-tools/36.0.0"; mkdir -p unsigned
           "$BT/zipalign" -f -p 4 android/albari/app/build/outputs/apk/release/app-release-unsigned.apk unsigned/albari-unsigned.apk
           cp "$BT/lib/apksigner.jar" unsigned/
+          cp android/albari/app/build/outputs/bundle/release/app-release.aab unsigned/albari-unsigned.aab
           [ -n "$KEY_B64" ] && echo "sign=yes" >> "$GITHUB_OUTPUT" || echo "sign=no" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
         with: { name: albari-unsigned, path: unsigned/ }

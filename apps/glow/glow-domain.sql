@@ -17,6 +17,8 @@ begin
     d := replace(d, 'https://www.almaateeq.com/glow', 'https://glowfitness.app');
     d := replace(d, 'glow@almaateeq.com', 'glow@glowfitness.app');
     d := replace(d, '''Glow Fitness <glow@glowfitness.app>'', ''to'', ', '''Glow Fitness <glow@glowfitness.app>'', ''reply_to'', public.glow_reply(), ''to'', ');
+    -- كل عنوان رسالة يحمل اسم النادي، ليعرفه بريد الردود
+    d := replace(d, '''وصل ما حجزتِه: '' || p.name,', '''وصل ما حجزتِه: '' || p.name || '' | Glow Fitness'',');
     if d like '%api.resend.com%' and d not like '%glow_reply()%' then raise exception 'no reply in %', f.proname; end if;
     if replace(d, '@staff.almaateeq.com', '') like '%almaateeq%' then raise exception 'left in %', f.proname; end if;
     execute d;

@@ -22,7 +22,7 @@ jobs:
           mkdir -p app/src/main/assets
           # نسخة مدمجة تُفتح إذا انقطع الإنترنت
           mkdir -p app/src/main/assets/icons
-          cd ../../apps/glow && cp index.html config.js products.js i18n.js i18n-glow.js sfx.js logo-*.png privacy.html delete-account.html ../../android/glow/app/src/main/assets/ && cp icons/*.png ../../android/glow/app/src/main/assets/icons/ && cd ../../android/glow
+          cd ../../apps/glow && cp index.html config.js products.js i18n.js i18n-glow.js sfx.js pre.js logo-*.png privacy.html delete-account.html ../../android/glow/app/src/main/assets/ && cp icons/*.png ../../android/glow/app/src/main/assets/icons/ && cd ../../android/glow
           gradle :app:assembleRelease :app:bundleRelease --no-daemon --stacktrace
           mkdir -p ../../out && cp app/build/outputs/apk/release/app-release.apk ../../out/glow.apk
           # حزمة Play بلا مفتاح الرفع: تُوقَّع به خارج GitHub

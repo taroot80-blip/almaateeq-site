@@ -1,0 +1,45 @@
+name: البارع — بناء APK
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.14.3' }
+      - run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" > /dev/null
+      - name: Build
+        working-directory: android/albari
+        run: |
+          gradle :app:assembleRelease --no-daemon --stacktrace
+      # بلا السرين ALBARI_KS_B64 وALBARI_KS_PASSWORD: تُرفع النسخة غير الموقّعة مع أداة التوقيع لتُوقَّع خارج المستودع
+      - name: Align
+        id: align
+        env:
+          KEY_B64: ${{ secrets.ALBARI_KS_B64 }}
+        run: |
+          BT="$ANDROID_HOME/build-tools/36.0.0"; mkdir -p unsigned
+          "$BT/zipalign" -f -p 4 android/albari/app/build/outputs/apk/release/app-release-unsigned.apk unsigned/albari-unsigned.apk
+          cp "$BT/lib/apksigner.jar" unsigned/
+          [ -n "$KEY_B64" ] && echo "sign=yes" >> "$GITHUB_OUTPUT" || echo "sign=no" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with: { name: albari-unsigned, path: unsigned/ }
+      - name: Sign and publish
+        if: steps.align.outputs.sign == 'yes'
+        env:
+          KEY_B64: ${{ secrets.ALBARI_KS_B64 }}
+          KS_PASS: ${{ secrets.ALBARI_KS_PASSWORD }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          KS="$RUNNER_TEMP/albari.jks"; trap 'rm -f "$KS"' EXIT
+          printf '%s' "$KEY_B64" | tr -d ' \r\n' | base64 -d > "$KS"
+          mkdir -p out
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" sign --out out/albari.apk --ks "$KS" --ks-key-alias albari --ks-pass env:KS_PASS unsigned/albari-unsigned.apk
+          gh release delete albari-latest --yes --cleanup-tag 2>/dev/null || true
+          gh release create albari-latest out/albari.apk --title "البارع — أحدث نسخة" \
+            --notes "تطبيق أندرويد «البارع»: يفتح نسخة الموقع فيظهر آخر تحديث دائمًا." --latest=false

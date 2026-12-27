@@ -2,6 +2,16 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "redirects": [
     {
+      "source": "/albari/apk",
+      "destination": "/downloads/albari.apk",
+      "permanent": false
+    },
+    {
+      "source": "/albari",
+      "destination": "/apps/albari/",
+      "permanent": false
+    },
+    {
       "source": "/apps/almisbar/privacy.html",
       "destination": "https://taroot80-blip.github.io/Dar-alemaam-alsadig/almisbar/privacy.html",
       "permanent": false

@@ -1,0 +1,226 @@
+package com.almaateeq.albari;
+
+import android.Manifest;
+import android.app.Activity;
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.graphics.Color;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.speech.RecognitionListener;
+import android.speech.RecognizerIntent;
+import android.speech.SpeechRecognizer;
+import android.speech.tts.TextToSpeech;
+import android.speech.tts.UtteranceProgressListener;
+import android.speech.tts.Voice;
+import android.view.WindowInsets;
+import android.view.WindowManager;
+import android.webkit.JavascriptInterface;
+import android.webkit.WebChromeClient;
+import android.webkit.WebResourceError;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.widget.FrameLayout;
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+import java.util.ArrayList;
+import java.util.Locale;
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+/**
+ * «البارع» لتعليم الإنجليزية: غلاف حيّ لصفحة almaateeq.com/apps/albari، فكل تحديث للصفحة يصل دون تثبيت جديد.
+ * يضيف إلى الصفحة ما ينقص WebView: التعرّف على الكلام والنطق من الجهاز.
+ */
+public class MainActivity extends Activity {
+    private static final String HOST = "www.almaateeq.com";
+    private static final String URL = "https://" + HOST + "/apps/albari/";
+    private static final int REQ = 7;
+    private WebView web;
+    private TextToSpeech tts;
+    private boolean ttsReady, pageReady;
+    private SpeechRecognizer rec;
+    private String recId, pendingLang;
+
+    @Override protected void onCreate(Bundle b) {
+        super.onCreate(b);
+        InAppUpdates.attach(this);
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        web = new WebView(this);
+        web.setBackgroundColor(Color.parseColor("#150e08"));
+        FrameLayout root = new FrameLayout(this);
+        root.setBackgroundColor(Color.parseColor("#150e08"));
+        root.addView(web);
+        // أندرويد 15 فما بعد يمدّ الشاشة خلف الأشرطة ولوحة المفاتيح
+        if (Build.VERSION.SDK_INT >= 30) root.setOnApplyWindowInsetsListener((v, in) -> {
+            android.graphics.Insets i = in.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime());
+            v.setPadding(i.left, i.top, i.right, i.bottom);
+            return WindowInsets.CONSUMED;
+        });
+        setContentView(root);
+
+        WebSettings s = web.getSettings();
+        s.setJavaScriptEnabled(true);
+        s.setDomStorageEnabled(true);
+        s.setMediaPlaybackRequiresUserGesture(false);
+        s.setAllowFileAccess(false);
+        web.setWebChromeClient(new WebChromeClient());
+        web.setWebViewClient(new WebViewClient() {
+            @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
+                Uri u = r.getUrl();
+                if (ours(u)) return false;
+                if (r.isForMainFrame()) try { startActivity(new Intent(Intent.ACTION_VIEW, u)); } catch (Exception ignored) { }
+                return true;
+            }
+            @Override public void onPageStarted(WebView v, String u, android.graphics.Bitmap i) { pageReady = false; }
+            @Override public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) { if (r.isForMainFrame()) offline(); }
+            @Override public void onReceivedHttpError(WebView v, WebResourceRequest r, WebResourceResponse e) { if (r.isForMainFrame()) offline(); }
+        });
+        web.addJavascriptInterface(new Bridge(), "AlbariNative");
+        web.loadUrl(URL);
+        tts = new TextToSpeech(this, st -> runOnUiThread(() -> {
+            if (st != TextToSpeech.SUCCESS || tts == null) return;
+            ttsReady = true;
+            tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
+                @Override public void onStart(String id) { js(id, "start", null); }
+                @Override public void onDone(String id) { js(id, "done", null); }
+                @Override public void onError(String id) { js(id, "error", null); }
+            });
+            voices();
+        }));
+    }
+
+    private static boolean ours(Uri u) {
+        return "https".equals(u.getScheme()) && HOST.equals(u.getHost()) && u.getPath() != null && u.getPath().startsWith("/apps/albari");
+    }
+
+    /** بلا إنترنت: تُعرض النسخة المحفوظة في التطبيق بالعنوان نفسه، فيبقى التقدم محفوظًا. */
+    private void offline() {
+        try (InputStream in = getAssets().open("index.html")) {
+            ByteArrayOutputStream o = new ByteArrayOutputStream();
+            byte[] buf = new byte[16384];
+            for (int n; (n = in.read(buf)) > 0; ) o.write(buf, 0, n);
+            web.loadDataWithBaseURL(URL, o.toString("UTF-8"), "text/html", "utf-8", URL);
+        } catch (Exception ignored) { }
+    }
+
+    private void js(String id, String type, Object payload) {
+        String c = "window.__kn&&__kn(" + JSONObject.quote(id) + "," + JSONObject.quote(type) + ","
+                + (payload == null ? "null" : payload instanceof String ? JSONObject.quote((String) payload) : payload.toString()) + ")";
+        runOnUiThread(() -> { if (web != null) web.evaluateJavascript(c, null); });
+    }
+
+    private void voices() {
+        if (!ttsReady || !pageReady) return;
+        JSONArray a = new JSONArray();
+        try {
+            for (Voice v : tts.getVoices()) {
+                if (v.isNetworkConnectionRequired() || v.getFeatures().contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED)) continue;
+                a.put(new JSONObject().put("name", v.getName()).put("lang", v.getLocale().toLanguageTag()));
+            }
+        } catch (Exception ignored) { }
+        js("voices", "list", a);
+    }
+
+    private void endRec(String error) {
+        String id = recId;
+        recId = null;
+        if (rec != null) { rec.destroy(); rec = null; }
+        if (id == null) return;
+        if (error != null) js(id, "error", error);
+        js(id, "end", null);
+    }
+
+    private void startRec(String lang) {
+        if (!SpeechRecognizer.isRecognitionAvailable(this)) { endRec("audio-capture"); return; }
+        if (rec != null) rec.destroy();
+        rec = SpeechRecognizer.createSpeechRecognizer(this);
+        final String id = recId;
+        rec.setRecognitionListener(new RecognitionListener() {
+            private void send(String type, Bundle r) {
+                ArrayList<String> l = r == null ? null : r.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
+                if (l != null && !l.isEmpty() && id != null && id.equals(recId)) js(id, type, new JSONArray(l));
+            }
+            @Override public void onPartialResults(Bundle r) { send("partial", r); }
+            @Override public void onResults(Bundle r) { send("final", r); if (id != null && id.equals(recId)) endRec(null); }
+            @Override public void onError(int e) {
+                if (id == null || !id.equals(recId)) return;
+                endRec(e == SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS ? "not-allowed" : e == SpeechRecognizer.ERROR_AUDIO ? "audio-capture"
+                        : e == SpeechRecognizer.ERROR_NO_MATCH || e == SpeechRecognizer.ERROR_SPEECH_TIMEOUT ? "no-speech" : "network");
+            }
+            @Override public void onReadyForSpeech(Bundle p) { }
+            @Override public void onBeginningOfSpeech() { }
+            @Override public void onRmsChanged(float v) { }
+            @Override public void onBufferReceived(byte[] x) { }
+            @Override public void onEndOfSpeech() { }
+            @Override public void onEvent(int t, Bundle p) { }
+        });
+        rec.startListening(new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+                .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                .putExtra(RecognizerIntent.EXTRA_LANGUAGE, lang)
+                .putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
+                .putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 5)
+                .putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 1500L)
+                .putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 1500L));
+    }
+
+    private final class Bridge {
+        @JavascriptInterface public void ready() { runOnUiThread(() -> { pageReady = true; voices(); }); }
+        @JavascriptInterface public void speak(String id, String text, String voice, String lang, float rate) {
+            runOnUiThread(() -> {
+                if (!ttsReady) { js(id, "error", null); return; }
+                Voice pick = null;
+                try { for (Voice v : tts.getVoices()) if (v.getName().equals(voice)) pick = v; } catch (Exception ignored) { }
+                if (pick != null) tts.setVoice(pick); else tts.setLanguage(Locale.forLanguageTag(lang));
+                tts.setSpeechRate(rate);
+                if (tts.speak(text, TextToSpeech.QUEUE_ADD, null, id) != TextToSpeech.SUCCESS) js(id, "error", null);
+            });
+        }
+        @JavascriptInterface public void stopSpeaking() { runOnUiThread(() -> { if (ttsReady) tts.stop(); }); }
+        @JavascriptInterface public void listen(String id, String lang) {
+            runOnUiThread(() -> {
+                if (recId != null) endRec(null);
+                recId = id;
+                if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) startRec(lang);
+                else { pendingLang = lang; requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, REQ); }
+            });
+        }
+        @JavascriptInterface public void stopListening() { runOnUiThread(() -> { if (rec != null) rec.stopListening(); }); }
+        @JavascriptInterface public void cancelListening() { runOnUiThread(() -> { recId = null; pendingLang = null; endRec(null); }); }
+        @JavascriptInterface public void copy(String t) {
+            runOnUiThread(() -> ((ClipboardManager) getSystemService(CLIPBOARD_SERVICE)).setPrimaryClip(ClipData.newPlainText("ملاحظات", t)));
+        }
+    }
+
+    @Override public void onRequestPermissionsResult(int code, String[] p, int[] r) {
+        if (code != REQ || pendingLang == null) return;
+        String lang = pendingLang;
+        pendingLang = null;
+        if (r.length > 0 && r[0] == PackageManager.PERMISSION_GRANTED) startRec(lang); else endRec("not-allowed");
+    }
+
+    @Override protected void onStop() {
+        super.onStop();
+        if (ttsReady) tts.stop();
+        web.evaluateJavascript("window.__knStop&&__knStop()", null);
+        endRec("not-visible");
+    }
+
+    @Override protected void onDestroy() {
+        endRec(null);
+        if (tts != null) { tts.shutdown(); tts = null; }
+        web.destroy();
+        web = null;
+        super.onDestroy();
+    }
+
+    @Override public void onBackPressed() {
+        web.evaluateJavascript("!!(window.__knBack&&__knBack())", v -> { if (!"true".equals(v)) moveTaskToBack(true); });
+    }
+}

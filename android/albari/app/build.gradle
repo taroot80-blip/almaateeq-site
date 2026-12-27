@@ -1,0 +1,21 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'com.almaateeq.albari'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'com.almaateeq.albari'
+        minSdk 24
+        targetSdk 36
+        versionCode 1
+        versionName '1.0'
+    }
+    // تخرج النسخة بلا توقيع، ثم يوقّعها سير العمل بمفتاح في أسرار GitHub (ALBARI_KS_B64 وALBARI_KS_PASSWORD).
+    buildTypes { release { minifyEnabled false } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    // نسخة احتياطية من الصفحة تعمل بلا إنترنت؛ والأصل دائمًا من الموقع
+    sourceSets { main { assets.srcDirs += ['../../../apps/albari'] } }
+    lint { abortOnError false; checkReleaseBuilds false }
+}
+
+dependencies { implementation 'com.google.android.play:app-update:2.1.0' }

@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<title>التسجيل مفتوح في منصة Glow Fitness</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#2a1a10">
+<meta name="description" content="نادٍ رياضي نسائي في M Square، الدور الثاني. تصفّحي المنصة ضيفةً، أو سجّلي الآن.">
+<link rel="canonical" href="https://glowfitness.app/join/">
+<meta property="og:type" content="website"><meta property="og:locale" content="ar_SA"><meta property="og:site_name" content="Glow Fitness">
+<meta property="og:title" content="التسجيل مفتوح في منصة Glow Fitness">
+<meta property="og:description" content="نادٍ رياضي نسائي في M Square، الدور الثاني. تصفّحي المنصة ضيفةً، أو سجّلي الآن.">
+<meta property="og:url" content="https://glowfitness.app/join/">
+<meta property="og:image" content="https://glowfitness.app/join/share.jpg"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="إعلان Glow Fitness: التسجيل مفتوح، مع باركود المنصة">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../icons/favicon-64.png"><link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<link rel="preload" as="image" href="hall.jpg">
+<style>
+@font-face{font-family:Tj;font-weight:500;font-display:swap;src:url(../fonts/tajawal/files/tajawal-arabic-500-normal.woff2) format("woff2");unicode-range:U+0600-06FF}
+@font-face{font-family:Tj;font-weight:700;font-display:swap;src:url(../fonts/tajawal/files/tajawal-arabic-700-normal.woff2) format("woff2");unicode-range:U+0600-06FF}
+@font-face{font-family:Tj;font-weight:800;font-display:swap;src:url(../fonts/tajawal/files/tajawal-arabic-800-normal.woff2) format("woff2");unicode-range:U+0600-06FF}
+@font-face{font-family:Tj;font-weight:500;font-display:swap;src:url(../fonts/tajawal/files/tajawal-latin-500-normal.woff2) format("woff2");unicode-range:U+0000-00FF}
+@font-face{font-family:Tj;font-weight:700;font-display:swap;src:url(../fonts/tajawal/files/tajawal-latin-700-normal.woff2) format("woff2");unicode-range:U+0000-00FF}
+@font-face{font-family:Tj;font-weight:800;font-display:swap;src:url(../fonts/tajawal/files/tajawal-latin-800-normal.woff2) format("woff2");unicode-range:U+0000-00FF}
+:root{color-scheme:dark;--g:#F2B632;--y:#F9C54E;--w:#FFF6E0;--s:#E2CFAE;--o:cubic-bezier(.23,1,.32,1);--spring:cubic-bezier(.34,1.45,.5,1)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{background:#120b06;-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;min-height:100dvh;background:linear-gradient(#2a1a10,#120b06);color:var(--w);font:500 18px/1.5 Tj,Tahoma,sans-serif;font-variant-ligatures:no-common-ligatures;overflow-x:hidden;overflow-x:clip;position:relative}
+::selection{background:var(--g);color:#1a120b}
+a{color:inherit;text-decoration:none}
+a:focus-visible{outline:3px solid #38BDF8;outline-offset:4px}
+
+/* صورة الاستقبال: تُضاء المصابيح عند الفتح ثم تتنفس */
+.hall{position:relative;aspect-ratio:1440/1040;overflow:hidden}
+.hall img{display:block;width:100%;height:100%;object-fit:cover}
+.hall::before{content:"";position:absolute;inset:0;background:#120b06;animation:lights 1.5s ease-out both;z-index:1}
+.hall::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(42,26,16,0) 45%,rgba(42,26,16,.9) 84%,#2a1a10);z-index:2}
+.lamp{position:absolute;width:46%;aspect-ratio:1;margin:-23% 0 0 -23%;border-radius:50%;background:radial-gradient(circle,rgba(255,214,130,.6),rgba(255,176,70,.2) 32%,transparent 66%);mix-blend-mode:screen;animation:glow 4.6s ease-in-out infinite;z-index:1}
+.l1{left:69.4%;top:20.6%}.l2{left:85.1%;top:36.5%;animation-delay:-2.1s;animation-duration:5.4s}
+
+/* النقش وخطوط الليزر */
+.sky{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.sky svg{position:absolute;inset:0;width:100%;height:100%;stroke:rgba(242,182,50,.065);fill:none}
+.sky i{position:absolute;left:0;width:70%;height:2px;background:linear-gradient(90deg,transparent,rgba(249,197,78,.8),transparent);animation:laser 9s linear infinite}
+.sky i:nth-of-type(1){top:52%}.sky i:nth-of-type(2){top:86%;animation-duration:12s;animation-delay:-5s}
+
+main{position:relative;max-width:560px;margin:-64px auto 0;padding:0 20px calc(26px + env(safe-area-inset-bottom));z-index:3}
+.k{margin:0;font-weight:700;font-size:clamp(16px,4.5vw,20px);text-shadow:0 2px 10px #000c}
+h1{margin:2px 0 0;font-weight:800;font-size:clamp(50px,15.2vw,84px);line-height:1.18;text-shadow:0 3px 18px #0008}
+h1 span{display:block;font-weight:700;font-size:.455em;line-height:1.4;color:var(--y)}
+
+/* الزر الأصفر */
+.go{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:14px;min-height:76px;margin:18px 0 0;padding:10px 22px;border-radius:22px;background:var(--g);color:#1a120b;font-weight:800;font-size:29px;line-height:1.2;box-shadow:inset 0 2px 0 #ffe3a0,inset 0 -5px 0 #c98a12,0 12px 28px #0009;transition:transform .14s var(--o)}
+.go svg{width:26px;flex:none;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;animation:nudge 1.8s ease-in-out infinite}
+.go::after{content:"";position:absolute;inset:0 auto 0 0;width:40%;background:linear-gradient(100deg,transparent,#fffbe8b8,transparent);transform:translateX(-130%);animation:shine 4.2s ease-in-out infinite}
+.gw{position:relative;animation:float 3.8s ease-in-out .9s infinite}
+.gw::before{content:"";position:absolute;inset:22px 4px 0;border-radius:24px;background:var(--g);filter:blur(22px);opacity:.3;animation:pulse 2.6s ease-in-out infinite}
+.go:active{transform:scale(.97)}
+
+.or{display:flex;align-items:center;gap:16px;margin:22px 0 18px;font-weight:700;font-size:20px;color:var(--y)}
+.or::before,.or::after{content:"";flex:1;height:1.5px;background:linear-gradient(90deg,transparent,#f2b63299)}
+.or::after{transform:scaleX(-1)}
+
+/* الباركود: ثابت، والحلقة وحدها تدور */
+.qr{position:relative;display:block;width:min(74vw,300px);margin:auto;padding:7px;border-radius:32px;overflow:hidden;box-shadow:0 0 38px rgba(242,182,50,.42);transition:transform .14s var(--o)}
+.qr::before{content:"";position:absolute;inset:-25%;background:conic-gradient(#F2B632,#fff6d6 18%,#4fe3d2 34%,#5aa7ff 52%,#b48cff 68%,#ff5fa8 84%,#F2B632);animation:turn 7s linear infinite}
+.qr img{position:relative;display:block;width:100%;height:auto;aspect-ratio:1;border-radius:25px;background:#FFFBEF}
+.qr:active{transform:scale(.98)}
+
+ol{list-style:none;margin:28px 0 0;padding:0}
+li{position:relative;display:flex;gap:18px;padding-bottom:22px}
+li:last-child{padding-bottom:0}
+li>b{flex:none;display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:var(--g);color:#1a120b;font-weight:800;font-size:28px;line-height:1;padding-top:3px;box-shadow:0 0 18px rgba(242,182,50,.45)}
+li:not(:last-child)::before{content:"";position:absolute;inset-inline-start:25px;top:60px;bottom:8px;width:2px;background:rgba(242,182,50,.4)}
+li strong{display:block;font-weight:800;font-size:26px;line-height:1.3}
+li span{display:block;font-size:19px;color:var(--s);line-height:1.45}
+
+.end{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:2px 16px;margin:28px 0 0;padding:10px 18px;border-radius:18px;background:rgba(242,182,50,.12);border:1.5px solid rgba(242,182,50,.45);font-weight:700;font-size:18px}
+.end a{display:flex;align-items:center;min-height:44px;font-weight:800;font-size:21px;color:var(--y)}
+footer{margin-top:18px;text-align:center;font-size:16px;font-weight:700;color:#EBD9B4}
+footer a{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;color:var(--y)}
+
+.in{animation:in .7s var(--spring) both;animation-delay:calc(.25s + var(--i)*70ms)}
+
+@media(hover:hover) and (pointer:fine){.go:hover,.qr:hover{transform:translateY(-3px)}}
+
+/* الشاشة الواسعة: ترتيب الإعلان نفسه، الكلام يمينًا والباركود يسارًا */
+@media(min-width:900px){
+.hall{position:absolute;left:0;top:0;width:min(66vw,1000px);-webkit-mask:linear-gradient(90deg,#000 62%,transparent);mask:linear-gradient(90deg,#000 62%,transparent)}
+.hall::after{background:linear-gradient(rgba(42,26,16,.1),rgba(42,26,16,.55) 55%,#241710 96%)}
+main{max-width:1160px;margin:0 auto;padding:clamp(28px,6vh,72px) 40px 28px;min-height:100vh;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);grid-template-rows:auto auto auto 1fr auto;column-gap:72px;align-content:center}
+.hd,.gw,ol,.end{grid-column:1}
+.alt{grid-column:2;grid-row:1/5;align-self:end}
+footer{grid-column:1/-1;display:flex;justify-content:center;align-items:center;gap:6px}
+h1{font-size:clamp(68px,6.8vw,88px)}.k{font-size:22px}
+.go{max-width:440px}.gw{max-width:440px}
+.qr{width:min(100%,330px)}.or{max-width:330px;margin-inline:auto;text-shadow:0 1px 8px #000}
+ol{margin-top:26px}li{padding-bottom:16px}
+}
+@media(min-width:900px) and (max-height:800px){h1{font-size:64px}li strong{font-size:23px}li span{font-size:17px}li>b{width:46px;height:46px;font-size:24px}li:not(:last-child)::before{inset-inline-start:22px;top:52px}.qr{width:280px}}
+
+@keyframes lights{0%{opacity:.86}35%{opacity:.7}100%{opacity:0}}
+@keyframes glow{0%,100%{opacity:.35;transform:scale(.92)}50%{opacity:.95;transform:scale(1.08)}}
+@keyframes laser{from{transform:rotate(-7deg) translateX(-160%)}to{transform:rotate(-7deg) translateX(260%)}}
+@keyframes in{from{opacity:0;transform:translateY(26px) scale(.95)}}
+@keyframes shine{0%,55%{transform:translateX(-130%)}100%{transform:translateX(380%)}}
+@keyframes nudge{0%,100%{transform:none}50%{transform:translateX(-6px)}}
+@keyframes float{0%,100%{transform:none}50%{transform:translateY(-4px)}}
+@keyframes pulse{0%,100%{opacity:.25}50%{opacity:.65}}
+@keyframes turn{to{transform:rotate(1turn)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.hall::before{opacity:0}.sky i{display:none}}
+</style></head><body>
+<div class="sky" aria-hidden="true"><svg><defs><pattern id="p" width="112" height="112" patternUnits="userSpaceOnUse"><path d="M56 0l13 25 27-9-9 27 25 13-25 13 9 27-27-9-13 25-13-25-27 9 9-27L0 56l25-13-9-27 27 9z"/><circle cx="56" cy="56" r="10"/></pattern></defs><rect width="100%" height="100%" fill="url(#p)" stroke="none"/></svg><i></i><i></i></div>
+<div class="hall"><img src="hall.jpg" width="1440" height="1040" alt="استقبال نادي Glow Fitness"><i class="lamp l1"></i><i class="lamp l2"></i></div>
+<main>
+<div class="hd in" style="--i:0"><p class="k">نادٍ رياضي نسائي · <bdi>M Square</bdi>، الدور الثاني</p>
+<h1>التسجيل مفتوح <span>في منصة <bdi>Glow Fitness</bdi> قبل الإطلاق</span></h1></div>
+<div class="gw"><a class="go in" style="--i:2" href="https://glowfitness.app/">افتحي المنصة<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7"/></svg></a></div>
+<div class="alt in" style="--i:4"><div class="or">أو</div>
+<a class="qr" href="https://glowfitness.app/" aria-label="باركود يفتح منصة Glow Fitness"><img src="barcode.png" width="820" height="820" alt="باركود منصة Glow Fitness"></a></div>
+<ol>
+<li class="in" style="--i:5"><b>١</b><div><strong>امسحي الباركود</strong><span>بكاميرا هاتفكِ، فتفتح المنصة</span></div></li>
+<li class="in" style="--i:6"><b>٢</b><div><strong>تصفّحي ضيفةً</strong><span>الباقات وبرامج التدريب</span></div></li>
+<li class="in" style="--i:7"><b>٣</b><div><strong>أو سجّلي الآن</strong><span>وأكّدي تسجيلكِ من إيميلكِ</span></div></li>
+</ol>
+<div class="end in" style="--i:8"><span>الدفع عبر المنصة قريبًا</span><a href="https://glowfitness.app/" dir="ltr">glowfitness.app</a></div>
+<footer>تصميم مواقع وتطبيقات ومنصات <a href="mailto:taroot80@gmail.com" dir="ltr">taroot80@gmail.com</a></footer>
+</main></body></html>

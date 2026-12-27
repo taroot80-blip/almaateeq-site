@@ -1,4 +1,4 @@
-# Alparia على Google Play — com.almaateeq.albari — النسخة 2.2 (5)
+# Alparia على Google Play — com.almaateeq.albari — النسخة 2.2 (6)
 
 ## الاسم (30 حرفًا على الأكثر)
 Alparia: تعلّم الإنجليزية

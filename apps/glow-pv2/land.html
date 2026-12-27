@@ -1,0 +1,16 @@
+<!doctype html><meta charset="utf-8"><title>land</title><style>body{font:13px monospace;margin:8px}iframe{border:1px solid #999;height:760px;display:block}pre{white-space:pre-wrap}</style><h1 id="s">running</h1><pre id="o"></pre><iframe id="f"></iframe><script>
+const F=document.getElementById("f"),O=document.getElementById("o"),wait=m=>new Promise(r=>setTimeout(r,m)),P=new URLSearchParams(location.search);
+async function load(src,x,lang,fs,guest){localStorage.clear();sessionStorage.clear();localStorage.setItem("gf-lang",lang);localStorage.setItem("gf-look","light");localStorage.setItem("gf-fs",fs);sessionStorage.setItem("gf-hi","1");if(guest)localStorage.setItem("gf-guest","1");F.style.width=x+15+"px";F.src=src+"index.html?"+Math.random();await new Promise(r=>F.onload=r);await wait(1300);const w=F.contentWindow;const e=w.document.getElementById("pvB");if(e)e.remove();return w}
+const ov=(a,b)=>Math.max(0,Math.min(a.right,b.right)-Math.max(a.left,b.left))*Math.max(0,Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top));
+const txt=e=>{const r=e.ownerDocument.createRange();r.selectNodeContents(e);return r.getBoundingClientRect()};
+(async()=>{for(const [n,src] of [["BEFORE","../glow-pv/"],["AFTER","./"]])for(const lang of ["ar","en"])for(const x of [320,360,412]){const fs=17;
+ let w=await load(src,x,lang,fs),d=w.document;const cw=d.documentElement.clientWidth;w.helloPop.show(false);await wait(700);d.querySelector("#hello [data-acc2]").click();await wait(500);
+ const B=[...d.querySelectorAll("#preD button")].find(b=>/سجّلي الآن|Register now/.test(b.textContent));B.click();await wait(1900);
+ const T=d.getElementById("hdrTab"),H=d.querySelector("header");let h=txt(d.querySelector("#shop h2")),t=T.getBoundingClientRect(),hd=H.getBoundingClientRect();
+ let l=`${n} ${lang} ${cw}: register jump: heading ${h.top.toFixed(0)}..${h.bottom.toFixed(0)} tab bottom ${t.bottom.toFixed(0)} overlap ${ov(h,t).toFixed(0)} header ${ov(h,hd).toFixed(0)}`;
+ const S=[];for(const id of ["news","programs","sport","health","about","contact","store","shop"]){const e=d.getElementById(id);if(!e||e.hidden)continue;e.scrollIntoView({behavior:"instant",block:"start"});await wait(650);const q=e.querySelector("h2");h=txt(q);S.push(id+":"+(ov(h,T.getBoundingClientRect())+ov(h,H.getBoundingClientRect())).toFixed(0)+"@"+h.top.toFixed(0))}
+ l+="\n    sections "+S.join(" ");
+ w=await load(src,x,lang,fs,true);d=w.document;w.helloPop.show(false);await wait(700);let b=d.querySelector("#hello .hb>button");b.click();await wait(100);const z=()=>{const p=d.querySelector("#hello .hb>span");return ov(txt(p),b.getBoundingClientRect()).toFixed(0)};const a1=z();b.click();await wait(700);const st=d.getElementById("stQ").getBoundingClientRect();l+=`\n    exit warning over text: ${a1} then ${z()} | card over shop strip ${Math.max(0,d.getElementById("hello").getBoundingClientRect().bottom-st.top).toFixed(0)}`;
+ O.textContent+=l+"\n"}
+ F.remove();document.getElementById("s").textContent="DONE"})().catch(e=>{document.getElementById("s").textContent="ERR "+e.stack});
+</script>

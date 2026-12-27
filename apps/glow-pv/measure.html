@@ -1,0 +1,21 @@
+<!doctype html><meta charset="utf-8"><title>measure</title><style>body{font:13px monospace;margin:8px}iframe{border:1px solid #999;height:760px;display:block}pre{white-space:pre-wrap}</style><h1 id="s">running</h1><pre id="o"></pre><iframe id="f"></iframe><script>
+const P=new URLSearchParams(location.search),F=document.getElementById("f"),O=document.getElementById("o"),wait=m=>new Promise(r=>setTimeout(r,m)),W=[320,360,393,412];
+const box=(d,e)=>{const r=e.getBoundingClientRect();return{l:r.left,r:r.right,t:r.top,b:r.bottom,w:r.width,h:r.height}};
+// الأثر المرئي: الرسم نفسه، ودائرة السلة، والحلقة بحدها الخارجي
+function vis(d,w,id){const e=d.getElementById(id);if(!e||w.getComputedStyle(e).display==="none")return null;const b=box(d,e),c=b.l+b.w/2;let v=box(d,e.querySelector("svg"));if(id==="cartBtn"){const s=w.getComputedStyle(e,"::before"),own=w.getComputedStyle(e).backgroundColor!=="rgba(0, 0, 0, 0)",k=own?b.w:parseFloat(s.width);v={l:c-k/2,r:c+k/2}}
+  const g=[...e.querySelectorAll(".badge")].filter(x=>x.textContent&&w.getComputedStyle(x).display!=="none").map(x=>box(d,x));return{id,tap:b,l:Math.min(v.l,...g.map(x=>x.l)),r:Math.max(v.r,...g.map(x=>x.r)),icl:v.l,icr:v.r}}
+function row(d,w){const L=["menuBtn","dnB","searchBtn","rfB","accBtn","favBtn","cartBtn"].map(i=>vis(d,w,i)).filter(Boolean),lg=d.querySelector(".logo"),b=box(d,lg),i=parseFloat(w.getComputedStyle(lg,"::after").left);const R={id:"ring",l:b.l+i,r:b.r-i};
+  const A=[...L,R].sort((x,y)=>x.l-y.l),g=[];for(let k=1;k<A.length;k++)g.push([A[k-1].id+"|"+A[k].id,+(A[k].l-A[k-1].r).toFixed(1)]);let tap=1e9;const T=L.map(x=>x.tap).sort((x,y)=>x.l-y.l);for(let k=1;k<T.length;k++)tap=Math.min(tap,T[k].l-T[k-1].r);
+  return{g,min:Math.min(...g.map(x=>x[1])),worst:g.reduce((a,x)=>x[1]<a[1]?x:a)[0],tapW:Math.min(...L.map(x=>x.tap.w)).toFixed(1),tapH:Math.min(...L.map(x=>x.tap.h)).toFixed(0),tapOver:tap.toFixed(1),edge:Math.min(A[0].l,d.documentElement.clientWidth-A[A.length-1].r).toFixed(1),scroll:d.documentElement.scrollWidth>d.documentElement.clientWidth,ring:(R.r-R.l).toFixed(0),n:L.length}}
+(async()=>{const S=P.get("src")||"index.html",out=[];
+ for(const lang of(P.get("l")||"ar,en").split(","))for(const look of(P.get("m")||"bardi,light").split(","))for(const fs of(P.get("fs")||"17,22").split(",")){
+  localStorage.clear();sessionStorage.clear();localStorage.setItem("gf-lang",lang);localStorage.setItem("gf-look",look);localStorage.setItem("gf-fs",fs);sessionStorage.setItem("gf-hi","1");
+  F.style.width="360px";F.src=S+"?x="+Math.random();await new Promise(r=>F.onload=r);await wait(1300);const w=F.contentWindow,d=w.document;
+  for(let i=0;i<12;i++){const q=d.querySelectorAll("#stG [data-qadd]")[i%3];q&&q.click()}d.querySelectorAll("#grid [data-fav]")[0]?.click();await wait(150);
+  if(w.helloPop){w.helloPop.show(false)}await wait(900);
+  for(const x of W){F.style.width=x+"px";await wait(120);w.helloPop.hide();await wait(650);w.scrollTo(0,0);w.helloPop.show(false);await wait(900);const R=row(d,w),bt=[...d.querySelectorAll("#hello .two button")],st=d.getElementById("stQ"),h=d.getElementById("hello").getBoundingClientRect();
+   const cut=bt.filter(b=>b.scrollWidth>b.clientWidth+1||b.scrollHeight>b.clientHeight+1).length,ln=bt.map(b=>{const r=d.createRange();r.selectNodeContents(b);return new Set([...r.getClientRects()].map(c=>Math.round(c.top/6))).size}).join("/");
+   const sb=st&&st.getBoundingClientRect(),cov=sb?Math.max(0,h.bottom-sb.top):-1;
+   const l=`${lang} ${look} fs${fs} ${x}: icons ${R.n} ring ${R.ring} | min gap ${R.min} (${R.worst}) | tap ${R.tapW}x${R.tapH} gap ${R.tapOver} | edge ${R.edge}${R.scroll?" SIDE-SCROLL":""} | badge ${d.getElementById("cartN").textContent} | lines ${ln} cut ${cut} | covers strip ${cov.toFixed(0)}`;out.push(R.min);O.textContent+=l+"\n";if(x===360&&fs==="17")O.textContent+="   "+R.g.map(q=>q.join(" ")).join("  ")+"\n"}}
+ document.getElementById("s").textContent="DONE min "+Math.min(...out)})().catch(e=>{document.getElementById("s").textContent="ERR "+e.stack})
+</script>

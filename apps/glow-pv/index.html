@@ -940,8 +940,8 @@ function bindFont(){const dd=$("#fdd"),b=$("#fdb");if(!dd)return;
 /* ===== الترس: الإعدادات والقائمة ===== */
 function showMenu(){
   const cs=[...document.querySelectorAll("#cats [data-c]")].map(b=>b.dataset.c).filter(c=>c!=="الكل");
-  const L=[["#account","","حسابي"],["#news","","الإعلانات"],["#shop","الكل","الباقات والأسعار"],...cs.map(c=>["#shop",c,c]),...(SP.length?[["#store","","متجر النادي"]]:[]),["#programs","","برامج التدريب"],["#sport","","الثقافة الرياضية"],["#health","","الثقافة الصحية"],["#fav","","المفضلة"],["#terms","","الشروط والأحكام"],...(STANDALONE()?[]:[["#install","","ثبّت النادي على هاتفك"]]),["#about","","عن النادي"],["#contact","","التواصل"],["#suggest","","اقترحي فكرة"],["#report","","بلّغ عن مشكلة"]];
-  const at={"#terms":"data-terms","#account":"data-acc","#skins":"data-skins","#fav":"data-favs","#ship":"data-ship","#install":"data-install","#suggest":"data-suggest","#gift":"data-gift","#report":"data-report"};
+  const L=[["#account","","حسابي"],["#news","","الإعلانات"],["#shop","الكل","الباقات والأسعار"],...cs.map(c=>["#shop",c,c]),...(SP.length?[["#store","","متجر النادي"]]:[]),["#programs","","برامج التدريب"],["#sport","","الثقافة الرياضية"],["#health","","الثقافة الصحية"],["#fav","","المفضلة"],["#terms","","الشروط والأحكام"],...(STANDALONE()?[]:[["#install","","ثبّت النادي على هاتفك"]]),["#refresh","","تحديث الصفحة"],["#about","","عن النادي"],["#contact","","التواصل"],["#suggest","","اقترحي فكرة"],["#report","","بلّغ عن مشكلة"]];
+  const at={"#terms":"data-terms","#account":"data-acc","#skins":"data-skins","#fav":"data-favs","#ship":"data-ship","#install":"data-install","#suggest":"data-suggest","#gift":"data-gift","#report":"data-report","#refresh":"data-rf"};
   open(`<h2 id="shT">الإعدادات والقائمة</h2>
    <div class="setp"><div class="sr lsr"><div class="lng" role="group" aria-label="اللغة"><button type="button" data-lang="ar" data-ntr lang="ar" aria-pressed="${window.LANG!=="en"}">العربية</button><button type="button" data-lang="en" aria-pressed="${window.LANG==="en"}" lang="en">English</button></div><button type="button" id="sndB" class="bell${window.SFX&&!SFX.on?" off":""}" aria-pressed="${!(window.SFX&&!SFX.on)}" aria-label="${window.SFX&&!SFX.on?"تشغيل الأصوات":"كتم الأصوات"}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/><path class="x" d="M4 4l16 16"/></svg></button></div><div class="sr"><span>حجم الخط</span><div class="fzb"><button type="button" id="fsDown" aria-label="تصغير الخط">أ−</button><b id="fsV"></b><button type="button" id="fsUp" aria-label="تكبير الخط">أ+</button></div></div>
    <div class="sr"><span>الخط</span><div class="fdd" id="fdd"><button type="button" class="fdb" id="fdb" aria-haspopup="listbox" aria-expanded="false"><b></b><i>▾</i></button><div class="fdl" role="listbox" id="fdl">${FONTS.map(([k,n])=>`<button type="button" role="option" data-fn="${k}" style="font-family:${FFAM[k]}">${n}</button>`).join("")}</div></div></div>
@@ -955,7 +955,7 @@ function showMenu(){
       if(!uo.dataset.sure){uo.dataset.sure=1;uo.textContent="ستخرجين من حسابكِ · اضغطي للتأكيد";uo.classList.add("warn");clearTimeout(uo._t);uo._t=setTimeout(()=>{delete uo.dataset.sure;uo.textContent="خروج بضغطتين";uo.classList.remove("warn")},5000);return}
       memOut();close();toast("خرجتِ من حسابكِ");return}
     const md=e.target.closest("[data-md]");if(md){setMode(md.dataset.md);document.querySelectorAll("[data-md]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.md===MODE));const n=$(".mdn");if(n)n.textContent=MODE==="auto"?"التلقائي: ذهبي مع البيجي في النهار والمكان المضيء، وأسود مع الذهبي في الليل والمكان المظلم.":MODE==="light"?"واجهة ٢: أبيض بلمسات خضراء وذهبية.":MODE==="beige"?"واجهة ٤: بيج هادئ بلمسات ذهبية.":MODE==="bardi"||MODE==="bardiday"?"واجهة ٣: ورق بردي على رفوف المكتبة.":"واجهة ١: أسود دافئ بلمسات ذهبية.";return}
-    const a=e.target.closest("[data-mc]");if(a){cat=a.dataset.mc;renderCats();renderGrid();close()}if(e.target.closest("[data-acc]")){e.preventDefault();showAccount()}if(e.target.closest("[data-skins]")){e.preventDefault();showSkins()}};
+    const a=e.target.closest("[data-mc]");if(a){cat=a.dataset.mc;renderCats();renderGrid();close()}if(e.target.closest("[data-acc]")){e.preventDefault();showAccount()}if(e.target.closest("[data-skins]")){e.preventDefault();showSkins()}if(e.target.closest("[data-rf]")){e.preventDefault();close();toast("تحديث الصفحة");$("#rfB").click()}};
   /* القائمة عادية: السحب يمرّر الصفحة، والضغط يفتح الزر (أُجّل البيانو لتطبيقات أخرى) */
 }
 
@@ -1008,7 +1008,7 @@ function renderHello(){pingV();const h=document.getElementById("hello");if(!h)re
   if(st){const sf=st.role==="staff";h.innerHTML=`<div class="hb u"><span><span class="top"><b>أهلًا وسهلًا يا 🌸</b><small>${sf?"موظفة في النادي":"إدارة النادي"}</small></span><bdi class="nm" dir="auto">${esc(st.name||"المديرة")}</bdi></span><span class="hbs"><button type="button" id="sOut">خروج</button></span></div>`;confirm3($("#sOut"),staffOut,"انتبهي! ستخرجين من حسابكِ · اضغطي للتأكيد");h.onclick=null;return}
   if(user){const n=(prof&&prof.name)||user.email||"";h.innerHTML=`<div class="hb u"><span><span class="top"><b>أهلًا وسهلًا يا 🌸</b><small>${prof&&prof.no?`<span>${prof.mem?"رقم العضوية":"رقم التسجيل"}</span> <bdi data-ntr>${esc(prof.no)}</bdi>`:"أنتِ داخل حسابكِ"}</small></span><bdi class="nm" dir="auto">${esc(n)}</bdi></span><span class="hbs"><button type="button" data-acc2>حسابي</button><button type="button" id="uOut">خروج</button></span></div>`}
   else if(GUEST())h.innerHTML=`<div class="hb"><span><b>أهلًا وسهلًا بضيفتنا العزيزة 🌸</b><small>تتصفّح كضيفة</small></span><button type="button" id="gOut">خروج</button></div>`;
-  else h.innerHTML=`<div class="two"><button type="button" data-acc2>حسابي · تسجيل الدخول</button><button type="button" data-guest2>تصفّح كضيفة</button></div>`;
+  else h.innerHTML=`<div class="two"><button type="button" data-acc2><b>حسابي</b><small>تسجيل الدخول</small></button><button type="button" data-guest2>تصفّح كضيفة</button></div>`;
   const uo=document.getElementById("uOut");if(uo){let n=0,t;uo.onclick=()=>{clearTimeout(t);n++;if(n===1){uo.textContent="اضغطي مرة أخرى";uo.classList.add("c3a")}if(n>=2){uo.textContent="اخرجي من الإعدادات ⚙";uo.classList.add("c3a");toast("الخروج من الداخل: حسابي ← تسجيل الخروج")}t=setTimeout(()=>{n=0;uo.textContent="خروج";uo.classList.remove("c3a")},5000)}}
   const go=document.getElementById("gOut");if(go)confirm3(go,()=>{try{localStorage.removeItem("gf-guest")}catch(x){}renderHello();toast("خرجتِ من وضع الضيفة")},"انتبهي! ستخرجين من وضع الضيفة · اضغطي للتأكيد");
   h.onclick=e=>{if(e.target.closest("#gOut,#uOut"))return;if(e.target.closest("[data-acc2]"))showAccount();else if(e.target.closest("[data-guest2]")){try{localStorage.setItem("gf-guest","1")}catch(x){}renderHello();toast("أهلًا وسهلًا بضيفتنا العزيزة 🌸")}}}
@@ -1929,10 +1929,11 @@ header .ib#accBtn{color:var(--hdink)}
   const top=()=>{const r=hd.getBoundingClientRect();document.documentElement.style.setProperty("--hdrH",Math.max(0,r.bottom)+"px")};
   let open=false,t=0;
   const toBtn=()=>{const a=h.getBoundingClientRect(),c=b.getBoundingClientRect();return `translate(calc(-50% + ${(c.left+c.width/2)-(a.left+a.width/2)}px), ${(c.top+c.height/2)-(a.top+a.height/2)}px) scale(.08)`};
-  const show=(auto)=>{top();clearTimeout(t);h.classList.add("show");open=true;b.setAttribute("aria-expanded","true");
+  const room=x=>{const m=document.querySelector("main");if(m)m.style.paddingTop=x?x+"px":""};
+  const show=(auto)=>{top();clearTimeout(t);h.classList.add("show");open=true;if(scrollY<60)room(h.offsetHeight+8);b.setAttribute("aria-expanded","true");
     h.animate([{transform:toBtn(),opacity:0},{transform:"translateX(-50%) scale(1)",opacity:1}],{duration:420,easing:"cubic-bezier(.2,.9,.2,1)"});
     if(auto)t=setTimeout(()=>hide(),3400)};
-  const hide=()=>{if(!open)return;clearTimeout(t);open=false;b.setAttribute("aria-expanded","false");
+  const hide=()=>{if(!open)return;clearTimeout(t);open=false;room(0);b.setAttribute("aria-expanded","false");
     const an=h.animate([{transform:"translateX(-50%) scale(1)",opacity:1},{transform:toBtn(),opacity:0}],{duration:520,easing:"cubic-bezier(.5,0,.2,1)"});
     an.onfinish=()=>{if(!open)h.classList.remove("show");b.classList.remove("pulse");void b.offsetWidth;b.classList.add("pulse")}};
   window.helloPop={mark(){const u=window.__in,g=!u&&localStorage.getItem("gf-guest");b.classList.toggle("u",!!u);b.classList.toggle("g",!!g)},show,hide};
@@ -2067,6 +2068,13 @@ html[data-skin=maktabi] #shBody .btn.ghost{color:#4A2F1D;background:#E6D5B3}</st
 <style>/* السطر التوضيحي تحت عناوين الأقسام يقع على الخشب الداكن */
 html[data-skin=maktabi][data-mode=dark] section.sec>.sub{color:#D8C7A8}</style>
 <style>.sub.vat span{display:inline-block;padding:7px 16px;border-radius:10px;background:#FFE08A;color:#3a2410;font-weight:700;line-height:1.6;box-shadow:inset 0 0 0 1px #e0b03c}#dnB svg{stroke-width:2;color:#ffd77a;stroke:#ffd77a}html[data-mode=light] #dnB svg{color:var(--hdink);stroke:var(--hdink)}@media(max-width:420px){.hd .st{gap:0}.hd .st .ib{width:38px}}@media(max-width:359px){.hd .st .ib{width:33px}}#rfB svg{width:25px;height:25px}#rfB.go svg{animation:rfSpin .7s linear infinite}@keyframes rfSpin{to{transform:rotate(360deg)}}@media(max-width:420px){.hd .end:not(.st){gap:0}.hd .end:not(.st) .ib{width:38px}}@media(max-width:359px){.hd .end:not(.st) .ib{width:33px}}</style>
+<style>/* الشريط العلوي: ثلاث خانات متساوية في كل جهة، والحلقة الملونة محسوبة في المسافة. وعلى الهاتف ينتقل التحديث إلى القائمة */
+#cartBtn.bsk{background:none!important;border:0!important;box-shadow:none!important;border-radius:14px;isolation:isolate}#cartBtn.bsk::before{content:"";position:absolute;inset:0;margin:auto;width:34px;height:34px;border-radius:50%;background:#F6E8C9;border:1.5px solid #4A2A14;box-shadow:0 2px 6px rgba(0,0,0,.18);z-index:-1}#cartBtn.bsk svg{width:21px;height:21px}
+@media(max-width:599px){#rfB{display:none}.wrap.hd{padding-inline:10px}header .hd .end,header .hd .end:not(.st),header .hd .st{display:flex;gap:0;justify-content:center}header .hd .end .ib{flex:1 1 0;width:auto;min-width:0;max-width:56px;height:48px}header .hd .end #cartBtn{flex-grow:1.2}html .hd .logo{width:64px;height:64px;margin-inline:17px}.hd .ib svg{width:24px;height:24px}}
+@media(max-width:380px){html .hd .logo{width:56px;height:56px;margin-inline:16px}}
+@media(max-width:340px){.wrap.hd{padding-inline:6px}html .hd .logo{width:50px;height:50px;margin-inline:14px}}
+/* زرا الترحيب: سطران مقصودان، لا كلمة تنكسر. والبطاقة تُنزل ما تحتها فلا تغطيه */
+.hello .two [data-acc2] b,.hello .two [data-acc2] small{display:block;line-height:1.35;white-space:nowrap}.hello .two [data-acc2] small{font-size:.86em;font-weight:500}.hello .two button{padding:6px 8px;min-height:54px}main{transition:padding-top .35s cubic-bezier(.2,.9,.2,1)}</style>
 <script>/* خطوط الرفوف في الخلفية تتكرر كل 226px (آخر 16 منها هي الخط)، و--bo يزيحها كلها.
    أولًا: يُختار مكان الخطوط بحيث تكون «الباقات والأسعار» وعبارتها بعيدتين عنها، ويقع الخط بعد أزرار الأقسام.
    ثانيًا: كل نص آخر بلا خلفية، إن وقع على خط، نزل تحته بمسافة */

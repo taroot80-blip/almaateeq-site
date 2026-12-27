@@ -31,11 +31,15 @@ async function ask(req, res) {
   if (!env('ANTHROPIC_API_KEY')) return res.status(503).json({ error: 'not_configured' });
   const list = messages(req.body && req.body.input);
   if (!list || JSON.stringify(list).length > 60000) return res.status(400).json({ error: 'invalid_request' });
-  const r = await fetch('https://api.anthropic.com/v1/messages', {
+  // بحث الويب للاختصارات فقط؛ وإن كان معطّلًا في الحساب أُعيد الطلب من دونه
+  const send = web => fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST',
     headers: { 'content-type': 'application/json', 'x-api-key': env('ANTHROPIC_API_KEY'), 'anthropic-version': '2023-06-01' },
-    body: JSON.stringify({ model: env('ALBARI_MODEL') || 'claude-sonnet-5-6', max_tokens: 3000, messages: list }),
+    body: JSON.stringify({ model: env('ALBARI_MODEL') || 'claude-sonnet-5-6', max_tokens: 3000, messages: list,
+      ...(web ? { tools: [{ type: 'web_search_20250305', name: 'web_search', max_uses: 2 }] } : {}) }),
   });
+  let r = await send(req.body.web === true);
+  if (r.status === 400 && req.body.web === true) r = await send(false);
   const j = await r.json().catch(() => ({}));
   if (!r.ok) {
     const msg = (j.error && j.error.message) || '';

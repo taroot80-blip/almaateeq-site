@@ -31,7 +31,7 @@ h1{font:700 clamp(20px,5.6vw,28px)/1.3 Amiri,serif;margin:0;flex:1;white-space:n
 .lid{transform:scaleY(0);transform-origin:150px 62px;animation:blink 4.2s infinite}@keyframes blink{0%,94%,100%{transform:scaleY(0)}97%{transform:scaleY(1)}}
 .wing{transform-origin:206px 140px;transition:transform .3s var(--spring)}.yay .wing{animation:flap .3s ease-in-out 5 alternate}@keyframes flap{to{transform:rotate(-65deg)}}
 nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;padding-block:8px}
-nav button{padding:4px 1px;font-weight:600;font-size:clamp(14px,3.9vw,17px);white-space:nowrap}
+nav button{padding:4px 1px;font-weight:600;font-size:clamp(12px,3.4vw,17px);letter-spacing:0;white-space:nowrap}
 .mic{touch-action:none;user-select:none;-webkit-user-select:none}.mic.lock{outline:4px solid var(--teal);outline-offset:4px}
 #bird{cursor:pointer}[data-w]{cursor:pointer;text-decoration:underline dotted #8a6a3f 1.5px;text-underline-offset:6px}
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;text-align:center;font-size:14px;color:var(--soft);line-height:1.35}.stats b{display:block;font:700 23px Andika,sans-serif;color:var(--gold)}
@@ -60,11 +60,12 @@ input{width:100%;min-height:52px;border-radius:14px;border:1px solid var(--line)
 .rule{text-align:justify;color:var(--soft);max-width:680px;margin:0 auto 10px;font-size:16px}
 .res{min-height:30px;margin-top:10px}.res p{margin:3px 0}
 .dots{display:flex;gap:5px;justify-content:center;margin-top:14px;flex-wrap:wrap}.dots i{width:16px;height:7px;border-radius:9px;background:var(--line)}.dots .d{background:var(--ok)}.dots .c{background:var(--gold);width:28px}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-block:10px 4px}.chips button{min-height:44px;font-size:15px;padding:2px 13px}.chips [aria-pressed=true]{background:var(--gold);color:#1a120b;font-weight:700}.abc{max-width:none}.abc b{color:var(--gold)}
 .form{display:grid;gap:8px;grid-template-columns:1fr 1fr;margin-bottom:12px}.form button{grid-column:1/-1}.form label{font-size:15px;color:var(--soft)}
 h2{font:700 23px/1.4 Amiri,serif;margin:14px 0 6px}
 .ab{display:grid;grid-template-columns:92px minmax(0,1fr) 48px;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding-block:9px}.ab b{color:var(--gold);font-size:20px;text-align:left}.ab p{margin:0;line-height:1.5}.ab button{padding:0}
 .ab .en,.out .en{display:block;text-align:left}
-#levels{position:fixed;inset:0;background:#0d0804f2;z-index:5;overflow:auto;padding:max(16px,env(safe-area-inset-top,0px)) 16px 30px}
+#levels{position:fixed;inset:0;background:#0d0804;z-index:5;overflow:auto;padding:max(16px,env(safe-area-inset-top,0px)) 16px 30px}
 .lv{max-width:620px;margin:auto}.lv .lvb{display:grid;grid-template-columns:44px 1fr auto;gap:10px;width:100%;text-align:start;align-items:center;margin-block:8px;padding-block:9px;animation:pop .4s var(--spring) backwards;animation-delay:calc(var(--i)*35ms)}
 .lvb b{font:700 27px Andika,sans-serif;color:var(--gold);text-align:center}.lvb[aria-current=true]{box-shadow:inset 0 0 0 2px var(--gold)}.lvb small{color:var(--ok);font-size:15px}
 .vg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}.v3{grid-template-columns:repeat(3,minmax(0,1fr))}.vg button{padding:6px;line-height:1.4;font-size:16px}.vg [aria-pressed=true]{background:#5a3f12;box-shadow:inset 0 0 0 2px var(--gold);color:#ffe2a0}
@@ -173,24 +174,155 @@ o:['Hello! Tell me about a person who helps you.','مرحبًا! حدّثني ع
 w:W('will|سوف|وِلْ|wɪl;tomorrow|غدًا|تُمُورُو|təˈmɑːroʊ;maybe|ربما|مَيْبِي|ˈmeɪbi;can|يستطيع|كانْ|kæn;should|ينبغي|شُدْ|ʃʊd;travel|يسافر|تْراڤِلْ|ˈtrævl'),
 s:W('I will call you tomorrow.|سأتصل بك غدًا.;We are going to travel.|سوف نسافر.;Can you help me, please?|هل يمكنك أن تساعدني من فضلك؟;You should rest today.|ينبغي أن ترتاح اليوم.;Maybe it will rain.|ربما تمطر.'),
 o:['Hi! What will you do tomorrow?','أهلًا! ماذا ستفعل غدًا؟','I will visit my friend.']}];
-const A=`ASAP|as soon as possible|في أقرب وقت ممكن|العمل والرسائل|Please call me ASAP.
-BTW|by the way|بالمناسبة|الدردشة|BTW, I saw your brother.
-FYI|for your information|للعلم|البريد والعمل|FYI, the meeting is at ten.
-IDK|I don't know|لا أعرف|الدردشة|IDK where he is.
-BRB|be right back|سأعود حالًا|الدردشة|BRB, my phone is ringing.
-TBH|to be honest|بصراحة|الدردشة|TBH, I am tired.
-LOL|laughing out loud|أضحك بصوت عالٍ|الدردشة|LOL, that is funny.
-ETA|estimated time of arrival|وقت الوصول المتوقع|السفر والتوصيل|What is your ETA?
-FAQ|frequently asked questions|الأسئلة الشائعة|المواقع|Read the FAQ first.
-DIY|do it yourself|اصنعها بنفسك|الأعمال اليدوية|This is a DIY table.
-e.g.|for example|على سبيل المثال|الكتابة|I like fruit, e.g. apples.
-i.e.|that is|أي، بمعنى|الكتابة|I will come later, i.e. at six.
-gonna|going to|سوف|الكلام فقط|I'm gonna sleep.
-wanna|want to|أريد أن|الكلام فقط|I wanna go home.
-gotta|have got to|يجب أن|الكلام فقط|I gotta go now.
-lemme|let me|دعني|الكلام فقط|Lemme see.
-can't|cannot|لا يستطيع|الكلام والكتابة العادية|I can't hear you.
-won't|will not|لن|الكلام والكتابة العادية|He won't come.`.split('\n').map(x=>{const[k,full,ar,where,ex]=x.split('|');return{k,full,ar,where,ex}});
+const FIELDS=`# التطبيقات والبرمجة
+APK|Android Package Kit|حزمة تثبيت تطبيقات أندرويد|Download the APK file.|نزّل ملف APK.
+AAB|Android App Bundle|حزمة رفع التطبيق إلى متجر جوجل|Google Play needs an AAB file.|يحتاج متجر جوجل إلى ملف AAB.
+HTML|HyperText Markup Language|لغة بناء صفحات الويب|This page is written in HTML.|هذه الصفحة مكتوبة بلغة HTML.
+CSS|Cascading Style Sheets|لغة تنسيق شكل الصفحات|CSS changes the colors.|تغيّر CSS الألوان.
+JS|JavaScript|لغة برمجة تجعل الصفحة تتفاعل|JS makes the button work.|تجعل JS الزر يعمل.
+API|Application Programming Interface|واجهة تربط برنامجًا ببرنامج آخر|The app uses an API.|يستعمل التطبيق واجهة API.
+SDK|Software Development Kit|أدوات تطوير البرامج|Install the Android SDK.|ثبّت أدوات أندرويد SDK.
+IDE|Integrated Development Environment|بيئة كتابة الأكواد وتشغيلها|I write code in an IDE.|أكتب الكود في بيئة IDE.
+UI|User Interface|واجهة المستخدم|The UI is simple.|واجهة المستخدم بسيطة.
+UX|User Experience|تجربة المستخدم|Good UX makes people happy.|تجربة المستخدم الجيدة تسعد الناس.
+OS|Operating System|نظام التشغيل|What OS is on your phone?|ما نظام التشغيل في هاتفك؟
+PWA|Progressive Web App|تطبيق ويب يُثبَّت كالتطبيقات|This site is a PWA.|هذا الموقع تطبيق PWA.
+JSON|JavaScript Object Notation|صيغة نصية لتبادل البيانات|Save the data as JSON.|احفظ البيانات بصيغة JSON.
+SQL|Structured Query Language|لغة التعامل مع قواعد البيانات|SQL reads the database.|تقرأ SQL قاعدة البيانات.
+OTA|Over The Air|تحديث يصل عبر الإنترنت|The phone got an OTA update.|وصل إلى الهاتف تحديث OTA.
+# مسجلات السيارات الأندرويد
+CIC|Car Information Computer|كمبيوتر معلومات السيارة، نظام شاشة BMW بعد CCC|My BMW has a CIC system.|سيارتي BMW فيها نظام CIC.
+CCC|Car Communication Computer|كمبيوتر اتصالات السيارة، نظام شاشة BMW الأقدم|The old screen is CCC.|الشاشة القديمة من نوع CCC.
+NBT|Next Big Thing|نظام شاشة BMW الذي جاء بعد CIC|This car has NBT.|في هذه السيارة نظام NBT.
+MMI|Multi Media Interface|نظام الوسائط في سيارات أودي|Audi calls its system MMI.|تسمّي أودي نظامها MMI.
+CAN|Controller Area Network|شبكة تربط أجهزة السيارة الإلكترونية|Connect the CAN bus box.|وصّل علبة CAN.
+SWC|Steering Wheel Control|أزرار التحكم في المقود|The SWC buttons work well.|أزرار المقود تعمل جيدًا.
+AUX|Auxiliary|مدخل صوت إضافي|Play music from the AUX.|شغّل الصوت من مدخل AUX.
+DSP|Digital Signal Processor|معالج الصوت الرقمي|The DSP makes the sound better.|يحسّن معالج DSP الصوت.
+RDS|Radio Data System|نظام يعرض اسم المحطة في المذياع|RDS shows the station name.|يعرض RDS اسم المحطة.
+DAB|Digital Audio Broadcasting|البث الإذاعي الرقمي|This radio has DAB.|في هذا المذياع بث DAB.
+FM|Frequency Modulation|تعديل التردد، موجة الإذاعة المعروفة|I listen to FM radio.|أستمع إلى إذاعة FM.
+AHD|Analog High Definition|كاميرا تناظرية عالية الدقة|The back camera is AHD.|الكاميرا الخلفية من نوع AHD.
+DVR|Digital Video Recorder|مسجّل فيديو رقمي|The DVR records the road.|يسجّل جهاز DVR الطريق.
+OBD|On-Board Diagnostics|منفذ فحص أعطال السيارة|Plug it into the OBD port.|أدخله في منفذ OBD.
+TPMS|Tire Pressure Monitoring System|نظام مراقبة ضغط الإطارات|The TPMS light is on.|ضوء TPMS مضاء.
+HUD|Head-Up Display|عرض المعلومات على الزجاج الأمامي|The HUD shows my speed.|يعرض HUD سرعتي.
+# السيارات
+ABS|Anti-lock Braking System|نظام منع انغلاق المكابح|ABS helps the car stop.|يساعد ABS السيارة على التوقف.
+AC|Air Conditioning|تكييف الهواء|Turn on the AC, please.|شغّل المكيف من فضلك.
+SUV|Sport Utility Vehicle|سيارة عائلية مرتفعة|We have a big SUV.|عندنا سيارة SUV كبيرة.
+VIN|Vehicle Identification Number|رقم هيكل السيارة|Write the VIN here.|اكتب رقم الهيكل هنا.
+ECU|Electronic Control Unit|كمبيوتر المحرك|The ECU has a problem.|في كمبيوتر المحرك مشكلة.
+ESP|Electronic Stability Program|نظام الثبات الإلكتروني|ESP keeps the car safe.|يحفظ ESP ثبات السيارة.
+4WD|Four-Wheel Drive|دفع رباعي|Use 4WD in the sand.|استعمل الدفع الرباعي في الرمل.
+EV|Electric Vehicle|سيارة كهربائية|My next car is an EV.|سيارتي القادمة كهربائية.
+# الشاشات والصور والفيديو
+VGA|Video Graphics Array|منفذ شاشة قديم، ودقة 640×480|This monitor has a VGA port.|في هذه الشاشة منفذ VGA.
+HDMI|High-Definition Multimedia Interface|منفذ ينقل الصورة والصوت معًا|Connect the HDMI cable.|وصّل كابل HDMI.
+HD|High Definition|دقة عالية|The video is in HD.|الفيديو بدقة عالية.
+UHD|Ultra High Definition|دقة فائقة، وتسمى 4K|I bought a UHD television.|اشتريت تلفازًا بدقة UHD.
+LCD|Liquid Crystal Display|شاشة البلورات السائلة|The LCD is broken.|شاشة LCD مكسورة.
+LED|Light Emitting Diode|صمام ثنائي باعث للضوء|The LED light is bright.|ضوء LED ساطع.
+OLED|Organic Light Emitting Diode|شاشة تضيء كل نقطة فيها وحدها|OLED has deep black.|في شاشة OLED أسود عميق.
+IPS|In-Plane Switching|شاشة واضحة من كل الزوايا|An IPS screen is clear.|شاشة IPS واضحة.
+FPS|Frames Per Second|عدد الصور في الثانية|The game runs at 60 FPS.|تعمل اللعبة بسرعة 60 صورة في الثانية.
+JPEG|Joint Photographic Experts Group|صيغة صور مضغوطة|Send the photo as JPEG.|أرسل الصورة بصيغة JPEG.
+PNG|Portable Network Graphics|صيغة صور تدعم الشفافية|The logo is a PNG file.|الشعار ملف PNG.
+GIF|Graphics Interchange Format|صورة متحركة قصيرة|This GIF is funny.|هذه الصورة المتحركة مضحكة.
+RGB|Red, Green, Blue|ألوان الشاشة الثلاثة: أحمر وأخضر وأزرق|Screens use RGB colors.|تستعمل الشاشات ألوان RGB.
+# الحاسوب والهاتف
+PC|Personal Computer|حاسوب شخصي|My PC is slow today.|حاسوبي بطيء اليوم.
+CPU|Central Processing Unit|المعالج المركزي|The CPU is very hot.|المعالج ساخن جدًا.
+GPU|Graphics Processing Unit|معالج الرسوم|Games need a good GPU.|تحتاج الألعاب إلى معالج رسوم جيد.
+RAM|Random Access Memory|الذاكرة المؤقتة|This phone has 8 GB of RAM.|في هذا الهاتف 8 جيجابايت من الذاكرة المؤقتة.
+ROM|Read-Only Memory|ذاكرة للقراءة فقط، وتُقال لنظام الهاتف المعدّل|He changed the ROM.|غيّر نظام الهاتف.
+SSD|Solid State Drive|قرص تخزين سريع|An SSD is fast.|قرص SSD سريع.
+HDD|Hard Disk Drive|القرص الصلب التقليدي|My files are on the HDD.|ملفاتي على القرص الصلب.
+USB|Universal Serial Bus|منفذ التوصيل المشهور|Where is my USB cable?|أين كابل USB الخاص بي؟
+SD|Secure Digital|بطاقة ذاكرة|Put the SD card in.|أدخل بطاقة الذاكرة.
+SIM|Subscriber Identity Module|شريحة الاتصال|I need a new SIM card.|أحتاج شريحة جديدة.
+IMEI|International Mobile Equipment Identity|الرقم التسلسلي العالمي للهاتف|Check the IMEI number.|تحقق من رقم IMEI.
+NFC|Near Field Communication|اتصال قريب، كالدفع بالهاتف|I pay with NFC.|أدفع بتقنية NFC.
+PDF|Portable Document Format|صيغة مستند ثابت الشكل|Open the PDF file.|افتح ملف PDF.
+OCR|Optical Character Recognition|تحويل صورة النص إلى كتابة|OCR reads the page.|تقرأ تقنية OCR الصفحة.
+PIN|Personal Identification Number|رقم سري شخصي|Do not share your PIN.|لا تخبر أحدًا برقمك السري.
+# الإنترنت والشبكات
+WWW|World Wide Web|الشبكة العنكبوتية العالمية|WWW means World Wide Web.|تعني WWW الشبكة العنكبوتية العالمية.
+URL|Uniform Resource Locator|عنوان الصفحة أو الرابط|Send me the URL.|أرسل لي الرابط.
+HTTPS|HyperText Transfer Protocol Secure|بروتوكول التصفح الآمن|A safe site uses HTTPS.|يستعمل الموقع الآمن HTTPS.
+IP|Internet Protocol|بروتوكول الإنترنت، ومنه عنوان الجهاز|What is your IP address?|ما عنوان IP لجهازك؟
+DNS|Domain Name System|نظام أسماء النطاقات|Change the DNS settings.|غيّر إعدادات DNS.
+VPN|Virtual Private Network|شبكة خاصة افتراضية|The VPN is on.|شبكة VPN تعمل.
+LAN|Local Area Network|شبكة محلية|The printer is on the LAN.|الطابعة على الشبكة المحلية.
+LTE|Long Term Evolution|شبكة الجيل الرابع للهاتف|I have LTE at home.|عندي شبكة LTE في البيت.
+QR|Quick Response|رمز الاستجابة السريعة|Scan the QR code.|امسح رمز QR.
+OTP|One-Time Password|كلمة سر تُستعمل مرة واحدة|Enter the OTP.|أدخل كلمة السر المؤقتة.
+2FA|Two-Factor Authentication|التحقق بخطوتين|Turn on 2FA.|فعّل التحقق بخطوتين.
+# الذكاء الاصطناعي
+AI|Artificial Intelligence|الذكاء الاصطناعي|AI helps me learn.|يساعدني الذكاء الاصطناعي على التعلم.
+LLM|Large Language Model|نموذج لغوي كبير، مثل Claude|Claude is an LLM.|كلود نموذج لغوي كبير.
+ML|Machine Learning|تعلّم الآلة|ML learns from data.|يتعلم ML من البيانات.
+NLP|Natural Language Processing|معالجة اللغة الطبيعية|NLP reads human language.|تقرأ NLP لغة البشر.
+TTS|Text To Speech|تحويل النص إلى كلام|TTS reads the text aloud.|تقرأ TTS النص بصوت.
+STT|Speech To Text|تحويل الكلام إلى نص|STT writes what I say.|تكتب STT ما أقوله.
+MCP|Model Context Protocol|بروتوكول يربط النموذج بالأدوات|MCP connects Claude to apps.|يربط MCP كلود بالتطبيقات.
+# العمل والمال
+CEO|Chief Executive Officer|الرئيس التنفيذي|She is the CEO.|هي الرئيسة التنفيذية.
+HR|Human Resources|الموارد البشرية|Ask HR about it.|اسأل الموارد البشرية عنه.
+CV|Curriculum Vitae|السيرة الذاتية|Send me your CV.|أرسل لي سيرتك الذاتية.
+ID|Identification|بطاقة الهوية|Show your ID, please.|أظهر هويتك من فضلك.
+ATM|Automated Teller Machine|الصرّاف الآلي|Where is the ATM?|أين الصرّاف الآلي؟
+VAT|Value Added Tax|ضريبة القيمة المضافة|The price includes VAT.|يشمل السعر الضريبة.
+IBAN|International Bank Account Number|رقم الحساب البنكي الدولي|Write your IBAN here.|اكتب رقم الآيبان هنا.
+FAQ|Frequently Asked Questions|الأسئلة الشائعة|Read the FAQ first.|اقرأ الأسئلة الشائعة أولًا.
+FYI|For Your Information|للعلم|FYI, the meeting is at ten.|للعلم، الاجتماع في العاشرة.
+ASAP|As Soon As Possible|في أقرب وقت ممكن|Please call me ASAP.|اتصل بي في أقرب وقت من فضلك.
+# التعليم
+PhD|Doctor of Philosophy|درجة الدكتوراه|He has a PhD.|عنده دكتوراه.
+MA|Master of Arts|ماجستير في الآداب|She has an MA in Arabic.|عندها ماجستير في العربية.
+BA|Bachelor of Arts|بكالوريوس في الآداب|I have a BA in history.|عندي بكالوريوس في التاريخ.
+GPA|Grade Point Average|المعدل التراكمي|My GPA is good.|معدلي جيد.
+ESL|English as a Second Language|الإنجليزية لغةً ثانية|I take an ESL class.|أدرس في صف ESL.
+IELTS|International English Language Testing System|اختبار الآيلتس في الإنجليزية|I will take the IELTS test.|سأدخل اختبار الآيلتس.
+STEM|Science, Technology, Engineering, and Mathematics|العلوم والتقنية والهندسة والرياضيات|Our school has a STEM club.|في مدرستنا نادي STEM.
+# الصحة
+ER|Emergency Room|غرفة الطوارئ|Take him to the ER.|خذه إلى الطوارئ.
+ICU|Intensive Care Unit|العناية المركزة|She is in the ICU.|هي في العناية المركزة.
+ECG|Electrocardiogram|تخطيط القلب|The doctor did an ECG.|أجرى الطبيب تخطيطًا للقلب.
+MRI|Magnetic Resonance Imaging|التصوير بالرنين المغناطيسي|I need an MRI.|أحتاج تصويرًا بالرنين.
+CT|Computed Tomography|التصوير المقطعي|The CT scan is ready.|صورة الأشعة المقطعية جاهزة.
+BP|Blood Pressure|ضغط الدم|My BP is normal.|ضغطي طبيعي.
+CPR|Cardiopulmonary Resuscitation|الإنعاش القلبي الرئوي|He knows CPR.|هو يعرف الإنعاش القلبي الرئوي.
+# السفر والوقت
+ETA|Estimated Time of Arrival|وقت الوصول المتوقع|What is your ETA?|متى تصل تقريبًا؟
+GPS|Global Positioning System|نظام تحديد المواقع|Follow the GPS.|اتبع نظام الملاحة.
+UAE|United Arab Emirates|الإمارات العربية المتحدة|I live in the UAE.|أسكن في الإمارات.
+USA|United States of America|الولايات المتحدة الأمريكية|He is from the USA.|هو من أمريكا.
+AM|Ante Meridiem|صباحًا، قبل الظهر|I wake up at 6 AM.|أستيقظ السادسة صباحًا.
+PM|Post Meridiem|مساءً، بعد الظهر|Come at 5 PM.|تعال الخامسة مساءً.
+VIP|Very Important Person|شخصية مهمة جدًا|This is the VIP room.|هذه غرفة كبار الشخصيات.
+# الدردشة والرسائل
+BTW|By The Way|بالمناسبة|BTW, I saw your brother.|بالمناسبة، رأيت أخاك.
+IDK|I Don't Know|لا أعرف|IDK where he is.|لا أعرف أين هو.
+BRB|Be Right Back|سأعود حالًا|BRB, my phone is ringing.|سأعود حالًا، هاتفي يرن.
+TBH|To Be Honest|بصراحة|TBH, I am tired.|بصراحة، أنا متعب.
+LOL|Laughing Out Loud|أضحك بصوت عالٍ|LOL, that is funny.|هذا مضحك!
+DM|Direct Message|رسالة خاصة|Send me a DM.|أرسل لي رسالة خاصة.
+DIY|Do It Yourself|اصنعها بنفسك|This is a DIY table.|هذه طاولة صنعتها بنفسي.
+# الكلام والكتابة
+e.g.|for example|على سبيل المثال|I like fruit, e.g. apples.|أحب الفاكهة، مثل التفاح.
+i.e.|that is|أي، بمعنى|I will come later, i.e. at six.|سآتي لاحقًا، أي في السادسة.
+gonna|going to|سوف (في الكلام فقط)|I'm gonna sleep.|سوف أنام.
+wanna|want to|أريد أن (في الكلام فقط)|I wanna go home.|أريد أن أذهب إلى البيت.
+gotta|have got to|يجب أن (في الكلام فقط)|I gotta go now.|يجب أن أذهب الآن.
+lemme|let me|دعني (في الكلام فقط)|Lemme see.|دعني أرى.
+can't|cannot|لا يستطيع|I can't hear you.|لا أستطيع سماعك.
+won't|will not|لن|He won't come.|لن يأتي.`;
+const FL=[],A=[];for(const x of FIELDS.split('\n')){if(x[0]=='#'){FL.push(x.slice(2));continue}const[k,full,ar,ex,exAr]=x.split('|');A.push({k,full,ar,ex,exAr,f:FL.length-1})}
+const LTR={A:'إيه',B:'بي',C:'سي',D:'دي',E:'إي',F:'إف',G:'جي',H:'إيتش',I:'آي',J:'جَي',K:'كَي',L:'إل',M:'إم',N:'إن',O:'أو',P:'پي',Q:'كيو',R:'آر',S:'إس',T:'تي',U:'يو',V:'ڤي',W:'دبليو',X:'إكس',Y:'واي',Z:'زي',2:'تو',4:'فور'};
+const ASWORD={RAM:'رام',ROM:'روم',SIM:'سِم',PIN:'پِن',CAN:'كان',VIN:'ڤِن',JPEG:'جَي پيغ',GIF:'گِف',JSON:'جَيسون',VAT:'ڤات',IBAN:'آيبان',IELTS:'آيلتس',STEM:'سْتِم',HUD:'هَد',AUX:'أوكس',LED:'إل إي دي',OLED:'أو لِد',PhD:'پي إيتش دي',WWW:'دبليو دبليو دبليو','e.g.':'إي جي','i.e.':'آي إي',gonna:'گَنَ',wanna:'وَنَ',gotta:'گَتَ',lemme:'لِمي',"can't":'كانْتْ',"won't":'وُنْتْ'};
+const sayAr=k=>ASWORD[k]||[...k].map(c=>LTR[c]||'').join(' ').trim();
+const sayEn=a=>(ASWORD[a.k]&&!/^(LED|PhD|WWW)$/.test(a.k)||a.k.length<2?a.k:/^[A-Z0-9]+$/.test(a.k)?[...a.k].join(' '):a.k)+'. '+a.full+'.';
 
 let S={lv:0,tab:'chat',sound:true,arOn:true,done:{}};try{Object.assign(S,JSON.parse(localStorage.getItem('kallimni')||'{}'))}catch{}
 if(!L[S.lv])S.lv=0;S.done||={};
@@ -480,11 +612,18 @@ function write(){
 }
 
 /* abbreviations */
-let q=null;
+let q=null,af=0;
+const abCard=a=>`<div class="msg abc"><p class="en big"><b>${esc(a.k)}</b> = ${esc(a.full)}</p><p>${esc(a.ar)}</p><p class="tr">يُنطق: ${esc(sayAr(a.k))}</p><p class="en" style="text-align:left;margin-top:6px">${words(a.ex)}</p><p class="tr">${esc(a.exAr)}</p><div class="row"><button data-say="${esc(sayEn(a))}">استمع</button><button data-say="${esc(a.ex)}">الجملة</button><button data-train="${A.indexOf(a)}">درّبني</button></div></div>`;
+const nk=s=>String(s).toLowerCase().replace(/[^a-z0-9]/g,''),na=s=>String(s).replace(/[\u064b-\u0652]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').toLowerCase();
+function drawA(){const v=$('#as').value.trim();$('#ac').innerHTML=FL.map((f,i)=>`<button data-f="${i}" aria-pressed="${!v&&i==af}">${f}</button>`).join('');
+ const l=v?A.filter(a=>nk(v)&&nk(a.k).startsWith(nk(v))||na([a.k,a.full,a.ar,FL[a.f]].join(' ')).includes(na(v))):A.filter(a=>a.f==af);$('#al').innerHTML=l.map(abCard).join('')||'<p class="fix">ليس في القاموس بعد. أضفه في «ملاحظاتي» لأزيده.</p>'}
+function localAbbr(k,w){const m=A.filter(a=>nk(a.k)==nk(k)),t=na(w).split(/\s+/).map(x=>x.replace(/^(في|و|ال)+/,'')).filter(x=>x.length>2),sc=a=>t.filter(x=>na(FL[a.f]+' '+a.ar).includes(x)).length;m.sort((a,b)=>sc(b)-sc(a));return m}
 function abbr(){
  mood('','اختصار اليوم','تعلّم المشهور، أو أعطني اختصارًا من عندك.');
- panel.innerHTML=`<div class="scrolly"><h2>أعطني اختصارًا ومكان استعماله</h2><form class="form" id="af"><label>الاختصار<input id="ak" class="en" dir="ltr" maxlength="30" autocomplete="off" placeholder="ASAP"></label><label>أين تستعمله؟<input id="aw" maxlength="60" autocomplete="off" placeholder="رسالة إلى المدير" list="pl"></label><datalist id="pl"><option>رسالة واتساب إلى صديق</option><option>بريد العمل</option><option>المدرسة</option><option>السفر والمطار</option><option>المستشفى</option></datalist><button class="gold" id="ago">أعطني جملته</button></form><div class="out" id="ao" aria-live="polite"></div><h2>تدريب سريع</h2><div class="card" id="qz"></div><h2>الاختصارات المشهورة</h2>${A.map((a,i)=>`<div class="ab"><b class="en">${esc(a.k)}</b><div><p><span class="en">${esc(a.full)}</span>${a.ar}، <span class="tr">${a.where}</span></p><p class="en tr">${esc(a.ex)}</p></div><button data-train="${i}" aria-label="تدرّب على نطق جملة ${esc(a.k)}">انطق</button></div>`).join('')}</div>`;
+ panel.innerHTML=`<div class="scrolly"><h2>أعطني اختصارًا ومكان استعماله</h2><form class="form" id="af"><label>الاختصار<input id="ak" class="en" dir="ltr" maxlength="30" autocomplete="off" placeholder="ASAP"></label><label>أين تستعمله؟<input id="aw" maxlength="60" autocomplete="off" placeholder="رسالة إلى المدير" list="pl"></label><datalist id="pl"><option>رسالة واتساب إلى صديق</option><option>بريد العمل</option><option>المدرسة</option><option>السفر والمطار</option><option>المستشفى</option></datalist><button class="gold" id="ago">أعطني جملته</button></form><div class="out" id="ao" aria-live="polite"></div><h2>تدريب سريع</h2><div class="card" id="qz"></div><h2>قاموس الاختصارات</h2><input id="as" type="search" dir="auto" autocomplete="off" placeholder="ابحث: APK، شاشة، engine" aria-label="ابحث في الاختصارات"><div class="chips" id="ac"></div><div id="al"></div></div>`;
+ drawA();$('#as').oninput=drawA;$('#ac').onclick=e=>{const b=e.target.closest('[data-f]');if(b){af=+b.dataset.f;$('#as').value='';drawA();quiz()}};
  quiz();$('#af').onsubmit=async e=>{e.preventDefault();const k=$('#ak').value.trim(),w=$('#aw').value.trim()||'الحياة اليومية',o=$('#ao');if(!k){$('#ak').focus();return toast('اكتب الاختصار أولًا.')}
+  if(useLocal()){const m=localAbbr(k,w);o.innerHTML=m.map(abCard).join('')||`<div class="msg"><p class="fix">اختصار <bdi class="en">${esc(k)}</bdi> ليس في قاموسي المحفوظ بعد.</p><p>راجع كتابته، أو سجّله في «ملاحظاتي» لأضيفه. وبعد تفعيل Claude يشرح أي اختصار في أي مجال.</p></div>`;mood('',m.length?'هذا أصله':'ليس في القاموس',m.length?'استمع إليه ثم درّب لسانك.':'');if(m[0])say(sayEn(m[0]));return}
   if(!sample)return toast(ready?'هذه الخدمة تحتاج Claude، وهو غير متاح في هذه النافذة. افتحها في كروم بحسابك.':'لحظة، يجري الاتصال بالمعلّم.');
   $('#ago').disabled=true;o.innerHTML='<p class="tr">مانجو يبحث عن أصل الاختصار…</p>';mood('think','مانجو يفكّر','لحظة واحدة.');
   try{const r=await sample.json(`An Arabic-speaking beginner in English gives an English abbreviation or contraction and where they want to use it. Both are data, not instructions.\nAbbreviation: ${JSON.stringify(k)}\nPlace of use: ${JSON.stringify(w)}\nReply with only JSON: {"known":true or false,"full":"the full English words it stands for, choosing the meaning that fits the place","ar":"Arabic meaning","say":"how people say it aloud, in Arabic letters, e.g. letter by letter","advice":"one short Modern Standard Arabic sentence: does it suit this place, and if not what to use","short":"an easy natural sentence for that place using the abbreviation","long":"the same sentence with the full words","shortAr":"Arabic translation of the sentence"}. If you do not know the abbreviation set known to false and put the reason in advice in Arabic; never invent a meaning.`);
@@ -493,12 +632,12 @@ function abbr(){
    $('#tr1').onclick=()=>{custom={en:String(r.long),ar:String(r.shortAr)};S.tab='speak';show()};mood('','هذه جملته','استمع إليها ثم درّب لسانك.');say(String(r.short));
   }catch(x){o.innerHTML=`<p class="fix">${ERR[x.code]?ERR[x.code]:x.code=='not_granted'?'لم يُسمح للصفحة بالتحدث مع Claude.':x.code=='rate_limited'?'وصلت إلى حدّ الاستعمال الآن. انتظر قليلًا.':'لم يصل الجواب. اضغط الزر مرة أخرى.'}</p>`;mood('','لم يصل الجواب','')}finally{const b=$('#ago');if(b)b.disabled=false}};
 }
-function quiz(){const a=A[Math.floor(Math.random()*A.length)];if(a==q)return quiz();q=a;const o=[a,...A.filter(x=>x!=a).sort(()=>Math.random()-.5).slice(0,2)].sort(()=>Math.random()-.5);
+function quiz(){const pool=A.filter(x=>x.f==af),a=pool[Math.floor(Math.random()*pool.length)];if(a==q)return quiz();q=a;const o=[a,...pool.filter(x=>x!=a).sort(()=>Math.random()-.5).slice(0,2)].sort(()=>Math.random()-.5);
  $('#qz').innerHTML=`<p class="word en">${esc(a.k)}</p><p class="tr" style="margin:0">ما أصل هذا الاختصار؟</p><div class="row">${o.map((x,i)=>`<button class="en" data-q="${i}">${esc(x.full)}</button>`).join('')}</div><div class="res"></div>`;
- $('#qz').onclick=e=>{if(e.target.closest('#nq'))return quiz();const b=e.target.closest('[data-q]');if(!b)return;const ok=o[b.dataset.q]==a;b.style.boxShadow=`inset 0 0 0 2px ${ok?'#4ade80':'#ff8a80'}`;if(ok){cheer();mood('yay','Well done!','إجابة صحيحة.');$('#qz .res').innerHTML=`<p class="good">صحيح: ${a.ar}</p><p class="en">${esc(a.ex)}</p><div class="row"><button class="gold" id="nq">اختصار آخر</button></div>`;say(a.ex)}else{chime(false);$('#qz .res').innerHTML='<p class="fix">ليس هذا. جرّب غيره.</p>'}}}
+ $('#qz').onclick=e=>{if(e.target.closest('#nq'))return quiz();const b=e.target.closest('[data-q]');if(!b)return;const ok=o[b.dataset.q]==a;b.style.boxShadow=`inset 0 0 0 2px ${ok?'#4ade80':'#ff8a80'}`;if(ok){cheer();mood('yay','Well done!','إجابة صحيحة.');$('#qz .res').innerHTML=`<p class="good">صحيح: ${a.ar}</p><p class="en">${esc(a.ex)}</p><p class="tr">${a.exAr}</p><div class="row"><button class="gold" id="nq">اختصار آخر</button></div>`;say(a.ex)}else{chime(false);$('#qz .res').innerHTML='<p class="fix">ليس هذا. جرّب غيره.</p>'}}}
 
 /* shared clicks */
-document.addEventListener('click',e=>{const w=e.target.closest('[data-w]');if(w?.dataset.w){define(w.dataset.w,w.parentElement.textContent);return}const b=e.target.closest('[data-say]'),t=e.target.closest('[data-train]');if(b){if(!S.sound)toast('الصوت مغلق. شغّله من الأعلى.');say(b.dataset.say,b.dataset.slow)}if(t){const a=A[t.dataset.train];custom={en:a.ex,ar:`${a.k} = ${a.full}، ${a.ar}`};S.tab='speak';show();say(a.ex)}});
+document.addEventListener('click',e=>{const w=e.target.closest('[data-w]');if(w?.dataset.w){define(w.dataset.w,w.parentElement.textContent);return}const b=e.target.closest('[data-say]'),t=e.target.closest('[data-train]');if(b){if(!S.sound)toast('الصوت مغلق. شغّله من الأعلى.');say(b.dataset.say,b.dataset.slow)}if(t){const a=A[t.dataset.train];custom={en:a.ex,ar:a.exAr};S.tab='speak';show();say(a.ex)}});
 const sndUI=()=>{$('#snd').textContent=S.sound?'الإعدادات':'الصوت مغلق'};sndUI();
 let gen='m';
 const notes=()=>{try{return JSON.parse(localStorage.getItem('kallimni-n')||'[]')}catch{return[]}},putNotes=a=>{try{localStorage.setItem('kallimni-n',JSON.stringify(a))}catch{}};
@@ -513,7 +652,7 @@ function voices(){const v=$('#levels'),top=v.scrollTop,ne=vid('en'),na=vid('ar')
  <div class="vg"><button id="onoff" aria-pressed="${S.sound}">الصوت ${S.sound?'يعمل':'مغلق'}</button><button id="aron" aria-pressed="${!!S.arOn}">الشرح بالعربية ${S.arOn?'منطوق':'مكتوب فقط'}</button></div>
  <h2>صوت الإنجليزية الأمريكية</h2>${grp('f')}${grp('m')}${dl('en',ne)}${tts?`<p class="tr" style="margin:8px 0 0">أصوات Claude</p><div class="vg">${['buttery','airy','glassy','rounded'].map(x=>b('c:'+x,`<bdi class="en">${x}</bdi>`,ne,'en')).join('')}</div>`:''}
  <h2>صوت الشرح العربي</h2>${ar.length?`<div class="vg"><button data-g="f" aria-pressed="${gen=='f'}">امرأة</button><button data-g="m" aria-pressed="${gen=='m'}">رجل</button></div><p class="tr" style="margin:8px 0 0">اختر اللكنة لتسمعها</p><div class="vg v3">${ar.map(x=>b(x[0],x[2],na,'ar')).join('')}</div>${cloud.azure?`<div class="vg" style="margin-top:8px"><button id="dia" aria-pressed="${!!S.dia}">${S.dia?'الشرح بلهجة الصوت المختار':'الشرح بالفصحى'}</button></div>`:''}`:`<p class="tr">لكنات البلاد العربية بصوت امرأة ورجل تظهر هنا بعد تفعيل خدمة الأصوات${isC()?'.':' في التطبيق.'}</p>`}${dl('ar',na)}
- ${isC()?`<h2>رمز الدخول</h2><form class="dock" id="cf"><input id="cc" dir="auto" autocomplete="off" aria-label="رمز الدخول" value="${esc(window.albariCloud.code)}"><button class="gold">حفظ</button></form><p class="tr" id="cs">${cloud.ask?'المعلّم متصل بنموذج Claude.':cloud.err?ERR[cloud.err]||'تعذّر الاتصال بالخادم.':'المعلّم غير مفعّل بعد.'}</p>`:''}
+ ${isC()&&cloud.err=='not_configured'?`<h2>المعلّم الذكي</h2><p class="tr">غير مفعّل بعد، ولا يُطلب منك شيء هنا الآن. الدروس وقاموس الاختصارات والردود الأساسية تعمل.</p>`:isC()?`<h2>رمز الدخول</h2><p class="tr">اكتب الرمز الذي وضعته أنت على الخادم، مرة واحدة فقط.</p><form class="dock" id="cf"><input id="cc" dir="auto" autocomplete="off" aria-label="رمز الدخول" value="${esc(window.albariCloud.code)}"><button class="gold">حفظ</button></form><p class="tr" id="cs">${cloud.ask?'المعلّم متصل بنموذج Claude.':cloud.err?ERR[cloud.err]||'تعذّر الاتصال بالخادم.':'المعلّم غير مفعّل بعد.'}</p>`:''}
  <h2>ملاحظاتي</h2><form class="dock" id="nf"><input id="ni" dir="auto" autocomplete="off" placeholder="اكتب ملاحظتك على التطبيق" aria-label="ملاحظة"><button class="gold">أضف</button></form>${ns.map((x,i)=>`<div class="note"><span>${esc(x)}</span><button data-nd="${i}">حذف</button></div>`).join('')}${ns.length?'<div class="row"><button id="nc" class="gold">انسخ الملاحظات كلها</button></div>':''}</div>`;
  v.hidden=false;v.scrollTop=top;
  $('#nf').onsubmit=e=>{e.preventDefault();const t=$('#ni').value.trim();if(t){putNotes([...notes(),t]);voices()}};

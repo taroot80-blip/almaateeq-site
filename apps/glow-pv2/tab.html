@@ -1,0 +1,17 @@
+<!doctype html><meta charset="utf-8"><title>tab</title><style>body{font:13px monospace;margin:8px}iframe{border:1px solid #999;height:760px;display:block}pre{white-space:pre-wrap}</style><h1 id="s">running</h1><pre id="o"></pre><iframe id="f"></iframe><script>
+const F=document.getElementById("f"),O=document.getElementById("o"),wait=m=>new Promise(r=>setTimeout(r,m));
+const ov=(a,b)=>Math.max(0,Math.min(a.right,b.right)-Math.max(a.left,b.left))*Math.max(0,Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top));
+const txt=e=>{const r=e.ownerDocument.createRange();r.selectNodeContents(e);return r.getBoundingClientRect()};
+(async()=>{for(const look of ["light","dark"])for(const x of [320,360,412]){localStorage.clear();sessionStorage.clear();localStorage.setItem("gf-lang",x===360?"en":"ar");localStorage.setItem("gf-look",look);localStorage.setItem("gf-fs","17");sessionStorage.setItem("gf-hi","1");F.style.width=x+15+"px";F.src="index.html?"+Math.random();await new Promise(r=>F.onload=r);await wait(1300);const w=F.contentWindow,d=w.document;d.getElementById("pvB")?.remove();
+ const T=d.getElementById("hdrTab"),H=d.querySelector("header"),bot=()=>Math.round(T.getBoundingClientRect().bottom),vis=()=>w.getComputedStyle(T).visibility==="visible";let L=[look+" "+d.documentElement.clientWidth];
+ const go=async(to,step)=>{let seen=0,first=null;while(Math.abs(w.scrollY-to)>2){w.dispatchEvent(new w.WheelEvent("wheel"));const b=w.scrollY;w.scrollBy({top:Math.sign(to-b)*Math.min(step,Math.abs(to-b)),behavior:"instant"});await wait(16);if(vis()){seen++;if(first===null)first=Math.round(w.scrollY)}if(w.scrollY===b)break}return[seen,first]};
+ let a=await go(2600,40);await wait(700);L.push("down: tab frames "+a[0]+", at rest bottom "+bot()+" shown "+vis());
+ a=await go(1500,40);await wait(600);L.push("up to 1500: frames "+a[0]+" shown "+vis());
+ a=await go(400,30);await wait(600);L.push("up to 400: appears at "+a[1]+", bottom "+bot()+" shown "+vis()+" header hidden "+H.classList.contains("hide"));
+ a=await go(700,30);await wait(600);L.push("down again: bottom "+bot()+" shown "+vis());
+ await go(300,30);await wait(500);const s1=vis();await go(0,30);await wait(900);L.push("top: before "+s1+", at 0 shown "+vis()+" header top "+Math.round(H.getBoundingClientRect().top));
+ await go(2600,60);await wait(500);d.querySelector("#hdrTab").blur?.();w.dispatchEvent(new w.MouseEvent("click",{bubbles:true}));d.getElementById("hero").scrollIntoView({behavior:"instant"});w.scrollTo({top:500,behavior:"smooth"});await wait(1200);L.push("click jump up to "+Math.round(w.scrollY)+": shown "+vis());
+ await go(2600,60);await wait(1200);const S=d.getElementById("searchBtn")||H.querySelector("button");w.focus();S.focus({preventScroll:true,focusVisible:true});await wait(1000);L.push("keyboard focus on icon: header top "+Math.round(H.getBoundingClientRect().top)+" fv "+S.matches(":focus-visible")+" y "+Math.round(w.scrollY));S.blur();
+ O.textContent+=L.join("\n   ")+"\n"}
+ F.remove();document.getElementById("s").textContent="DONE"})().catch(e=>{document.getElementById("s").textContent="ERR "+e.stack});
+</script>

@@ -1786,32 +1786,39 @@ html[data-grid=s] .ring{width:42px;height:42px;font-size:.64rem;top:5px;inset-in
 .hello .hb.u .hbs button{min-height:36px;font-size:.85rem}
 </style>
 <style>.hello{padding-top:0;padding-bottom:10px}</style>
-<style>/* البرواز العلوي ينطوي حين تنزل في الصفحة، ولا يعود إلا بنتوء الواجهة أو عند أول الصفحة */
+<style>/* البرواز العلوي ينطوي حين تنزل في الصفحة، ونتوؤه يغيب معه ويخرج قرب أول الصفحة عند الصعود */
 header{position:sticky!important;top:0!important;transition:transform .75s cubic-bezier(.45,0,.2,1),box-shadow .6s ease;will-change:transform;backface-visibility:hidden;transform:translate3d(0,0,0)}
 header.hide,header.float{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 header.hide{transform:translate3d(0,-105%,0)}
 header.float{box-shadow:0 8px 24px rgba(0,0,0,.18)}
 html{scroll-padding-top:10px}
-#hdrTab{position:fixed;top:0;left:50%;z-index:25;transform:translate(-50%,-110%);width:74px;height:26px;padding:0;border:1px solid var(--gold);border-top:0;border-radius:0 0 16px 16px;background:var(--hdbg,var(--bg));color:var(--gold);display:grid;place-items:center;box-shadow:0 6px 16px rgba(0,0,0,.18);cursor:pointer;transition:transform .45s cubic-bezier(.2,.9,.2,1);-webkit-tap-highlight-color:transparent;padding-top:env(safe-area-inset-top)}
-#hdrTab.on{transform:translate(-50%,0)}
+#hdrTab{position:fixed;top:0;left:50%;z-index:25;transform:translate(-50%,-110%);width:74px;height:26px;padding:0;border:1px solid var(--gold);border-top:0;border-radius:0 0 16px 16px;background:var(--hdbg,var(--bg));color:var(--gold);display:grid;place-items:center;box-shadow:0 6px 16px rgba(0,0,0,.18);cursor:pointer;visibility:hidden;transition:transform .45s cubic-bezier(.2,.9,.2,1),visibility 0s .45s;-webkit-tap-highlight-color:transparent;padding-top:env(safe-area-inset-top)}
+#hdrTab.on{transform:translate(-50%,0);visibility:visible;transition-delay:0s}
 #hdrTab svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;animation:tabNod 2.4s ease-in-out infinite}
 #hdrTab::after{content:"";position:absolute;inset:-10px -14px -14px}
 @keyframes tabNod{50%{transform:translateY(2px)}}
 #hdrTab:active{transform:translate(-50%,0) scale(.94)}
 .sheet.on~#hdrTab,body:has(.sheet.on) #hdrTab{opacity:0;pointer-events:none}</style>
 <script>
-(()=>{const h=document.querySelector("header");if(!h)return;let y0=scrollY,acc=0,tick=false;
+(()=>{const h=document.querySelector("header");if(!h)return;let y0=scrollY,acc=0,tick=false,own=true,act=0;
   const run=()=>{tick=false;const y=scrollY,d=y-y0;y0=y;if(Date.now()<(window.__hdrLock||0)){h.classList.remove("hide");acc=0;return}
     if(y<h.offsetHeight+40){h.classList.remove("hide");h.classList.toggle("float",y>4);acc=0;return}
     h.classList.add("float");
     if(document.activeElement&&document.activeElement.id==="q")return;
     acc=(Math.sign(d)===Math.sign(acc)?acc:0)+d;
-    /* ينطوي مع النزول، ولا يرجع بالسحب للأعلى؛ يرجع فقط بنتوء الواجهة */
-    if(acc>24)h.classList.add("hide");tab.classList.toggle("on",h.classList.contains("hide"))};
+    /* ينطوي مع النزول. والنتوء يغيب معه، ولا يخرج إلا صعودًا في الشاشة الأخيرة قبل أول الصفحة، ثم يعود البرواز نفسه */
+    if(acc>24)h.classList.add("hide");
+    if(acc>6||y>=innerHeight||!h.classList.contains("hide"))tab.classList.remove("on");else if(acc<-12&&own)tab.classList.add("on")};
   /* نتوء الواجهة: لسان صغير في الأعلى يعيد البرواز (الترحيب وحسابي والترس) */
   const tab=document.createElement("button");tab.type="button";tab.id="hdrTab";tab.setAttribute("aria-label","إظهار الواجهة العلوية");tab.innerHTML='<i></i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';document.body.appendChild(tab);
   tab.addEventListener("click",()=>{h.classList.remove("hide");tab.classList.remove("on");acc=0;window.__hdrLock=Date.now()+700});
-  const obs=new MutationObserver(()=>tab.classList.toggle("on",h.classList.contains("hide")));obs.observe(h,{attributes:true,attributeFilter:["class"]});
+  const obs=new MutationObserver(()=>{if(!h.classList.contains("hide"))tab.classList.remove("on")});obs.observe(h,{attributes:true,attributeFilter:["class"]});
+  /* لوحة المفاتيح وقارئ الشاشة: أيقونات البرواز تظهر حين يصل إليها التركيز، ولو كان النتوء غائبًا */
+  h.addEventListener("focusin",e=>{if(h.classList.contains("hide")&&Date.now()-act>1000&&e.target.matches(":focus-visible")){h.classList.remove("hide");acc=0;window.__hdrLock=Date.now()+700}});
+  /* النتوء لمن تسحب بيدها؛ أما القفز بضغطة زر فلا يخرجه، حتى لا يقف فوق عنوان القسم */
+  ["wheel","touchmove","keydown"].forEach(n=>addEventListener(n,e=>{own=true;if(e.key==="Enter"||e.key===" ")act=Date.now()},{passive:true,capture:true}));
+  addEventListener("pointerdown",()=>{own=true;act=Date.now()},{passive:true,capture:true});
+  addEventListener("click",()=>{own=false;act=Date.now()},true);
   addEventListener("scroll",()=>{if(!tick){tick=true;requestAnimationFrame(run)}},{passive:true})})();
 </script>
 <style>

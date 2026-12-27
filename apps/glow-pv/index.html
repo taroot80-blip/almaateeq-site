@@ -114,7 +114,7 @@ main,header,footer,.ann{position:relative;z-index:1}
 </style>
 <script src="shop.js"></script><script src="preview.js"></script>
 <script>try{const d=document.documentElement,s=localStorage.getItem('gf-skin'),f=localStorage.getItem('gf-fs');d.dataset.font=localStorage.getItem('gf-font')||'markazi';const m=localStorage.getItem('gf-look')||'bardi',h=new Date().getHours(),dk=m==='auto'&&(matchMedia('(prefers-color-scheme: dark)').matches||h<6||h>=18);d.dataset.pref=m;d.dataset.skin=m==='light'?'tasweeq':m==='bardi'||m==='bardiday'?'maktabi':'gold';d.dataset.mode=m==='light'||m==='beige'||m==='bardiday'||(m==='auto'&&!dk)?'light':'dark';if(f)d.style.setProperty('--fs',f+'px')}catch(e){}</script>
-<script src="i18n-glow.js?v=806ecfa4"></script>
+<script src="i18n-glow.js?v=78761cfa"></script>
 <script src="i18n.js?v=6334d296"></script>
 <script src="sfx.js?v=5e73d2df" defer></script>
 <style>
@@ -226,6 +226,7 @@ header{position:sticky;top:0;z-index:20;background:var(--hdbg);backdrop-filter:b
 .dots button{width:9px;height:9px;border-radius:5px;background:rgba(242,182,50,.3);transition:width .3s var(--ease),background .3s}
 .dots button[aria-current=true]{width:26px;background:var(--gold)}
 </style>
+<section class="wrap gifts" id="stQ" aria-label="متجر النادي" hidden><button type="button" class="gfb" data-go="#store"><span class="bsk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.4 9.6h17.2l-1.7 9.1a1.8 1.8 0 0 1-1.8 1.5H6.9a1.8 1.8 0 0 1-1.8-1.5z"/><path d="M8 9.4l3-5.4M16 9.4l-3-5.4M9.4 13v3.6M12 13v3.6M14.6 13v3.6"/></svg></span><span class="gft"><b>متجر النادي</b><small>اختاري سلعكِ هنا واستلميها من النادي</small></span><span class="gfc">تسوّقي<svg class="gfa" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></span></button></section>
 <section aria-label="الافتتاح والباقات" id="heroSec">
   <div class="hero" id="hero"></div>
   <div class="dots" id="dots"></div>
@@ -1126,7 +1127,7 @@ const sStars=(v,c="")=>`<span class="stars ${c}" aria-hidden="true">${[1,2,3,4,5
 async function loadShop(quiet){if(!GDB)return;try{const{data,error}=await GDB.rpc("shop_public");if(error||!Array.isArray(data))return;
   SP=data.map(x=>({...x,state:x.state||"auto",pid:x.id,id:"s"+x.id,name:EN()&&x.name_en||x.name,description:EN()&&x.about_en||x.about||""}));
   const gone=[];cart=cart.filter(c=>{const p=sp(c.id);if(!p||!p.stock){gone.push(c.name);return false}c.unit=+p.price;c.name=p.name;c.qty=Math.min(c.qty,p.stock,5);return true});save();badge();favBadge();renderShop();if(gone.length&&!quiet)toast(`نفد «${gone[0]}» فأزلناه من سلتكِ`)}catch(e){}}
-function renderShop(){const S0=$("#store");S0.hidden=!SP.length;$("#cartBtn").hidden=!SP.length;if(!SP.length)return;
+function renderShop(){const S0=$("#store");S0.hidden=!SP.length;$("#cartBtn").hidden=$("#stQ").hidden=!SP.length;if(!SP.length)return;
   const C=["الكل",...new Set(SP.map(p=>p.category))];if(!C.includes(scat))scat="الكل";$("#stC").hidden=C.length<3;$("#stC").innerHTML=C.map(c=>`<button class="cat" type="button" data-sc="${esc(c)}" aria-pressed="${c===scat}">${esc(c)}</button>`).join("");
   let L=SP.filter(p=>scat==="الكل"||p.category===scat);L=[...L.filter(p=>p.stock),...L.filter(p=>!p.stock)];/* ما نفد ينزل إلى الآخر */
   /* شريط يُسحب ويظهر منه اثنان، و«المزيد» يفتحه مربعات ٣ × ٣: تسع في كل مرة */
@@ -2012,7 +2013,7 @@ html[data-skin=maktabi] .lgs .lg-g,html[data-skin=maktabi] .lgs .lg-l{opacity:0}
 <style>.card:has(.st.out) .im img{filter:grayscale(.55) brightness(.92)}.card .st.out{background:#8C2F1E!important;color:#fff!important;border-color:#8C2F1E!important;font-weight:800}</style>
 <style>
 /* بطاقة الهدايا */
-.gifts{margin-top:18px}
+.gifts{margin-top:18px}#stQ{margin:12px auto 0}#stQ .gfb{padding:10px 14px}#store,#shop{scroll-margin-top:110px}
 .gfb{width:100%;display:flex;align-items:center;gap:14px;text-align:start;padding:16px 18px;border-radius:22px;border:1.5px solid var(--gold);background:linear-gradient(120deg,rgba(242,182,50,.20),rgba(242,182,50,.05) 60%,rgba(226,85,122,.10));box-shadow:0 10px 26px rgba(0,0,0,.12);position:relative;overflow:hidden}
 .gfb::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.35) 45%,transparent 60%);transform:translateX(-120%);animation:gfs 4.5s ease-in-out infinite}
 @keyframes gfs{55%,100%{transform:translateX(120%)}}

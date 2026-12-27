@@ -1,5 +1,5 @@
 // node r.js <scene> <dur> [still times...]
-let pw;try{pw=require('playwright')}catch{pw=require(require('child_process').execSync('npm root -g').toString().trim()+'/playwright')}
+let pw;try{pw=require('playwright-core')}catch{pw=require(require('child_process').execSync('npm root -g').toString().trim()+'/playwright')}
 const {spawn}=require('child_process'),http=require('http'),fs=require('fs'),path=require('path');
 const [,,s,d,...st]=process.argv,FPS=30,N=Math.round(d*FPS);
 const mt={'.html':'text/html','.css':'text/css','.js':'text/javascript'};
@@ -11,5 +11,6 @@ const srv=http.createServer((q,r)=>{const f=path.join(__dirname,decodeURICompone
  for(let i=0;i<N;i++){await p.evaluate(()=>step(1/30));
   if(ff){const j=await p.screenshot({type:'jpeg',quality:92});if(!ff.stdin.write(j))await new Promise(r=>ff.stdin.once('drain',r))}
   else if(want.includes(i))await p.screenshot({path:`k${s}_${want.indexOf(i)}.jpg`,type:'jpeg',quality:80})}
+ fs.writeFileSync(`taps${s}.json`,JSON.stringify(await p.evaluate(()=>taps)));
  if(ff){ff.stdin.end();await new Promise(r=>ff.on('close',c=>{if(!c)fs.renameSync(`s${s}.tmp.mp4`,`s${s}.mp4`);r()}))}
  await b.close();srv.close()});

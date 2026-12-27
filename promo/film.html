@@ -12,7 +12,7 @@ html,body{width:1080px;height:1920px;overflow:hidden;margin:0}*{outline:none!imp
 #ttl{position:fixed;inset-inline:60px;top:96px;height:250px;display:grid;place-content:center;text-align:center;font:700 96px/1.18 'Markazi Text',serif;color:#ffd36e;z-index:5}
 #ttl b{display:block;opacity:0;animation:up .6s cubic-bezier(.34,1.56,.64,1) forwards}
 @keyframes up{from{opacity:0;transform:translateY(50px) scale(.94)}to{opacity:1;transform:none}}
-#cap{position:fixed;inset-inline:70px;bottom:110px;min-height:170px;display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:4px 15px;font:500 50px/1.5 Tajawal;color:#f6ead2;z-index:60}
+#cap{position:fixed;inset-inline:70px;bottom:88px;min-height:215px;display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:4px 15px;font:500 47px/1.5 Tajawal;color:#f6ead2;z-index:60}
 #cap span{opacity:.0;animation:wd .3s ease-out forwards}@keyframes wd{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 #ph{position:fixed;left:150px;top:380px;width:390px;height:590px;transform-origin:0 0;transform:scale(2);z-index:4}
 #in{position:absolute;inset:0;border-radius:34px;overflow:hidden;background:linear-gradient(160deg,#0b0805,#2a1d12 55%,#1a120b);border:3px solid #6b4d1f;box-shadow:0 24px 60px rgba(0,0,0,.6),0 0 60px rgba(242,182,50,.16);transform:translateZ(0);animation:ph .75s cubic-bezier(.34,1.4,.64,1) both}
@@ -41,12 +41,13 @@ const TX={1:['إعلان لا يناسب تطبيقك؟','القرار الآن 
 5:['لكل تطبيق حظره الخاص','','وتقييم المحتوى الذي يناسب جمهوره.'],
 6:['خطوة خطوة في AdMob','','ثم يدلّك على ما بقي عليك في صفحة أدموب.'],
 7:['','','']};
-const ev=[],at=(f,fn)=>ev.push([f*D,fn]);let t=0;
+const ev=[],at=(f,fn)=>ev.push([f*D,fn]),ats=(x,fn)=>ev.push([x,fn]);let t=0,TM;window.taps=[];
+const wd=(q,k=0)=>TM.t[TM.words.map((w,i)=>w.includes(q)?i:-1).filter(i=>i>=0)[k]];
 const SAFE=['sex','sexual_health','birth_control','dating','cosmetic','weight_loss','sensational','religion','gambling','alcohol','g_swimwear','g_underwear'];
 const base={rating:'G',blocked:SAFE.slice(),blocked_done:null},app={id:1,name:'تطبيقي',admob_app_id:null,enabled:true,banner:true,interstitial:true,rating:null,blocked:null,blocked_done:null};
 const F=AdsFilters({lang:'ar',toast(){},base:()=>base,changed(){},save:async()=>{}});$('#in').append($('#afWrap'));
 const pos=e=>{const a=e.getBoundingClientRect(),b=$('#in').getBoundingClientRect(),k=b.width/$('#in').offsetWidth;return[(a.left+a.width/2-b.left)/k,(a.top+a.height/2-b.top)/k]};
-const tap=(e,go=true)=>{const T=$('#tap'),[x,y]=pos(e);T.style.left=x+'px';T.style.top=y+'px';T.animate([{opacity:0,transform:'scale(1.7)'},{opacity:1,transform:'scale(.8)',offset:.4},{opacity:0,transform:'scale(1.5)'}],{duration:620,easing:'ease-out'});if(go)ev.push([t+.24,()=>e.click()])};
+const tap=(e,go=true)=>{taps.push(+(t+.2).toFixed(2));const T=$('#tap'),[x,y]=pos(e);T.style.left=x+'px';T.style.top=y+'px';T.animate([{opacity:0,transform:'scale(1.7)'},{opacity:1,transform:'scale(.8)',offset:.4},{opacity:0,transform:'scale(1.5)'}],{duration:620,easing:'ease-out'});if(go)ev.push([t+.24,()=>e.click()])};
 const chip=n=>$$('.af-c').find(c=>c.textContent.includes(n));
 const scroll=(to,ms)=>{const s=$('#afWrap .sheet'),a=s.scrollTop,t0=t;const f=()=>{const k=Math.min(1,(t-t0)*1000/ms),e=k<.5?4*k**3:1-(-2*k+2)**3/2;s.scrollTop=a+(to-a)*e;if(k<1)ev.push([t+.001,f])};f()};
 const topOf=(e,off=70)=>{const s=$('#afWrap .sheet'),b=s.getBoundingClientRect(),k=b.width/s.offsetWidth;return s.scrollTop+(e.getBoundingClientRect().top-b.top)/k-off};
@@ -56,17 +57,17 @@ const jump=()=>$$('#afWrap .sheet,#afWrap .sheet-bg').forEach(e=>e.style.transit
 const flip=b=>b.setAttribute('aria-checked',String(b.getAttribute('aria-checked')!=='true'));
 const scenes={
 1(){$('#pg').innerHTML=`<div style="font:700 25px Markazi Text;color:#ffd36e">تطبيقك</div><div class="fake" style="width:88%"></div><div class="fake"></div><div class="fake" style="width:70%"></div><div class="adb"><small>إعلان</small>محتوى<br>لا يناسب جمهورك<div class="x"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M5.5 5.5l13 13"/></svg></div></div><div class="fake" style="width:92%;margin-top:26px"></div><div class="fake" style="width:60%"></div><div class="fake" style="width:80%"></div>`;
- at(.62,()=>tap($('.adb'),false));at(.68,()=>$('.x').animate([{opacity:0,transform:'scale(1.6)'},{opacity:1,transform:'scale(1)'}],{duration:420,easing:'cubic-bezier(.34,1.56,.64,1)',fill:'forwards'}))},
+ ats(wd('القرار')-.25,()=>tap($('.adb'),false));ats(wd('القرار'),()=>$('.x').animate([{opacity:0,transform:'scale(1.6)'},{opacity:1,transform:'scale(1)'}],{duration:420,easing:'cubic-bezier(.34,1.56,.64,1)',fill:'forwards'}))},
 2(){$('#pg').innerHTML=appCard()+'<div class="adb" id="bn" style="height:62px;font-size:19px;background:linear-gradient(135deg,#1d4ed8,#0f766e)"><small>إعلان</small>إعلان في تطبيقك</div>';const b=$('.tog');b.onclick=()=>{flip(b);const on=b.getAttribute('aria-checked')==='true';$('#ch').className='chip '+(on?'on':'off');$('#ch').textContent=on?'تعمل':'موقوفة';$('#bn').animate(on?[{opacity:0,transform:'scale(.8)'},{opacity:1,transform:'none'}]:[{opacity:1,transform:'none'},{opacity:0,transform:'scale(.8)'}],{duration:350,fill:'forwards',easing:'ease-out'})};
- at(.42,()=>tap(b));at(.68,()=>tap(b))},
-3(){F.card(Object.assign($('#pg').appendChild(document.createElement('div')),{className:'card'}));at(.12,()=>tap($$('#pg .link').find(x=>x.textContent.includes('غيّر'))));at(.3,()=>scroll(topOf(chip('الإثارة')),500));at(.52,()=>tap(chip('السياسة')));at(.78,()=>tap(chip('السياسة')))},
-4(){base.blocked=['gambling','alcohol'];jump();F.card(document.createElement('div'));const h=document.createElement('div');F.card(h);h.querySelector('.link').click();jump();at(.14,()=>tap($$('.af-pre button')[0]));at(.42,()=>scroll(topOf(chip('الجنس')),550));at(.66,()=>scroll(topOf(chip('القمار'),200),650))},
-5(){$('#pg').innerHTML=appCard();const r=F.row(app);$('#sws').append(r);at(.14,()=>tap(r.querySelector('button')));at(.42,()=>tap($$('.af-rate button')[2]));at(.58,()=>scroll(topOf(chip('الثراء'),230),550));at(.78,()=>tap(chip('الثراء')))},
-6(){jump();const h=document.createElement('div');F.card(h);h.querySelectorAll('.link')[1].click();jump();at(.32,()=>scroll(260,900));at(.72,()=>tap($$('.af-foot a')[0],false))},
+ ats(wd('توقف')-.1,()=>tap(b));ats(wd('تشغّلها')-.05,()=>tap(b))},
+3(){F.card(Object.assign($('#pg').appendChild(document.createElement('div')),{className:'card'}));ats(wd('أنواع')-.1,()=>tap($$('#pg .link').find(x=>x.textContent.includes('غيّر'))));ats(wd('والحظر')+.1,()=>scroll(topOf(chip('الإثارة')),500));ats(wd('النوع')-.05,()=>tap(chip('السياسة')));ats(wd('ثانية')-.05,()=>tap(chip('السياسة')))},
+4(){base.blocked=['gambling','alcohol'];jump();F.card(document.createElement('div'));const h=document.createElement('div');F.card(h);h.querySelector('.link').click();jump();ats(wd('افتراضي')-.15,()=>tap($$('.af-pre button')[0]));ats(wd('يحظر')-.3,()=>scroll(topOf(chip('الجنس')),550));ats(wd('والقمار')-.2,()=>scroll(topOf(chip('القمار'),200),650))},
+5(){$('#pg').innerHTML=appCard();const r=F.row(app);$('#sws').append(r);ats(.12,()=>tap(r.querySelector('button')));ats(.75,()=>scroll(topOf(chip('الثراء'),230),420));ats(Math.max(1.25,wd('حظره')),()=>tap(chip('الثراء')));ats(wd('وتقييم')+.22,()=>scroll(0,400));ats(wd('المحتوى')-.05,()=>tap($$('.af-rate button')[2]))},
+6(){jump();const h=document.createElement('div');F.card(h);h.querySelectorAll('.link')[1].click();jump();ats(wd('ما')-.1,()=>scroll(260,900));ats(wd('أدموب')-.05,()=>tap($$('.af-foot a')[0],false))},
 7(){$('#ph').remove();$('#ttl').remove();$('#cap').remove();const e=document.createElement('div');e.id='end';e.innerHTML='<div class="pw"><svg viewBox="0 0 24 24" fill="none" stroke="#F2B632" stroke-width="1.8" stroke-linecap="round"><path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.8 0"/></svg></div><h1>مفتاح الإعلانات</h1><p>وابقَ صاحب القرار في تطبيقاتك</p><div class="cta">جرّبه مجانًا ثم اشترك</div><div class="qr">'+$('#qr').innerHTML+'</div><p class="u">almaateeq.com/miftah</p><p class="by">تصميم: محمد علي المعاتيق</p>';document.body.append(e);[...e.children].forEach((c,i)=>c.style.animationDelay=(.1+i*.22)+'s')}};
-window.go=async()=>{const css=await(await fetch('site/miftah/index.html')).text();$('#app').textContent=css.match(/<style>([\s\S]*?)<\/style>/)[1].replace(/@media \(prefers-reduced-motion[\s\S]*?\n\}/g,'');
- const[a,b,c]=TX[S];if(a)$('#ttl').innerHTML=`<b style="animation-delay:.1s">${a}</b>`+(b?`<b style="animation-delay:${S==1?D*.62:.45}s;${S==2?'font-size:56px;color:#f6ead2':''}">${b}</b>`:'');
- const w=c.split(' ');$('#cap').innerHTML=w.map((x,i)=>`<span style="animation-delay:${(.12+i*(D*.8/w.length)).toFixed(2)}s">${x}</span>`).join('');
+window.go=async()=>{TM=await(await fetch('t'+S+'.json')).json();const css=await(await fetch('site/miftah/index.html')).text();$('#app').textContent=css.match(/<style>([\s\S]*?)<\/style>/)[1].replace(/@media \(prefers-reduced-motion[\s\S]*?\n\}/g,'');
+ const[a,b,c]=TX[S];if(a)$('#ttl').innerHTML=`<b style="animation-delay:.1s">${a}</b>`+(b?`<b style="animation-delay:${S==1?wd('القرار'):.45}s;${S==2?'font-size:56px;color:#f6ead2':''}">${b}</b>`:'');
+ $('#cap').innerHTML=S==7?'':TM.words.map((x,i)=>`<span style="animation-delay:${Math.max(0,TM.t[i]-.08).toFixed(2)}s">${x}</span>`).join('');
  scenes[S]();await document.fonts.load('700 40px "Markazi Text"','ا');await document.fonts.load('700 40px Tajawal','ا');await document.fonts.load('500 40px Tajawal','ا');await document.fonts.ready;document.getAnimations().forEach(x=>{x.pause();x.currentTime=0})};
 window.step=async dt=>{t+=dt;for(const x of document.getAnimations()){x.pause();const e=x.effect.getComputedTiming().endTime,n=(x.currentTime||0)+dt*1000;n>=e?x.finish():x.currentTime=n}
  for(let i=0;i<ev.length;i++)if(ev[i]&&ev[i][0]<=t){const f=ev[i][1];ev[i]=null;f()}await 0;for(const x of document.getAnimations())if(x.playState==='running'&&(x.currentTime||0)<60){x.pause();x.currentTime=0}};

@@ -1417,7 +1417,14 @@ async function loadAds(){if(!GDB)return;try{const{data,error}=await GDB.from("si
 applyNews();loadLayout();loadAds();renderSched();loadCls();
 if(MTK.get()){memSet({email:""});memLoad().then(()=>renderHello())}
 loadShop();staffSync();addEventListener("pageshow",e=>{if(e.persisted){renderHello();staffSync()}});document.addEventListener("visibilitychange",()=>{if(!document.hidden)staffSync()});
-{const hs=()=>{if(location.hash==="#account"){history.replaceState(null,"",location.pathname+location.search);showAccount()}};addEventListener("hashchange",hs);setTimeout(hs,300)}
+/* روابط مباشرة من صفحة الروابط: #account #guest #join #plans #store. تُمحى من العنوان بعد فتحها، حتى لا تتكرر عند التحديث */
+{const jump=id=>{const el=document.getElementById(id);let n=0,stop=false;if(window.helloPop)helloPop.hide(true);try{sessionStorage.setItem("gf-hi","1")}catch(e){}
+   ["wheel","touchstart","keydown","pointerdown"].forEach(v=>addEventListener(v,()=>stop=true,{once:true,passive:true}));
+   /* الأقسام فوقه تُحمّل بعد فتح الصفحة فتدفعه إلى أسفل، فيُعاد ضبط المكان ما لم تلمس الشاشة */
+   const f=()=>{if(stop||n++>12)return;if(!el.hidden&&Math.abs(el.getBoundingClientRect().top-(parseFloat(getComputedStyle(el).scrollMarginTop)||0))>4)el.scrollIntoView({block:"start",behavior:"instant"});setTimeout(f,300)};f()};
+ const R={account:showAccount,plans:()=>jump("shop"),store:()=>jump("store"),join(){jump("shop");toast("اختاري باقتكِ، ثم اكتبي بياناتكِ")},
+   guest(){if(MTK.get()||STF())return;try{localStorage.setItem("gf-guest","1")}catch(e){}renderHello();toast("أهلًا وسهلًا بضيفتنا العزيزة 🌸")}};
+ const hs=()=>{const k=location.hash.slice(1);if(!Object.prototype.hasOwnProperty.call(R,k))return;history.replaceState(null,"",location.pathname+location.search);R[k]()};addEventListener("hashchange",hs);setTimeout(hs,300)}
 /* رابط مباشر لمنتج: ?p=رقم المنتج (للمشاركة من اللوحة) */
 {const pid=new URLSearchParams(location.search).get("p");if(pid){let n=0;const t=setInterval(()=>{n++;const x=P.find(p=>String(p.id)===pid);if(x&&(db?n>3:true)){clearInterval(t);showProduct(x.id)}else if(n>40)clearInterval(t)},250)}}
 if(db){loadSettings();setTimeout(()=>trk("visit"),1500);db.from("products").select("*").eq("active",true).order("sort").then(({data,error})=>{if(!error&&data&&data.length){P=data;renderAll()}loadReviews()});

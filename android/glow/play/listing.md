@@ -54,7 +54,7 @@ Contact: Albadr_22@hotmail.com
 ## إجابات محتوى التطبيق
 - **الإعلانات:** لا. **معرّف الإعلانات:** لا.
 - **الوصول إلى التطبيق:** بعض الوظائف مقيّدة (حساب المشتركة). حساب المراجعة: إيميل ورمز ثابت محفوظان في قاعدة النادي (demo_email / demo_hash) وفي مجلد «كلمات السر» على Drive، ويفتحان بيانات تجريبية فقط.
-  "Browsing, plans, registration, the shop and tips work without an account: choose 'الدخول ضيفةً' (Continue as a guest). 'حسابي' (My account) is for gym members: enter the review email, then the 6-digit review code given here (no email is sent for it). It opens sample data. Delete account: My account > حذف حسابي."
+  "Browsing, plans, registration, the shop and tips work without an account: choose 'تصفّح كضيفة' (browse as a guest). 'حسابي' (My account) is for gym members: enter the review email, then the 6-digit review code given here (no email is sent for it). It opens sample data. Delete account: My account > حذف حسابي."
 - **التصنيف العمري (IARC):** كل أنواع التطبيقات الأخرى، وكل الإجابات: لا.
 - **الجمهور:** 13–15 و16–17 و18+.
 - **المدفوعات:** عضوية نادٍ في مكان حقيقي وسلع ملموسة تُستلم منه، والدفع في النادي، فلا يلزمها نظام فوترة Play.

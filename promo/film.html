@@ -1,0 +1,73 @@
+<!DOCTYPE html><html lang="ar" dir="rtl" data-mode="dark"><head><meta charset="utf-8"><title>film</title>
+<link rel="stylesheet" href="site/assets/fonts/tajawal/fonts.css"><link rel="stylesheet" href="site/assets/fonts/almaateeq/fonts.css"><style id="app"></style>
+<style>
+html,body{width:1080px;height:1920px;overflow:hidden;margin:0}*{outline:none!important}
+#bg{position:fixed;inset:0;background:radial-gradient(900px 700px at 75% 12%,rgba(242,182,50,.2),transparent 65%),radial-gradient(800px 700px at 10% 95%,rgba(20,184,166,.13),transparent 65%),linear-gradient(160deg,#0b0805,#2a1d12 55%,#1a120b)}
+#pat{position:fixed;inset:0;opacity:.07;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 80 80'%3E%3Cg fill='none' stroke='%23F2B632'%3E%3Cpath d='M40 4l10 26 26 10-26 10-10 26-10-26L4 40l26-10z'/%3E%3Ccircle cx='40' cy='40' r='8'/%3E%3C/g%3E%3C/svg%3E")}
+.lz{position:fixed;height:3px;width:700px;background:linear-gradient(90deg,transparent,#F2B632,transparent);box-shadow:0 0 18px #F2B632;animation:lz 3.6s linear infinite}
+.lz.b{background:linear-gradient(90deg,transparent,#14B8A6,transparent);box-shadow:0 0 18px #14B8A6;animation-duration:4.6s;animation-delay:-2s}
+@keyframes lz{from{transform:translateX(900px)}to{transform:translateX(-1500px)}}
+#snap{position:fixed;inset:0;z-index:90;background:linear-gradient(100deg,transparent 20%,rgba(255,236,180,.85) 50%,transparent 80%);animation:snap .5s cubic-bezier(.23,1,.32,1) forwards}
+@keyframes snap{from{transform:translateX(100%)}to{transform:translateX(-110%)}}
+#ttl{position:fixed;inset-inline:60px;top:96px;height:250px;display:grid;place-content:center;text-align:center;font:700 96px/1.18 'Markazi Text',serif;color:#ffd36e;z-index:5}
+#ttl b{display:block;opacity:0;animation:up .6s cubic-bezier(.34,1.56,.64,1) forwards}
+@keyframes up{from{opacity:0;transform:translateY(50px) scale(.94)}to{opacity:1;transform:none}}
+#cap{position:fixed;inset-inline:70px;bottom:110px;min-height:170px;display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:4px 15px;font:500 50px/1.5 Tajawal;color:#f6ead2;z-index:60}
+#cap span{opacity:.0;animation:wd .3s ease-out forwards}@keyframes wd{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+#ph{position:fixed;left:150px;top:380px;width:390px;height:590px;transform-origin:0 0;transform:scale(2);z-index:4}
+#in{position:absolute;inset:0;border-radius:34px;overflow:hidden;background:linear-gradient(160deg,#0b0805,#2a1d12 55%,#1a120b);border:3px solid #6b4d1f;box-shadow:0 24px 60px rgba(0,0,0,.6),0 0 60px rgba(242,182,50,.16);transform:translateZ(0);animation:ph .75s cubic-bezier(.34,1.4,.64,1) both}
+@keyframes ph{from{opacity:0;transform:translateY(90px) scale(.92)}to{opacity:1;transform:none}}
+#pg{padding:20px 14px}#pg .card{animation:none;opacity:1;transform:none}#in .sheet{max-height:94%;position:absolute;max-width:none;scrollbar-width:none}#in .sheet-bg{position:absolute}.sheet::-webkit-scrollbar{display:none}
+#tap{position:absolute;width:46px;height:46px;margin:-23px;border-radius:50%;background:rgba(255,236,180,.4);border:2px solid #fff3cf;z-index:50;opacity:0}
+.fake{height:13px;border-radius:7px;background:rgba(246,234,210,.14);margin:13px 0}
+.adb{position:relative;margin-top:22px;height:190px;border-radius:18px;background:linear-gradient(135deg,#7a1f3d,#c2410c);display:grid;place-content:center;text-align:center;color:#fff;font:700 25px/1.6 Tajawal;overflow:hidden}
+.adb small{position:absolute;top:9px;inset-inline-start:11px;background:rgba(0,0,0,.4);border-radius:7px;padding:1px 9px;font-size:13px}
+.x{position:absolute;inset:0;display:grid;place-items:center;background:rgba(11,8,5,.72);opacity:0}.x svg{width:110px;height:110px;fill:none;stroke:#EF4444;stroke-width:3;stroke-linecap:round;filter:drop-shadow(0 0 12px #EF4444)}
+.pw{width:330px;height:330px;margin:0 auto;border-radius:84px;display:grid;place-items:center;background:radial-gradient(circle at 30% 25%,#3a2a16,#140e09);border:3px solid rgba(242,182,50,.6);box-shadow:0 0 110px rgba(242,182,50,.35)}.pw svg{width:190px;height:190px}
+#end{position:fixed;inset:200px 80px auto;text-align:center;z-index:5}#end>*{animation:up .65s cubic-bezier(.34,1.56,.64,1) both}
+#end h1{font:700 138px/1.2 'Markazi Text';color:#ffd36e;margin:44px 0 6px}#end p{font:500 52px/1.5 Tajawal;margin:0;color:#f6ead2}
+#end .cta{display:inline-block;margin:44px 0 34px;padding:26px 62px;border-radius:32px;background:linear-gradient(180deg,#ffd36e,#F2B632);color:#1a120b;font:700 58px/1.4 Tajawal;box-shadow:0 10px 0 #a8761a,0 20px 60px rgba(242,182,50,.4)}
+#end .qr{width:290px;height:290px;margin:0 auto 18px;border-radius:26px;overflow:hidden}#end .qr svg{display:block;width:100%;height:100%}
+#end .u{direction:ltr;font-weight:700;color:#ffd36e}#end .by{margin-top:26px;font-size:42px;color:#c9b38c}
+</style></head><body><div id="bg"></div><div id="pat"></div><div class="lz" style="top:360px"></div><div class="lz b" style="top:1590px"></div>
+<div id="ttl"></div><div id="ph"><div id="in"><div id="pg"></div><div id="tap"></div></div></div><div id="cap"></div><div id="snap"></div>
+<template id="qr"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 31 31" shape-rendering="crispEdges"><path fill="#fff6e0" d="M0 0h31v31H0z"/><path stroke="#1a120b" d="M1 1.5h7m2 0h2m1 0h1m2 0h2m1 0h3m1 0h7M1 2.5h1m5 0h1m5 0h1m4 0h2m3 0h1m5 0h1M1 3.5h1m1 0h3m1 0h1m1 0h5m1 0h1m1 0h1m2 0h2m1 0h1m1 0h3m1 0h1M1 4.5h1m1 0h3m1 0h1m1 0h2m1 0h2m3 0h2m1 0h1m2 0h1m1 0h3m1 0h1M1 5.5h1m1 0h3m1 0h1m1 0h2m2 0h4m1 0h3m2 0h1m1 0h3m1 0h1M1 6.5h1m5 0h1m1 0h4m1 0h5m2 0h1m1 0h1m5 0h1M1 7.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M9 8.5h1m1 0h1m2 0h1m1 0h1M1 9.5h1m1 0h5m2 0h4m1 0h2m1 0h1m2 0h1m1 0h5M1 10.5h1m4 0h1m3 0h1m2 0h1m2 0h10m3 0h1M4 11.5h1m1 0h2m1 0h1m11 0h2M1 12.5h6m5 0h1m2 0h1m1 0h1m3 0h1m2 0h1m1 0h1m1 0h1M2 13.5h1m3 0h7m5 0h2m6 0h2M4 14.5h2m3 0h1m1 0h2m1 0h3m1 0h6m1 0h1m3 0h1M2 15.5h1m4 0h2m2 0h1m1 0h6m2 0h1m1 0h2m1 0h2M1 16.5h3m1 0h2m4 0h1m1 0h2m2 0h1m3 0h2m1 0h2m2 0h1M1 17.5h5m1 0h1m2 0h2m3 0h1m2 0h1m5 0h1m1 0h2M1 18.5h5m3 0h1m2 0h1m5 0h8m1 0h1m1 0h1M1 19.5h1m5 0h3m1 0h1m1 0h1m2 0h1m6 0h2m2 0h1M1 20.5h1m2 0h3m2 0h1m1 0h1m1 0h1m1 0h2m4 0h1m2 0h2m2 0h1M1 21.5h1m5 0h2m4 0h1m4 0h1m2 0h5m1 0h3M9 22.5h1m1 0h2m1 0h2m1 0h5m3 0h5M1 23.5h7m2 0h1m3 0h4m1 0h3m1 0h1m1 0h3M1 24.5h1m5 0h1m1 0h2m1 0h1m1 0h1m1 0h1m3 0h2m3 0h1M1 25.5h1m1 0h3m1 0h1m1 0h1m2 0h1m2 0h2m1 0h1m2 0h5m1 0h2M1 26.5h1m1 0h3m1 0h1m1 0h3m2 0h1m2 0h1m1 0h2m3 0h1m1 0h4M1 27.5h1m1 0h3m1 0h1m1 0h2m1 0h5m1 0h1m3 0h7M1 28.5h1m5 0h1m3 0h7m1 0h1m1 0h2m1 0h1m1 0h1m1 0h1M1 29.5h7m1 0h1m1 0h1m2 0h5m1 0h1m3 0h4"/></svg></template><script src="site/assets/ads-filters.js"></script>
+<script>
+const P=new URLSearchParams(location.search),S=+P.get('s'),D=+P.get('d'),$=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)];
+const TX={1:['إعلان لا يناسب تطبيقك؟','القرار الآن قرارك','السلام عليكم. ظهر في تطبيقك إعلان لا يناسبه؟ القرار الآن قرارك.'],
+2:['مفتاح الإعلانات','من هاتفك، بلا نسخة جديدة','توقف إعلانات تطبيقاتك أو تشغّلها من هاتفك، بلا نسخة جديدة.'],
+3:['الجديد: أنواع الإعلانات والحظر','','اضغط على النوع فيصير محظورًا، واضغط ثانية فيصير مسموحًا.'],
+4:['وضع افتراضي جاهز','','يحظر المواعدة والقمار والكحول وما يشبهها.'],
+5:['لكل تطبيق حظره الخاص','','وتقييم المحتوى الذي يناسب جمهوره.'],
+6:['خطوة خطوة في AdMob','','ثم يدلّك على ما بقي عليك في صفحة أدموب.'],
+7:['','','']};
+const ev=[],at=(f,fn)=>ev.push([f*D,fn]);let t=0;
+const SAFE=['sex','sexual_health','birth_control','dating','cosmetic','weight_loss','sensational','religion','gambling','alcohol','g_swimwear','g_underwear'];
+const base={rating:'G',blocked:SAFE.slice(),blocked_done:null},app={id:1,name:'تطبيقي',admob_app_id:null,enabled:true,banner:true,interstitial:true,rating:null,blocked:null,blocked_done:null};
+const F=AdsFilters({lang:'ar',toast(){},base:()=>base,changed(){},save:async()=>{}});$('#in').append($('#afWrap'));
+const pos=e=>{const a=e.getBoundingClientRect(),b=$('#in').getBoundingClientRect(),k=b.width/$('#in').offsetWidth;return[(a.left+a.width/2-b.left)/k,(a.top+a.height/2-b.top)/k]};
+const tap=(e,go=true)=>{const T=$('#tap'),[x,y]=pos(e);T.style.left=x+'px';T.style.top=y+'px';T.animate([{opacity:0,transform:'scale(1.7)'},{opacity:1,transform:'scale(.8)',offset:.4},{opacity:0,transform:'scale(1.5)'}],{duration:620,easing:'ease-out'});if(go)ev.push([t+.24,()=>e.click()])};
+const chip=n=>$$('.af-c').find(c=>c.textContent.includes(n));
+const scroll=(to,ms)=>{const s=$('#afWrap .sheet'),a=s.scrollTop,t0=t;const f=()=>{const k=Math.min(1,(t-t0)*1000/ms),e=k<.5?4*k**3:1-(-2*k+2)**3/2;s.scrollTop=a+(to-a)*e;if(k<1)ev.push([t+.001,f])};f()};
+const topOf=(e,off=70)=>{const s=$('#afWrap .sheet'),b=s.getBoundingClientRect(),k=b.width/s.offsetWidth;return s.scrollTop+(e.getBoundingClientRect().top-b.top)/k-off};
+const sws=l=>l.map(([n,h,on])=>`<div class="sw"><label>${n}<small>${h}</small></label><button class="tog" aria-checked="${on}"></button></div>`).join('');
+const appCard=()=>`<div class="card"><div class="app-head"><div class="app-ico">📱</div><div style="min-width:0"><p class="app-name">تطبيقي</p><p class="app-pkg">com.example.app</p></div><span class="chip on" id="ch">تعمل</span></div><div class="switches" id="sws">${sws([['الإعلانات في هذا التطبيق','المفتاح الرئيسي للتطبيق',true],['البانر','الشريط أسفل الشاشة',true],['الإعلان البيني','يملأ الشاشة بين الصفحات',true],['إعلان المكافأة','يشاهده المستخدم مقابل ميزة',true]])}</div></div>`;
+const jump=()=>$$('#afWrap .sheet,#afWrap .sheet-bg').forEach(e=>e.style.transition='none');
+const flip=b=>b.setAttribute('aria-checked',String(b.getAttribute('aria-checked')!=='true'));
+const scenes={
+1(){$('#pg').innerHTML=`<div style="font:700 25px Markazi Text;color:#ffd36e">تطبيقك</div><div class="fake" style="width:88%"></div><div class="fake"></div><div class="fake" style="width:70%"></div><div class="adb"><small>إعلان</small>محتوى<br>لا يناسب جمهورك<div class="x"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M5.5 5.5l13 13"/></svg></div></div><div class="fake" style="width:92%;margin-top:26px"></div><div class="fake" style="width:60%"></div><div class="fake" style="width:80%"></div>`;
+ at(.62,()=>tap($('.adb'),false));at(.68,()=>$('.x').animate([{opacity:0,transform:'scale(1.6)'},{opacity:1,transform:'scale(1)'}],{duration:420,easing:'cubic-bezier(.34,1.56,.64,1)',fill:'forwards'}))},
+2(){$('#pg').innerHTML=appCard()+'<div class="adb" id="bn" style="height:62px;font-size:19px;background:linear-gradient(135deg,#1d4ed8,#0f766e)"><small>إعلان</small>إعلان في تطبيقك</div>';const b=$('.tog');b.onclick=()=>{flip(b);const on=b.getAttribute('aria-checked')==='true';$('#ch').className='chip '+(on?'on':'off');$('#ch').textContent=on?'تعمل':'موقوفة';$('#bn').animate(on?[{opacity:0,transform:'scale(.8)'},{opacity:1,transform:'none'}]:[{opacity:1,transform:'none'},{opacity:0,transform:'scale(.8)'}],{duration:350,fill:'forwards',easing:'ease-out'})};
+ at(.42,()=>tap(b));at(.68,()=>tap(b))},
+3(){F.card(Object.assign($('#pg').appendChild(document.createElement('div')),{className:'card'}));at(.12,()=>tap($$('#pg .link').find(x=>x.textContent.includes('غيّر'))));at(.3,()=>scroll(topOf(chip('الإثارة')),500));at(.52,()=>tap(chip('السياسة')));at(.78,()=>tap(chip('السياسة')))},
+4(){base.blocked=['gambling','alcohol'];jump();F.card(document.createElement('div'));const h=document.createElement('div');F.card(h);h.querySelector('.link').click();jump();at(.14,()=>tap($$('.af-pre button')[0]));at(.42,()=>scroll(topOf(chip('الجنس')),550));at(.66,()=>scroll(topOf(chip('القمار'),200),650))},
+5(){$('#pg').innerHTML=appCard();const r=F.row(app);$('#sws').append(r);at(.14,()=>tap(r.querySelector('button')));at(.42,()=>tap($$('.af-rate button')[2]));at(.58,()=>scroll(topOf(chip('الثراء'),230),550));at(.78,()=>tap(chip('الثراء')))},
+6(){jump();const h=document.createElement('div');F.card(h);h.querySelectorAll('.link')[1].click();jump();at(.32,()=>scroll(260,900));at(.72,()=>tap($$('.af-foot a')[0],false))},
+7(){$('#ph').remove();$('#ttl').remove();$('#cap').remove();const e=document.createElement('div');e.id='end';e.innerHTML='<div class="pw"><svg viewBox="0 0 24 24" fill="none" stroke="#F2B632" stroke-width="1.8" stroke-linecap="round"><path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.8 0"/></svg></div><h1>مفتاح الإعلانات</h1><p>وابقَ صاحب القرار في تطبيقاتك</p><div class="cta">جرّبه مجانًا ثم اشترك</div><div class="qr">'+$('#qr').innerHTML+'</div><p class="u">almaateeq.com/miftah</p><p class="by">تصميم: محمد علي المعاتيق</p>';document.body.append(e);[...e.children].forEach((c,i)=>c.style.animationDelay=(.1+i*.22)+'s')}};
+window.go=async()=>{const css=await(await fetch('site/miftah/index.html')).text();$('#app').textContent=css.match(/<style>([\s\S]*?)<\/style>/)[1].replace(/@media \(prefers-reduced-motion[\s\S]*?\n\}/g,'');
+ const[a,b,c]=TX[S];if(a)$('#ttl').innerHTML=`<b style="animation-delay:.1s">${a}</b>`+(b?`<b style="animation-delay:${S==1?D*.62:.45}s;${S==2?'font-size:56px;color:#f6ead2':''}">${b}</b>`:'');
+ const w=c.split(' ');$('#cap').innerHTML=w.map((x,i)=>`<span style="animation-delay:${(.12+i*(D*.8/w.length)).toFixed(2)}s">${x}</span>`).join('');
+ scenes[S]();await document.fonts.load('700 40px "Markazi Text"','ا');await document.fonts.load('700 40px Tajawal','ا');await document.fonts.load('500 40px Tajawal','ا');await document.fonts.ready;document.getAnimations().forEach(x=>{x.pause();x.currentTime=0})};
+window.step=async dt=>{t+=dt;for(const x of document.getAnimations()){x.pause();const e=x.effect.getComputedTiming().endTime,n=(x.currentTime||0)+dt*1000;n>=e?x.finish():x.currentTime=n}
+ for(let i=0;i<ev.length;i++)if(ev[i]&&ev[i][0]<=t){const f=ev[i][1];ev[i]=null;f()}await 0;for(const x of document.getAnimations())if(x.playState==='running'&&(x.currentTime||0)<60){x.pause();x.currentTime=0}};
+</script></body></html>

@@ -12,11 +12,6 @@
       "permanent": false
     },
     {
-      "source": "/join",
-      "destination": "/join/",
-      "permanent": false
-    },
-    {
       "source": "/training",
       "destination": "/training/",
       "permanent": false

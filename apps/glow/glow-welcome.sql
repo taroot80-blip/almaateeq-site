@@ -11,7 +11,7 @@ declare r requests; c early_consents; no_ bigint; begin
   select a.no into no_ from member_accounts a where a.email = lower(r.email);
   select * into c from early_consents e where e.email = lower(r.email) and e.agreed_at is not null order by e.id desc limit 1;
   return jsonb_build_object('phone', r.phone, 'wa_at', r.wa_at, 'text', '*Glow Fitness*' || E'\nحيّاكِ الله يا ' || r.name || E'،\nاكتمل تسجيلكِ، ووصل طلب اشتراككِ إلى إدارة النادي.' || coalesce(E'\nرقم التسجيل: ' || no_, '') || E'\nالباقة: ' || r.package_name
-    || case when c.id is null then '' else E'\n\nوافقتِ على أخذ السمات الحيوية لاستعمال النادي، وهذا نص إقراركِ:\n«' || c.body || E'»\nوقت الموافقة: ' || to_char(c.agreed_at at time zone 'Asia/Riyadh', 'YYYY-MM-DD HH24:MI') end || E'\n\nhttps://www.almaateeq.com/glow'); end $$;
+    || case when c.id is null then '' else E'\n\nوافقتِ على أخذ السمات الحيوية لاستعمال النادي، وهذا نص إقراركِ:\n«' || c.body || E'»\nوقت الموافقة: ' || to_char(c.agreed_at at time zone 'Asia/Riyadh', 'YYYY-MM-DD HH24:MI') end || E'\n\nhttps://glowfitness.app'); end $$;
 revoke all on function reg_msg(bigint) from public, anon, authenticated; grant execute on function reg_msg(bigint) to authenticated;
 
 -- من اختارت الدخول ببطاقة لا إقرار لها، فلم تكن تصلها رسالة ترحيب. تصلها الآن حين تؤكد إيميلها بالرمز، مرة واحدة
@@ -22,11 +22,11 @@ declare r requests; k text; begin
   if (select count(*) from member_accounts where created_at > now() - interval '1 day') > 30 then return new; end if;
   select trim(decrypted_secret) into k from vault.decrypted_secrets where name = 'resend_key'; if coalesce(k, '') = '' then return new; end if;
   perform net.http_post(url := 'https://api.resend.com/emails', headers := jsonb_build_object('Authorization', 'Bearer ' || k, 'Content-Type', 'application/json'),
-    body := jsonb_build_object('from', 'Glow Fitness <glow@almaateeq.com>', 'to', jsonb_build_array(new.email), 'subject', 'حيّاكِ الله في Glow Fitness', 'html',
+    body := jsonb_build_object('from', 'Glow Fitness <glow@glowfitness.app>', 'to', jsonb_build_array(new.email), 'subject', 'حيّاكِ الله في Glow Fitness', 'html',
       glow_card('حيّاكِ الله يا ' || r.name, '<p style="margin:0 0 12px;font-size:16px;line-height:1.9;text-align:center">أهلًا بكِ في نادي Glow Fitness. اكتمل تسجيلكِ، ووصل طلب اشتراككِ إلى الإدارة.</p>'
         || '<p style="margin:0;font-size:15px;line-height:2;color:#6B5236;text-align:center">رقم التسجيل: <b>' || new.no || '</b><br>الباقة: <b>' || h(r.package_name) || '</b><br>' || coalesce('الجوال: <span dir="ltr">' || h(r.phone) || '</span><br>', '') || 'الإيميل: <span dir="ltr">' || h(new.email) || '</span></p>'
-        || '<p style="margin:20px 0 0"><a href="https://www.almaateeq.com/glow" style="display:block;text-align:center;background:#1F4A3A;color:#ffffff;text-decoration:none;font-weight:bold;font-size:17px;padding:14px 28px;border-radius:12px">فتح حسابي</a></p>'),
-      'text', 'حيّاكِ الله يا ' || r.name || E'\nأهلًا بكِ في نادي Glow Fitness. اكتمل تسجيلكِ، ووصل طلب اشتراككِ إلى الإدارة.\nرقم التسجيل: ' || new.no || E'\nالباقة: ' || r.package_name || E'\n\nhttps://www.almaateeq.com/glow'));
+        || '<p style="margin:20px 0 0"><a href="https://glowfitness.app" style="display:block;text-align:center;background:#1F4A3A;color:#ffffff;text-decoration:none;font-weight:bold;font-size:17px;padding:14px 28px;border-radius:12px">فتح حسابي</a></p>'),
+      'text', 'حيّاكِ الله يا ' || r.name || E'\nأهلًا بكِ في نادي Glow Fitness. اكتمل تسجيلكِ، ووصل طلب اشتراككِ إلى الإدارة.\nرقم التسجيل: ' || new.no || E'\nالباقة: ' || r.package_name || E'\n\nhttps://glowfitness.app'));
   return new;
 exception when others then return new; end $$;
 revoke all on function reg_welcome() from public, anon, authenticated;

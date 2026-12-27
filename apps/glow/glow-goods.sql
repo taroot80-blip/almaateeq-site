@@ -1,6 +1,6 @@
 -- Glow Fitness: السلع الأولى في المبيعات، بصورها وأسعارها كما أرسلها محمد في 27 ديسمبر 2026. يُشغَّل بعد glow-stock.sql، ولا يكرر سلعة موجودة
 insert into shop_products(name, name_en, category, about, about_en, price, images, state, sort)
-select v.name, v.name_en, v.cat, v.about, v.about_en, v.price, array['https://www.almaateeq.com/apps/glow/media/shop/' || v.img || '.webp'], 'available', v.sort from (values
+select v.name, v.name_en, v.cat, v.about, v.about_en, v.price, array['https://glowfitness.app/media/shop/' || v.img || '.webp'], 'available', v.sort from (values
  (1, 'جاتوريد زيرو كول بلو 500 مل', 'Gatorade Zero Cool Blue 500 ml', 'مشروبات', 'مشروب إلكترولايت بدون سكر، معزز بفيتامين B3 وB6.', 'Electrolyte drink, no sugar, with vitamins B3 and B6.', 7, 'gatorade-zero-cool-blue'),
  (2, 'مشروب الطاقة ABE بنكهة البرتقال', 'ABE Energy Drink, Orange Burst', 'مشروبات', 'السعر للعلبة الواحدة. فيها 200 ملغ من الكافيين، بلا سكر ولا سعرات.', 'Price per can. 200 mg caffeine, zero sugar, zero calories.', 7, 'abe-orange-burst'),
  (3, 'ويفر البروتين QNT بالشوكولاتة البلجيكية', 'QNT LIIFE Protein Wafer, Belgian Chocolate', 'وجبات خفيفة', 'السعر للحبة الواحدة، 35 غ. 32% بروتين مصل اللبن. فيه حليب وصويا وقمح (غلوتين).', 'Price per 35 g bar. 32% whey protein. Contains milk, soy and wheat (gluten).', 12, 'qnt-protein-wafer'),

@@ -2,9 +2,11 @@
 const U = Deno.env.get("SUPABASE_URL")!;
 // the new secret key when the project has one, so the old keys can be switched off later
 const KEY = (() => { try { const k = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") || "{}"); if (k.default) return k.default as string; } catch (_) { /* none */ } return Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!; })();
-const H = { "Access-Control-Allow-Origin": "https://www.almaateeq.com", "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info", "Access-Control-Allow-Methods": "POST, OPTIONS", "Content-Type": "application/json" };
+// النطاق الجديد، والقديم لأن تطبيق أندرويد المنشور ما زال يفتحه
+const ORIGINS = ["https://glowfitness.app", "https://www.glowfitness.app", "https://www.almaateeq.com"];
+const H = { "Access-Control-Allow-Origin": "https://glowfitness.app", "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info", "Access-Control-Allow-Methods": "POST, OPTIONS", "Content-Type": "application/json" };
 const out = (s: number, r: string) => new Response(JSON.stringify({ r }), { status: s, headers: H });
-Deno.serve(async (req) => {
+const handle = async (req: Request) => {
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: H });
   if (req.method !== "POST") return out(405, "method");
   const auth = req.headers.get("Authorization") || "", pub = req.headers.get("apikey") || "";
@@ -18,7 +20,7 @@ Deno.serve(async (req) => {
     if (op !== "del" && (typeof pass !== "string" || pass.length < 8 || pass.length > 72)) return out(400, "pass");
     if (op === "add") {
       if (String(name || "").trim().length < 2) return out(400, "name");
-      const r = await admin("", "POST", { email: `${user}@staff.almaateeq.com`, password: pass, email_confirm: true });
+      const r = await admin("", "POST", { email: `${user}@staff.glowfitness.app`, password: pass, email_confirm: true });
       if (!r.ok) return out(r.status === 422 ? 409 : 502, r.status === 422 ? "taken" : "auth");
       const { id } = await r.json();
       try { if ((await rpc("staff_put", { usr: user, nm: name, on_: true })) !== true) throw 0; } catch (_) { await admin(`/${id}`, "DELETE"); return out(400, "name"); }
@@ -29,7 +31,7 @@ Deno.serve(async (req) => {
       if (pass.length < 10) return out(400, "pass10");
       const cur = await rpc("boss_id");
       if (cur && cur.user === user && cur.id) { const ok = (await admin(`/${cur.id}`, "PUT", { password: pass })).ok; return out(ok ? 200 : 502, ok ? "ok" : "auth"); }
-      const r = await admin("", "POST", { email: `${user}@staff.almaateeq.com`, password: pass, email_confirm: true });
+      const r = await admin("", "POST", { email: `${user}@staff.glowfitness.app`, password: pass, email_confirm: true });
       if (!r.ok) return out(r.status === 422 ? 409 : 502, r.status === 422 ? "taken" : "auth");
       const { id } = await r.json();
       try { if ((await rpc("boss_put", { usr: user })) !== true) throw 0; } catch (_) { await admin(`/${id}`, "DELETE"); return out(400, "taken"); }
@@ -41,4 +43,5 @@ Deno.serve(async (req) => {
     if (op === "del") { await rpc("staff_del", { usr: user }); if (id && !(await admin(`/${id}`, "DELETE")).ok) return out(502, "auth"); return out(200, "ok"); }
     return out(400, "op");
   } catch (_) { return out(403, "denied"); }
-});
+};
+Deno.serve(async (req) => { const r = await handle(req), o = req.headers.get("Origin") || ""; r.headers.set("Access-Control-Allow-Origin", ORIGINS.includes(o) ? o : ORIGINS[0]); r.headers.set("Vary", "Origin"); return r; });

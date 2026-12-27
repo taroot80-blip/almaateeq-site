@@ -2,9 +2,9 @@
 
 - **الاسم:** Glow Fitness
 - **الوصف القصير:** نادي Glow Fitness النسائي: الباقات وطلب الاشتراك، وحسابكِ وإيصالاتكِ في مكان واحد
-- **الفئة:** Health & Fitness (الصحة واللياقة) · تطبيق · مجاني · العربية والإنجليزية · البريد taroot80@gmail.com · الموقع https://www.almaateeq.com/glow
-- **سياسة الخصوصية:** https://www.almaateeq.com/apps/glow/privacy.html
-- **حذف الحساب:** https://www.almaateeq.com/apps/glow/delete-account.html
+- **الفئة:** Health & Fitness (الصحة واللياقة) · تطبيق · مجاني · العربية والإنجليزية · البريد taroot80@gmail.com · الموقع https://glowfitness.app
+- **سياسة الخصوصية:** https://glowfitness.app/privacy.html
+- **حذف الحساب:** https://glowfitness.app/delete-account.html
 
 ## الوصف الكامل
 تطبيق نادي Glow Fitness النسائي، في M Square، الدور الثاني. قوية، واثقة، متوهّجة.

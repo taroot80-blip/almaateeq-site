@@ -18,13 +18,13 @@ create or replace function staff_secs(usr text, s text[]) returns boolean langua
 declare ok text[] := array['p:req','p:mem','p:ent','p:shop','p:ads','t:start','t:req','t:mem','t:cls','t:rcp','t:door','t:ads','t:st','t:gate','t:team','t:perm','t:app'];
 begin if not is_owner() then raise exception 'not allowed'; end if;
   if s is null or not s <@ ok then raise exception 'bad section'; end if;
-  update admins set secs = (select coalesce(array_agg(distinct x order by x), '{}') from unnest(s) x), panel = exists (select 1 from unnest(s) x where x like 'p:%') where role = 'staff' and lower(email) = lower(usr) || '@staff.almaateeq.com'; return found; end $$;
+  update admins set secs = (select coalesce(array_agg(distinct x order by x), '{}') from unnest(s) x), panel = exists (select 1 from unnest(s) x where x like 'p:%') where role = 'staff' and lower(email) = lower(usr) || '@staff.glowfitness.app'; return found; end $$;
 -- المفتاح القديم للوحة: يفتح أقسامها كلها أو يغلقها كلها
 create or replace function staff_perm(usr text, p boolean, g boolean) returns boolean language plpgsql security definer set search_path = public as $$
 begin if not is_owner() then raise exception 'not allowed'; end if;
   update admins set panel = coalesce(p, panel), gate = coalesce(g, gate),
     secs = case when p is null then secs else (select coalesce(array_agg(x), '{}') from unnest(secs) x where x not like 'p:%') || case when p then array['p:req','p:mem','p:ent','p:shop','p:ads'] else '{}'::text[] end end
-    where role = 'staff' and lower(email) = lower(usr) || '@staff.almaateeq.com'; return found; end $$;
+    where role = 'staff' and lower(email) = lower(usr) || '@staff.glowfitness.app'; return found; end $$;
 update admins set secs = secs || array['p:req','p:mem','p:ent','p:shop','p:ads'] where role = 'staff' and panel and not exists (select 1 from unnest(secs) x where x like 'p:%');
 create or replace function staff_list() returns jsonb language plpgsql stable security definer set search_path = public, auth as $$
 declare me admins := my_admin();
@@ -38,7 +38,7 @@ create or replace function boss_id() returns jsonb language plpgsql stable secur
 declare me admins := my_admin(); begin if not is_owner() then raise exception 'not allowed'; end if;
   return (select jsonb_build_object('user', split_part(a.email, '@', 1), 'id', u.id) from admins a left join auth.users u on lower(u.email::text) = lower(a.email) where a.boss_of = coalesce(me.boss_of, me.email)); end $$;
 create or replace function boss_put(usr text) returns boolean language plpgsql security definer set search_path = public as $$
-declare me admins := my_admin(); root text := coalesce(me.boss_of, me.email); e text := lower(usr) || '@staff.almaateeq.com'; begin if not is_owner() then raise exception 'not allowed'; end if;
+declare me admins := my_admin(); root text := coalesce(me.boss_of, me.email); e text := lower(usr) || '@staff.glowfitness.app'; begin if not is_owner() then raise exception 'not allowed'; end if;
   if usr !~ '^[a-z0-9][a-z0-9._-]{2,29}$' or exists (select 1 from admins where lower(email) = e and boss_of is distinct from root) then raise exception 'bad name'; end if;
   delete from admins where boss_of = root;
   insert into admins(email, role, name, active, boss_of) select e, 'owner', b.name, true, root from admins b where b.email = root; return found; end $$;
@@ -101,14 +101,14 @@ declare r requests; l pay_links; k text; u text; st text := 'none'; a text; begi
   if tb !~ '^https://([a-z0-9-]+\.)*tabby\.(ai|sa)/[^\s"<>]+$' then return '{"err":"tabby"}'; end if;
   if not exists (select 1 from pay_ways w where w.k = 'bank' and w.on_) and tm is null and tb is null and not exists (select 1 from pay_links where request_id = rid and (tamara is not null or tabby is not null)) then return '{"err":"no_way"}'; end if;
   insert into pay_links(request_id, tamara, tabby) values (rid, tm, tb) on conflict (request_id) do update set tamara = coalesce(excluded.tamara, pay_links.tamara), tabby = coalesce(excluded.tabby, pay_links.tabby), until = now() + interval '7 days' returning * into l;
-  u := 'https://www.almaateeq.com/glow/p#' || l.token; a := trim(to_char(r.price, 'FM999,990.##'), '.');
+  u := 'https://glowfitness.app/p#' || l.token; a := trim(to_char(r.price, 'FM999,990.##'), '.');
   if mail then
     if r.email is null then st := 'no_email'; elsif l.mail_at > now() - interval '40 seconds' then st := 'wait';
     elsif (select count(*) from pay_links where mail_at > now() - interval '1 day') >= 30 then st := 'busy';
     else select trim(decrypted_secret) into k from vault.decrypted_secrets where name = 'resend_key';
       if coalesce(k, '') = '' then st := 'no_key'; else
         perform net.http_post(url := 'https://api.resend.com/emails', headers := jsonb_build_object('Authorization', 'Bearer ' || k, 'Content-Type', 'application/json'),
-          body := jsonb_build_object('from', 'Glow Fitness <glow@almaateeq.com>', 'to', jsonb_build_array(r.email), 'subject', 'رابط الدفع: ' || a || ' ر.س | Glow Fitness',
+          body := jsonb_build_object('from', 'Glow Fitness <glow@glowfitness.app>', 'to', jsonb_build_array(r.email), 'subject', 'رابط الدفع: ' || a || ' ر.س | Glow Fitness',
             'html', glow_card('أهلًا ' || r.name, '<p style="margin:0;font-size:15px;line-height:1.9;color:#6B5236;text-align:center">' || h(r.package_name) || '</p><p style="margin:14px 0;padding:16px;background:#F6EFDC;border:1px solid #D9C48F;border-radius:12px;font-size:26px;font-weight:bold;text-align:center">' || a || ' ر.س<br><span style="font-size:13px;font-weight:normal;color:#6B5236">شامل الضريبة</span></p>'
               || '<p style="margin:20px 0"><a href="' || u || '" style="display:block;text-align:center;background:#1F4A3A;color:#ffffff;text-decoration:none;font-weight:bold;font-size:18px;padding:15px 28px;border-radius:12px">افتحي صفحة الدفع</a></p><p style="margin:0;font-size:13px;color:#6B5236;text-align:center;line-height:1.8">الرابط صالح ٧ أيام. لا يطلب النادي رقم بطاقتكِ ولا رمز التحقق في أي رسالة.</p>'),
             'text', 'أهلًا ' || r.name || E'\n' || r.package_name || E'\nالمبلغ: ' || a || E' ر.س شامل الضريبة\n\nصفحة الدفع: ' || u || E'\nالرابط صالح ٧ أيام.'));

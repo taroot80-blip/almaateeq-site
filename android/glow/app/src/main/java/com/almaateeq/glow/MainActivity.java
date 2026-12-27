@@ -35,7 +35,7 @@ import android.webkit.WebViewClient;
 // Glow Fitness: يفتح موقع النادي الحي فيظهر كل تحديث فورًا، ولا يحفظ بيانات المشتركة على الهاتف.
 // وإن انقطع الإنترنت يفتح النسخة المدمجة في التطبيق. واتساب والهاتف والبريد وإنستغرام تفتح في تطبيقاتها.
 public class MainActivity extends Activity implements SensorEventListener {
-  private static final String LIVE = "https://www.almaateeq.com/apps/glow/";
+  private static final String LIVE = "https://glowfitness.app/";
   private static final String LOCAL = "file:///android_asset/index.html";
   private static final int PICK = 41;
   private static final int DARK = Color.parseColor("#0b0805");
@@ -106,10 +106,10 @@ public class MainActivity extends Activity implements SensorEventListener {
     String sc = u.getScheme(), host = u.getHost();
     // لوحة الإدارة ليست جزءًا من تطبيق المشتركات، والإيصال يُحفظ PDF من المتصفح: كلاهما يُفتح في متصفح الهاتف
     String path = u.getPath() == null ? "" : u.getPath();
-    boolean admin = path.endsWith("/admin.html"), inBrowser = admin || path.endsWith("/receipt.html") || path.equals("/glow/r");
+    boolean admin = path.endsWith("/admin.html"), inBrowser = admin || path.endsWith("/receipt.html") || path.equals("/r") || path.equals("/admin");
     if ("file".equals(sc) && admin) u = Uri.parse(LIVE + "admin.html");
     else if ("file".equals(sc)) return false;
-    if (!inBrowser && "https".equals(sc) && host != null && (host.equals("almaateeq.com") || host.equals("www.almaateeq.com"))) return false;
+    if (!inBrowser && "https".equals(sc) && host != null && (host.equals("glowfitness.app") || host.equals("www.glowfitness.app"))) return false;
     try { startActivity(new Intent(Intent.ACTION_VIEW, u)); } catch (Exception e) { }
     return true;
   }

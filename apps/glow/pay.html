@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>الدفع بالبطاقة | Glow Fitness</title>
 <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
-<meta property="og:title" content="Glow Fitness"><meta property="og:description" content="الدفع بالبطاقة"><meta property="og:image" content="https://www.almaateeq.com/apps/glow/icons/icon-512.png">
+<meta property="og:title" content="Glow Fitness"><meta property="og:description" content="الدفع بالبطاقة"><meta property="og:image" content="https://glowfitness.app/icons/icon-512.png">
 <link rel="icon" type="image/png" href="icons/favicon-64.png?v=1">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
@@ -49,7 +49,7 @@ dt{color:var(--mute);flex:none}dd{margin:0;font-weight:700;text-align:end;overfl
   <article class="paper" id="p"><div class="msg"><div class="sp"></div><span id="ld"></span></div></article>
   <div class="bar" id="b" hidden><button class="btn g" id="lg" type="button"></button></div>
 </main>
-<script src="config.js?v=9ed7c2f7"></script>
+<script src="config.js?v=88188440"></script>
 <script src="https://cdn.jsdelivr.net/npm/moyasar-payment-form@2.3.4/dist/moyasar.umd.js" integrity="sha384-am4jLw3CDkrQn7mdoF9DwD9CfXqOUKIadNAFqgx9SwAYZcEzJVtGmDxijnp1uqYP" crossorigin="anonymous"></script>
 <script>
 "use strict";
@@ -66,7 +66,7 @@ const fmt=n=>new Intl.NumberFormat("en-US").format(n);
 const ICO={ok:'<path d="m5 13 4.500 4.500L19 7"/>',no:'<path d="M6 6l12 12M18 6 6 18"/>',wait:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'};
 const res=(c,i,a,b)=>`<div class="${c}" role="status"><svg viewBox="0 0 24 24" aria-hidden="true">${ICO[i]}</svg><div>${a}<small>${b}</small></div></div>`;
 function draw(){const t=D[L],H=document.documentElement;H.lang=L;H.dir=L==="en"?"ltr":"rtl";document.title=t.t+" | Glow Fitness";$("#lg").textContent=t.lg;$("#lg").lang=L==="en"?"ar":"en";$("#b").hidden=false;
-  if(!R){$("#p").innerHTML=st==="ld"?`<div class="msg" role="status"><div class="sp"></div>${t.ld}</div>`:`<div class="msg" role="alert"><img src="logo-black.png" alt="" width="84"><h1>${t[st]}</h1><p>${t[st+"n"]}</p>${st==="net"?`<button class="btn" id="re" style="margin:12px auto 0;padding:0 24px">${t.re}</button>`:`<a class="btn" style="margin:12px auto 0;padding:0 24px;text-decoration:none" href="https://www.almaateeq.com/glow">${t.home}</a>`}</div>`;const r=$("#re");if(r)r.onclick=load;return}
+  if(!R){$("#p").innerHTML=st==="ld"?`<div class="msg" role="status"><div class="sp"></div>${t.ld}</div>`:`<div class="msg" role="alert"><img src="logo-black.png" alt="" width="84"><h1>${t[st]}</h1><p>${t[st+"n"]}</p>${st==="net"?`<button class="btn" id="re" style="margin:12px auto 0;padding:0 24px">${t.re}</button>`:`<a class="btn" style="margin:12px auto 0;padding:0 24px;text-decoration:none" href="https://glowfitness.app">${t.home}</a>`}</div>`;const r=$("#re");if(r)r.onclick=load;return}
   const T=R.mode==="test",plan=L==="en"?PLE[R.plan]||R.plan:R.plan;
   $("#p").innerHTML=`<div class="top"><img src="logo-black.png" alt=""><div><b><bdi dir="ltr">Glow Fitness</bdi></b><small>${t.place}</small></div></div><h1>${t.t}</h1>
    ${PRE?`<div class="tst">${t.prev}<small>${t.prevs}</small></div>`:T&&st==="form"?`<div class="tst">${t.test}<small>${t.tests} <bdi dir="ltr">4201 3201 1111 1010</bdi></small></div>`:""}

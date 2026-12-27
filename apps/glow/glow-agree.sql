@@ -14,7 +14,7 @@ alter table early_consents enable row level security; revoke all on early_consen
 create or replace function glow_card(title text, inner_html text) returns text language sql immutable set search_path = public as $$
   select '<div dir="rtl" lang="ar" style="background:#F6EFDC;padding:24px 12px;font-family:Tahoma,Arial,sans-serif;color:#2B1A10">'
     || '<table role="presentation" align="center" width="100%" style="max-width:520px;background:#FFFBEF;color:#2B1A10;border-radius:16px" cellpadding="0" cellspacing="0"><tr><td style="padding:26px;text-align:right" align="right">'
-    || '<img src="https://www.almaateeq.com/apps/glow/icons/mail-logo.png" width="92" height="92" alt="Glow Fitness" style="display:block;margin:0 auto">'
+    || '<img src="https://glowfitness.app/icons/mail-logo.png" width="92" height="92" alt="Glow Fitness" style="display:block;margin:0 auto">'
     || '<h1 style="font-size:22px;margin:16px 0 6px;text-align:center">' || h(title) || '</h1>' || inner_html || '</td></tr></table></div>' $$;
 
 drop function if exists agree_start(text, text);
@@ -33,13 +33,13 @@ begin
   fr := not exists (select 1 from members where lower(email) = e) and not exists (select 1 from member_accounts where email = e) and not exists (select 1 from admins where lower(email) = e);
   if p is not null then wt := encode(extensions.gen_random_bytes(18), 'hex'); end if;
   insert into early_consents(watch, email, name, body, fresh, phone, wa_token) values (sha(w), e, n, bio_text(), fr, p, wt) returning * into c;
-  u := 'https://www.almaateeq.com/glow/c#' || c.token;
+  u := 'https://glowfitness.app/c#' || c.token;
   b := glow_card('أهلًا ' || n, '<p style="margin:0;font-size:15px;line-height:1.9;color:#6B5236;text-align:center">' || case when p is null then '' else 'الجوال: <span dir="ltr">' || p || '</span><br>' end || 'الإيميل: <span dir="ltr">' || h(e) || '</span></p>'
     || '<p style="margin:18px 0 0;padding:16px;background:#F6EFDC;border:1px solid #D9C48F;border-radius:12px;font-size:19px;line-height:1.9;font-weight:bold;text-align:center">أوافق على أخذ سماتي الحيوية للدخول للنادي.<span dir="ltr" lang="en" style="display:block;margin-top:10px;padding-top:10px;border-top:1px solid #D9C48F;font-size:16px;line-height:1.6;font-weight:normal">I agree to my biometric data being taken for entry to the gym.</span></p>'
     || '<p style="margin:20px 0"><a href="' || u || '" style="display:block;text-align:center;background:#1F4A3A;color:#ffffff;text-decoration:none;font-weight:bold;font-size:18px;padding:15px 28px;border-radius:12px">أوافق<span dir="ltr" lang="en" style="display:block;font-size:15px;font-weight:normal;line-height:1.4">I agree</span></a></p>'
     || '<p style="margin:0;font-size:13px;color:#6B5236;text-align:center">لم تطلبي هذا؟ تجاهلي الرسالة.<br><span dir="ltr" lang="en">Didn''t request this? Ignore this message.</span></p>');
   perform net.http_post(url := 'https://api.resend.com/emails', headers := jsonb_build_object('Authorization', 'Bearer ' || k, 'Content-Type', 'application/json'),
-    body := jsonb_build_object('from', 'Glow Fitness <glow@almaateeq.com>', 'to', jsonb_build_array(e), 'subject', 'موافقة السمات الحيوية | Biometric consent | Glow Fitness', 'html', b,
+    body := jsonb_build_object('from', 'Glow Fitness <glow@glowfitness.app>', 'to', jsonb_build_array(e), 'subject', 'موافقة السمات الحيوية | Biometric consent | Glow Fitness', 'html', b,
       'text', 'أهلًا ' || n || coalesce(E'\nالجوال: ' || p, '') || E'\nالإيميل: ' || e || E'\n\nأوافق على أخذ سماتي الحيوية للدخول للنادي.\n\nللموافقة: ' || u || E'\n\nلم تطلبي هذا؟ تجاهلي الرسالة.'
         || E'\n\nEnglish\nI agree to my biometric data being taken for entry to the gym.\nTo agree, open the link above.\nDidn''t request this? Ignore this message.'));
   return jsonb_build_object('st', 'sent', 'w', w, 'wa', wt);
@@ -87,9 +87,9 @@ begin
     || '<p style="margin:18px 0 8px;font-size:16px;font-weight:bold">وافقتِ على أخذ السمات الحيوية لاستعمال النادي، وهذا نص إقراركِ:</p>'
     || '<p style="margin:0;padding:16px;background:#F6EFDC;border:1px solid #D9C48F;border-radius:12px;font-size:17px;line-height:2;font-weight:bold">' || h(c.body) || '</p>'
     || '<p style="margin:8px 0 0;font-size:13px;color:#6B5236">وقت الموافقة: <span dir="ltr">' || dt || '</span></p>'
-    || '<p style="margin:20px 0 0"><a href="https://www.almaateeq.com/glow" style="display:block;text-align:center;background:#1F4A3A;color:#ffffff;text-decoration:none;font-weight:bold;font-size:17px;padding:14px 28px;border-radius:12px">فتح حسابي</a></p>');
+    || '<p style="margin:20px 0 0"><a href="https://glowfitness.app" style="display:block;text-align:center;background:#1F4A3A;color:#ffffff;text-decoration:none;font-weight:bold;font-size:17px;padding:14px 28px;border-radius:12px">فتح حسابي</a></p>');
   perform net.http_post(url := 'https://api.resend.com/emails', headers := jsonb_build_object('Authorization', 'Bearer ' || k, 'Content-Type', 'application/json'),
-    body := jsonb_build_object('from', 'Glow Fitness <glow@almaateeq.com>', 'to', jsonb_build_array(c.email), 'subject', 'حيّاكِ الله في Glow Fitness', 'html', b,
+    body := jsonb_build_object('from', 'Glow Fitness <glow@glowfitness.app>', 'to', jsonb_build_array(c.email), 'subject', 'حيّاكِ الله في Glow Fitness', 'html', b,
       'text', 'حيّاكِ الله يا ' || c.name || E'\nأهلًا بكِ في نادي Glow Fitness. اكتمل تسجيلكِ، ووصل طلب اشتراككِ إلى الإدارة.' || coalesce(E'\nرقم التسجيل: ' || no_, '') || E'\nالباقة: ' || new.package_name || E'\n\nوافقتِ على أخذ السمات الحيوية لاستعمال النادي، وهذا نص إقراركِ:\n' || c.body || E'\nوقت الموافقة: ' || dt));
   update early_consents set welcomed_at = now() where id = c.id; return new;
 exception when others then return new; end $$;

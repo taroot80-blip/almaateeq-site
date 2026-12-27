@@ -16,8 +16,8 @@ VIAddVersionKey "ProductName" "Glow Gate"
 VIAddVersionKey "FileDescription" "Glow Gate Setup"
 VIAddVersionKey "FileVersion" "${VER}"
 VIAddVersionKey "ProductVersion" "${VER}"
-VIAddVersionKey "CompanyName" "Mohammad Ali Almaateeq"
-VIAddVersionKey "LegalCopyright" "(c) 2026 Mohammad Ali Almaateeq. All rights reserved."
+VIAddVersionKey "CompanyName" "Glow Fitness"
+VIAddVersionKey "LegalCopyright" "(c) 2026 Glow Fitness. All rights reserved."
 !define UK "Software\Microsoft\Windows\CurrentVersion\Uninstall\GlowGate"
 !define MUI_ICON "${SRC}/glow.ico"
 !define MUI_UNICON "${SRC}/glow.ico"
@@ -69,7 +69,7 @@ Section "برنامج البوابة" S1
   CreateShortcut "$SMPROGRAMS\Glow Gate.lnk" "$INSTDIR\Start-GlowGate.bat" "" "$INSTDIR\glow.ico" 0 SW_SHOWMINIMIZED
   WriteRegStr HKCU "${UK}" "DisplayName" "Glow Gate"
   WriteRegStr HKCU "${UK}" "DisplayIcon" "$INSTDIR\glow.ico"
-  WriteRegStr HKCU "${UK}" "Publisher" "Mohammad Ali Almaateeq"
+  WriteRegStr HKCU "${UK}" "Publisher" "Glow Fitness"
   WriteRegStr HKCU "${UK}" "InstallLocation" "$INSTDIR"
   WriteRegStr HKCU "${UK}" "UninstallString" '"$INSTDIR\Uninstall.exe"'
   WriteRegDWORD HKCU "${UK}" "NoModify" 1

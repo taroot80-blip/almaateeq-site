@@ -1,7 +1,10 @@
 /* Glow Fitness: يعمل دون إنترنت بآخر نسخة محفوظة، ويجلب الجديد دائمًا حين يتوفر الاتصال */
-const V = "gf-v3";
+const V = "gf-v4";
 const SHELL = ["./", "index.html", "config.js", "products.js", "manifest.webmanifest",
-  "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png", "icons/favicon-64.png"];
+  "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png", "icons/favicon-64.png",
+  // ما تحتاجه الصفحة لتظهر كاملة إن انقطع الإنترنت بعد أول زيارة
+  "i18n.js", "i18n-glow.js", "sfx.js", "pre.js", "logo-black.png", "logo-gold.png", "logo-light.png",
+  "media/offers-s.webp", "media/tour-s.webp", "fonts/kb/markazi-500.ttf", "fonts/kb/markazi-700.ttf"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));

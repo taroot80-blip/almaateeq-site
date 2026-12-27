@@ -11,7 +11,7 @@ const PRICES = {
   ocr: { kind: 'req', perUnit: 0.0015, free: 1000, name: 'قراءة نص الصفحات', unit: 'صفحة' },
   tts: { kind: 'char', perUnit: 0.03, free: 1000, name: 'نطق النصوص', unit: 'ألف حرف' },
 };
-const APP_NAMES = { kiboardi: 'كيبوردي', camera: 'الكاميرا المحررة', albari: 'البارع' };
+const APP_NAMES = { kiboardi: 'كيبوردي', camera: 'الكاميرا المحررة', albari: 'Alparia' };
 const BUDGET = () => Number(process.env.CLOUD_BUDGET_USD || 30);
 
 const month = (d = new Date()) => d.toISOString().slice(0, 7);

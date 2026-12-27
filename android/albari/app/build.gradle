@@ -7,8 +7,8 @@ android {
         applicationId 'com.almaateeq.albari'
         minSdk 24
         targetSdk 36
-        versionCode 1
-        versionName '1.0'
+        versionCode 2
+        versionName '1.1'
     }
     // تخرج النسخة بلا توقيع، ثم يوقّعها سير العمل بمفتاح في أسرار GitHub (ALBARI_KS_B64 وALBARI_KS_PASSWORD).
     buildTypes { release { minifyEnabled false } }

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>عد تنازلي لنهاية الكورس الأول</title>
+<meta name="robots" content="noindex">
+<meta property="og:title" content="عد تنازلي لنهاية الكورس الأول">
+<meta property="og:description" content="الإثنين ٢٨ ديسمبر، الساعة ٩:٤٥ صباحًا">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Noto+Naskh+Arabic:wght@500;700&display=swap">
+<style>
+:root{color-scheme:dark;--gold:#F2B632;--ink:#fff4dc;--soft:#dcc7a0}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:20px 16px;overflow-x:hidden;color:var(--ink);font:500 18px/1.6 "Noto Naskh Arabic",serif;text-align:center;background:radial-gradient(circle at 50% 22%,#5a3a17 0,#2a1d12 38%,#0f0a06 100%)}
+main{width:min(100%,860px);position:relative;z-index:1}
+@keyframes swing{0%,100%{transform:rotate(-11deg)}50%{transform:rotate(11deg)}}
+@keyframes clap{0%,100%{transform:translateX(9px)}50%{transform:translateX(-9px)}}
+@keyframes pop{from{opacity:0;transform:translateY(24px) scale(.94)}to{opacity:1;transform:none}}
+@keyframes laser{from{transform:translateX(-60vw) rotate(-14deg)}to{transform:translateX(130vw) rotate(-14deg)}}
+@keyframes fall{to{transform:translateY(115vh) rotate(720deg)}}
+.laser{position:fixed;left:0;top:30%;width:50vw;height:2px;background:linear-gradient(90deg,transparent,var(--gold));opacity:.45;animation:laser 7s linear infinite}
+.laser+.laser{top:78%;animation-duration:10s;animation-delay:-4s;background:linear-gradient(90deg,transparent,#14B8A6)}
+.bit{position:fixed;top:-20px;width:10px;height:16px;border-radius:2px;animation:fall linear infinite}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.laser,.bit{display:none}}
+</style></head><body>
+<div class="laser"></div><div class="laser"></div>
+<main>
+<style>
+.bell{width:min(42vw,24vh,190px);display:block;margin:0 auto;transform-origin:50% 6%;animation:swing 2.4s ease-in-out infinite;filter:drop-shadow(0 14px 26px #0009)}
+.bell .c{animation:clap 2.4s ease-in-out infinite}
+h1{font:700 clamp(32px,7.4vw,60px)/1.35 Amiri,serif;margin:10px 0 18px;text-wrap:balance}
+</style>
+<svg class="bell" viewBox="0 0 200 210" aria-hidden="true">
+<circle cx="100" cy="18" r="12" fill="none" stroke="#c98a14" stroke-width="8"/>
+<g class="c"><circle cx="100" cy="184" r="17" fill="#8a5a0c"/></g>
+<path d="M100 28c-42 0-58 34-60 74-1 28-8 42-24 56h168c-16-14-23-28-24-56-2-40-18-74-60-74z" fill="#F2B632"/>
+<path d="M76 46c-16 14-21 38-22 62-1 16-4 28-9 38h16c4-32-1-68 15-100z" fill="#ffe09a"/>
+<rect x="10" y="154" width="180" height="17" rx="8.5" fill="#c98a14"/>
+</svg>
+<h1 id="title">عد تنازلي لنهاية الكورس الأول</h1>
+<style>
+.time{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(8px,2vw,18px);direction:ltr}
+.time div{background:rgba(20,14,9,.75);border:1px solid #f2b63266;border-radius:20px;padding:14px 4px 10px;animation:pop .6s cubic-bezier(.23,1,.32,1) backwards}
+.time div:nth-child(2){animation-delay:.08s}.time div:nth-child(3){animation-delay:.16s}
+.time b{display:block;font-size:clamp(52px,16vw,124px);line-height:1.25;color:var(--gold);font-variant-numeric:tabular-nums}
+.time span{font-size:clamp(17px,3.6vw,24px);direction:rtl}
+.bar{height:12px;border-radius:9px;background:#0008;margin:24px 0 12px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;border-radius:9px;background:var(--gold)}
+p{margin:0;color:var(--soft);font-size:clamp(17px,3.6vw,22px)}
+</style>
+<div class="time" role="timer" id="time">
+<div><b id="h"></b><span>ساعة</span></div><div><b id="m"></b><span>دقيقة</span></div><div><b id="s"></b><span>ثانية</span></div>
+</div>
+<div class="bar"><i id="bar"></i></div>
+<p>الإثنين ٢٨ ديسمبر، الساعة ٩:٤٥ صباحًا</p>
+</main>
+<script>{
+// لتغيير الموعد عدّل هذا السطر (توقيت الكويت)
+const END=Date.parse('2026-12-28T09:45:00+03:00'),START=Date.parse('2026-12-27T18:15:00+03:00');
+const $=i=>document.getElementById(i),ar=n=>String(n).padStart(2,'0').replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+let done=false;
+const tick=()=>{
+  const now=Date.now(),t=Math.max(0,Math.ceil((END-now)/1000));
+  $('h').textContent=ar(Math.floor(t/3600));$('m').textContent=ar(Math.floor(t/60)%60);$('s').textContent=ar(t%60);
+  $('bar').style.width=Math.min(100,Math.max(0,(now-START)/(END-START)*100))+'%';
+  if(!t&&!done){done=true;clearInterval(id);
+    $('title').textContent='انتهى الكورس الأول، مبروك!';
+    for(let i=0;i<50;i++){const e=document.createElement('i');e.className='bit';
+      e.style.cssText=`left:${Math.random()*100}vw;background:${['#F2B632','#14B8A6','#38BDF8','#EF4444'][i%4]};animation-duration:${3+Math.random()*4}s;animation-delay:${Math.random()*3}s`;
+      document.body.append(e)}
+  }
+};
+const id=setInterval(tick,250);tick();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!done)tick()});
+}</script>
+</body></html>

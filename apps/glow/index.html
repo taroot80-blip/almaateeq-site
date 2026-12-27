@@ -474,7 +474,7 @@ footer b{color:var(--gold)}
 
 <script src="config.js?v=9ed7c2f7"></script>
 <script src="products.js?v=8af8cf84"></script>
-<script src="pre.js?v=aa22644e" defer></script>
+<script src="pre.js?v=38e0277e" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 {
@@ -1633,7 +1633,7 @@ footer{padding-bottom:calc(22px + env(safe-area-inset-bottom))!important}
 .menu a.sel .mst{color:inherit;border-color:currentColor}
 </style>
 <style>
-.c3a{outline:2px solid #F2B632!important;outline-offset:2px}
+.c3a{outline:2px solid #F2B632!important;outline-offset:2px}.hello .hb:has(>.c3b){flex-wrap:wrap}.hello .hb:has(>.c3b)>span{flex:1 1 100%}.hello .hb>.c3b{flex:1 1 100%;margin-bottom:6px}
 .c3b{background:#EF4444!important;color:#fff!important;border-color:#EF4444!important;animation:c3s .35s}
 @keyframes c3s{25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
 </style>
@@ -1928,16 +1928,20 @@ header .ib#accBtn{color:var(--hdink)}
   const top=()=>{const r=hd.getBoundingClientRect();document.documentElement.style.setProperty("--hdrH",Math.max(0,r.bottom)+"px")};
   let open=false,t=0;
   const toBtn=()=>{const a=h.getBoundingClientRect(),c=b.getBoundingClientRect();return `translate(calc(-50% + ${(c.left+c.width/2)-(a.left+a.width/2)}px), ${(c.top+c.height/2)-(a.top+a.height/2)}px) scale(.08)`};
-  const room=x=>{const m=document.querySelector("main");if(m)m.style.paddingTop=x?x+"px":""};
+  /* now: يُطوى المكان فورًا قبل الانتقال إلى قسم، وإلا وقف الانتقال أسفل عنوانه وغطّاه نتوء الواجهة */
+  const M=document.querySelector("main");let rm=0;
+  const room=(x,now)=>{if(!M)return;rm=x;M.style.transition=now?"none":"";M.style.paddingTop=x?x+"px":"";if(now){void M.offsetHeight;requestAnimationFrame(()=>M.style.transition="")}};
   const show=(auto)=>{top();clearTimeout(t);h.classList.add("show");open=true;if(scrollY<60)room(h.offsetHeight+8);b.setAttribute("aria-expanded","true");
     h.animate([{transform:toBtn(),opacity:0},{transform:"translateX(-50%) scale(1)",opacity:1}],{duration:420,easing:"cubic-bezier(.2,.9,.2,1)"});
     if(auto)t=setTimeout(()=>hide(),3400)};
-  const hide=()=>{if(!open)return;clearTimeout(t);open=false;room(0);b.setAttribute("aria-expanded","false");
+  const hide=now=>{if(!open){if(now===true)room(0,true);return}clearTimeout(t);open=false;room(0,now===true);b.setAttribute("aria-expanded","false");
     const an=h.animate([{transform:"translateX(-50%) scale(1)",opacity:1},{transform:toBtn(),opacity:0}],{duration:520,easing:"cubic-bezier(.5,0,.2,1)"});
     an.onfinish=()=>{if(!open)h.classList.remove("show");b.classList.remove("pulse");void b.offsetWidth;b.classList.add("pulse")}};
   window.helloPop={mark(){const u=window.__in,g=!u&&localStorage.getItem("gf-guest");b.classList.toggle("u",!!u);b.classList.toggle("g",!!g)},show,hide};
   b.addEventListener("click",e=>{e.stopPropagation();window.__hdrLock=Date.now()+1500;open?hide():show(false)});
+  addEventListener("click",e=>{if(open&&!h.contains(e.target)&&!b.contains(e.target)&&e.target.closest("a,button,[data-go],[data-p]"))hide(true)},true);
   document.addEventListener("click",e=>{if(open&&!h.contains(e.target)&&e.target!==b)hide()});
+  if(window.ResizeObserver)new ResizeObserver(()=>{if(open&&rm)room(h.offsetHeight+8)}).observe(h);
   addEventListener("scroll",()=>{if(open)hide()},{passive:true});
   window.helloPop.mark();
   /* الترحيب مرة في كل جلسة، بعد تحميل الحساب */
@@ -2013,7 +2017,7 @@ html[data-skin=maktabi] .lgs .lg-g,html[data-skin=maktabi] .lgs .lg-l{opacity:0}
 <style>.card:has(.st.out) .im img{filter:grayscale(.55) brightness(.92)}.card .st.out{background:#8C2F1E!important;color:#fff!important;border-color:#8C2F1E!important;font-weight:800}</style>
 <style>
 /* بطاقة الهدايا */
-.gifts{margin-top:18px}#stQ{margin:12px auto 0}#stQ .gfb{padding:10px 14px}#store,#shop{scroll-margin-top:110px}
+.gifts{margin-top:18px}#stQ{margin:12px auto 0}#stQ .gfb{padding:10px 14px}.sec,#contact{scroll-margin-top:110px}
 .gfb{width:100%;display:flex;align-items:center;gap:14px;text-align:start;padding:16px 18px;border-radius:22px;border:1.5px solid var(--gold);background:linear-gradient(120deg,rgba(242,182,50,.20),rgba(242,182,50,.05) 60%,rgba(226,85,122,.10));box-shadow:0 10px 26px rgba(0,0,0,.12);position:relative;overflow:hidden}
 .gfb::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.35) 45%,transparent 60%);transform:translateX(-120%);animation:gfs 4.5s ease-in-out infinite}
 @keyframes gfs{55%,100%{transform:translateX(120%)}}

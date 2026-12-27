@@ -41,7 +41,7 @@ function site(){
          :btn("reg",t("سجّلي الآن","Register now"))+btn("go",t("عندي حساب، أدخل إليه","I have an account, sign in"),1))+SAY,
       {go:function(){shut();go()},reg:function(){shut();reg()},say:function(){note("idea",again)}})}
   /* التسجيل الجديد يبدأ من الباقة، كما هو في المنصة */
-  function reg(){var sc=document.getElementById("scrim");if(sc&&sc.classList.contains("on"))sc.click();if(window.helloPop)window.helloPop.hide();var s=document.getElementById("shop");if(s)s.scrollIntoView({behavior:"smooth"});if(window.toast)window.toast(t("اختاري باقتكِ، ثم اكتبي بياناتكِ","Choose your plan, then fill in your details"))}
+  function reg(){var sc=document.getElementById("scrim");if(sc&&sc.classList.contains("on"))sc.click();if(window.helloPop)window.helloPop.hide(true);var s=document.getElementById("shop");if(s)s.scrollIntoView({behavior:"smooth"});if(window.toast)window.toast(t("اختاري باقتكِ، ثم اكتبي بياناتكِ","Choose your plan, then fill in your details"))}
   function soon(b){var shop=b&&b.closest("#scF"),pay=shop||b&&b.closest("#sPay");
     show(MARK+'<h2 id="preT">'+(pay?t("وصلات الدفع تتوفر قريبًا","Payment links are coming soon"):t("قريبًا","Coming soon"))+"</h2><p>"+(shop?t("أكملي شراءكِ الآن، وادفعي عند الاستلام في النادي.","Complete your purchase now and pay when you collect it at the gym."):pay?t("تسجيلكِ لا ينتظرها. أكمليه الآن، ويكون الدفع في النادي.","Your registration does not have to wait. Complete it now and pay at the gym."):t("تُفتح هذه الخدمة مع إطلاق المنصة.","This opens when the platform launches."))+"</p>"+btn("ok",shop?t("أكمل الشراء","Continue"):pay?t("أكمل التسجيل","Continue registering"):t("حسنًا","OK")),{ok:shut})}
 

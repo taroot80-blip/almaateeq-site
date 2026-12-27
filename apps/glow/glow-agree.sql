@@ -35,12 +35,13 @@ begin
   insert into early_consents(watch, email, name, body, fresh, phone, wa_token) values (sha(w), e, n, bio_text(), fr, p, wt) returning * into c;
   u := 'https://www.almaateeq.com/glow/c#' || c.token;
   b := glow_card('أهلًا ' || n, '<p style="margin:0;font-size:15px;line-height:1.9;color:#6B5236;text-align:center">' || case when p is null then '' else 'الجوال: <span dir="ltr">' || p || '</span><br>' end || 'الإيميل: <span dir="ltr">' || h(e) || '</span></p>'
-    || '<p style="margin:18px 0 0;padding:16px;background:#F6EFDC;border:1px solid #D9C48F;border-radius:12px;font-size:19px;line-height:1.9;font-weight:bold;text-align:center">أوافق على أخذ سماتي الحيوية للدخول للنادي.</p>'
-    || '<p style="margin:20px 0"><a href="' || u || '" style="display:block;text-align:center;background:#1F4A3A;color:#ffffff;text-decoration:none;font-weight:bold;font-size:18px;padding:15px 28px;border-radius:12px">أوافق</a></p>'
-    || '<p style="margin:0;font-size:13px;color:#6B5236;text-align:center">لم تطلبي هذا؟ تجاهلي الرسالة.</p>');
+    || '<p style="margin:18px 0 0;padding:16px;background:#F6EFDC;border:1px solid #D9C48F;border-radius:12px;font-size:19px;line-height:1.9;font-weight:bold;text-align:center">أوافق على أخذ سماتي الحيوية للدخول للنادي.<span dir="ltr" lang="en" style="display:block;margin-top:10px;padding-top:10px;border-top:1px solid #D9C48F;font-size:16px;line-height:1.6;font-weight:normal">I agree to my biometric data being taken for entry to the gym.</span></p>'
+    || '<p style="margin:20px 0"><a href="' || u || '" style="display:block;text-align:center;background:#1F4A3A;color:#ffffff;text-decoration:none;font-weight:bold;font-size:18px;padding:15px 28px;border-radius:12px">أوافق<span dir="ltr" lang="en" style="display:block;font-size:15px;font-weight:normal;line-height:1.4">I agree</span></a></p>'
+    || '<p style="margin:0;font-size:13px;color:#6B5236;text-align:center">لم تطلبي هذا؟ تجاهلي الرسالة.<br><span dir="ltr" lang="en">Didn''t request this? Ignore this message.</span></p>');
   perform net.http_post(url := 'https://api.resend.com/emails', headers := jsonb_build_object('Authorization', 'Bearer ' || k, 'Content-Type', 'application/json'),
-    body := jsonb_build_object('from', 'Glow Fitness <glow@almaateeq.com>', 'to', jsonb_build_array(e), 'subject', 'موافقة السمات الحيوية | Glow Fitness', 'html', b,
-      'text', 'أهلًا ' || n || coalesce(E'\nالجوال: ' || p, '') || E'\nالإيميل: ' || e || E'\n\nأوافق على أخذ سماتي الحيوية للدخول للنادي.\n\nللموافقة: ' || u || E'\n\nلم تطلبي هذا؟ تجاهلي الرسالة.'));
+    body := jsonb_build_object('from', 'Glow Fitness <glow@almaateeq.com>', 'to', jsonb_build_array(e), 'subject', 'موافقة السمات الحيوية | Biometric consent | Glow Fitness', 'html', b,
+      'text', 'أهلًا ' || n || coalesce(E'\nالجوال: ' || p, '') || E'\nالإيميل: ' || e || E'\n\nأوافق على أخذ سماتي الحيوية للدخول للنادي.\n\nللموافقة: ' || u || E'\n\nلم تطلبي هذا؟ تجاهلي الرسالة.'
+        || E'\n\nEnglish\nI agree to my biometric data being taken for entry to the gym.\nTo agree, open the link above.\nDidn''t request this? Ignore this message.'));
   return jsonb_build_object('st', 'sent', 'w', w, 'wa', wt);
 end $$;
 

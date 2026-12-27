@@ -1416,6 +1416,7 @@ async function loadAds(){if(!GDB)return;try{const{data,error}=await GDB.from("si
 applyNews();loadLayout();loadAds();renderSched();loadCls();
 if(MTK.get()){memSet({email:""});memLoad().then(()=>renderHello())}
 loadShop();staffSync();addEventListener("pageshow",e=>{if(e.persisted){staffNav();renderHello();staffSync()}});document.addEventListener("visibilitychange",()=>{if(!document.hidden)staffSync()});
+window.GLIC=GDB&&{db:GDB,tk:()=>MTK.get(),guest:GUEST,$,esc};/* لملف licences.js */
 {const hs=()=>{if(location.hash==="#account"){history.replaceState(null,"",location.pathname+location.search);showAccount()}};addEventListener("hashchange",hs);setTimeout(hs,300)}
 /* رابط مباشر لمنتج: ?p=رقم المنتج (للمشاركة من اللوحة) */
 {const pid=new URLSearchParams(location.search).get("p");if(pid){let n=0;const t=setInterval(()=>{n++;const x=P.find(p=>String(p.id)===pid);if(x&&(db?n>3:true)){clearInterval(t);showProduct(x.id)}else if(n>40)clearInterval(t)},250)}}
@@ -2065,5 +2066,6 @@ const put=i=>{if(i.closest(".eyeW"))return;const w=document.createElement("span"
 const all=()=>document.querySelectorAll("input[type=password]").forEach(put);all();new MutationObserver(all).observe(document.body,{childList:true,subtree:true})})();
 </script>
 <style>html[data-skin=maktabi][data-mode=light] .chip[aria-pressed=true]{background:linear-gradient(180deg,#2F5A46,#1F4032);color:#F8F1E1}</style>
+<script src="licences.js?v=34e8f7c7"></script>
 </body>
 </html>

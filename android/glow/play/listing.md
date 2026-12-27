@@ -1,6 +1,6 @@
-# Glow Fitness في Google Play (app.glowfitness)
+# Glow Fitness في Google Play (com.almaateeq.glow)
 
-تطبيق جديد يفتح https://glowfitness.app. لا يُكتب اسم العائلة في أي خانة هنا، ولا في الحساب الذي يُرفع منه.
+المعرّف ثابت لا يتغير. وما عداه كله على https://glowfitness.app: لا رابط ولا نص فيه النطاق القديم.
 
 - **الاسم:** Glow Fitness
 - **الفئة:** Health & Fitness (الصحة واللياقة) · تطبيق · مجاني · العربية والإنجليزية
@@ -69,14 +69,19 @@ Contact: Albadr_22@hotmail.com
 - **الدول:** الـ177 نفسها. **الاختبار المغلق** (إن لزم الحساب): Alpha للمعاينة، و«Testers Community» بالمجموعة testers-community@googlegroups.com.
 
 ## الصور
-لا يظهر فيها اسم العائلة. لكنها من المنصة قبل المتجر، وأسعارها القديمة ٤٩٠ و١٬٢٩٠ و٣٬٧٠٠، وعروض الافتتاح تنتهي في ٢ يناير ٢٠٢٧، الساعة ٣ عصرًا.
-تُلتقط من جديد قبيل الرفع: 8 للهاتف، و8 لكل من الجهازين اللوحيين، ولقطات للهاتف القابل للطي (تطلبها Google للنشر من أبريل ٢٠٢٧).
-الأيقونة وصورة العرض (icon-512.png و feature.jpg) صالحتان كما هما.
+التُقطت في 28 ديسمبر 2026 من شاشات المنصة نفسها، ببيانات تجريبية للحساب. لا تظهر فيها أسعار العروض التي تنتهي في ٢ يناير ٢٠٢٧، فتبقى صحيحة بعدها.
+الأيقونة وصورة العرض (icon-512.png و feature.jpg) كما هما.
 
-## ملاحظات الإصدار 1.0 (1)
+## ملاحظات الإصدار 1.2 (3)
 <ar>
-النسخة الأولى من تطبيق Glow Fitness: الباقات والتسجيل، ومتجر النادي، وحساب المشتركة مع الإيصالات والأيام الباقية، وإعلانات النادي.
+• التطبيق يفتح المنصة على عنوانها الجديد glowfitness.app. إن كان لكِ حساب فادخلي مرة واحدة من جديد.
+• متجر النادي: المنتجات والسلة والمفضلة.
+• التسجيل قبل الإطلاق، والدخول ضيفةً.
+• الشاشة تتكيف مع الأجهزة اللوحية والقابلة للطي، والرجوع بالإيماءة أدق.
 </ar>
 <en-US>
-First version of the Glow Fitness app: plans and registration, the gym's shop, a member account with receipts and days left, and gym announcements.
+• The app opens the platform at its new address, glowfitness.app. If you have an account, please sign in once more.
+• The gym's shop: items, basket and favorites.
+• Registration before launch, and browsing as a guest.
+• Better fit on tablets and foldables, and a more accurate back gesture.
 </en-US>

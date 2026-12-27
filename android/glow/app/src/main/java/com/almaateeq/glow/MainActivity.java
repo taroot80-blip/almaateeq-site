@@ -1,4 +1,4 @@
-package app.glowfitness;
+package com.almaateeq.glow;
 
 import android.app.Activity;
 import android.content.ContentValues;

@@ -1,15 +1,15 @@
 plugins { id 'com.android.application' }
 
 android {
-    namespace 'app.glowfitness'
+    namespace 'com.almaateeq.glow'
     compileSdk 36
     defaultConfig {
-        // لا يتغير أبدًا بعد أول رفع إلى Google Play
-        applicationId 'app.glowfitness'
+        // معرّف التطبيق في Google Play: لا يتغير أبدًا بعد أول رفع
+        applicationId 'com.almaateeq.glow'
         minSdk 24
         targetSdk 36
-        versionCode 1
-        versionName '1.0'
+        versionCode 3
+        versionName '1.2'
     }
     signingConfigs {
         // مفتاح ثابت حتى يُثبَّت كل تحديث فوق سابقه.

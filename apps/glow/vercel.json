@@ -67,11 +67,6 @@
       "permanent": false
     },
     {
-      "source": "/apk",
-      "destination": "https://github.com/taroot80-blip/almaateeq-site/releases/download/glow-latest/glow.apk",
-      "permanent": false
-    },
-    {
       "source": "/:f(.*\\.sql)",
       "destination": "/",
       "permanent": false

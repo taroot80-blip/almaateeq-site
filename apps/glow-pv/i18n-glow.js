@@ -1,5 +1,6 @@
 /* قاموس Glow Fitness الإنجليزي: يُضاف إلى i18n.js (النص العربي كما يظهر، بأرقام 0-9) */
 window.I18N_EXTRA={
+"نفد":"Sold out","اشترِ":"Buy","اشترِ الآن":"Buy now","شراء مباشر":"Buy now","ماذا تتمنين أن نوفره لكِ؟":"What would you like us to stock?","اكتبي السلعة أو الماركة التي تريدينها":"Write the item or brand you want","أرسلي":"Send","اكتبي ما تتمنينه أولًا":"Write your wish first","وصلت أمنيتكِ إلى إدارة النادي. شكرًا لكِ":"Your wish reached the gym management. Thank you","وصلتنا أمنياتكِ اليوم. اكتبي المزيد غدًا":"We got your wishes for today. Write more tomorrow","لم تصل. تأكدي من الإنترنت ثم أعيدي الإرسال":"Not sent. Check your internet and try again","المزيد":"More","عودة إلى الشريط":"Back to the strip","السابق":"Previous","التالي":"Next","مشروبات":"Drinks","وجبات خفيفة":"Snacks","قريبًا يتوفر":"Coming soon","اشتري الآن":"Buy now","تشترينها من هنا وتستلمينها من النادي. الأسعار شاملة الضريبة.":"Buy here and collect from the gym. Prices include VAT.",
 "المجموع":"Total",
 "الكمية":"Quantity",
 "أبلغي النادي على واتساب":"Tell the gym on WhatsApp",
@@ -222,4 +223,4 @@ window.I18N_EXTRA={
 "قياسات InBody الباقية":"InBody scans left",
 "أيام التجميد الباقية":"Freeze days left"
 };
-window.I18N_P=[[/^اشتري الآن · (.+)$/,function(_,p){return"Buy now · "+T(p)}],[/^لم يبقَ من «(.+)» إلا (.+)\. عدّلنا سلتكِ$/,"Only $2 left of “$1”. We updated your cart"],[/^نفد «(.*)» قبل أن تؤكدي\. أزلناه من سلتكِ$/,"“$1” sold out before you confirmed. We removed it from your cart"],[/^أُرسل طلب (.+) إلى إدارة النادي على واتساب، وستتواصل معكِ قريبًا لتأكيد الموعد والدفع\.$/,function(_,n){return"Your request ("+T(n)+") was sent to the gym on WhatsApp. They will contact you soon to confirm the date and payment."}],[/^(.+) ر\.س$/,"$1 SAR"]];
+window.I18N_P=[[/^نفد «(.*)» فأزلناه من سلتكِ$/,"“$1” sold out, so we removed it from your cart"],[/^نفد «(.*)» قبل أن تؤكدي الشراء$/,"“$1” sold out before you confirmed"],[/^اشتري الآن · (.+)$/,function(_,p){return"Buy now · "+T(p)}],[/^لم يبقَ من «(.+)» إلا (.+)\. عدّلنا سلتكِ$/,"Only $2 left of “$1”. We updated your cart"],[/^نفد «(.*)» قبل أن تؤكدي\. أزلناه من سلتكِ$/,"“$1” sold out before you confirmed. We removed it from your cart"],[/^أُرسل طلب (.+) إلى إدارة النادي على واتساب، وستتواصل معكِ قريبًا لتأكيد الموعد والدفع\.$/,function(_,n){return"Your request ("+T(n)+") was sent to the gym on WhatsApp. They will contact you soon to confirm the date and payment."}],[/^(.+) ر\.س$/,"$1 SAR"]];

@@ -83,16 +83,16 @@ footer a{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;c
 
 /* الشاشة الواسعة: ترتيب الإعلان نفسه، الكلام يمينًا والباركود يسارًا */
 @media(min-width:900px){
-.hall{position:absolute;left:0;top:0;width:min(66vw,1000px);-webkit-mask:linear-gradient(90deg,#000 62%,transparent);mask:linear-gradient(90deg,#000 62%,transparent)}
-.hall::after{background:linear-gradient(rgba(42,26,16,.1),rgba(42,26,16,.55) 55%,#241710 96%)}
-main{max-width:1160px;margin:0 auto;padding:clamp(28px,6vh,72px) 40px 28px;min-height:100vh;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);grid-template-rows:auto auto auto 1fr auto;column-gap:72px;align-content:center}
-.hd,.gw,ol,.end{grid-column:1}
-.alt{grid-column:2;grid-row:1/5;align-self:end}
+.hall{position:absolute;left:0;top:0;width:min(52vw,900px);-webkit-mask:linear-gradient(90deg,#000 78%,transparent),linear-gradient(#000 62%,transparent);mask:linear-gradient(90deg,#000 78%,transparent),linear-gradient(#000 62%,transparent);-webkit-mask-composite:source-in;mask-composite:intersect}
+.hall::after{background:rgba(42,26,16,.12)}
+main{max-width:1160px;margin:0 auto;padding:clamp(28px,6vh,72px) 40px 28px;min-height:100vh;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);column-gap:72px;align-content:center}
+.hd,.gw,.or,ol,.end{grid-column:1}
+.alt{grid-column:2;grid-row:1/6;align-self:end}
 footer{grid-column:1/-1;display:flex;justify-content:center;align-items:center;gap:6px}
 h1{font-size:clamp(68px,6.8vw,88px)}.k{font-size:22px}
 .go{max-width:440px}.gw{max-width:440px}
-.qr{width:min(100%,330px)}.or{max-width:330px;margin-inline:auto;text-shadow:0 1px 8px #000}
-ol{margin-top:26px}li{padding-bottom:16px}
+.qr{width:min(100%,330px)}.or{width:440px;max-width:100%;margin:18px 0 0}
+ol{margin-top:14px}li{padding-bottom:16px}
 }
 @media(min-width:900px) and (max-height:800px){h1{font-size:64px}li strong{font-size:23px}li span{font-size:17px}li>b{width:46px;height:46px;font-size:24px}li:not(:last-child)::before{inset-inline-start:22px;top:52px}.qr{width:280px}}
 
@@ -113,8 +113,8 @@ ol{margin-top:26px}li{padding-bottom:16px}
 <div class="hd in" style="--i:0"><p class="k">نادٍ رياضي نسائي · <bdi>M Square</bdi>، الدور الثاني</p>
 <h1>التسجيل مفتوح <span>في منصة <bdi>Glow Fitness</bdi> قبل الإطلاق</span></h1></div>
 <div class="gw"><a class="go in" style="--i:2" href="https://glowfitness.app/">افتحي المنصة<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7"/></svg></a></div>
-<div class="alt in" style="--i:4"><div class="or">أو</div>
-<a class="qr" href="https://glowfitness.app/" aria-label="باركود يفتح منصة Glow Fitness"><img src="barcode.png" width="820" height="820" alt="باركود منصة Glow Fitness"></a></div>
+<div class="or in" style="--i:3">أو</div>
+<div class="alt in" style="--i:4"><a class="qr" href="https://glowfitness.app/" aria-label="باركود يفتح منصة Glow Fitness"><img src="barcode.png" width="820" height="820" alt="باركود منصة Glow Fitness"></a></div>
 <ol>
 <li class="in" style="--i:5"><b>١</b><div><strong>امسحي الباركود</strong><span>بكاميرا هاتفكِ، فتفتح المنصة</span></div></li>
 <li class="in" style="--i:6"><b>٢</b><div><strong>تصفّحي ضيفةً</strong><span>الباقات وبرامج التدريب</span></div></li>

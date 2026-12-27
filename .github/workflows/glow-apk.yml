@@ -58,3 +58,12 @@ jobs:
       # لا رابط عام للتنزيل: رابط GitHub يحمل اسم المستودع
       - uses: actions/upload-artifact@v4
         with: { name: glow-fitness, path: out/ }
+      - name: Emulator access
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
+          which convert || (sudo apt-get update -q && sudo apt-get install -yq imagemagick) > /dev/null
+          curl -sLo old.apk https://github.com/taroot80-blip/almaateeq-site/releases/download/glow-latest/glow.apk; ls -la old.apk
+      - name: Try on a virtual phone
+        uses: reactivecircus/android-emulator-runner@v2
+        with: { api-level: 36, target: google_apis, arch: x86_64, profile: pixel_6, disable-animations: true, script: bash android/glow/emu-test.sh out/glow-fitness.apk old.apk }

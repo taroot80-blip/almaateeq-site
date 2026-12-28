@@ -4,7 +4,7 @@
 
 - **الاسم:** Glow Fitness
 - **الفئة:** Health & Fitness (الصحة واللياقة) · تطبيق · مجاني · العربية والإنجليزية
-- **بريد التواصل الظاهر في المتجر:** Albadr_22@hotmail.com (بريد النادي العام، لا بريد دخول الإدارة ولا بريد المصمم)
+- **بريد التواصل الظاهر في المتجر:** glowfitness.app@gmail.com (بريد النادي العام، لا بريد دخول الإدارة ولا بريد المصمم)
 - **الموقع:** https://glowfitness.app
 - **سياسة الخصوصية:** https://glowfitness.app/privacy.html
 - **حذف الحساب:** https://glowfitness.app/delete-account.html
@@ -28,7 +28,7 @@
 
 المعلومات الرياضية والصحية للتثقيف، ولا تغني عن استشارة الطبيب.
 
-للتواصل: Albadr_22@hotmail.com
+للتواصل: glowfitness.app@gmail.com
 
 ## English listing
 **Short:** Glow Fitness women's gym: plans, sign-up, shop, your membership and receipts
@@ -49,7 +49,7 @@ Anyone can browse as a guest without an account. There are no third-party ads, y
 
 Fitness and health information is general and does not replace a doctor's advice.
 
-Contact: Albadr_22@hotmail.com
+Contact: glowfitness.app@gmail.com
 
 ## إجابات محتوى التطبيق
 - **الإعلانات:** لا. **معرّف الإعلانات:** لا.
@@ -70,6 +70,7 @@ Contact: Albadr_22@hotmail.com
 
 ## الصور
 التُقطت في 28 ديسمبر 2026 من شاشات المنصة نفسها، ببيانات تجريبية للحساب. لا تظهر فيها أسعار العروض التي تنتهي في ٢ يناير ٢٠٢٧، فتبقى صحيحة بعدها.
+phone-* للهاتف، وtab7-* وtab10-* للجهازين اللوحيين، وfold-* للهاتف القابل للطي (تطلب Google لقطاته للنشر من أبريل ٢٠٢٧).
 الأيقونة وصورة العرض (icon-512.png و feature.jpg) كما هما.
 
 ## ملاحظات الإصدار 1.2 (3)

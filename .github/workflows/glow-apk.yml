@@ -3,7 +3,8 @@ on:
   # البناء عند الطلب فقط (Run workflow)، لا مع كل رفع
   workflow_dispatch:
 permissions:
-  contents: read
+  # الكتابة لوضع الحزمة الموقّعة في إصدار مسودّة لا يراه إلا صاحب المستودع
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -17,6 +18,27 @@ jobs:
         with: { distribution: temurin, java-version: '21' }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '8.14.3' }
+      # تفحص مفتاح الرفع أولًا وتقول أين الخطأ، ولا تطبع نصه ولا كلمة سره
+      - name: Upload key opens
+        if: ${{ env.HAS_KEY == 'yes' }}
+        env:
+          KEY_B64: ${{ secrets.GLOW_KS_B64 }}
+          UPLOAD_PASSWORD: ${{ secrets.GLOW_KS_PASSWORD }}
+        run: |
+          K="$RUNNER_TEMP/check.jks"; trap 'rm -f "$K"' EXIT
+          printf '%s' "$KEY_B64" | tr -d ' \r\n' | base64 -d > "$K" 2>/dev/null || { echo "::error::نص المفتاح (GLOW_KS_B64) ليس نص Base64 سليمًا"; exit 1; }
+          echo "file size: $(stat -c %s "$K")"; M=$(head -c 4 "$K" | xxd -p)
+          case "$M" in 3082*|3080*) echo "type: PKCS12";; feedfeed) echo "type: JKS";; *) echo "::error::نص المفتاح (GLOW_KS_B64) ليس ملف مفتاح"; exit 1;; esac
+          P=$(printf '%s' "$UPLOAD_PASSWORD" | tr -d '\r\n' | sed -E 's/^[[:space:]]+//; s/[[:space:]]+$//')
+          [ "$P" = "$UPLOAD_PASSWORD" ] || echo "note: the password has spaces or a line break around it"
+          printf '%s' "$P" | LC_ALL=C grep -q '[^ -~]' && echo "note: the password has non-English or hidden characters"
+          export P
+          if ! keytool -list -keystore "$K" -storepass:env P > "$RUNNER_TEMP/k.txt" 2>&1; then
+            grep -oE 'password was incorrect|Invalid keystore format|Unrecognized keystore format|toDerInputStream[^"]*|EOF[A-Za-z]*' "$RUNNER_TEMP/k.txt" | head -2
+            echo "::error::كلمة السر (GLOW_KS_PASSWORD) لا تفتح هذا المفتاح"; exit 1
+          fi
+          grep -iE 'PrivateKeyEntry|fingerprint' "$RUNNER_TEMP/k.txt" || true
+          grep -qi '^glow-upload,' "$RUNNER_TEMP/k.txt" || { echo "::error::الملف مفتاح تطبيق آخر، لا مفتاح Glow Fitness"; exit 1; }
       - run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" > /dev/null
       - name: Bundled offline copy
         run: |
@@ -51,12 +73,23 @@ jobs:
           UPLOAD_ALIAS: glow-upload
         run: |
           printf '%s' "$KEY_B64" | tr -d ' \r\n' | base64 -d > "$RUNNER_TEMP/upload.jks"
+          export UPLOAD_PASSWORD="$(printf '%s' "$UPLOAD_PASSWORD" | tr -d '\r\n' | sed -E 's/^[[:space:]]+//; s/[[:space:]]+$//')"
           if ! keytool -list -keystore "$RUNNER_TEMP/upload.jks" -storepass "$UPLOAD_PASSWORD" -alias "$UPLOAD_ALIAS" > /dev/null 2>&1; then
             echo "::error::مفتاح الرفع لا يُقرأ: تحقق من نص المفتاح وكلمة السر"; rm -f "$RUNNER_TEMP/upload.jks"; exit 1
           fi
           UPLOAD_STORE="$RUNNER_TEMP/upload.jks" gradle :app:bundleRelease --no-daemon --stacktrace
           rm -f "$RUNNER_TEMP/upload.jks"
           cp app/build/outputs/bundle/release/app-release.aab ../../out/glow-fitness.aab
+          # بصمة شهادة الرفع: تُقارن بالمسجّلة في Play
+          keytool -printcert -jarfile ../../out/glow-fitness.aab | grep -E 'SHA1|SHA256' | head -2
+          sha256sum ../../out/glow-fitness.aab
+      - name: Library versions in the build
+        working-directory: android/glow
+        run: gradle :app:dependencies --configuration releaseRuntimeClasspath --no-daemon -q | grep -oE 'androidx\.(activity|fragment):[a-z:]+[0-9.]+( -> [0-9.]+)?' | sort -u
+      - name: Signed bundle to a draft release (not public)
+        if: ${{ env.HAS_KEY == 'yes' }}
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: gh release create "glow-play-draft-${{ github.run_id }}" out/glow-fitness.aab --draft --title "Glow Fitness Play bundle (draft)" --notes "" --target "${{ github.sha }}"
       # لا رابط عام للتنزيل: رابط GitHub يحمل اسم المستودع
       - uses: actions/upload-artifact@v4
         with: { name: 'glow-fitness-${{ matrix.api }}', path: out/ }

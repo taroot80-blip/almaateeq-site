@@ -293,6 +293,94 @@ footer{color:var(--mute);font-size:12.5px;text-align:center;margin-top:28px;line
 .usage-row .s{font-size:13px;color:var(--mute)}
 .usage-row .c{font-weight:700;color:var(--gold2);white-space:nowrap}
 @media (prefers-reduced-motion: reduce){.cloud-alert{animation:none}}
+
+/* ———— النبضة: شاشة قلب لقواعد البيانات ———— */
+.nb-mon{position:relative;overflow:hidden;border-radius:var(--r);padding:16px 16px 12px;margin:0 0 12px;
+  background:radial-gradient(120% 140% at 85% 0%,rgba(242,182,50,.16),transparent 55%),linear-gradient(180deg,#0d1410,#070a08);
+  border:1px solid rgba(34,197,94,.28);box-shadow:0 0 0 1px rgba(0,0,0,.6) inset,0 18px 40px -22px rgba(34,197,94,.55)}
+.nb-mon::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
+  background:linear-gradient(rgba(34,197,94,.09) 1px,transparent 1px) 0 0/100% 14px,linear-gradient(90deg,rgba(34,197,94,.09) 1px,transparent 1px) 0 0/14px 100%}
+.nb-mon::after{content:"";position:absolute;top:0;bottom:0;width:38%;right:-40%;pointer-events:none;
+  background:linear-gradient(90deg,transparent,rgba(126,240,166,.16),transparent);animation:nbScan 3.2s linear infinite}
+@keyframes nbScan{to{right:110%}}
+.nb-mon.dead{border-color:rgba(125,138,153,.4);box-shadow:0 0 0 1px rgba(0,0,0,.6) inset}
+.nb-mon.dead::after{animation:none;opacity:0}
+.nb-count{position:relative;display:flex;gap:14px;flex-wrap:wrap;align-items:baseline;font-weight:800;font-size:15px}
+.nb-count b{font-family:'Markazi Text',serif;font-size:34px;line-height:1;margin-inline-end:5px}
+.nb-count .a{color:#7ef0a6;text-shadow:0 0 18px rgba(34,197,94,.7)}
+.nb-count .p{color:#ffa0a0}.nb-count .k{color:var(--mute)}
+.nb-big{position:relative;display:block;width:100%;height:54px;margin:8px 0 6px}
+.nb-acts{position:relative;display:flex;gap:10px}
+.nb-acts .btn{flex:1;min-height:48px}
+.ecg path{fill:none;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.ecg .base{stroke:rgba(34,197,94,.22);stroke-width:1.6}
+.ecg .run{stroke:#9dffc0;stroke-width:2.4;stroke-dasharray:60 520;stroke-dashoffset:60;
+  filter:drop-shadow(0 0 5px #22C55E) drop-shadow(0 0 12px rgba(34,197,94,.8));animation:nbRun 1.7s linear infinite}
+.ecg .flat{stroke:rgba(125,138,153,.55);stroke-width:1.6;display:none}
+@keyframes nbRun{to{stroke-dashoffset:-520}}
+.is-paused .ecg .base,.is-paused .ecg .run,.is-nokey .ecg .base,.is-nokey .ecg .run,.dead .ecg .base,.dead .ecg .run{display:none}
+.is-paused .ecg .flat,.is-nokey .ecg .flat,.dead .ecg .flat{display:block}
+.is-check .ecg .run{animation-duration:.7s;stroke:var(--gold2);filter:drop-shadow(0 0 6px var(--gold))}
+
+.nb{position:relative;overflow:hidden;display:grid;grid-template-columns:56px 1fr;gap:6px 12px;align-items:center;
+  padding:14px;margin:0 0 10px;border-radius:var(--r);background:var(--card);border:1px solid var(--line);
+  transform:translateZ(0);will-change:transform}
+.nb-orb{position:relative;width:48px;height:48px;border-radius:50%;justify-self:center;
+  background:radial-gradient(circle at 35% 30%,#d6ffe3,#22C55E 45%,#0a5a2a 100%);
+  box-shadow:0 0 0 2px rgba(34,197,94,.35),0 0 22px rgba(34,197,94,.75),0 0 46px rgba(34,197,94,.35)}
+.nb-orb i{position:absolute;inset:0;border-radius:50%;border:2px solid rgba(126,240,166,.8);opacity:0}
+.is-alive .nb-orb{animation:nbBeat 1.25s cubic-bezier(.3,1.45,.5,1) infinite}
+.is-alive .nb-orb i{animation:nbRing 1.25s cubic-bezier(.16,1,.3,1) infinite}
+.is-alive .nb-orb i+i{animation-delay:.18s}
+@keyframes nbBeat{0%,100%{transform:scale(1)}12%{transform:scale(1.16)}24%{transform:scale(.97)}36%{transform:scale(1.1)}52%{transform:scale(1)}}
+@keyframes nbRing{0%{transform:scale(.9);opacity:.85}70%,100%{transform:scale(1.9);opacity:0}}
+.is-paused .nb-orb,.is-nokey .nb-orb{background:radial-gradient(circle at 35% 30%,#aab4c0,#5b6672 50%,#232a31 100%);
+  box-shadow:0 0 0 2px rgba(125,138,153,.5),inset 0 -6px 10px rgba(0,0,0,.5)}
+.is-check .nb-orb{background:radial-gradient(circle at 35% 30%,#fff3cf,var(--gold) 45%,#7a5200 100%);
+  box-shadow:0 0 0 2px rgba(242,182,50,.4),0 0 24px rgba(242,182,50,.8);animation:nbCharge .5s ease-in-out infinite alternate}
+@keyframes nbCharge{to{transform:scale(1.12);box-shadow:0 0 0 2px rgba(242,182,50,.6),0 0 40px rgba(242,182,50,1)}}
+.nb.is-paused{border-color:rgba(125,138,153,.45);background:linear-gradient(180deg,rgba(28,32,38,.86),rgba(14,16,19,.9))}
+.nb.is-paused .nb-name{color:#b9c2cc}
+.nb-top{display:flex;align-items:center;gap:8px;min-width:0}
+.nb-name{font-weight:800;font-size:16.5px;line-height:1.35;min-width:0}
+.nb-sub{grid-column:2;color:var(--mute);font-size:12.5px;line-height:1.6;direction:rtl}
+.nb-sub .ltr{direction:ltr;unicode-bidi:isolate}
+.nb .ecg{grid-column:1/-1;display:block;width:100%;height:30px}
+.nb-row{grid-column:1/-1;display:flex;gap:8px;align-items:center}
+.nb-go{position:relative;overflow:hidden;flex:1;min-height:46px;border:0;border-radius:14px;cursor:pointer;
+  font:800 15.5px 'Tajawal',sans-serif;color:#1a1206;background:linear-gradient(180deg,#ffd36e,#F2B632);
+  box-shadow:0 1px 0 rgba(255,255,255,.55) inset,0 10px 24px -10px rgba(242,182,50,.9);
+  transition:transform 130ms cubic-bezier(.2,.9,.34,1.16),opacity .2s}
+.nb-go:active{transform:scale(.96);transition:transform 45ms cubic-bezier(.2,.8,.2,1);opacity:.86}
+.nb-go::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:radial-gradient(circle at 50% 50%,rgba(255,255,255,.95),rgba(255,255,255,0) 62%);transform:scale(0);opacity:0}
+.nb-go.fire::after{animation:nbFire .55s cubic-bezier(.16,1,.3,1)}
+@keyframes nbFire{0%{transform:scale(0);opacity:.95}100%{transform:scale(2.6);opacity:0}}
+.nb-go[disabled]{opacity:.5;cursor:default}
+.is-paused .nb-go{background:linear-gradient(180deg,#cfd6de,#8d98a5);box-shadow:0 1px 0 rgba(255,255,255,.5) inset}
+.nb-open{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 14px;border-radius:14px;
+  font-size:14px;font-weight:700;color:var(--gold2);border:1px solid var(--line);text-decoration:none;white-space:nowrap}
+.nb-open:active{transform:scale(.96)}
+.chip.wait{background:rgba(242,182,50,.12);color:var(--gold2);border:1px solid rgba(242,182,50,.4)}
+.chip.cold{background:rgba(125,138,153,.16);color:#c6cfd9;border:1px solid rgba(125,138,153,.5)}
+/* التوقف: اهتزاز ثم ثبات مفاجئ */
+.nb.halt{animation:nbHalt .66s linear both;border-color:rgba(239,68,68,.8);box-shadow:0 0 0 1px rgba(239,68,68,.5),0 0 34px rgba(239,68,68,.45)}
+@keyframes nbHalt{0%{transform:translateX(0)}7%{transform:translateX(-9px) rotate(-.7deg)}14%{transform:translateX(9px) rotate(.7deg)}
+  21%{transform:translateX(-8px) rotate(-.6deg)}28%{transform:translateX(8px) rotate(.6deg)}35%{transform:translateX(-8px)}
+  42%{transform:translateX(7px) rotate(.5deg)}49%{transform:translateX(-7px)}56%{transform:translateX(7px) rotate(-.5deg)}
+  63%{transform:translateX(-6px)}70%{transform:translateX(6px)}77%{transform:translateX(-6px) rotate(.4deg)}84%{transform:translateX(6px)}
+  90.9%{transform:translateX(-6px)}91%,100%{transform:none}}
+.nb.thud::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:#fff;opacity:0;animation:nbThud .14s steps(2,end)}
+@keyframes nbThud{0%{opacity:.34}100%{opacity:0}}
+/* الإحياء: من ثبات إلى حركة ظاهرة */
+.nb.revive{animation:nbRevive .95s cubic-bezier(.3,1.45,.5,1) both}
+@keyframes nbRevive{0%,16%{transform:none}34%{transform:translateY(-7px) scale(1.055)}52%{transform:translateY(2px) scale(.985)}70%{transform:translateY(-2px) scale(1.012)}100%{transform:none}}
+.nb.revive::after{content:"";position:absolute;top:-20%;bottom:-20%;width:46%;right:-50%;pointer-events:none;transform:skewX(-18deg);
+  background:linear-gradient(90deg,transparent,rgba(255,231,160,.55),rgba(126,240,166,.5),transparent);animation:nbSweep .8s .14s cubic-bezier(.16,1,.3,1) both}
+@keyframes nbSweep{to{right:120%}}
+.nb.revive .nb-orb{animation:nbKick .95s cubic-bezier(.3,1.45,.5,1) both}
+@keyframes nbKick{0%,16%{transform:scale(.8)}36%{transform:scale(1.5)}60%{transform:scale(.92)}100%{transform:scale(1)}}
+.nb.revive .ecg .run{animation-duration:.55s}
 </style>
 </head>
 <body>
@@ -369,6 +457,23 @@ footer{color:var(--mute);font-size:12.5px;text-align:center;margin-top:28px;line
         <a class="link" href="https://console.cloud.google.com/apis/dashboard" target="_blank" rel="noopener">📡 طلبات الخدمات</a>
       </div>
     </div>
+
+
+    <h2 class="section-title">نبضة قواعد البيانات</h2>
+    <div class="nb-mon is-check" id="nbMon">
+      <div class="nb-count" id="nbCount"><span class="k">يفحص المشاريع…</span></div>
+      <svg class="ecg nb-big" viewBox="0 0 480 54" preserveAspectRatio="none" aria-hidden="true">
+        <path class="base" d="M0 27H96l8-5 8 5h18l7-22 10 40 8-24h22l10-8 10 8H286l8-5 8 5h18l7-22 10 40 8-24h22l10-8 10 8H480"/>
+        <path class="run" d="M0 27H96l8-5 8 5h18l7-22 10 40 8-24h22l10-8 10 8H286l8-5 8 5h18l7-22 10 40 8-24h22l10-8 10 8H480"/>
+        <path class="flat" d="M0 27H480"/>
+      </svg>
+      <div class="nb-acts">
+        <button class="btn" id="nbAll" type="button">⚡ انبض الكل</button>
+        <button class="btn ghost" id="nbCheck" type="button">افحص الآن</button>
+      </div>
+    </div>
+    <div id="nbList"></div>
+    <p class="note" style="margin:2px 4px 0">النبضة طلب صغير إلى القاعدة يُبقيها نشطة فلا توقفها Supabase. تُرسَل وحدها كل يوم من GitHub، وهذا الزر يرسلها الآن. المشروع المتوقف لا توقظه النبضة: يُشغَّل من صفحته في Supabase، ولا يعمل في الحساب المجاني أكثر من مشروعين معًا.</p>
 
     <button class="btn ghost block" id="logoutBtn" type="button">خروج</button>
     <footer>التغيير يصل إلى هواتف المستخدمين عند فتح التطبيق، خلال دقائق، دون تحديث ولا مراجعة من جوجل.</footer>
@@ -512,6 +617,7 @@ async function load(){
   rows = sorted(await readRows());
   render(); filters.card($('#filterCard'));
   loadCloud();
+  loadNabda();
 }
 // ———— استهلاك Google Cloud لكل تطبيق ————
 async function loadCloud(){
@@ -537,6 +643,104 @@ async function loadCloud(){
   }
 }
 
+
+
+// ———— النبضة: فحص قواعد Supabase وإبقاؤها نشطة ————
+const NB = {list: [], state: {}, last: {}};
+try { NB.last = JSON.parse(localStorage.getItem('nabda:last') || '{}') || {}; } catch (e) {}
+const NB_ECG = 'M0 15H44l6-4 6 4h12l5-12 7 24 6-14h14l7-5 7 5H150l6-4 6 4h12l5-12 7 24 6-14h14l7-5 7 5H240';
+const nbAgo = t => { if (!t) return 'لم تُرسل من هذا الجهاز بعد'; const m = Math.round((Date.now() - t) / 60000);
+  return 'آخر نبضة ' + (m < 1 ? 'الآن' : m < 60 ? 'قبل ' + m + ' د' : m < 1440 ? 'قبل ' + Math.round(m / 60) + ' س' : 'قبل ' + Math.round(m / 1440) + ' يوم'); };
+async function nbPing(p){
+  if (!p.ref || !p.key || !p.table) return 'nokey';
+  try {
+    const r = await fetch(`https://${p.ref}.supabase.co/rest/v1/${p.table}?select=*&limit=1`,
+      {headers: {apikey: p.key, Authorization: 'Bearer ' + p.key}, cache: 'no-store'});
+    if (r.status === 540) return 'paused';
+    if (r.status >= 500) return 'paused';
+    return 'alive';
+  } catch (e) { return 'paused'; }
+}
+function nbCard(p, i){
+  const c = el('div', 'nb is-check'); c.id = 'nb-' + p.id;
+  const orb = el('div', 'nb-orb'); orb.append(el('i'), el('i'));
+  const top = el('div', 'nb-top'); top.append(el('div', 'nb-name', p.name), el('span', 'chip wait', 'يفحص…'));
+  const sub = el('div', 'nb-sub');
+  const acc = el('span', 'ltr', p.account); sub.append(acc, document.createTextNode(p.note ? ' · ' + p.note : ''));
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('class', 'ecg'); svg.setAttribute('viewBox', '0 0 240 30'); svg.setAttribute('preserveAspectRatio', 'none'); svg.setAttribute('aria-hidden', 'true');
+  svg.innerHTML = `<path class="base" d="${NB_ECG}"/><path class="run" d="${NB_ECG}" style="animation-delay:-${(i * .23).toFixed(2)}s"/><path class="flat" d="M0 15H240"/>`;
+  const row = el('div', 'nb-row');
+  const go = el('button', 'nb-go', '⚡ انبض الآن'); go.type = 'button';
+  go.onclick = () => nbBeat(p, true);
+  row.append(go);
+  if (p.ref) { const a = el('a', 'nb-open', 'افتح المشروع ↗'); a.href = 'https://supabase.com/dashboard/project/' + p.ref; a.target = '_blank'; a.rel = 'noopener'; row.append(a); }
+  const when = el('div', 'nb-sub nb-when', nbAgo(NB.last[p.id])); when.style.gridColumn = '1/-1';
+  c.append(orb, top, sub, svg, row, when);
+  return c;
+}
+function nbShow(p, st, loud){
+  const c = $('#nb-' + p.id); if (!c) return;
+  const prev = NB.state[p.id]; NB.state[p.id] = st;
+  const chip = c.querySelector('.chip'), go = c.querySelector('.nb-go'), when = c.querySelector('.nb-when');
+  const apply = () => {
+    c.classList.remove('is-check', 'is-alive', 'is-paused', 'is-nokey'); c.classList.add('is-' + st);
+    if (st === 'alive') { chip.className = 'chip on'; chip.textContent = 'ينبض'; go.textContent = '⚡ انبض الآن'; go.disabled = false; }
+    else if (st === 'paused') { chip.className = 'chip ' + (p.expect === 'paused' ? 'cold' : 'off'); chip.textContent = p.expect === 'paused' ? 'متوقف بعلمك' : 'متوقف'; go.textContent = 'أعد الفحص'; go.disabled = false; }
+    else if (st === 'nokey') { chip.className = 'chip wait'; chip.textContent = 'ينتظر مفتاحه العام'; go.textContent = 'لم يُربط بعد'; go.disabled = true; }
+    else { chip.className = 'chip wait'; chip.textContent = 'يفحص…'; }
+    when.textContent = nbAgo(NB.last[p.id]);
+    nbTotals();
+  };
+  c.classList.remove('halt', 'revive', 'thud'); void c.offsetWidth;
+  if (st === 'paused' && prev !== 'paused') {
+    // اهتزاز ثم ثبات مفاجئ: يبقى شكل الحياة أثناء الاهتزاز وينطفئ دفعة واحدة
+    c.classList.add('halt'); try { navigator.vibrate && navigator.vibrate([26, 34, 26, 34, 26, 34, 70]); } catch (e) {}
+    setTimeout(() => { c.classList.remove('halt'); apply(); c.classList.add('thud'); }, 600);
+  } else if (st === 'alive' && (prev !== 'alive' || loud)) {
+    apply(); c.classList.add('revive'); if (loud) vibe();
+    setTimeout(() => c.classList.remove('revive'), 1000);
+  } else apply();
+}
+function nbTotals(){
+  const v = NB.list.map(p => NB.state[p.id]);
+  const a = v.filter(x => x === 'alive').length, s = v.filter(x => x === 'paused').length, k = v.filter(x => x === 'nokey').length;
+  const busy = v.some(x => !x || x === 'check');
+  const box = $('#nbCount'); box.replaceChildren();
+  const part = (cls, n, t) => { const sp = el('span', cls); sp.append(el('b', null, String(n)), document.createTextNode(t)); box.append(sp); };
+  part('a', a, 'تنبض'); if (s) part('p', s, 'متوقف'); if (k) part('k', k, 'تنتظر مفتاحها');
+  const mon = $('#nbMon'); mon.classList.toggle('is-check', busy); mon.classList.toggle('dead', !busy && a === 0);
+}
+async function nbBeat(p, loud){
+  const c = $('#nb-' + p.id), go = c && c.querySelector('.nb-go');
+  if (go && loud) { go.classList.remove('fire'); void go.offsetWidth; go.classList.add('fire'); try { navigator.vibrate && navigator.vibrate(10); } catch (e) {} }
+  if (c && NB.state[p.id] !== 'paused') { c.classList.remove('is-alive', 'is-nokey'); c.classList.add('is-check'); }
+  const t0 = Date.now(), st = await nbPing(p);
+  if (st === 'alive') { NB.last[p.id] = Date.now(); try { localStorage.setItem('nabda:last', JSON.stringify(NB.last)); } catch (e) {} }
+  const wait = Math.max(0, 420 - (Date.now() - t0)); if (wait) await new Promise(r => setTimeout(r, wait));
+  nbShow(p, st, loud);
+  return st;
+}
+async function nbAllBeat(loud){
+  const b = $('#nbAll'), k = $('#nbCheck'); b.disabled = k.disabled = true;
+  $('#nbMon').classList.add('is-check');
+  const res = [];
+  for (let i = 0; i < NB.list.length; i++) { res.push(nbBeat(NB.list[i], loud)); await new Promise(r => setTimeout(r, 110)); }
+  const out = await Promise.all(res);
+  b.disabled = k.disabled = false;
+  if (loud) { const a = out.filter(x => x === 'alive').length, s = NB.list.filter((p, i) => out[i] === 'paused' && p.expect !== 'paused').length;
+    toast(s ? `وصلت النبضة إلى ${a}، و${s} متوقف يحتاج تشغيلًا` : `وصلت النبضة إلى ${a} مشروعًا`, !!s); }
+}
+async function loadNabda(){
+  try {
+    const r = await fetch('/ads/nabda.json', {cache: 'no-store'}); if (!r.ok) throw new Error();
+    NB.list = (await r.json()).projects || [];
+    $('#nbList').replaceChildren(...NB.list.map(nbCard));
+    $('#nbAll').onclick = () => nbAllBeat(true);
+    $('#nbCheck').onclick = () => nbAllBeat(false);
+    nbAllBeat(false);
+  } catch (e) { $('#nbCount').textContent = 'تعذّر جلب قائمة المشاريع الآن'; }
+}
 
 // ———— أرقام AdMob: الظهور والسعر والربح ————
 let nums = null, numsErr = null;

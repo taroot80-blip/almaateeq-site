@@ -1,0 +1,31 @@
+name: النبضة — إبقاء قواعد البيانات نشطة
+
+# تعمل وحدها مرة كل يوم (06:23 بتوقيت الكويت)، وتُشغَّل يدويًا من Run workflow.
+# خفيفة: أقل من دقيقة، بلا بناء ولا تثبيت.
+on:
+  schedule:
+    - cron: '23 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nabda
+  cancel-in-progress: true
+
+jobs:
+  pulse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            ads/nabda.json
+            scripts/nabda.mjs
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node scripts/nabda.mjs

@@ -1,0 +1,69 @@
+{
+  "_": "قائمة «النبضة»: قواعد Supabase التي تُحرس من التوقف. المفتاح هنا هو المفتاح العام (publishable) وحده، وهو منشور أصلًا داخل كل تطبيق. لا يوضع هنا مفتاح سري أبدًا. expect: «alive» يعني المشروع يجب أن يعمل، و«paused» يعني أنه موقوف بعلمك فلا يُنبَّه عليه.",
+  "projects": [
+    {
+      "id": "jisr-almaateeq",
+      "name": "جسر المعاتيق + مفتاح الإعلانات",
+      "note": "تعتمد عليه مفاتيح الإعلانات في كل تطبيقاتك المنشورة",
+      "account": "taroot80@gmail.com",
+      "ref": "ckounswwbsfbvtwczoqn",
+      "key": "sb_publishable_5reApMleeJ9PPRSdmAD0MQ_kNlNuECa",
+      "table": "ad_switches",
+      "expect": "alive"
+    },
+    {
+      "id": "ahdini-dallati",
+      "name": "اهدني ضالتي",
+      "account": "taroot80@gmail.com",
+      "ref": "blrldzirtuqmaxclawxh",
+      "key": "sb_publishable_TN2DqbJXKVybdS8m6208DA_N9nfESpf",
+      "table": "posts",
+      "expect": "alive"
+    },
+    {
+      "id": "jisr-alataa",
+      "name": "جسر العطاء",
+      "account": "taroot80@gmail.com",
+      "ref": "iutbfvxvuitrrshalwmd",
+      "key": "sb_publishable_ccJ6NryTi8z13MxR1A33vw_KX_XNT7j",
+      "table": "jisr",
+      "expect": "paused"
+    },
+    {
+      "id": "glow-fitness",
+      "name": "Glow Fitness (جيم زينب)",
+      "account": "jisr.alataa@gmail.com",
+      "ref": "vgjefkcizxhzmpvuodfw",
+      "key": "sb_publishable_5tW0i8vo4XIo2qZtg0Dbzg_7tfNhIlb",
+      "table": "site_ads",
+      "expect": "alive"
+    },
+    {
+      "id": "rawnaq",
+      "name": "رونق",
+      "account": "jisr.alataa@gmail.com",
+      "ref": "",
+      "key": "",
+      "table": "",
+      "expect": "alive"
+    },
+    {
+      "id": "maryam-store",
+      "name": "متجر مريم",
+      "account": "maateeq80@gmail.com",
+      "ref": "ittpzfwwdfxnghslnkkj",
+      "key": "sb_publishable_Xq0rDiTUIHp6O1Ryog_j4g_e9OM-Cfo",
+      "table": "products",
+      "expect": "alive"
+    },
+    {
+      "id": "eenas",
+      "name": "إيناس",
+      "account": "maateeq80@gmail.com",
+      "ref": "pfkbgfbplyzrtvxvnbvk",
+      "key": "",
+      "table": "",
+      "expect": "alive"
+    }
+  ]
+}

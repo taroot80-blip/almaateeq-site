@@ -30,6 +30,8 @@ jobs:
           P=$(printf '%s' "$UPLOAD_PASSWORD" | tr -d '\r\n' | sed -E 's/^[[:space:]]+//; s/[[:space:]]+$//')
           [ "$P" = "$UPLOAD_PASSWORD" ] || echo "note: the password has spaces or a line break around it"
           printf '%s' "$P" | LC_ALL=C grep -q '[^ -~]' && echo "note: the password has non-English or hidden characters"
+          printf '%s' "$P" | grep -q '[[:space:]]' && echo "note: the value holds more than one word"
+          [ "$(printf '%s' "$UPLOAD_PASSWORD" | wc -l)" -gt 0 ] && echo "note: the value holds more than one line"
           export P
           if ! keytool -list -keystore "$K" -storepass:env P > "$RUNNER_TEMP/k.txt" 2>&1; then
             grep -oE 'password was incorrect|Invalid keystore format|Unrecognized keystore format|toDerInputStream[^"]*|EOF[A-Za-z]*' "$RUNNER_TEMP/k.txt" | head -2

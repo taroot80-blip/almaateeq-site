@@ -381,6 +381,33 @@ footer{color:var(--mute);font-size:12.5px;text-align:center;margin-top:28px;line
 .nb.revive .nb-orb{animation:nbKick .95s cubic-bezier(.3,1.45,.5,1) both}
 @keyframes nbKick{0%,16%{transform:scale(.8)}36%{transform:scale(1.5)}60%{transform:scale(.92)}100%{transform:scale(1)}}
 .nb.revive .ecg .run{animation-duration:.55s}
+
+.nb-find{position:relative;margin:0 0 12px}
+.nb-find input{width:100%;min-height:52px;padding:0 48px 0 44px;border-radius:16px;border:1px solid var(--line);
+  background:rgba(8,12,10,.72);color:var(--ink);font:700 16px 'Tajawal',sans-serif;outline:none;
+  transition:border-color .25s,box-shadow .25s}
+.nb-find input::placeholder{color:var(--mute);font-weight:400}
+.nb-find input:focus{border-color:#7ef0a6;box-shadow:0 0 0 3px rgba(34,197,94,.18),0 0 26px rgba(34,197,94,.35)}
+.nb-find svg{position:absolute;top:50%;right:16px;width:20px;height:20px;transform:translateY(-50%);pointer-events:none;
+  stroke:var(--gold2);fill:none;stroke-width:2;stroke-linecap:round;transition:transform .45s cubic-bezier(.3,1.45,.5,1)}
+.nb-find input:focus~svg{transform:translateY(-50%) scale(1.18) rotate(-12deg)}
+.nb-x{position:absolute;top:50%;left:8px;width:38px;height:38px;margin-top:-19px;border:0;border-radius:50%;cursor:pointer;
+  background:rgba(242,182,50,.14);color:var(--gold2);font:800 18px/1 'Tajawal',sans-serif;transform:scale(0);
+  transition:transform .3s cubic-bezier(.3,1.45,.5,1)}
+.nb-x.show{transform:scale(1)}.nb-x:active{transform:scale(.88)}
+.nb-none{margin:0 4px 12px;color:var(--mute);font-size:14.5px}
+.nb.nb-hide{display:none}
+.nb.nb-in{animation:nbIn .5s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(var(--n,0) * 65ms)}
+@keyframes nbIn{from{opacity:0;transform:translateY(22px) scale(.96)}to{opacity:1;transform:none}}
+.nb.nb-hit{border-color:var(--gold2);box-shadow:0 0 0 2px rgba(242,182,50,.55),0 0 38px rgba(242,182,50,.45)}
+.nb-more{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:52px;
+  margin:2px 0 12px;border-radius:16px;cursor:pointer;border:1px dashed rgba(242,182,50,.55);background:rgba(242,182,50,.07);
+  color:var(--gold2);font:800 15.5px 'Tajawal',sans-serif;transition:transform 130ms cubic-bezier(.2,.9,.34,1.16)}
+.nb-more:active{transform:scale(.97);transition-duration:45ms}
+.nb-more b{display:inline-grid;place-items:center;min-width:28px;height:28px;padding:0 8px;border-radius:999px;background:var(--gold);color:#1a1206;font-size:14px}
+.nb-more i{font-style:normal;display:inline-block;animation:nbNod 1.4s ease-in-out infinite}
+@keyframes nbNod{0%,100%{transform:translateY(-2px)}50%{transform:translateY(3px)}}
+.nb-more.hidden{display:none}
 </style>
 </head>
 <body>
@@ -472,7 +499,14 @@ footer{color:var(--mute);font-size:12.5px;text-align:center;margin-top:28px;line
         <button class="btn ghost" id="nbCheck" type="button">افحص الآن</button>
       </div>
     </div>
+    <div class="nb-find">
+      <input id="nbFind" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="اكتب اسم التطبيق لتصل إليه" aria-label="ابحث عن تطبيق في النبضة">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
+      <button class="nb-x" id="nbFindX" type="button" aria-label="امسح البحث">×</button>
+    </div>
+    <p class="nb-none hidden" id="nbNone">لا يوجد تطبيق بهذا الاسم في النبضة.</p>
     <div id="nbList"></div>
+    <button class="nb-more hidden" id="nbMore" type="button"><i>▾</i><span>المزيد</span><b id="nbMoreN"></b></button>
     <p class="note" style="margin:2px 4px 0">النبضة طلب صغير إلى القاعدة يُبقيها نشطة فلا توقفها Supabase. تُرسَل وحدها كل يوم من GitHub، وهذا الزر يرسلها الآن. المشروع المتوقف لا توقظه النبضة: يُشغَّل من صفحته في Supabase، ولا يعمل في الحساب المجاني أكثر من مشروعين معًا.</p>
 
     <button class="btn ghost block" id="logoutBtn" type="button">خروج</button>
@@ -691,6 +725,7 @@ function nbShow(p, st, loud){
     else { chip.className = 'chip wait'; chip.textContent = 'يفحص…'; }
     when.textContent = nbAgo(NB.last[p.id]);
     nbTotals();
+    if (st === 'paused' && p.expect !== 'paused' && c.classList.contains('nb-hide')) nbLayout(false);
   };
   c.classList.remove('halt', 'revive', 'thud'); void c.offsetWidth;
   if (st === 'paused' && prev !== 'paused') {
@@ -731,11 +766,56 @@ async function nbAllBeat(loud){
   if (loud) { const a = out.filter(x => x === 'alive').length, s = NB.list.filter((p, i) => out[i] === 'paused' && p.expect !== 'paused').length;
     toast(s ? `وصلت النبضة إلى ${a}، و${s} متوقف يحتاج تشغيلًا` : `وصلت النبضة إلى ${a} مشروعًا`, !!s); }
 }
+
+// ———— النبضة: البحث و«المزيد» (أول مرة 2 ثم 5 في كل ضغطة) ————
+NB.shown = 2; NB.q = '';
+const nbNorm = t => String(t || '').toLowerCase().replace(/[\u064B-\u0652\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/\s+/g, ' ').trim();
+const nbHay = p => nbNorm([p.name, p.id, p.account, p.note, (p.aliases || []).join(' ')].join(' '));
+function nbLayout(fresh){
+  const q = nbNorm(NB.q), cards = NB.list.map(p => $('#nb-' + p.id));
+  let visible = 0, hidden = 0, n = 0;
+  NB.list.forEach((p, i) => {
+    const c = cards[i]; if (!c) return;
+    // المتوقف على غير علمك يظهر دائمًا ولو كان في «المزيد»
+    const alarm = NB.state[p.id] === 'paused' && p.expect !== 'paused';
+    const show = q ? nbHay(p).includes(q) : (i < NB.shown || alarm);
+    const was = !c.classList.contains('nb-hide');
+    c.classList.toggle('nb-hide', !show);
+    c.classList.remove('nb-in', 'nb-hit');
+    if (show) { visible++; if (!was || fresh) { c.style.setProperty('--n', n++); void c.offsetWidth; c.classList.add('nb-in'); } }
+    else hidden++;
+  });
+  const more = $('#nbMore');
+  more.classList.toggle('hidden', !!q || hidden === 0);
+  $('#nbMoreN').textContent = Math.min(5, hidden);
+  $('#nbNone').classList.toggle('hidden', !q || visible > 0);
+  $('#nbFindX').classList.toggle('show', !!NB.q);
+  return cards.filter(c => c && !c.classList.contains('nb-hide'));
+}
+function nbSearch(go){
+  const vis = nbLayout(false);
+  if (!nbNorm(NB.q) || !vis.length) return;
+  vis[0].classList.add('nb-hit');
+  if (go) { vis[0].scrollIntoView({behavior: 'smooth', block: 'center'}); vibe(); }
+}
+function nbWire(){
+  const f = $('#nbFind');
+  f.oninput = () => { NB.q = f.value; nbSearch(false); };
+  f.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); nbSearch(true); f.blur(); } };
+  $('#nbFindX').onclick = () => { f.value = ''; NB.q = ''; nbLayout(false); f.focus(); };
+  $('#nbMore').onclick = () => {
+    const from = NB.shown; NB.shown += 5; vibe();
+    nbLayout(false);
+    const first = NB.list[from] && $('#nb-' + NB.list[from].id);
+    if (first) setTimeout(() => first.scrollIntoView({behavior: 'smooth', block: 'center'}), 60);
+  };
+}
 async function loadNabda(){
   try {
     const r = await fetch('/ads/nabda.json', {cache: 'no-store'}); if (!r.ok) throw new Error();
     NB.list = (await r.json()).projects || [];
     $('#nbList').replaceChildren(...NB.list.map(nbCard));
+    nbWire(); nbLayout(true);
     $('#nbAll').onclick = () => nbAllBeat(true);
     $('#nbCheck').onclick = () => nbAllBeat(false);
     nbAllBeat(false);

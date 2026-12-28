@@ -9,7 +9,14 @@
       "ref": "ckounswwbsfbvtwczoqn",
       "key": "sb_publishable_5reApMleeJ9PPRSdmAD0MQ_kNlNuECa",
       "table": "ad_switches",
-      "expect": "alive"
+      "expect": "alive",
+      "aliases": [
+        "جسر المعاتيق",
+        "مفتاح الإعلانات",
+        "الإعلانات",
+        "maateeq",
+        "ads"
+      ]
     },
     {
       "id": "ahdini-dallati",
@@ -18,7 +25,13 @@
       "ref": "blrldzirtuqmaxclawxh",
       "key": "sb_publishable_TN2DqbJXKVybdS8m6208DA_N9nfESpf",
       "table": "posts",
-      "expect": "alive"
+      "expect": "alive",
+      "aliases": [
+        "المفقودات",
+        "اهدني",
+        "ضالتي",
+        "lost"
+      ]
     },
     {
       "id": "jisr-alataa",
@@ -27,7 +40,12 @@
       "ref": "iutbfvxvuitrrshalwmd",
       "key": "sb_publishable_ccJ6NryTi8z13MxR1A33vw_KX_XNT7j",
       "table": "jisr",
-      "expect": "paused"
+      "expect": "paused",
+      "aliases": [
+        "جسر",
+        "العطاء",
+        "jisr"
+      ]
     },
     {
       "id": "glow-fitness",
@@ -36,7 +54,14 @@
       "ref": "vgjefkcizxhzmpvuodfw",
       "key": "sb_publishable_5tW0i8vo4XIo2qZtg0Dbzg_7tfNhIlb",
       "table": "site_ads",
-      "expect": "alive"
+      "expect": "alive",
+      "aliases": [
+        "زينب",
+        "جيم",
+        "النادي",
+        "glow",
+        "جلو"
+      ]
     },
     {
       "id": "rawnaq",
@@ -45,7 +70,12 @@
       "ref": "",
       "key": "",
       "table": "",
-      "expect": "alive"
+      "expect": "alive",
+      "aliases": [
+        "رونق",
+        "rawnaq",
+        "كتب"
+      ]
     },
     {
       "id": "maryam-store",
@@ -54,7 +84,12 @@
       "ref": "ittpzfwwdfxnghslnkkj",
       "key": "sb_publishable_Xq0rDiTUIHp6O1Ryog_j4g_e9OM-Cfo",
       "table": "products",
-      "expect": "alive"
+      "expect": "alive",
+      "aliases": [
+        "مريم",
+        "متجر",
+        "maryam"
+      ]
     },
     {
       "id": "eenas",
@@ -63,7 +98,13 @@
       "ref": "pfkbgfbplyzrtvxvnbvk",
       "key": "",
       "table": "",
-      "expect": "alive"
+      "expect": "alive",
+      "aliases": [
+        "ايناس",
+        "إيناس",
+        "المقبرة",
+        "eenas"
+      ]
     }
   ]
 }

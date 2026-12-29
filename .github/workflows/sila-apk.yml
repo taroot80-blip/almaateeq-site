@@ -1,0 +1,105 @@
+name: صِلة — بناء APK
+on:
+  # البناء عند الطلب فقط (Run workflow)، لا مع كل رفع للكود
+  workflow_dispatch:
+  push: { branches: [sila-apk] }
+permissions:
+  contents: write
+concurrency: sila-apk
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs: { permanent: '${{ steps.key.outputs.permanent }}' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.14.3' }
+      - run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" > /dev/null
+      - name: Signing key
+        id: key
+        env:
+          KEY: ${{ secrets.SILA_KEY }}
+        run: |
+          # السر SILA_KEY نص واحد: كلمة السر، ثم نقطة، ثم ملف المفتاح. وبلا السر مفتاح مؤقت للفحص وحده، ولا يُنشر شيء
+          S="$RUNNER_TEMP/sila.p12"
+          KEY="$(printf '%s' "$KEY" | tr -d ' \r\n\t')"
+          if [ -n "$KEY" ]; then
+            PW="${KEY%%.*}"; echo "::add-mask::$PW"; echo "::add-mask::${KEY#*.}"
+            if ! printf '%s' "${KEY#*.}" | base64 -d > "$S" 2>/dev/null || ! keytool -list -keystore "$S" -storetype PKCS12 -storepass "$PW" -alias sila > /dev/null 2>&1; then
+              rm -f "$S"; echo "::error title=صِلة::السر SILA_KEY لا يُقرأ. انسخه كاملًا من الملف المحفوظ في «كلمات السر» والصقه من جديد"; exit 1
+            fi
+            echo "permanent=yes" >> "$GITHUB_OUTPUT"
+          else
+            PW="$(openssl rand -hex 16)"; echo "::add-mask::$PW"
+            keytool -genkeypair -keystore "$S" -storetype PKCS12 -alias sila -keyalg RSA -keysize 2048 -validity 30 -storepass "$PW" -dname "CN=Sila check only" 2>/dev/null
+            echo "permanent=no" >> "$GITHUB_OUTPUT"
+            echo "::notice title=صِلة::لا يوجد السر SILA_KEY بعد: بُني للفحص بمفتاح مؤقت، ولم يُنشر شيء"
+          fi
+          echo "SILA_STORE=$S" >> "$GITHUB_ENV"; echo "SILA_PW=$PW" >> "$GITHUB_ENV"
+      - name: Build
+        working-directory: android/sila
+        run: |
+          mkdir -p ../../out
+          V=$((100 + GITHUB_RUN_NUMBER)); B=app/build/outputs/apk; T="$ANDROID_HOME/build-tools/36.0.0"
+          run() { if ! gradle "$@" --no-daemon --stacktrace > "$RUNNER_TEMP/b.log" 2>&1; then
+              grep -nE "error:|What went wrong|Missing class|R8:|Execution failed" -A3 "$RUNNER_TEMP/b.log" | head -n 24 | while IFS= read -r l; do echo "::error title=صِلة::${l}"; done
+              tail -n 120 "$RUNNER_TEMP/b.log"; exit 1; fi; }
+          run :app:assembleCheck -Pvc=1; cp $B/check/app-check.apk ../../out/check-1.apk
+          run :app:assembleCheck -Pvc=2; cp $B/check/app-check.apk ../../out/check-2.apk
+          run :app:assembleRelease -Pvc=$V; cp $B/release/app-release.apk ../../out/sila.apk
+          rm -f "$SILA_STORE"
+          "$T/apksigner" verify --print-certs ../../out/sila.apk | tee ../../out/signing.txt
+          "$T/aapt2" dump badging ../../out/sila.apk | grep -E "^package|dkVersion|application-label:|uses-permission" | tee ../../out/badging.txt
+          SHA=$(sed -n 's/^Signer #1 certificate SHA-256 digest: //p' ../../out/signing.txt)
+          # بصمة المفتاح الدائم: لو تغيّر المفتاح يومًا توقف البناء، لأن الهواتف سترفض تثبيته فوق القديم
+          if [ "${{ steps.key.outputs.permanent }}" = yes ] && [ -f signing-sha256.txt ] && [ "$SHA" != "$(tr -d ' \r\n' < signing-sha256.txt)" ]; then
+            echo "::error title=صِلة::هذا المفتاح ليس مفتاح صِلة الأول. لم يُنشر شيء"; exit 1
+          fi
+          printf '{"code":%s,"name":"1.0.%s"}\n' "$V" "$V" > ../../out/version.json
+          ls -l ../../out
+      - uses: actions/upload-artifact@v4
+        with: { name: sila, path: out/ }
+  try:
+    needs: build
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix: { api: [31, 36] }
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: android/sila/ci }
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - uses: actions/download-artifact@v4
+        with: { name: sila, path: out }
+      - run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          disable-animations: true
+          script: node android/sila/ci/check.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'try-${{ matrix.api }}', path: shots/ }
+  publish:
+    needs: [build, try]
+    if: needs.build.outputs.permanent == 'yes'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: sila, path: out }
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          N="تطبيق صِلة. يفتح الصفحة الحية فيظهر كل تحديث وحده، وتُثبَّت كل نسخة فوق سابقتها. $(cat out/version.json)"
+          gh release view sila-latest > /dev/null 2>&1 || gh release create sila-latest --title "صِلة — أحدث نسخة" --notes "$N" --latest=false
+          gh release upload sila-latest out/sila.apk out/version.json --clobber
+          gh release edit sila-latest --notes "$N"

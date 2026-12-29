@@ -422,6 +422,16 @@
       "permanent": false
     },
     {
+      "source": "/maateeq/apk",
+      "destination": "https://github.com/taroot80-blip/almaateeq-site/releases/download/sila-latest/sila.apk",
+      "permanent": false
+    },
+    {
+      "source": "/maateeq/apk-version",
+      "destination": "https://github.com/taroot80-blip/almaateeq-site/releases/download/sila-latest/version.json",
+      "permanent": false
+    },
+    {
       "source": "/maateeq",
       "destination": "/apps/maateeq/",
       "permanent": false

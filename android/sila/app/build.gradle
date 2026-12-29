@@ -1,0 +1,42 @@
+plugins { id 'com.android.application' }
+
+// رقم النسخة يأتي من رقم البناء في GitHub فيرتفع وحده، ولا يُكتب باليد
+def code = (project.findProperty('vc') ?: '1').toInteger()
+
+android {
+    namespace 'com.almaateeq.sila'
+    compileSdk 36
+    defaultConfig {
+        // لا يتغير أبدًا: به وبالمفتاح الدائم تُثبَّت كل نسخة فوق سابقتها
+        applicationId 'com.almaateeq.sila'
+        minSdk 24
+        targetSdk 36
+        versionCode code
+        versionName "1.0.${code}"
+        buildConfigField 'boolean', 'TEST', 'false'
+    }
+    signingConfigs {
+        // المفتاح وكلمة سره من أسرار GitHub وقت البناء، ولا شيء منهما في المستودع
+        permanent {
+            if (System.getenv('SILA_STORE')) {
+                storeFile file(System.getenv('SILA_STORE'))
+                storePassword System.getenv('SILA_PW')
+                keyAlias 'sila'
+                keyPassword System.getenv('SILA_PW')
+            }
+        }
+    }
+    buildTypes {
+        release { minifyEnabled true; shrinkResources true; proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'; signingConfig signingConfigs.permanent }
+        // نسخة الفحص الآلي على المحاكي وحده: مثل الأصل، ويُسمح بفحص صفحتها. لا تُنشر
+        check { initWith release; buildConfigField 'boolean', 'TEST', 'true'; matchingFallbacks = ['release'] }
+    }
+    buildFeatures { buildConfig true }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    lint { abortOnError false; checkReleaseBuilds false }
+}
+
+dependencies {
+    implementation 'androidx.core:core:1.15.0'
+    implementation 'androidx.webkit:webkit:1.12.1'
+}

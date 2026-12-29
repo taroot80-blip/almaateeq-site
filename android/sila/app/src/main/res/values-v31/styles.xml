@@ -1,0 +1,10 @@
+<resources>
+  <style name="App" parent="@android:style/Theme.Material.Light.NoActionBar">
+    <item name="android:windowBackground">@color/papyrus</item>
+    <item name="android:statusBarColor">@color/papyrus</item>
+    <item name="android:navigationBarColor">@color/papyrus</item>
+    <item name="android:colorAccent">#8A6A4A</item>
+    <item name="android:forceDarkAllowed">false</item>
+    <item name="android:windowSplashScreenBackground">@color/papyrus</item>
+  </style>
+</resources>

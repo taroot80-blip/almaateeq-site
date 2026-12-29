@@ -34,7 +34,8 @@ jobs:
           "$ANDROID_HOME/build-tools/36.0.0/aapt2" dump badging ../out/glow-admin-unsigned.apk | grep -E "^package|sdkVersion|target|permission|label"
           ls -la ../out
           # النسخة النهائية نفسها بتوقيع مؤقت، لتُفتح على الهاتف الافتراضي
-          java -jar ../out/apksigner.jar sign --ks ~/.android/debug.keystore --ks-pass pass:android --out ../release-test.apk ../out/glow-admin-unsigned.apk
+          keytool -genkeypair -keystore "$RUNNER_TEMP/t.jks" -storepass temporary -alias t -keyalg RSA -keysize 2048 -dname CN=test 2>/dev/null
+          java -jar ../out/apksigner.jar sign --ks "$RUNNER_TEMP/t.jks" --ks-pass pass:temporary --out ../release-test.apk ../out/glow-admin-unsigned.apk
       - name: Emulator access
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules

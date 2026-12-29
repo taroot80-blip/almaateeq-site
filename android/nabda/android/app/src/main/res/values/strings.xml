@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">النبضة</string>
+    <string name="title_activity_main">النبضة</string>
+    <string name="package_name">com.almaateeq.nabda</string>
+    <string name="custom_url_scheme">com.almaateeq.nabda</string>
+</resources>

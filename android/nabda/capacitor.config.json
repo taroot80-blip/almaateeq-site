@@ -1,0 +1,17 @@
+{
+  "appId": "com.almaateeq.nabda",
+  "appName": "النبضة",
+  "webDir": "www",
+  "server": {
+    "url": "https://www.almaateeq.com/nabda/",
+    "allowNavigation": [
+      "www.almaateeq.com",
+      "almaateeq.com",
+      "*.supabase.co"
+    ]
+  },
+  "android": {
+    "backgroundColor": "#0b0805",
+    "adjustMarginsForEdgeToEdge": "auto"
+  }
+}

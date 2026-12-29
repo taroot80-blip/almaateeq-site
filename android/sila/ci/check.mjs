@@ -3,24 +3,25 @@ import { execSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 mkdirSync('shots', { recursive: true });
 const ID = 'com.almaateeq.sila', wait = s => new Promise(r => setTimeout(r, s * 1000));
-const adb = (c, o = {}) => { try { return execSync('adb ' + c, { encoding: o.bin ? 'buffer' : 'utf8', maxBuffer: 5e7, timeout: 120000 }); } catch (e) { if (o.must) throw e; return String(e.stdout || '') + String(e.stderr || ''); } };
+const adb = (c, o = {}) => { try { return execSync('adb ' + c, { encoding: o.bin ? 'buffer' : 'utf8', maxBuffer: 5e7, timeout: 40000 }); } catch (e) { if (o.must) throw e; return String(e.stdout || '') + String(e.stderr || ''); } };
 const shot = n => writeFileSync(`shots/${n}.png`, adb('exec-out screencap -p', { bin: true }));
 const start = () => adb(`shell am start -W -n ${ID}/.MainActivity`);
 const top = () => (adb('shell dumpsys activity activities').match(/(?:topResumedActivity|mResumedActivity|ResumedActivity)[=:].*/) || [''])[0];
 const started = () => adb('logcat -d -s ActivityTaskManager:I').split('\n').filter(l => /START u0/.test(l)).join('\n');
 const clear = () => adb('logcat -c');
-const res = []; const ok = (n, v, x = '') => { res.push(`${v ? 'PASS' : 'FAIL'}  ${n}${x ? '  | ' + String(x).replace(/\s+/g, ' ').slice(0, 260) : ''}`); console.log(res.at(-1)); };
+const res = []; const ok = (n, v, x = '') => { res.push(`${v ? 'PASS' : 'FAIL'}  ${n}${x ? '  | ' + String(x).replace(/\s+/g, ' ').slice(0, 260) : ''}`); console.log(res.at(-1)); writeFileSync('shots/results.txt', res.join('\n') + '\n'); };
+setTimeout(() => { ok('انتهى وقت الفحص', false); shot('98-timeout'); process.exit(1); }, 8 * 60000).unref();
 
 let id = 0;
 async function page() {
-  for (let k = 0; k < 40; k++) {
+  for (let k = 0; k < 6; k++) {
     try {
       const pid = adb(`shell pidof ${ID}`).trim().split(' ')[0];
       adb('forward --remove-all'); adb(`forward tcp:9333 localabstract:webview_devtools_remote_${pid}`);
       const l = await (await fetch('http://127.0.0.1:9333/json')).json(); const t = l.find(x => x.type === 'page');
       if (t) {
         const ws = new WebSocket(t.webSocketDebuggerUrl); await new Promise((r, j) => { ws.onopen = r; ws.onerror = j; });
-        return { url: t.url, close: () => ws.close(), run: e => new Promise((r, j) => { const n = ++id; const f = m => { const d = JSON.parse(m.data); if (d.id !== n) return; ws.removeEventListener('message', f); r(d.result?.exceptionDetails ? 'ERR ' + JSON.stringify(d.result.exceptionDetails).slice(0, 300) : d.result?.result?.value); }; ws.addEventListener('message', f); setTimeout(() => j(new Error('cdp timeout ' + e.slice(0, 60))), 20000); ws.send(JSON.stringify({ id: n, method: 'Runtime.evaluate', params: { expression: e, userGesture: true, awaitPromise: true, returnByValue: true } })); }) };
+        return { url: t.url, close: () => ws.close(), run: e => new Promise((r, j) => { const n = ++id; const f = m => { const d = JSON.parse(m.data); if (d.id !== n) return; ws.removeEventListener('message', f); r(d.result?.exceptionDetails ? 'ERR ' + JSON.stringify(d.result.exceptionDetails).slice(0, 300) : d.result?.result?.value); }; ws.addEventListener('message', f); setTimeout(() => j(new Error('cdp timeout ' + e.slice(0, 60))), 12000).unref(); ws.send(JSON.stringify({ id: n, method: 'Runtime.evaluate', params: { expression: e, userGesture: true, awaitPromise: true, returnByValue: true } })); }) };
       }
     } catch (e) { }
     await wait(1.5);
@@ -28,7 +29,7 @@ async function page() {
   throw new Error('no page');
 }
 const ev = async e => { const p = await page(); try { return await p.run(e); } finally { p.close(); } };
-const until = async (e, s = 40) => { let v; for (let k = 0; k < s; k++) { try { v = await ev(e); if (v) return v; } catch (x) { } await wait(1); } return v; };
+const until = async (e, s = 40) => { let v; const end = Date.now() + s * 1000; while (Date.now() < end) { try { v = await ev(e); if (v) return v; } catch (x) { } await wait(1); } return v; };
 const link = h => `(()=>{const a=document.createElement('a');a.href=${JSON.stringify(h)};a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();return 1})()`;
 const home = async () => { for (let k = 0; k < 3 && !top().includes(ID); k++) { adb('shell input keyevent 4'); await wait(1.5); } if (!top().includes(ID)) start(); await wait(1); };
 const ui = re => { adb('shell uiautomator dump /sdcard/u.xml'); const x = adb('shell cat /sdcard/u.xml'); const n = [...x.matchAll(/<node [^>]*>/g)].map(m => m[0]).find(m => re.test((m.match(/ text="([^"]*)"/) || [])[1] || '') || re.test((m.match(/content-desc="([^"]*)"/) || [])[1] || '')); if (!n) return { all: [...x.matchAll(/(?: text|content-desc)="([^"]+)"/g)].map(m => m[1]).join(' / ') }; const b = n.match(/bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/).slice(1).map(Number); return { x: (b[0] + b[2]) / 2 | 0, y: (b[1] + b[3]) / 2 | 0 }; };

@@ -66,6 +66,7 @@ jobs:
         run: gh release view sila-check > /dev/null 2>&1 || gh release create sila-check --draft --title "صِلة — صور الفحص (مسودة خاصة)" --notes "صور فحص المحاكي، لا يراها إلا صاحب المستودع" --latest=false
   try:
     needs: build
+    timeout-minutes: 20
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false

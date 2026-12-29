@@ -1,0 +1,33 @@
+plugins { id 'com.android.application' }
+
+// تطبيق إدارة Glow Fitness: منفصل عن تطبيق المشتركات، ولا يُنشر في المتجر ولا يُذكر في الصفحات العامة.
+android {
+    namespace 'app.glowfitness.admin'
+    compileSdk 36
+    defaultConfig {
+        // ثابت لا يتغير، حتى يُثبَّت كل تحديث فوق سابقه
+        applicationId 'app.glowfitness.admin'
+        minSdk 29
+        targetSdk 36
+        versionCode 1
+        versionName '1.0'
+    }
+    buildFeatures { buildConfig true }
+    buildTypes {
+        // يخرج بلا توقيع، ويُوقَّع خارج GitHub بمفتاح خاص لا يدخل المستودع
+        release {
+            minifyEnabled true; shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            buildConfigField 'boolean', 'INSPECT', 'false'
+        }
+        // النسخة نفسها، موقّعة بمفتاح مؤقت ومفتوحة لأداة الفحص: للهاتف الافتراضي وحده
+        trial { initWith release; signingConfig signingConfigs.debug; buildConfigField 'boolean', 'INSPECT', 'true' }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    lint { abortOnError false; checkReleaseBuilds false }
+}
+
+dependencies {
+    implementation 'androidx.webkit:webkit:1.12.1'
+    implementation 'androidx.core:core:1.15.0'
+}

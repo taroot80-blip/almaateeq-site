@@ -1,93 +1,58 @@
-name: Glow Fitness — بناء APK وAAB
+# في هذا الفرع (glow-admin-app) وحده: يبني تطبيق الإدارة. لا يُدمج هذا الملف في فرع آخر.
+name: Glow Fitness — تطبيق الإدارة
 on:
   # البناء عند الطلب فقط (Run workflow)، لا مع كل رفع
   workflow_dispatch:
 permissions:
-  # الكتابة لوضع الحزمة الموقّعة في إصدار مسودّة لا يراه إلا صاحب المستودع
   contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
-    env:
-      HAS_KEY: ${{ secrets.GLOW_KS_B64 != '' && 'yes' || 'no' }}
+    timeout-minutes: 30
+    strategy: { fail-fast: false, matrix: { api: [35, 36] } }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '21' }
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '8.14.3' }
-      # تفحص مفتاح الرفع أولًا وتقول أين الخطأ، ولا تطبع نصه ولا كلمة سره
-      - name: Upload key opens
-        if: ${{ env.HAS_KEY == 'yes' }}
-        env:
-          KEY_B64: ${{ secrets.GLOW_KS_B64 }}
-          UPLOAD_PASSWORD: ${{ secrets.GLOW_KS_PASSWORD }}
-        run: |
-          K="$RUNNER_TEMP/check.jks"; trap 'rm -f "$K"' EXIT
-          printf '%s' "$KEY_B64" | tr -d ' \r\n' | base64 -d > "$K" 2>/dev/null || { echo "::error::نص المفتاح (GLOW_KS_B64) ليس نص Base64 سليمًا"; exit 1; }
-          echo "file size: $(stat -c %s "$K")"; M=$(head -c 4 "$K" | xxd -p)
-          case "$M" in 3082*|3080*) echo "type: PKCS12";; feedfeed) echo "type: JKS";; *) echo "::error::نص المفتاح (GLOW_KS_B64) ليس ملف مفتاح"; exit 1;; esac
-          P=$(printf '%s' "$UPLOAD_PASSWORD" | tr -d '\r\n' | sed -E 's/^[[:space:]]+//; s/[[:space:]]+$//')
-          [ "$P" = "$UPLOAD_PASSWORD" ] || echo "note: the password has spaces or a line break around it"
-          printf '%s' "$P" | LC_ALL=C grep -q '[^ -~]' && echo "note: the password has non-English or hidden characters"
-          export P
-          if ! keytool -list -keystore "$K" -storepass:env P > "$RUNNER_TEMP/k.txt" 2>&1; then
-            grep -oE 'password was incorrect|Invalid keystore format|Unrecognized keystore format|toDerInputStream[^"]*|EOF[A-Za-z]*' "$RUNNER_TEMP/k.txt" | head -2
-            echo "::error::كلمة السر (GLOW_KS_PASSWORD) لا تفتح هذا المفتاح"; exit 1
-          fi
-          grep -iE 'PrivateKeyEntry|fingerprint' "$RUNNER_TEMP/k.txt" || true
-          grep -qi '^glow-upload,' "$RUNNER_TEMP/k.txt" || { echo "::error::الملف مفتاح تطبيق آخر، لا مفتاح Glow Fitness"; exit 1; }
       - run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" > /dev/null
-      - name: Bundled offline copy
-        run: |
-          # نسخة مدمجة تُفتح إذا انقطع الإنترنت، بخطوطها
-          A=android/glow/app/src/main/assets; mkdir -p $A/icons $A/media
-          cd apps/glow
-          cp index.html config.js products.js i18n.js i18n-glow.js sfx.js pre.js logo-*.png privacy.html delete-account.html ../../$A/
-          cp icons/*.png ../../$A/icons/ && cp media/*-s.webp ../../$A/media/ && cp -r fonts ../../$A/
       - name: Build
-        working-directory: android/glow
+        working-directory: android/glow-admin
         run: |
-          gradle :app:assembleRelease :app:bundleRelease --no-daemon --stacktrace
-          mkdir -p ../../out && cp app/build/outputs/apk/release/app-release.apk ../../out/glow-fitness.apk
-          # حزمة Play بلا مفتاح الرفع: تُوقَّع به خارج GitHub
-          cp app/build/outputs/bundle/release/app-release.aab ../../out/glow-fitness-unsigned.aab
-          zip -qd ../../out/glow-fitness-unsigned.aab "META-INF/*" || true
-          cp app/build/outputs/mapping/release/mapping.txt ../../out/ || true
-      - name: Nothing left on the old address
+          gradle :app:assembleRelease :app:assembleTrial --no-daemon --stacktrace
+          mkdir -p ../../out ../../shots
+          cp app/build/outputs/apk/release/app-release-unsigned.apk ../../out/glow-admin-unsigned.apk
+          cp app/build/outputs/apk/trial/app-trial.apk ../../trial.apk
+          cp "$ANDROID_HOME/build-tools/36.0.0/lib/apksigner.jar" ../../out/
+      - name: Check the package
         run: |
-          # معرّف التطبيق com.almaateeq.glow ثابت، وما عداه لا يحمل النطاق القديم ولا اسم العائلة
-          mkdir -p "$RUNNER_TEMP/x" && cd "$RUNNER_TEMP/x" && unzip -qo "$GITHUB_WORKSPACE/out/glow-fitness.apk"
-          if grep -rilaE 'almaateeq\.com|almaateeq-site|المعاتيق' .; then echo "::error::العنوان القديم موجود في الملفات أعلاه"; exit 1; fi
-          if grep -rilaE 'maateeq' assets; then echo "::error::اسم العائلة في الصفحات المدمجة أعلاه"; exit 1; fi
-          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --print-certs "$GITHUB_WORKSPACE/out/glow-fitness.apk" | cat
-          "$ANDROID_HOME/build-tools/36.0.0/aapt2" dump badging "$GITHUB_WORKSPACE/out/glow-fitness.apk" | head -3
-      - name: Build Play bundle (AAB) with the upload key
-        if: ${{ env.HAS_KEY == 'yes' }}
-        working-directory: android/glow
-        env:
-          KEY_B64: ${{ secrets.GLOW_KS_B64 }}
-          UPLOAD_PASSWORD: ${{ secrets.GLOW_KS_PASSWORD }}
-          UPLOAD_ALIAS: glow-upload
+          mkdir x && cd x && unzip -qo ../out/glow-admin-unsigned.apk
+          if grep -rilaE 'maateeq|المعاتيق' .; then echo "::error::اسم العائلة في الملفات أعلاه"; exit 1; fi
+          "$ANDROID_HOME/build-tools/36.0.0/aapt2" dump badging ../out/glow-admin-unsigned.apk | grep -E "^package|sdkVersion|target|permission|label"
+          ls -la ../out
+      - name: Emulator access
         run: |
-          printf '%s' "$KEY_B64" | tr -d ' \r\n' | base64 -d > "$RUNNER_TEMP/upload.jks"
-          export UPLOAD_PASSWORD="$(printf '%s' "$UPLOAD_PASSWORD" | tr -d '\r\n' | sed -E 's/^[[:space:]]+//; s/[[:space:]]+$//')"
-          if ! keytool -list -keystore "$RUNNER_TEMP/upload.jks" -storepass "$UPLOAD_PASSWORD" -alias "$UPLOAD_ALIAS" > /dev/null 2>&1; then
-            echo "::error::مفتاح الرفع لا يُقرأ: تحقق من نص المفتاح وكلمة السر"; rm -f "$RUNNER_TEMP/upload.jks"; exit 1
-          fi
-          UPLOAD_STORE="$RUNNER_TEMP/upload.jks" gradle :app:bundleRelease --no-daemon --stacktrace
-          rm -f "$RUNNER_TEMP/upload.jks"
-          cp app/build/outputs/bundle/release/app-release.aab ../../out/glow-fitness.aab
-          # بصمة شهادة الرفع: تُقارن بالمسجّلة في Play
-          keytool -printcert -jarfile ../../out/glow-fitness.aab | grep -E 'SHA1|SHA256' | head -2
-          sha256sum ../../out/glow-fitness.aab
-      - name: Library versions in the build
-        working-directory: android/glow
-        run: gradle :app:dependencies --configuration releaseRuntimeClasspath --no-daemon -q | grep -oE 'androidx\.(activity|fragment):[a-z:]+[0-9.]+( -> [0-9.]+)?' | sort -u
-      - name: Signed bundle to a draft release (not public)
-        if: ${{ env.HAS_KEY == 'yes' }}
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
+      - name: Try on a virtual phone
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          cores: 4
+          ram-size: 4096M
+          heap-size: 512M
+          disable-animations: true
+          emulator-options: -no-window -gpu guest -no-snapshot -noaudio -no-boot-anim -no-metrics
+          script: timeout 600 node android/glow-admin/test/emu.mjs trial.apk
+      - name: Results to a draft release (not public)
+        if: always()
         env: { GH_TOKEN: "${{ github.token }}" }
-        run: gh release create "glow-play-draft-${{ github.run_id }}" out/glow-fitness.aab --draft --title "Glow Fitness Play bundle (draft)" --notes "" --target "${{ github.sha }}"
-      # لا رابط عام للتنزيل: رابط GitHub يحمل اسم المستودع
-      - uses: actions/upload-artifact@v4
-        with: { name: glow-fitness, path: out/ }
+        run: |
+          (cd shots && zip -qr "../out/shots.zip" .)
+          gh release create "glow-admin-draft-${{ github.run_id }}-${{ matrix.api }}" out/* --draft --title "Glow admin (draft)" --notes "" --target "${{ github.sha }}"

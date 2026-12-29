@@ -28,6 +28,7 @@ import android.view.Gravity;
 import android.view.View;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
+import android.view.inputmethod.InputMethodManager;
 import android.webkit.MimeTypeMap;
 import android.webkit.RenderProcessGoneDetail;
 import android.webkit.SslErrorHandler;
@@ -182,7 +183,9 @@ public class MainActivity extends Activity {
   private void close(WebView p) {
     if (!pops.remove(p)) return;
     root.removeView(p);
-    p.post(p::destroy);
+    // بعد انتهاء النداء الجاري منها. والنافذة المنزوعة لا تنفّذ post الخاص بها، فننفّذه من الأب
+    root.post(p::destroy);
+    top().requestFocus();
     if (failed == p) { failed = null; hideOffline(); }
     bars();
   }
@@ -196,7 +199,14 @@ public class MainActivity extends Activity {
     @Override public void onPageStarted(WebView v, String url, android.graphics.Bitmap i) {
       if (v == web || !pops.contains(v) || url == null) return;
       Uri u = Uri.parse(url);
-      if (ours(u)) { v.setVisibility(View.VISIBLE); bars(); }
+      if (ours(u)) {
+        if (v.getVisibility() != View.VISIBLE) {
+          getSystemService(InputMethodManager.class).hideSoftInputFromWindow(root.getWindowToken(), 0);
+          v.setVisibility(View.VISIBLE);
+          v.requestFocus();
+        }
+        bars();
+      }
       else if (outside(u)) { v.stopLoading(); close(v); }
     }
     @Override public void onPageFinished(WebView v, String url) { if (v == web && failed == null) hideOffline(); }

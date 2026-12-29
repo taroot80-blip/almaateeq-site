@@ -61,6 +61,9 @@ jobs:
           ls -l ../../out
       - uses: actions/upload-artifact@v4
         with: { name: sila, path: out/ }
+      - name: Private draft for the check pictures
+        env: { GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}' }
+        run: gh release view sila-check > /dev/null 2>&1 || gh release create sila-check --draft --title "صِلة — صور الفحص (مسودة خاصة)" --notes "صور فحص المحاكي، لا يراها إلا صاحب المستودع" --latest=false
   try:
     needs: build
     runs-on: ubuntu-latest
@@ -88,6 +91,9 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: 'try-${{ matrix.api }}', path: shots/ }
+      - if: always()
+        env: { GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}' }
+        run: cd shots && zip -q ../try-${{ matrix.api }}.zip * && cd .. && gh release upload sila-check try-${{ matrix.api }}.zip --clobber
   publish:
     needs: [build, try]
     if: needs.build.outputs.permanent == 'yes'

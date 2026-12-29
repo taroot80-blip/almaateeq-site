@@ -28,6 +28,12 @@ package com.example.app; // ← غيّر هذا السطر إلى حزمة تط�
  *   MiftahAds.showInterstitial(this);                  // عند استراحة طبيعية
  *   MiftahAds.showRewarded(this, (amount, type) -> { … });
  *   وفي onResume / onPause / onDestroy: MiftahAds.onResume(this) / onPause() / onDestroy()
+ *
+ * موافقة أوروبا (EEA وبريطانيا وسويسرا):
+ *   1. انشر رسالة «اللوائح التنظيمية الأوروبية» لتطبيقك في AdMob ← الخصوصية والمراسلة. الملف يعرضها قبل أي إعلان.
+ *   2. أضف في إعدادات تطبيقك زر «خيارات الخصوصية» ليغيّر المستخدم موافقته لاحقًا:
+ *      btn.setVisibility(MiftahAds.privacyOptionsNeeded(this) ? View.VISIBLE : View.GONE);
+ *      btn.setOnClickListener(v -> MiftahAds.showPrivacyOptions(this));
  */
 
 import android.app.Activity;
@@ -152,6 +158,17 @@ public final class MiftahAds {
                 () -> UserMessagingPlatform.loadAndShowConsentFormIfRequired(act, e -> { if (ci.canRequestAds()) init(act); }),
                 e -> { if (ci.canRequestAds()) init(act); });
         if (ci.canRequestAds()) init(act);
+    }
+
+    /** هل على تطبيقك أن يعرض زر «خيارات الخصوصية»؟ نعم في أوروبا وبريطانيا وسويسرا، بعد نشر رسالة أوروبا في AdMob. */
+    public static boolean privacyOptionsNeeded(Activity act) {
+        return UserMessagingPlatform.getConsentInformation(act).getPrivacyOptionsRequirementStatus()
+                == ConsentInformation.PrivacyOptionsRequirementStatus.REQUIRED;
+    }
+
+    /** يفتح نافذة Google ليغيّر المستخدم موافقته أو يسحبها. استدعِه من زر في إعدادات تطبيقك. */
+    public static void showPrivacyOptions(Activity act) {
+        UserMessagingPlatform.showPrivacyOptionsForm(act, e -> { });
     }
 
     private static void init(Activity act) {

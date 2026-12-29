@@ -68,9 +68,9 @@
       "id": "rawnaq",
       "name": "رونق",
       "account": "jisr.alataa@gmail.com",
-      "ref": "",
-      "key": "",
-      "table": "",
+      "ref": "fbdsilxourfgefkaenzl",
+      "key": "sb_publishable_CrxVnjhCZav94-yHmRoG0Q_o6AoVTvU",
+      "table": "products",
       "expect": "alive",
       "aliases": [
         "رونق",
@@ -97,15 +97,16 @@
       "name": "إيناس",
       "account": "maateeq80@gmail.com",
       "ref": "pfkbgfbplyzrtvxvnbvk",
-      "key": "",
-      "table": "",
+      "key": "sb_publishable_JD9lpRd-hqh63VwP8RPEBw_B-x9Te0D",
+      "table": "submissions",
       "expect": "alive",
       "aliases": [
         "ايناس",
         "إيناس",
         "المقبرة",
         "eenas"
-      ]
+      ],
+      "note": "تطبيق في المتجر، وله قاعدته الخاصة"
     },
     {
       "id": "store-mawarith",
@@ -153,6 +154,22 @@
       "aliases": [
         "فيء الأخبار",
         "almisbar",
+        "المتجر",
+        "Google Play"
+      ]
+    },
+    {
+      "id": "store-mastoor",
+      "name": "المستور",
+      "note": "تطبيق في المتجر بلا قاعدة خاصة ولا إعلانات الآن؛ حين تُضاف إعلاناته تُقرأ مفاتيحها من قاعدة مفتاح الإعلانات",
+      "account": "taroot80@gmail.com",
+      "ref": "ckounswwbsfbvtwczoqn",
+      "key": "sb_publishable_5reApMleeJ9PPRSdmAD0MQ_kNlNuECa",
+      "table": "ad_switches",
+      "expect": "alive",
+      "aliases": [
+        "الإمام المهدي",
+        "mastoor",
         "المتجر",
         "Google Play"
       ]

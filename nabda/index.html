@@ -11,6 +11,7 @@
 <link rel="apple-touch-icon" href="/nabda/icon-192.png">
 <link rel="stylesheet" href="/assets/fonts/tajawal/fonts.css">
 <link rel="stylesheet" href="/assets/fonts/almaateeq/fonts.css">
+<script>try{var d=document.documentElement,g=localStorage.getItem('nb-lang')==='en'?'en':'ar';d.lang=g;d.dir=g==='en'?'ltr':'rtl';var m=localStorage.getItem('nb-look');d.dataset.mode=m==='dark'||m==='light'?m:(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}catch(e){}</script>
 <style>
 :root{
   --bg:#0b0805; --bg2:#2a1d12; --bg3:#1a120b;
@@ -411,6 +412,51 @@ footer{color:var(--mute);font-size:12.5px;text-align:center;margin-top:28px;line
 .nb-more i{font-style:normal;display:inline-block;animation:nbNod 1.4s ease-in-out infinite}
 @keyframes nbNod{0%,100%{transform:translateY(-2px)}50%{transform:translateY(3px)}}
 .nb-more.hidden{display:none}
+/* ———— رأس الصفحة: اللغة والإضاءة ———— */
+header .hd-t{flex:1;min-width:0}
+.hd-b{display:flex;gap:8px}
+.hb{width:44px;height:44px;border-radius:14px;border:1px solid var(--line);background:rgba(242,182,50,.06);color:var(--gold2);
+  font:800 15px 'Tajawal',sans-serif;cursor:pointer;display:grid;place-items:center;transition:transform .14s var(--ease-out)}
+.hb:active{transform:scale(.9)}
+/* ———— بطاقة الخطة ———— */
+.plan{text-align:center;padding:16px;margin:0 0 12px}
+.plan-t{margin:0;font-weight:800;font-size:17.5px;color:var(--gold2)}
+.plan-h{margin:6px 0 0;color:var(--mute);font-size:14px;line-height:1.8}
+.plan .btn{margin-top:12px}.plan .link{margin-top:10px}
+.plan.ended{border-color:rgba(239,68,68,.55);box-shadow:0 0 0 1px rgba(239,68,68,.25),0 0 34px rgba(239,68,68,.18)}
+.plan.ended .plan-t{color:#ffa0a0}
+.locked .nb-go,.locked #nbAll{filter:grayscale(.8);opacity:.6}
+.card.empty{text-align:center;color:var(--mute);line-height:1.9;padding:22px 16px;margin:0 0 12px}
+.nb-auto{position:relative;margin:10px 0 0;color:#9be8b6;font-size:13px;line-height:1.7}
+.nb-mon.dead .nb-auto{color:var(--mute)}
+button.nb-open{cursor:pointer;font-family:inherit;appearance:none;-webkit-appearance:none;background:rgba(242,182,50,.06)}
+#lookBtn{font-size:21px;line-height:1}
+#addBtn,#notifBtn{margin-top:10px}
+.lb{display:block;margin:12px 2px 0;font-weight:700;font-size:14.5px;color:var(--ink)}
+.lb-h{margin:4px 2px 0!important;font-size:12.5px!important;color:var(--mute)}
+.flink{color:var(--gold2)}
+[dir=ltr] .sheet .field{text-align:left}
+[dir=ltr] .nb-sub{direction:ltr}
+/* ———— الوضع النهاري: بيج بردي ———— */
+:root[data-mode=light]{color-scheme:light;--bg:#f6ecd6;--bg2:#fbf3e2;--bg3:#efe0bf;--card:rgba(255,250,238,.94);--line:rgba(168,121,26,.4);
+  --gold:#F2B632;--gold2:#7a5200;--ink:#2a1c0c;--mute:#75603a}
+:root[data-mode=light] body{background:radial-gradient(1000px 520px at 80% -10%,rgba(242,182,50,.28),transparent 60%),linear-gradient(160deg,#fbf3e2,#f6ecd6 55%,#efe0bf)}
+:root[data-mode=light] .pattern{opacity:.06}
+:root[data-mode=light] .logo{background:radial-gradient(circle at 30% 25%,#22301f,#0b140c)}
+:root[data-mode=light] .btn{color:#1a120b}
+:root[data-mode=light] .btn.ghost{color:#5c3d00;background:rgba(255,255,255,.55)}
+:root[data-mode=light] .nb-mon .btn.ghost{color:#ffd36e;background:rgba(0,0,0,.35)}
+:root[data-mode=light] .sheet{background:#fbf3e2}
+:root[data-mode=light] .field{background:#fffaf0;color:#2a1c0c}
+:root[data-mode=light] .nb-find input{background:rgba(255,250,238,.96);box-shadow:0 14px 30px -18px rgba(120,84,20,.55),0 0 0 1px rgba(168,121,26,.2)}
+:root[data-mode=light] .nb-open{color:#5c3d00;background:rgba(255,255,255,.6)}
+:root[data-mode=light] .nb-more{color:#5c3d00;border-color:rgba(168,121,26,.6);background:rgba(242,182,50,.14)}
+:root[data-mode=light] .chip.on{color:#0b6b33}
+:root[data-mode=light] .chip.off{color:#b01c1c}
+:root[data-mode=light] .hb{background:rgba(255,255,255,.6)}
+:root[data-mode=light] .plan.ended .plan-t{color:#b01c1c}
+:root[data-mode=light] .err{color:#b01c1c}
+:root[data-mode=light] .nb.is-paused .nb-name{color:#5d6670}
 </style>
 </head>
 <body>
@@ -422,79 +468,173 @@ footer{color:var(--mute);font-size:12.5px;text-align:center;margin-top:28px;line
     <div class="logo" aria-hidden="true">
       <svg viewBox="0 0 24 24" fill="none" stroke="#7ef0a6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h4l2-6 4 13 3-9 2 2h5"/></svg>
     </div>
-    <div>
-      <h1>النبضة</h1>
-      <p class="sub">تحرس قواعد بيانات تطبيقاتك حتى لا تتوقف</p>
+    <div class="hd-t">
+      <h1 id="title">النبضة</h1>
+      <p class="sub" id="subTitle"></p>
+    </div>
+    <div class="hd-b">
+      <button class="hb" id="langBtn" type="button"></button>
+      <button class="hb" id="lookBtn" type="button"></button>
     </div>
   </header>
 
   <section id="panel">
     <div class="nb-find">
-      <input id="nbFind" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="ابحث: اكتب اسم المشروع لتصل إليه" aria-label="ابحث عن مشروع">
+      <input id="nbFind" type="search" inputmode="search" enterkeyhint="search" autocomplete="off">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
-      <button class="nb-x" id="nbFindX" type="button" aria-label="امسح البحث">×</button>
+      <button class="nb-x" id="nbFindX" type="button">×</button>
     </div>
-    <p class="nb-none hidden" id="nbNone">لا يوجد مشروع بهذا الاسم.</p>
+    <p class="nb-none hidden" id="nbNone"></p>
+
+    <!-- بطاقة الخطة: تظهر داخل تطبيق أندرويد فقط -->
+    <div class="card plan hidden" id="planCard">
+      <p class="plan-t" id="planTitle"></p>
+      <p class="plan-h" id="planHint"></p>
+      <button class="btn block hidden" id="subBtn" type="button"></button>
+      <a class="link hidden" id="manageLink" target="_blank" rel="noopener" href="https://play.google.com/store/account/subscriptions?sku=nabda_monthly&amp;package=com.almaateeq.nabda"></a>
+    </div>
+
     <div class="nb-mon is-check" id="nbMon">
-      <div class="nb-count" id="nbCount"><span class="k">يفحص المشاريع…</span></div>
+      <div class="nb-count" id="nbCount"><span class="k">…</span></div>
       <svg class="ecg nb-big" viewBox="0 0 480 54" preserveAspectRatio="none" aria-hidden="true">
         <path class="base" d="M0 27H96l8-5 8 5h18l7-22 10 40 8-24h22l10-8 10 8H286l8-5 8 5h18l7-22 10 40 8-24h22l10-8 10 8H480"/>
         <path class="run" d="M0 27H96l8-5 8 5h18l7-22 10 40 8-24h22l10-8 10 8H286l8-5 8 5h18l7-22 10 40 8-24h22l10-8 10 8H480"/>
         <path class="flat" d="M0 27H480"/>
       </svg>
       <div class="nb-acts">
-        <button class="btn" id="nbAll" type="button">⚡ انبض الكل</button>
-        <button class="btn ghost" id="nbCheck" type="button">افحص الآن</button>
+        <button class="btn" id="nbAll" type="button"></button>
+        <button class="btn ghost" id="nbCheck" type="button"></button>
       </div>
+      <p class="nb-auto hidden" id="nbAuto"></p>
     </div>
+
+    <div class="card empty hidden" id="nbEmpty"></div>
     <div id="nbList"></div>
-    <button class="nb-more hidden" id="nbMore" type="button"><i>▾</i><span>المزيد</span><b id="nbMoreN"></b></button>
-    <p class="note" style="margin:2px 4px 0">النبضة طلب صغير إلى القاعدة يُبقيها نشطة فلا توقفها Supabase. تُرسَل وحدها كل يوم من GitHub، وهذا الزر يرسلها الآن. المشروع المتوقف لا توقظه النبضة: يُشغَّل من صفحته في Supabase، ولا يعمل في الحساب المجاني أكثر من مشروعين معًا.</p>
-    <footer>النبضة تطبيق مستقل عن مفتاح الإعلانات.</footer>
+    <button class="nb-more hidden" id="nbMore" type="button"><i>▾</i><span id="nbMoreT"></span><b id="nbMoreN"></b></button>
+    <button class="btn block hidden" id="addBtn" type="button"></button>
+    <button class="btn ghost block hidden" id="notifBtn" type="button"></button>
+    <p class="note" id="nbNote" style="margin:10px 4px 0"></p>
+    <footer>
+      <span id="rights"></span>
+      <span class="hidden" id="footLinks"><br><a class="flink" id="privLink" href="/apps/nabda/privacy.html" target="_blank" rel="noopener"></a> · <span id="verLine"></span></span>
+    </footer>
   </section>
 </main>
 
+<!-- إضافة مشروع أو تعديله -->
+<div id="addWrap">
+  <div class="sheet-bg" id="addBg"></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="addTitle">
+    <h2 id="addTitle"></h2>
+    <p id="addHint"></p>
+    <label class="lb" for="fName" id="lName"></label>
+    <input class="field" id="fName" maxlength="60" autocomplete="off">
+    <label class="lb" for="fUrl" id="lUrl"></label>
+    <input class="field ltr" id="fUrl" maxlength="120" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://abcdefghijklmnopqrst.supabase.co">
+    <label class="lb" for="fKey" id="lKey"></label>
+    <input class="field ltr" id="fKey" maxlength="400" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="sb_publishable_…">
+    <p class="lb-h" id="hKey"></p>
+    <label class="lb" for="fTable" id="lTable"></label>
+    <input class="field ltr" id="fTable" maxlength="63" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="posts">
+    <p class="lb-h" id="hTable"></p>
+    <p class="err" id="addErr" role="alert"></p>
+    <button class="btn block" id="addSave" type="button"></button>
+    <button class="btn ghost block danger hidden" id="addDel" type="button"></button>
+    <button class="btn ghost block" id="addCancel" type="button"></button>
+  </div>
+</div>
+
+<!-- وضع المالك -->
+<div id="ownWrap">
+  <div class="sheet-bg" id="ownBg"></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="ownTitle">
+    <h2 id="ownTitle">وضع المالك</h2>
+    <p>هذا الباب لصاحب التطبيق وحده. اكتب رمز المالك.</p>
+    <input class="field ltr" id="ownCode" type="password" maxlength="64" autocomplete="off">
+    <p class="err" id="ownErr" role="alert"></p>
+    <button class="btn block" id="ownOk" type="button">دخول</button>
+    <button class="btn ghost block" id="ownCancel" type="button">إلغاء</button>
+  </div>
+</div>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script>
+<script type="module">
+// النبضة — © 2026 المعاتيق. جميع الحقوق محفوظة.
 const $ = s => document.querySelector(s);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const LANG = document.documentElement.lang === 'en' ? 'en' : 'ar';
+const L = (ar, en) => LANG === 'en' ? en : ar;
+const get = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const put = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
 function toast(msg, bad){
   const t = $('#toast'); t.textContent = msg; t.classList.toggle('bad', !!bad); t.classList.add('show');
-  clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('show'), 2600);
+  clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('show'), 3000);
 }
-function vibe(){ try { navigator.vibrate && navigator.vibrate(12); } catch {} }
+function vibe(){ try { navigator.vibrate && navigator.vibrate(12); } catch (e) {} }
+
+// ———— داخل تطبيق أندرويد: جسر الإضافات (الحفظ المشفّر، النبض اليومي، الاشتراك) ————
+const CAP = window.Capacitor;
+const NATIVE = !!(CAP && CAP.isNativePlatform && CAP.isNativePlatform());
+let N = null, B = null;
+async function bridge(){
+  if (!NATIVE) return;
+  if (typeof CAP.nativePromise === 'function') {
+    N = (m, o) => CAP.nativePromise('Nabda', m, o || {});
+    B = (m, o) => CAP.nativePromise('NabdaBilling', m, o || {});
+    return;
+  }
+  try {
+    const core = await import('https://esm.sh/@capacitor/core@7');
+    const n = core.registerPlugin('Nabda'), b = core.registerPlugin('NabdaBilling');
+    N = (m, o) => n[m](o || {}); B = (m, o) => b[m](o || {});
+  } catch (e) {}
+}
+
+// ———— الخطة: تجربة مجانية ثم اشتراك شهري من Google Play ————
+// مدة التجربة 30 يومًا ما دام التطبيق في الاختبار المغلق، وتعود 5 أيام قبل النشر العام (غيّر هذا السطر وحده).
+const TRIAL_DAYS = 30;
+const DAY = 864e5;
+const OWNER_HASH = '398f7ffc26d42473f53e26ad342e6af27a538c2fed3618569c6eef6c3c422c24';
+const APP = { owner: false, subscribed: false, first: 0, version: '', notif: true, lastRun: null, offer: '' };
+const trialEnd = () => APP.first ? APP.first + TRIAL_DAYS * DAY : 0;
+const inTrial = () => Date.now() < trialEnd();
+const active = () => !NATIVE || APP.owner || APP.subscribed || inTrial();
+const daysText = n => LANG === 'en' ? (n === 1 ? '1 day' : n + ' days') : n === 1 ? 'يوم واحد' : n === 2 ? 'يومان' : n <= 10 ? n + ' أيام' : n + ' يومًا';
 
 // ———— النبضة: فحص قواعد Supabase وإبقاؤها نشطة ————
-const NB = {list: [], state: {}, last: {}};
-try { NB.last = JSON.parse(localStorage.getItem('nabda:last') || '{}') || {}; } catch (e) {}
+const NB = {list: [], state: {}, last: {}, mine: [], shown: 2, q: ''};
+try { NB.last = JSON.parse(get('nabda:last') || '{}') || {}; } catch (e) {}
 const NB_ECG = 'M0 15H44l6-4 6 4h12l5-12 7 24 6-14h14l7-5 7 5H150l6-4 6 4h12l5-12 7 24 6-14h14l7-5 7 5H240';
-const nbAgo = t => { if (!t) return 'لم تُرسل من هذا الجهاز بعد'; const m = Math.round((Date.now() - t) / 60000);
-  return 'آخر نبضة ' + (m < 1 ? 'الآن' : m < 60 ? 'قبل ' + m + ' د' : m < 1440 ? 'قبل ' + Math.round(m / 60) + ' س' : 'قبل ' + Math.round(m / 1440) + ' يوم'); };
+const ago = t => { const m = Math.round((Date.now() - t) / 60000);
+  return m < 1 ? L('الآن', 'just now') : m < 60 ? L('قبل ' + m + ' د', m + ' min ago') : m < 1440 ? L('قبل ' + Math.round(m / 60) + ' س', Math.round(m / 60) + ' h ago') : L('قبل ' + Math.round(m / 1440) + ' يوم', Math.round(m / 1440) + ' d ago'); };
+const nbAgo = t => t ? L('آخر نبضة ', 'Last pulse ') + ago(t) : L('لم تُرسل من هذا الجهاز بعد', 'Not sent from this device yet');
+const REF_OK = /^[a-z0-9]{20}$/, TABLE_OK = /^[A-Za-z_][A-Za-z0-9_]{0,62}$/;
 async function nbPing(p){
   if (!p.ref || !p.key || !p.table) return 'nokey';
+  if (!REF_OK.test(p.ref) || !TABLE_OK.test(p.table)) return 'nokey';
   try {
     const r = await fetch(`https://${p.ref}.supabase.co/rest/v1/${p.table}?select=*&limit=1`,
       {headers: {apikey: p.key, Authorization: 'Bearer ' + p.key}, cache: 'no-store'});
-    if (r.status === 540) return 'paused';
-    if (r.status >= 500) return 'paused';
-    return 'alive';
+    return r.status >= 500 ? 'paused' : 'alive';
   } catch (e) { return 'paused'; }
 }
 function nbCard(p, i){
   const c = el('div', 'nb is-check'); c.id = 'nb-' + p.id;
   const orb = el('div', 'nb-orb'); orb.append(el('i'), el('i'));
-  const top = el('div', 'nb-top'); top.append(el('div', 'nb-name', p.name), el('span', 'chip wait', 'يفحص…'));
+  const top = el('div', 'nb-top'); top.append(el('div', 'nb-name', p.name), el('span', 'chip wait', L('يفحص…', 'Checking…')));
   const sub = el('div', 'nb-sub');
-  const acc = el('span', 'ltr', p.account); sub.append(acc, document.createTextNode(p.note ? ' · ' + p.note : ''));
+  if (p.local) sub.append(el('span', 'ltr', p.ref + ' · ' + p.table));
+  else sub.append(el('span', 'ltr', p.account || ''), document.createTextNode(p.note ? ' · ' + p.note : ''));
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   svg.setAttribute('class', 'ecg'); svg.setAttribute('viewBox', '0 0 240 30'); svg.setAttribute('preserveAspectRatio', 'none'); svg.setAttribute('aria-hidden', 'true');
   svg.innerHTML = `<path class="base" d="${NB_ECG}"/><path class="run" d="${NB_ECG}" style="animation-delay:-${(i * .23).toFixed(2)}s"/><path class="flat" d="M0 15H240"/>`;
   const row = el('div', 'nb-row');
-  const go = el('button', 'nb-go', '⚡ انبض الآن'); go.type = 'button';
-  go.onclick = () => nbBeat(p, true);
+  const go = el('button', 'nb-go', L('⚡ انبض الآن', '⚡ Pulse now')); go.type = 'button';
+  go.onclick = () => { if (!gate()) return; nbBeat(p, true).then(st => { if (st === 'alive') praise(); }); };
   row.append(go);
-  if (p.ref) { const a = el('a', 'nb-open', 'افتح المشروع ↗'); a.href = 'https://supabase.com/dashboard/project/' + p.ref; a.target = '_blank'; a.rel = 'noopener'; row.append(a); }
+  if (p.local) { const e = el('button', 'nb-open', L('تعديل', 'Edit')); e.type = 'button'; e.onclick = () => openAdd(p); row.append(e); }
+  else if (p.ref) { const a = el('a', 'nb-open', L('افتح المشروع ↗', 'Open project ↗')); a.href = 'https://supabase.com/dashboard/project/' + p.ref; a.target = '_blank'; a.rel = 'noopener'; row.append(a); }
   const when = el('div', 'nb-sub nb-when', nbAgo(NB.last[p.id])); when.style.gridColumn = '1/-1';
   c.append(orb, top, sub, svg, row, when);
   return c;
@@ -505,10 +645,10 @@ function nbShow(p, st, loud){
   const chip = c.querySelector('.chip'), go = c.querySelector('.nb-go'), when = c.querySelector('.nb-when');
   const apply = () => {
     c.classList.remove('is-check', 'is-alive', 'is-paused', 'is-nokey'); c.classList.add('is-' + st);
-    if (st === 'alive') { chip.className = 'chip on'; chip.textContent = 'ينبض'; go.textContent = '⚡ انبض الآن'; go.disabled = false; }
-    else if (st === 'paused') { chip.className = 'chip ' + (p.expect === 'paused' ? 'cold' : 'off'); chip.textContent = p.expect === 'paused' ? 'متوقف بعلمك' : 'متوقف'; go.textContent = 'أعد الفحص'; go.disabled = false; }
-    else if (st === 'nokey') { chip.className = 'chip wait'; chip.textContent = 'ينتظر مفتاحه العام'; go.textContent = 'لم يُربط بعد'; go.disabled = true; }
-    else { chip.className = 'chip wait'; chip.textContent = 'يفحص…'; }
+    if (st === 'alive') { chip.className = 'chip on'; chip.textContent = L('ينبض', 'Alive'); go.textContent = L('⚡ انبض الآن', '⚡ Pulse now'); go.disabled = false; }
+    else if (st === 'paused') { const known = p.expect === 'paused'; chip.className = 'chip ' + (known ? 'cold' : 'off'); chip.textContent = known ? L('متوقف بعلمك', 'Paused (known)') : L('متوقف', 'Paused'); go.textContent = L('أعد الفحص', 'Check again'); go.disabled = false; }
+    else if (st === 'nokey') { chip.className = 'chip wait'; chip.textContent = L('ينتظر مفتاحه العام', 'Needs its public key'); go.textContent = L('لم يُربط بعد', 'Not linked yet'); go.disabled = true; }
+    else { chip.className = 'chip wait'; chip.textContent = L('يفحص…', 'Checking…'); }
     when.textContent = nbAgo(NB.last[p.id]);
     nbTotals();
     if (st === 'paused' && p.expect !== 'paused' && c.classList.contains('nb-hide')) nbLayout(false);
@@ -526,10 +666,13 @@ function nbShow(p, st, loud){
 function nbTotals(){
   const v = NB.list.map(p => NB.state[p.id]);
   const a = v.filter(x => x === 'alive').length, s = v.filter(x => x === 'paused').length, k = v.filter(x => x === 'nokey').length;
-  const busy = v.some(x => !x || x === 'check');
+  const busy = NB.list.length > 0 && v.some(x => !x || x === 'check');
   const box = $('#nbCount'); box.replaceChildren();
-  const part = (cls, n, t) => { const sp = el('span', cls); sp.append(el('b', null, String(n)), document.createTextNode(t)); box.append(sp); };
-  part('a', a, 'تنبض'); if (s) part('p', s, 'متوقف'); if (k) part('k', k, 'تنتظر مفتاحها');
+  if (!NB.list.length) { box.append(el('span', 'k', L('لا مشاريع بعد', 'No projects yet'))); }
+  else {
+    const part = (cls, n, t) => { const sp = el('span', cls); sp.append(el('b', null, String(n)), document.createTextNode(t)); box.append(sp); };
+    part('a', a, L('تنبض', ' alive')); if (s) part('p', s, L('متوقف', ' paused')); if (k) part('k', k, L('تنتظر مفتاحها', ' need a key'));
+  }
   const mon = $('#nbMon'); mon.classList.toggle('is-check', busy); mon.classList.toggle('dead', !busy && a === 0);
 }
 async function nbBeat(p, loud){
@@ -537,26 +680,29 @@ async function nbBeat(p, loud){
   if (go && loud) { go.classList.remove('fire'); void go.offsetWidth; go.classList.add('fire'); try { navigator.vibrate && navigator.vibrate(10); } catch (e) {} }
   if (c && NB.state[p.id] !== 'paused') { c.classList.remove('is-alive', 'is-nokey'); c.classList.add('is-check'); }
   const t0 = Date.now(), st = await nbPing(p);
-  if (st === 'alive') { NB.last[p.id] = Date.now(); try { localStorage.setItem('nabda:last', JSON.stringify(NB.last)); } catch (e) {} }
+  if (st === 'alive') { NB.last[p.id] = Date.now(); put('nabda:last', JSON.stringify(NB.last)); }
   const wait = Math.max(0, 420 - (Date.now() - t0)); if (wait) await new Promise(r => setTimeout(r, wait));
   nbShow(p, st, loud);
   return st;
 }
 async function nbAllBeat(loud){
+  if (!NB.list.length) { nbTotals(); return; }
   const b = $('#nbAll'), k = $('#nbCheck'); b.disabled = k.disabled = true;
   $('#nbMon').classList.add('is-check');
   const res = [];
   for (let i = 0; i < NB.list.length; i++) { res.push(nbBeat(NB.list[i], loud)); await new Promise(r => setTimeout(r, 110)); }
   const out = await Promise.all(res);
   b.disabled = k.disabled = false;
-  if (loud) { const a = out.filter(x => x === 'alive').length, s = NB.list.filter((p, i) => out[i] === 'paused' && p.expect !== 'paused').length;
-    toast(s ? `وصلت النبضة إلى ${a}، و${s} متوقف يحتاج تشغيلًا` : `وصلت النبضة إلى ${a} مشروعًا`, !!s); }
+  if (loud) {
+    const a = out.filter(x => x === 'alive').length, s = NB.list.filter((p, i) => out[i] === 'paused' && p.expect !== 'paused').length;
+    toast(s ? L(`وصلت النبضة إلى ${a}، و${s} متوقف يحتاج تشغيلًا`, `Pulse reached ${a}; ${s} paused and need restarting`) : L(`وصلت النبضة إلى ${a} مشروعًا`, `Pulse reached ${a} project(s)`), !!s);
+    if (a && !s) praise();
+  }
 }
 
 // ———— البحث و«المزيد» (أول مرة 2 ثم 5 في كل ضغطة) ————
-NB.shown = 2; NB.q = '';
 const nbNorm = t => String(t || '').toLowerCase().replace(/[\u064B-\u0652\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/\s+/g, ' ').trim();
-const nbHay = p => nbNorm([p.name, p.id, p.account, p.note, (p.aliases || []).join(' ')].join(' '));
+const nbHay = p => nbNorm([p.name, p.id, p.account, p.note, p.ref, p.table, (p.aliases || []).join(' ')].join(' '));
 function nbReveal(c, n){ c.style.animationDelay = ''; c.style.setProperty('--n', n); void c.offsetWidth; c.classList.add('nb-in'); }
 function nbLayout(fresh){
   const q = nbNorm(NB.q), vis = [];
@@ -591,19 +737,232 @@ function nbWire(){
     const from = NB.shown; NB.shown += 5; vibe(); nbSearch(false);
     const p = NB.list[from], first = p && $('#nb-' + p.id); if (first) setTimeout(() => first.scrollIntoView({behavior: 'smooth', block: 'start'}), 60);
   };
+  $('#nbAll').onclick = () => { if (gate()) nbAllBeat(true); };
+  $('#nbCheck').onclick = () => { if (gate()) nbAllBeat(false); };
 }
-async function loadNabda(){
+function draw(){
+  $('#nbList').replaceChildren(...NB.list.map(nbCard));
+  $('#nbEmpty').classList.toggle('hidden', NB.list.length > 0);
+  $('#nbFind').parentElement.classList.toggle('hidden', NB.list.length < 3);
+  nbLayout(true); nbTotals();
+}
+
+// ———— مشاريع المستخدم داخل التطبيق: تُحفظ مشفّرة في الهاتف وحده ————
+const uid = () => 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+function parseRef(v){
+  v = String(v || '').trim().toLowerCase();
+  const m = v.match(/^(?:https?:\/\/)?([a-z0-9]{20})(?:\.supabase\.co)?(?:\/.*)?$/) || v.match(/supabase\.com\/dashboard\/project\/([a-z0-9]{20})/);
+  return m ? m[1] : '';
+}
+// المفتاح السري لا يُقبل أبدًا: المطلوب المفتاح العام (publishable) وحده
+function keyProblem(k){
+  if (!k) return L('اكتب المفتاح العام.', 'Enter the public key.');
+  if (/^sb_secret_/i.test(k)) return L('هذا مفتاح سري. لا تضعه في أي تطبيق. المطلوب المفتاح العام الذي يبدأ بـ sb_publishable_', 'This is a secret key. Never put it in any app. Use the public key that starts with sb_publishable_');
+  if (/^eyJ/.test(k)) {
+    try { const role = JSON.parse(atob(k.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).role;
+      if (role && role !== 'anon') return L('هذا مفتاح الخدمة السري (service_role). لا تضعه في أي تطبيق. المطلوب المفتاح العام.', 'This is the secret service_role key. Never put it in any app. Use the public key.'); } catch (e) {}
+    return '';
+  }
+  if (!/^sb_publishable_[A-Za-z0-9_-]{10,}$/.test(k)) return L('المفتاح العام يبدأ بـ sb_publishable_ (تجده في Supabase ← Project Settings ← API Keys).', 'The public key starts with sb_publishable_ (find it in Supabase → Project Settings → API Keys).');
+  return '';
+}
+async function saveMine(){
+  const json = JSON.stringify(NB.mine);
+  if (N) { try { await N('save', {projects: JSON.stringify(allForWorker())}); } catch (e) { toast(L('تعذّر الحفظ في الهاتف', 'Could not save on the phone'), true); } }
+  else put('nabda:mine', json);
+}
+// ما يُعطى للنبض اليومي في الخلفية: مشاريع المستخدم، ومعها مشاريع المالك في وضع المالك
+const allForWorker = () => NB.list.filter(p => p.ref && p.key && p.table).map(p => ({id: p.id, name: p.name, ref: p.ref, key: p.key, table: p.table, expect: p.expect || 'alive', local: !!p.local}));
+let editing = null;
+function openAdd(p){
+  if (!p && !gate()) return;
+  editing = p || null;
+  $('#addTitle').textContent = p ? L('تعديل المشروع', 'Edit project') : L('أضف مشروعًا', 'Add a project');
+  $('#fName').value = p ? p.name : ''; $('#fUrl').value = p ? 'https://' + p.ref + '.supabase.co' : '';
+  $('#fKey').value = p ? p.key : ''; $('#fTable').value = p ? p.table : ''; $('#addErr').textContent = '';
+  $('#addDel').classList.toggle('hidden', !p);
+  $('#addWrap').classList.add('open'); setTimeout(() => $('#fName').focus(), 250);
+}
+const closeAdd = () => $('#addWrap').classList.remove('open');
+async function saveAdd(){
+  const name = $('#fName').value.trim(), ref = parseRef($('#fUrl').value), key = $('#fKey').value.trim(), table = $('#fTable').value.trim();
+  const err = !name ? L('اكتب اسمًا للمشروع.', 'Enter a name for the project.')
+    : !ref ? L('عنوان المشروع غير صحيح. شكله: https://xxxxxxxxxxxxxxxxxxxx.supabase.co', 'The project URL is not valid. It looks like: https://xxxxxxxxxxxxxxxxxxxx.supabase.co')
+    : keyProblem(key) || (!TABLE_OK.test(table) ? L('اكتب اسم جدول موجود في قاعدتك، بحروف إنجليزية.', 'Enter the name of a table in your database, in English letters.') : '')
+    || (NB.mine.some(x => x.ref === ref && x !== editing) ? L('هذا المشروع مضاف من قبل.', 'This project is already added.') : '');
+  if (err) { $('#addErr').textContent = err; return; }
+  if (editing) Object.assign(editing, {name, ref, key, table});
+  else NB.mine.push({id: uid(), name, ref, key, table, expect: 'alive', local: true});
+  const target = editing || NB.mine[NB.mine.length - 1];
+  closeAdd(); build(); await saveMine();
+  NB.shown = Math.max(NB.shown, NB.list.indexOf(target) + 1); nbLayout(false);
+  if (!active()) { idle(); toast(L('حُفظ ✓', 'Saved ✓')); return; }
+  const st = await nbBeat(target, true);
+  toast(st === 'alive' ? L('أُضيف المشروع ووصلته النبضة ✓', 'Project saved and the pulse reached it ✓') : L('حُفظ المشروع، لكنه لا يجيب الآن. تأكد من العنوان والمفتاح.', 'Saved, but the project is not answering. Check the URL and key.'), st !== 'alive');
+}
+async function delAdd(){
+  if (!editing) return;
+  const b = $('#addDel');
+  if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = L('اضغط مرة ثانية لتأكيد الحذف', 'Press again to confirm'); setTimeout(() => { delete b.dataset.sure; b.textContent = L('احذف المشروع', 'Delete project'); }, 4000); return; }
+  delete b.dataset.sure; NB.mine = NB.mine.filter(x => x !== editing); delete NB.state[editing.id];
+  closeAdd(); build(); await saveMine(); toast(L('حُذف ✓', 'Deleted ✓'));
+}
+// القائمة المعروضة: مشاريع المالك (من ملف الموقع) ثم مشاريع المستخدم
+let ownerList = [];
+function build(){ NB.list = ownerList.concat(NB.mine); draw(); }
+
+// ———— القفل بعد التجربة، والاشتراك ————
+// بعد انتهاء التجربة لا يُرسَل أي طلب: تبقى البطاقات ساكنة
+function idle(){
+  NB.list.forEach(p => { NB.state[p.id] = 'idle'; const c = $('#nb-' + p.id); if (!c) return;
+    c.classList.remove('is-check', 'is-alive'); c.classList.add('is-paused');
+    const chip = c.querySelector('.chip'); chip.className = 'chip cold'; chip.textContent = L('النبض متوقف', 'Pulse stopped'); });
+  nbTotals();
+}
+function gate(){
+  if (active()) return true;
+  toast(L('انتهت التجربة المجانية. اشترك شهريًا لتعود النبضة', 'Your free trial has ended. Subscribe monthly to bring the pulse back'), true);
+  $('#planCard').scrollIntoView({behavior: 'smooth', block: 'center'}); return false;
+}
+function renderPlan(){
+  if (!NATIVE) return;
+  const card = $('#planCard'), t = $('#planTitle'), h = $('#planHint'), sub = $('#subBtn'), man = $('#manageLink');
+  card.classList.remove('hidden', 'ended'); sub.classList.add('hidden'); man.classList.add('hidden');
+  const price = APP.offer || L('1.10 دولار شهريًا، ويظهر السعر بعملة بلدك', '$1.10 a month, shown in your local currency');
+  if (APP.owner) { t.textContent = L('👑 أنت المالك', '👑 You are the owner'); h.textContent = L('حسابك مفتوح دائمًا.', 'Your account is always open.'); }
+  else if (APP.subscribed) { t.textContent = L('اشتراكك الشهري فعّال ✓', 'Your monthly subscription is active ✓'); h.textContent = L('يتجدد من Google Play، وتلغيه متى شئت.', 'It renews through Google Play, and you can cancel anytime.'); man.textContent = L('إدارة الاشتراك', 'Manage subscription'); man.classList.remove('hidden'); }
+  else {
+    const left = Math.max(1, Math.ceil((trialEnd() - Date.now()) / DAY));
+    if (inTrial()) { t.textContent = L('تجربتك المجانية: بقي ' + daysText(left), 'Your free trial: ' + daysText(left) + ' left'); h.textContent = L('كل شيء مفتوح الآن. بعد التجربة يتوقف النبض حتى تشترك: ', 'Everything is open now. After the trial the pulse stops until you subscribe: ') + price + '.'; }
+    else { card.classList.add('ended'); t.textContent = L('انتهت تجربتك المجانية', 'Your free trial has ended'); h.textContent = L('توقف النبض اليومي والنبض بالزر، ومشاريعك محفوظة كما هي. اشترك لتعود النبضة: ', 'The daily pulse and the pulse button have stopped; your projects are kept as they are. Subscribe to bring the pulse back: ') + price + '.'; }
+    sub.textContent = L('اشترك شهريًا', 'Subscribe monthly'); sub.classList.toggle('hidden', !B);
+  }
+  document.body.classList.toggle('locked', !active());
+}
+const bought = r => ((r && r.purchases) || []).filter(p => p.state === 1);
+async function acknowledge(list){ for (const p of list) if (!p.acknowledged) { try { await B('acknowledge', {token: p.token}); } catch (e) {} } }
+async function refreshPlan(){
+  if (!B) return;
+  try { const list = bought(await B('restore')); APP.subscribed = list.length > 0; acknowledge(list); } catch (e) {}
+  try { const o = await B('offer'), ph = (o.phases || []); const last = ph[ph.length - 1]; if (last && last.price) APP.offer = L(last.price + ' شهريًا', last.price + ' a month'); } catch (e) {}
+}
+async function subscribe(){
+  const b = $('#subBtn'); b.disabled = true;
   try {
-    const r = await fetch('/nabda/nabda.json', {cache: 'no-store'}); if (!r.ok) throw new Error();
-    NB.list = (await r.json()).projects || [];
-    $('#nbList').replaceChildren(...NB.list.map(nbCard));
-    nbWire(); nbLayout(true);
-    $('#nbAll').onclick = () => nbAllBeat(true);
-    $('#nbCheck').onclick = () => nbAllBeat(false);
-    nbAllBeat(false);
-  } catch (e) { $('#nbCount').textContent = 'تعذّر جلب قائمة المشاريع الآن'; }
+    const list = bought(await B('subscribe'));
+    if (list.length) { APP.subscribed = true; await acknowledge(list); toast(L('تفعّل اشتراكك، وعادت النبضة ✓', 'Subscription active, and the pulse is back ✓')); }
+    else toast(L('الدفع قيد المعالجة، ويُفعَّل اشتراكك حين يكتمل', 'Payment is processing; your subscription turns on when it completes'));
+  } catch (e) {
+    const m = String((e && (e.message || e.code)) || '');
+    if (/already_owned/.test(m)) { await refreshPlan(); }
+    else if (!/cancelled/.test(m)) toast(L('لم يكتمل الاشتراك. حاول مرة أخرى', 'The subscription did not complete. Try again'), true);
+  }
+  b.disabled = false; renderPlan(); renderAuto(); syncWorker(); if (active()) nbAllBeat(false);
 }
-loadNabda();
+// النبض اليومي في الخلفية يعمل حتى هذا الوقت ثم يتوقف وحده: نهاية التجربة، أو 35 يومًا من آخر فتح للمشترك
+async function syncWorker(){
+  if (!N) return;
+  const until = APP.owner ? Date.now() + 3650 * DAY : APP.subscribed ? Date.now() + 35 * DAY : inTrial() ? trialEnd() : 0;
+  try { await N('setActive', {until: String(Math.round(until))}); } catch (e) {}
+}
+function renderAuto(){
+  const a = $('#nbAuto'); if (!NATIVE) return;
+  a.classList.remove('hidden');
+  let r = null; try { r = APP.lastRun ? JSON.parse(APP.lastRun) : null; } catch (e) {}
+  if (!active()) a.textContent = L('النبض اليومي التلقائي متوقف.', 'The automatic daily pulse is stopped.');
+  else if (r && r.at) a.textContent = L('آخر نبضة تلقائية: ', 'Last automatic pulse: ') + ago(r.at) + (r.bad && r.bad.length ? L(' · متوقف: ', ' · paused: ') + r.bad.join(L('، ', ', ')) : '');
+  else a.textContent = L('النبض اليومي التلقائي يعمل: يرسل الهاتف نبضة كل يوم وحده.', 'The automatic daily pulse is on: the phone sends one every day by itself.');
+  $('#notifBtn').classList.toggle('hidden', APP.notif || !N);
+}
+
+// ———— طلب التقييم: بعد نجاح حقيقي، لا عند أول فتح، وبواجهة Google Play نفسها ————
+function praise(){
+  if (!N || !APP.first) return;
+  const n = (+get('nb-wins') || 0) + 1; put('nb-wins', String(n));
+  const asked = +get('nb-rate') || 0;
+  if (n < 3 || Date.now() - APP.first < 2 * DAY || Date.now() - asked < 60 * DAY) return;
+  put('nb-rate', String(Date.now())); setTimeout(() => { N('review').catch(() => {}); }, 1400);
+}
+
+// ———— وضع المالك: خمس نقرات على العنوان ثم الرمز ————
+async function sha(t){ const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return [...new Uint8Array(d)].map(x => x.toString(16).padStart(2, '0')).join(''); }
+function ownerDoor(){
+  let n = 0, t = 0;
+  $('#title').addEventListener('click', () => {
+    if (!N) return; clearTimeout(t); t = setTimeout(() => { n = 0; }, 1600);
+    if (++n >= 5) { n = 0; $('#ownCode').value = ''; $('#ownErr').textContent = ''; $('#ownWrap').classList.add('open'); }
+  });
+  const close = () => $('#ownWrap').classList.remove('open');
+  $('#ownBg').onclick = close; $('#ownCancel').onclick = close;
+  $('#ownOk').onclick = async () => {
+    const ok = (await sha($('#ownCode').value.trim())) === OWNER_HASH;
+    if (!ok) { $('#ownErr').textContent = 'الرمز غير صحيح.'; return; }
+    try { await N('setOwner', {on: true}); } catch (e) {}
+    location.reload();
+  };
+}
+async function loadOwnerList(){
+  try { const r = await fetch('/nabda/nabda.json', {cache: 'no-store'}); if (!r.ok) throw new Error(); ownerList = (await r.json()).projects || []; }
+  catch (e) { ownerList = []; if (!NATIVE) { $('#nbCount').textContent = 'تعذّر جلب قائمة المشاريع الآن'; } }
+}
+
+// ———— اللغة والإضاءة ————
+function chrome(){
+  $('#subTitle').textContent = L('تحرس قواعد بيانات تطبيقاتك حتى لا تتوقف', 'Keeps your apps’ databases from pausing');
+  $('#title').textContent = L('النبضة', 'Nabda');
+  const f = $('#nbFind'); f.placeholder = L('ابحث: اكتب اسم المشروع لتصل إليه', 'Search your projects by name'); f.setAttribute('aria-label', L('ابحث عن مشروع', 'Search for a project'));
+  $('#nbFindX').setAttribute('aria-label', L('امسح البحث', 'Clear search'));
+  $('#nbNone').textContent = L('لا يوجد مشروع بهذا الاسم.', 'No project with that name.');
+  $('#nbAll').textContent = L('⚡ انبض الكل', '⚡ Pulse all'); $('#nbCheck').textContent = L('افحص الآن', 'Check now');
+  $('#nbMoreT').textContent = L('المزيد', 'More');
+  $('#rights').textContent = L('© 2026 المعاتيق. جميع الحقوق محفوظة.', '© 2026 Almaateeq. All rights reserved.');
+  $('#langBtn').textContent = LANG === 'en' ? 'ع' : 'EN'; $('#langBtn').setAttribute('aria-label', LANG === 'en' ? 'العربية' : 'English');
+  $('#langBtn').onclick = () => { put('nb-lang', LANG === 'en' ? 'ar' : 'en'); location.reload(); };
+  const looks = ['auto', 'dark', 'light'], names = {auto: L('تلقائي', 'Auto'), dark: L('ليلي', 'Night'), light: L('نهاري', 'Day')}, icons = {auto: '◐', dark: '☾', light: '☀'};
+  const cur = () => { const v = get('nb-look'); return looks.includes(v) ? v : 'auto'; };
+  const paint = () => { const v = cur(), d = document.documentElement; d.dataset.mode = v === 'auto' ? (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark') : v;
+    $('#lookBtn').textContent = icons[v]; $('#lookBtn').setAttribute('aria-label', L('الإضاءة: ', 'Theme: ') + names[v]); $('#lookBtn').title = names[v]; };
+  $('#lookBtn').onclick = () => { put('nb-look', looks[(looks.indexOf(cur()) + 1) % 3]); paint(); toast(L('الإضاءة: ', 'Theme: ') + names[cur()]); };
+  try { matchMedia('(prefers-color-scheme: light)').addEventListener('change', paint); } catch (e) {}
+  paint();
+  if (!NATIVE) {
+    $('#nbNote').textContent = 'النبضة طلب صغير إلى القاعدة يُبقيها نشطة فلا توقفها Supabase. تُرسَل وحدها كل يوم من GitHub، وهذا الزر يرسلها الآن. المشروع المتوقف لا توقظه النبضة: يُشغَّل من صفحته في Supabase، ولا يعمل في الحساب المجاني أكثر من مشروعين معًا.';
+    return;
+  }
+  $('#nbNote').textContent = L('النبضة طلب قراءة صغير يرسله هاتفك مباشرة إلى قاعدتك ليُبقيها نشطة. المشروع المتوقف لا توقظه النبضة: يُشغَّل من صفحته في Supabase. بياناتك تبقى في هاتفك مشفّرة، ولا تصل إلينا. هذا التطبيق مستقل، وليس من Supabase.',
+    'A pulse is a small read request your phone sends straight to your database to keep it active. A paused project is not woken by a pulse: restart it from its page in Supabase. Your data stays encrypted on your phone and never reaches us. This app is independent and is not made by Supabase.');
+  $('#nbEmpty').textContent = L('لا مشاريع بعد. أضف مشروعك الأول ليبدأ النبض.', 'No projects yet. Add your first project to start the pulse.');
+  $('#addBtn').textContent = L('＋ أضف مشروعًا', '＋ Add a project'); $('#addBtn').classList.remove('hidden'); $('#addBtn').onclick = () => openAdd(null);
+  $('#notifBtn').textContent = L('🔔 فعّل التنبيه عند توقف مشروع', '🔔 Turn on alerts when a project pauses');
+  $('#notifBtn').onclick = async () => { try { await N('askNotify'); } catch (e) {} setTimeout(async () => { try { const i = await N('info'); APP.notif = !!i.notif; renderAuto(); } catch (e) {} }, 2500); };
+  $('#subBtn').onclick = subscribe;
+  $('#addHint').textContent = L('من لوحة Supabase: Project Settings ثم API Keys. يُحفظ ما تكتبه في هاتفك مشفّرًا.', 'From the Supabase dashboard: Project Settings, then API Keys. What you enter is saved encrypted on your phone.');
+  $('#lName').textContent = L('اسم المشروع', 'Project name'); $('#lUrl').textContent = L('عنوان المشروع (Project URL)', 'Project URL');
+  $('#lKey').textContent = L('المفتاح العام (Publishable key)', 'Publishable key'); $('#hKey').textContent = L('المفتاح العام فقط. لا تكتب المفتاح السري أبدًا.', 'The public key only. Never enter the secret key.');
+  $('#lTable').textContent = L('اسم جدول في القاعدة', 'A table in the database'); $('#hTable').textContent = L('أي جدول موجود. النبضة تقرأ منه صفًّا واحدًا على الأكثر ولا تغيّر شيئًا.', 'Any existing table. The pulse reads at most one row from it and changes nothing.');
+  $('#addSave').textContent = L('حفظ', 'Save'); $('#addDel').textContent = L('احذف المشروع', 'Delete project'); $('#addCancel').textContent = L('إلغاء', 'Cancel');
+  $('#addSave').onclick = saveAdd; $('#addDel').onclick = delAdd; $('#addCancel').onclick = closeAdd; $('#addBg').onclick = closeAdd;
+  $('#privLink').textContent = L('سياسة الخصوصية', 'Privacy policy'); $('#footLinks').classList.remove('hidden');
+}
+
+// ———— البداية ————
+async function start(){
+  await bridge(); chrome(); nbWire(); ownerDoor();
+  if (!NATIVE) { await loadOwnerList(); build(); nbAllBeat(false); return; }
+  if (N) {
+    try { const i = await N('info'); APP.first = +i.firstInstall || 0; APP.owner = !!i.owner; APP.version = i.version || ''; APP.notif = !!i.notif; APP.lastRun = i.lastRun || null; } catch (e) {}
+    try { const r = await N('load'), arr = JSON.parse((r && r.projects) || '[]'); NB.mine = (Array.isArray(arr) ? arr : []).filter(p => p && p.local).map(p => Object.assign(p, {local: true})); } catch (e) {}
+  } else { try { NB.mine = JSON.parse(get('nabda:mine') || '[]') || []; } catch (e) {} }
+  if (!APP.first) { APP.first = +get('nb-first') || Date.now(); put('nb-first', String(APP.first)); }
+  $('#verLine').textContent = APP.version ? L('النسخة ', 'Version ') + APP.version : '';
+  if (APP.owner) await loadOwnerList();
+  build(); renderPlan(); renderAuto();
+  await refreshPlan(); renderPlan(); renderAuto();
+  if (N) { try { await N('save', {projects: JSON.stringify(allForWorker())}); } catch (e) {} }
+  syncWorker();
+  if (active()) nbAllBeat(false); else idle();
+}
+start();
 </script>
 </body>
 </html>

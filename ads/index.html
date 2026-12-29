@@ -496,22 +496,6 @@ footer{color:var(--mute);font-size:12.5px;text-align:center;margin-top:28px;line
     </div>
 
 
-    <h2 class="section-title">نبضة قواعد البيانات</h2>
-    <div class="nb-mon is-check" id="nbMon">
-      <div class="nb-count" id="nbCount"><span class="k">يفحص المشاريع…</span></div>
-      <svg class="ecg nb-big" viewBox="0 0 480 54" preserveAspectRatio="none" aria-hidden="true">
-        <path class="base" d="M0 27H96l8-5 8 5h18l7-22 10 40 8-24h22l10-8 10 8H286l8-5 8 5h18l7-22 10 40 8-24h22l10-8 10 8H480"/>
-        <path class="run" d="M0 27H96l8-5 8 5h18l7-22 10 40 8-24h22l10-8 10 8H286l8-5 8 5h18l7-22 10 40 8-24h22l10-8 10 8H480"/>
-        <path class="flat" d="M0 27H480"/>
-      </svg>
-      <div class="nb-acts">
-        <button class="btn" id="nbAll" type="button">⚡ انبض الكل</button>
-        <button class="btn ghost" id="nbCheck" type="button">افحص الآن</button>
-      </div>
-    </div>
-    <div id="nbList"></div>
-    <button class="nb-more hidden" id="nbMore" type="button"><i>▾</i><span>المزيد</span><b id="nbMoreN"></b></button>
-    <p class="note" style="margin:2px 4px 0">النبضة طلب صغير إلى القاعدة يُبقيها نشطة فلا توقفها Supabase. تُرسَل وحدها كل يوم من GitHub، وهذا الزر يرسلها الآن. المشروع المتوقف لا توقظه النبضة: يُشغَّل من صفحته في Supabase، ولا يعمل في الحساب المجاني أكثر من مشروعين معًا.</p>
 
     <button class="btn ghost block" id="logoutBtn" type="button">خروج</button>
     <footer>التغيير يصل إلى هواتف المستخدمين عند فتح التطبيق، خلال دقائق، دون تحديث ولا مراجعة من جوجل.</footer>
@@ -655,7 +639,6 @@ async function load(){
   rows = sorted(await readRows());
   render(); filters.card($('#filterCard'));
   loadCloud();
-  loadNabda();
 }
 // ———— استهلاك Google Cloud لكل تطبيق ————
 async function loadCloud(){
@@ -683,98 +666,10 @@ async function loadCloud(){
 
 
 
-// ———— النبضة: فحص قواعد Supabase وإبقاؤها نشطة ————
-const NB = {list: [], state: {}, last: {}};
-try { NB.last = JSON.parse(localStorage.getItem('nabda:last') || '{}') || {}; } catch (e) {}
-const NB_ECG = 'M0 15H44l6-4 6 4h12l5-12 7 24 6-14h14l7-5 7 5H150l6-4 6 4h12l5-12 7 24 6-14h14l7-5 7 5H240';
-const nbAgo = t => { if (!t) return 'لم تُرسل من هذا الجهاز بعد'; const m = Math.round((Date.now() - t) / 60000);
-  return 'آخر نبضة ' + (m < 1 ? 'الآن' : m < 60 ? 'قبل ' + m + ' د' : m < 1440 ? 'قبل ' + Math.round(m / 60) + ' س' : 'قبل ' + Math.round(m / 1440) + ' يوم'); };
-async function nbPing(p){
-  if (!p.ref || !p.key || !p.table) return 'nokey';
-  try {
-    const r = await fetch(`https://${p.ref}.supabase.co/rest/v1/${p.table}?select=*&limit=1`,
-      {headers: {apikey: p.key, Authorization: 'Bearer ' + p.key}, cache: 'no-store'});
-    if (r.status === 540) return 'paused';
-    if (r.status >= 500) return 'paused';
-    return 'alive';
-  } catch (e) { return 'paused'; }
-}
-function nbCard(p, i){
-  const c = el('div', 'nb is-check'); c.id = 'nb-' + p.id;
-  const orb = el('div', 'nb-orb'); orb.append(el('i'), el('i'));
-  const top = el('div', 'nb-top'); top.append(el('div', 'nb-name', p.name), el('span', 'chip wait', 'يفحص…'));
-  const sub = el('div', 'nb-sub');
-  const acc = el('span', 'ltr', p.account); sub.append(acc, document.createTextNode(p.note ? ' · ' + p.note : ''));
-  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  svg.setAttribute('class', 'ecg'); svg.setAttribute('viewBox', '0 0 240 30'); svg.setAttribute('preserveAspectRatio', 'none'); svg.setAttribute('aria-hidden', 'true');
-  svg.innerHTML = `<path class="base" d="${NB_ECG}"/><path class="run" d="${NB_ECG}" style="animation-delay:-${(i * .23).toFixed(2)}s"/><path class="flat" d="M0 15H240"/>`;
-  const row = el('div', 'nb-row');
-  const go = el('button', 'nb-go', '⚡ انبض الآن'); go.type = 'button';
-  go.onclick = () => nbBeat(p, true);
-  row.append(go);
-  if (p.ref) { const a = el('a', 'nb-open', 'افتح المشروع ↗'); a.href = 'https://supabase.com/dashboard/project/' + p.ref; a.target = '_blank'; a.rel = 'noopener'; row.append(a); }
-  const when = el('div', 'nb-sub nb-when', nbAgo(NB.last[p.id])); when.style.gridColumn = '1/-1';
-  c.append(orb, top, sub, svg, row, when);
-  return c;
-}
-function nbShow(p, st, loud){
-  const c = $('#nb-' + p.id); if (!c) return;
-  const prev = NB.state[p.id]; NB.state[p.id] = st;
-  const chip = c.querySelector('.chip'), go = c.querySelector('.nb-go'), when = c.querySelector('.nb-when');
-  const apply = () => {
-    c.classList.remove('is-check', 'is-alive', 'is-paused', 'is-nokey'); c.classList.add('is-' + st);
-    if (st === 'alive') { chip.className = 'chip on'; chip.textContent = 'ينبض'; go.textContent = '⚡ انبض الآن'; go.disabled = false; }
-    else if (st === 'paused') { chip.className = 'chip ' + (p.expect === 'paused' ? 'cold' : 'off'); chip.textContent = p.expect === 'paused' ? 'متوقف بعلمك' : 'متوقف'; go.textContent = 'أعد الفحص'; go.disabled = false; }
-    else if (st === 'nokey') { chip.className = 'chip wait'; chip.textContent = 'ينتظر مفتاحه العام'; go.textContent = 'لم يُربط بعد'; go.disabled = true; }
-    else { chip.className = 'chip wait'; chip.textContent = 'يفحص…'; }
-    when.textContent = nbAgo(NB.last[p.id]);
-    nbTotals();
-    if (st === 'paused' && p.expect !== 'paused' && c.classList.contains('nb-hide')) nbLayout(false);
-  };
-  c.classList.remove('halt', 'revive', 'thud'); void c.offsetWidth;
-  if (st === 'paused' && prev !== 'paused') {
-    // اهتزاز ثم ثبات مفاجئ: يبقى شكل الحياة أثناء الاهتزاز وينطفئ دفعة واحدة
-    c.classList.add('halt'); try { navigator.vibrate && navigator.vibrate([26, 34, 26, 34, 26, 34, 70]); } catch (e) {}
-    setTimeout(() => { c.classList.remove('halt'); apply(); c.classList.add('thud'); }, 600);
-  } else if (st === 'alive' && (prev !== 'alive' || loud)) {
-    apply(); c.classList.add('revive'); if (loud) vibe();
-    setTimeout(() => c.classList.remove('revive'), 1000);
-  } else apply();
-}
-function nbTotals(){
-  const v = NB.list.map(p => NB.state[p.id]);
-  const a = v.filter(x => x === 'alive').length, s = v.filter(x => x === 'paused').length, k = v.filter(x => x === 'nokey').length;
-  const busy = v.some(x => !x || x === 'check');
-  const box = $('#nbCount'); box.replaceChildren();
-  const part = (cls, n, t) => { const sp = el('span', cls); sp.append(el('b', null, String(n)), document.createTextNode(t)); box.append(sp); };
-  part('a', a, 'تنبض'); if (s) part('p', s, 'متوقف'); if (k) part('k', k, 'تنتظر مفتاحها');
-  const mon = $('#nbMon'); mon.classList.toggle('is-check', busy); mon.classList.toggle('dead', !busy && a === 0);
-}
-async function nbBeat(p, loud){
-  const c = $('#nb-' + p.id), go = c && c.querySelector('.nb-go');
-  if (go && loud) { go.classList.remove('fire'); void go.offsetWidth; go.classList.add('fire'); try { navigator.vibrate && navigator.vibrate(10); } catch (e) {} }
-  if (c && NB.state[p.id] !== 'paused') { c.classList.remove('is-alive', 'is-nokey'); c.classList.add('is-check'); }
-  const t0 = Date.now(), st = await nbPing(p);
-  if (st === 'alive') { NB.last[p.id] = Date.now(); try { localStorage.setItem('nabda:last', JSON.stringify(NB.last)); } catch (e) {} }
-  const wait = Math.max(0, 420 - (Date.now() - t0)); if (wait) await new Promise(r => setTimeout(r, wait));
-  nbShow(p, st, loud);
-  return st;
-}
-async function nbAllBeat(loud){
-  const b = $('#nbAll'), k = $('#nbCheck'); b.disabled = k.disabled = true;
-  $('#nbMon').classList.add('is-check');
-  const res = [];
-  for (let i = 0; i < NB.list.length; i++) { res.push(nbBeat(NB.list[i], loud)); await new Promise(r => setTimeout(r, 110)); }
-  const out = await Promise.all(res);
-  b.disabled = k.disabled = false;
-  if (loud) { const a = out.filter(x => x === 'alive').length, s = NB.list.filter((p, i) => out[i] === 'paused' && p.expect !== 'paused').length;
-    toast(s ? `وصلت النبضة إلى ${a}، و${s} متوقف يحتاج تشغيلًا` : `وصلت النبضة إلى ${a} مشروعًا`, !!s); }
-}
 
-// ———— البحث العام و«المزيد» للتطبيقات وللنبضة (أول مرة 2 ثم 5 في كل ضغطة) ————
-NB.shown = 2; NB.q = ''; const AP = {shown: 2};
+// ———— البحث و«المزيد» لقائمة التطبيقات (أول مرة 2 ثم 5 في كل ضغطة) ————
+const NB = {q: ''}, AP = {shown: 2};
 const nbNorm = t => String(t || '').toLowerCase().replace(/[\u064B-\u0652\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/\s+/g, ' ').trim();
-const nbHay = p => nbNorm([p.name, p.id, p.account, p.note, (p.aliases || []).join(' ')].join(' '));
 function nbReveal(c, n){ c.style.animationDelay = ''; c.style.setProperty('--n', n); void c.offsetWidth; c.classList.add('nb-in'); }
 function appsLayout(){
   const q = nbNorm(NB.q), cards = [...document.querySelectorAll('#apps > article')], vis = [];
@@ -791,55 +686,26 @@ function appsLayout(){
   $('#appsMoreN').textContent = Math.min(5, hidden);
   return vis;
 }
-function nbLayout(fresh){
-  const q = nbNorm(NB.q), vis = [];
-  let hidden = 0, n = 0;
-  NB.list.forEach((p, i) => {
-    const c = $('#nb-' + p.id); if (!c) return;
-    // المتوقف على غير علمك يظهر دائمًا ولو كان في «المزيد»
-    const alarm = NB.state[p.id] === 'paused' && p.expect !== 'paused';
-    const show = q ? nbHay(p).includes(q) : (i < NB.shown || alarm);
-    const was = !c.classList.contains('nb-hide');
-    c.classList.toggle('nb-hide', !show); c.classList.remove('nb-in', 'nb-hit');
-    if (show) { vis.push(c); if (!was || fresh) nbReveal(c, n++); } else hidden++;
-  });
-  $('#nbMore').classList.toggle('hidden', !!q || hidden === 0);
-  $('#nbMoreN').textContent = Math.min(5, hidden);
-  return vis;
-}
 function nbSearch(go){
-  const a = appsLayout(), b = nbLayout(false), q = nbNorm(NB.q);
-  $('#nbNone').classList.toggle('hidden', !q || a.length + b.length > 0);
+  const a = appsLayout(), q = nbNorm(NB.q);
+  $('#nbNone').classList.toggle('hidden', !q || a.length > 0);
   $('#nbFindX').classList.toggle('show', !!NB.q);
-  const first = a[0] || b[0]; if (!q || !first) return;
-  a.concat(b).forEach(c => c.classList.add('nb-hit'));
-  if (go) first.scrollIntoView({behavior: 'smooth', block: 'start'});
+  if (!q || !a[0]) return;
+  a.forEach(c => c.classList.add('nb-hit'));
+  if (go) a[0].scrollIntoView({behavior: 'smooth', block: 'start'});
 }
 function nbWire(){
   const f = $('#nbFind'); if (f.dataset.wired) return; f.dataset.wired = '1';
   f.oninput = () => { NB.q = f.value; nbSearch(false); clearTimeout(nbWire.t); nbWire.t = setTimeout(() => nbSearch(true), 600); };
   f.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); clearTimeout(nbWire.t); f.blur(); nbSearch(true); vibe(); } };
   $('#nbFindX').onclick = () => { clearTimeout(nbWire.t); f.value = ''; NB.q = ''; nbSearch(false); f.focus(); };
-  const more = (st, list) => () => {
-    const from = st.shown; st.shown += 5; vibe(); nbSearch(false);
-    const first = list()[from]; if (first) setTimeout(() => first.scrollIntoView({behavior: 'smooth', block: 'start'}), 60);
+  $('#appsMore').onclick = () => {
+    const from = AP.shown; AP.shown += 5; vibe(); nbSearch(false);
+    const first = [...document.querySelectorAll('#apps > article')][from]; if (first) setTimeout(() => first.scrollIntoView({behavior: 'smooth', block: 'start'}), 60);
   };
-  $('#nbMore').onclick = more(NB, () => NB.list.map(p => $('#nb-' + p.id)));
-  $('#appsMore').onclick = more(AP, () => [...document.querySelectorAll('#apps > article')]);
 }
 // قائمة التطبيقات تُعاد رسمها مع كل تغيير، فيُعاد تطبيق «المزيد» والبحث بعد كل رسم
 { const draw = render; render = function(){ draw.apply(this, arguments); try { nbWire(); appsLayout(); } catch (e) {} }; }
-async function loadNabda(){
-  try {
-    const r = await fetch('/ads/nabda.json', {cache: 'no-store'}); if (!r.ok) throw new Error();
-    NB.list = (await r.json()).projects || [];
-    $('#nbList').replaceChildren(...NB.list.map(nbCard));
-    nbWire(); nbLayout(true);
-    $('#nbAll').onclick = () => nbAllBeat(true);
-    $('#nbCheck').onclick = () => nbAllBeat(false);
-    nbAllBeat(false);
-  } catch (e) { $('#nbCount').textContent = 'تعذّر جلب قائمة المشاريع الآن'; }
-}
 
 // ———— أرقام AdMob: الظهور والسعر والربح ————
 let nums = null, numsErr = null;

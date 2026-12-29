@@ -278,6 +278,53 @@ header{position:relative}
 .bg-row b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bg-row small{display:block;color:var(--mute);font-size:12.5px}
 .summary{display:flex;align-items:center;gap:10px;font-weight:700;margin-bottom:6px}
+/* ———— مؤشرات كل تطبيق ———— */
+.ins{margin-top:16px;padding-top:14px;border-top:1px solid rgba(242,182,50,.18)}
+.ins-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:0;font-weight:700;color:var(--gold2)}
+.ins-h small{font-weight:400;color:var(--mute);font-size:12.5px}
+.story{margin:12px 0 0;line-height:1.8;font-size:14.5px;color:var(--ink)}
+.story.care{color:#ffcf7a}
+.bars{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;height:74px;margin-top:12px;align-items:end}
+.bar{display:grid;grid-template-rows:1fr auto;gap:4px;height:100%;text-align:center;font-size:11px;color:var(--mute)}
+.bar i{align-self:end;justify-self:center;width:100%;max-width:26px;min-height:3px;border-radius:5px 5px 2px 2px;background:rgba(242,182,50,.25);
+  transform-origin:bottom;animation:grow .6s var(--ease-out)}
+.bar.has i{background:linear-gradient(180deg,var(--gold2),var(--gold))}
+@keyframes grow{from{transform:scaleY(0)}}
+/* ———— البحث و«المزيد» ———— */
+.nb-find{position:sticky;top:10px;z-index:40;margin:0 0 14px}
+.nb-find input{width:100%;min-height:52px;padding:0 48px 0 44px;border-radius:16px;border:1px solid var(--line);
+  background:rgba(12,9,6,.9);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:var(--ink);font:700 16px 'Tajawal',sans-serif;outline:none;
+  box-shadow:0 14px 30px -16px rgba(0,0,0,.9),0 0 0 1px rgba(242,182,50,.12);
+  transition:border-color .25s,box-shadow .25s}
+.nb-find input::placeholder{color:var(--mute);font-weight:400}
+.nb-find input:focus{border-color:#7ef0a6;box-shadow:0 0 0 3px rgba(34,197,94,.18),0 0 26px rgba(34,197,94,.35)}
+.nb-find svg{position:absolute;top:50%;right:16px;width:20px;height:20px;transform:translateY(-50%);pointer-events:none;
+  stroke:var(--gold2);fill:none;stroke-width:2;stroke-linecap:round;transition:transform .45s cubic-bezier(.3,1.45,.5,1)}
+.nb-find input:focus~svg{transform:translateY(-50%) scale(1.18) rotate(-12deg)}
+.nb-x{position:absolute;top:50%;left:8px;width:38px;height:38px;margin-top:-19px;border:0;border-radius:50%;cursor:pointer;
+  background:rgba(242,182,50,.14);color:var(--gold2);font:800 18px/1 'Tajawal',sans-serif;transform:scale(0);
+  transition:transform .3s cubic-bezier(.3,1.45,.5,1)}
+.nb-x.show{transform:scale(1)}.nb-x:active{transform:scale(.88)}
+.nb-none{margin:0 4px 12px;color:var(--mute);font-size:14.5px}
+.nb-hide{display:none!important}
+.nb.nb-in,.card.nb-in{animation:nbIn .5s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(var(--n,0) * 65ms)}
+@keyframes nbIn{from{opacity:0;transform:translateY(22px) scale(.96)}to{opacity:1;transform:none}}
+.nb,#apps>article{scroll-margin-top:84px}
+#apps.searching .grip{pointer-events:none;opacity:.35}
+.nb.nb-hit,.card.nb-hit{border-color:var(--gold2);box-shadow:0 0 0 2px rgba(242,182,50,.55),0 0 38px rgba(242,182,50,.45)}
+.nb-more{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:52px;
+  margin:2px 0 12px;border-radius:16px;cursor:pointer;border:1px dashed rgba(242,182,50,.55);background:rgba(242,182,50,.07);
+  color:var(--gold2);font:800 15.5px 'Tajawal',sans-serif;transition:transform 130ms cubic-bezier(.2,.9,.34,1.16)}
+.nb-more:active{transform:scale(.97);transition-duration:45ms}
+.nb-more b{display:inline-grid;place-items:center;min-width:28px;height:28px;padding:0 8px;border-radius:999px;background:var(--gold);color:#1a1206;font-size:14px}
+.nb-more i{font-style:normal;display:inline-block;animation:nbNod 1.4s ease-in-out infinite}
+@keyframes nbNod{0%,100%{transform:translateY(-2px)}50%{transform:translateY(3px)}}
+.nb-more.hidden{display:none}
+/* الوضع النهاري للبحث والمؤشرات */
+:root[data-mode=light] .nb-find input{background:rgba(255,250,238,.96);box-shadow:0 14px 30px -18px rgba(120,84,20,.55),0 0 0 1px rgba(168,121,26,.2)}
+:root[data-mode=light] .story.care{color:#8a4f00}
+:root[data-mode=light] .ins-h{color:#7a5200}
+:root[data-mode=light] .bar i{background:rgba(168,121,26,.22)}
 </style>
 </head>
 <body>
@@ -333,6 +380,12 @@ header{position:relative}
     </div>
 
     <div id="tabAds" role="tabpanel">
+    <div class="nb-find hidden" id="apFindBox">
+      <input id="apFind" type="search" inputmode="search" enterkeyhint="search" autocomplete="off">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
+      <button class="nb-x" id="apFindX" type="button">×</button>
+    </div>
+    <p class="nb-none hidden nt" id="apNone"></p>
 
     <div class="card plan-card hidden" id="planCard">
       <p class="state" id="planTitle"></p>
@@ -358,6 +411,7 @@ header{position:relative}
 
     <h2 class="section-title">تطبيقاتك</h2>
     <div id="apps"><div class="skel"></div></div>
+    <button class="nb-more hidden" id="appsMore" type="button"><i>▾</i><span class="nt" id="appsMoreT"></span><b id="appsMoreN"></b></button>
     <button class="btn block" id="addBtn" type="button">＋ أضف تطبيقًا</button>
     <p class="note" id="planLine" style="text-align:center"></p>
     <button class="btn ghost block hidden" id="proBtn" type="button">اشترك شهريًا</button>
@@ -770,13 +824,15 @@ function renderApps() {
   const box = $('apps');
   if (!state.apps.length) {
     box.replaceChildren(el('div', 'card empty', 'لا تطبيقات بعد. أضف تطبيقك الأول، ثم ضع كود الربط فيه.'));
-    return;
+    appsWire(); appsLayout(); return;
   }
   box.replaceChildren(...state.apps.map((a, i) => appCard(a, i)));
+  appsWire(); appsLayout();
 }
 function appCard(a, i) {
   const live = a.enabled && state.me.master_enabled;
   const c = el('div', 'card'); c.style.animationDelay = (i * 0.06) + 's';
+  c.dataset.app = a.id; c.dataset.hay = [a.name, a.name_ar, a.name_en, a.package].filter(Boolean).join(' ');
   const head = el('div', 'app-head');
   const ico = el('div', 'app-ico', '📱'); ico.setAttribute('aria-hidden', 'true');
   const t = el('div'); t.style.minWidth = '0';
@@ -813,8 +869,9 @@ function appCard(a, i) {
   sel.onchange = () => setField(a, 'gap_sec', Number(sel.value));
   gr.append(gl, sel); sw.append(gr); const fr = filters.row(a); if (fr.firstChild) sw.append(fr); c.append(sw);
 
-  const earn = earningsFor(a);
-  if (earn) c.append(earn);
+  const ins = insight(a, live, state.me.master_enabled);
+  if (ins) c.append(ins);
+  else { const earn = earningsFor(a); if (earn) c.append(earn); }
 
   const m = el('div', 'actions');
   const code = el('button', 'btn ghost mini', '🔗 كود الربط'); code.type = 'button'; code.onclick = () => showCode(a);
@@ -978,6 +1035,114 @@ MiftahAds.showInterstitial(this);`;
   openSheet('codeWrap');
 }
 
+/* ———— البحث و«المزيد» لقائمة التطبيقات (2 أولًا، ثم 5 في كل ضغطة) ———— */
+const AP = { shown: 2, q: '' };
+const apNorm = t => String(t || '').toLowerCase().replace(/[\u064B-\u0652\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/\s+/g, ' ').trim();
+const apVibe = () => { try { navigator.vibrate && navigator.vibrate(12); } catch {} };
+function apReveal(c, n) { c.style.animationDelay = ''; c.style.setProperty('--n', n); void c.offsetWidth; c.classList.add('nb-in'); }
+function appsLayout() {
+  const q = apNorm(AP.q), cards = [...document.querySelectorAll('#apps > [data-app]')], vis = [];
+  let hidden = 0, n = 0;
+  cards.forEach((c, i) => {
+    const show = q ? apNorm(c.dataset.hay).includes(q) : i < AP.shown;
+    const was = !c.classList.contains('nb-hide');
+    c.classList.toggle('nb-hide', !show); c.classList.remove('nb-in', 'nb-hit');
+    if (show) { vis.push(c); if (!was) apReveal(c, n++); } else hidden++;
+  });
+  $('apFindBox').classList.toggle('hidden', !cards.length);
+  $('appsMore').classList.toggle('hidden', !!q || hidden === 0);
+  $('appsMoreN').textContent = Math.min(5, hidden);
+  $('apNone').classList.toggle('hidden', !q || vis.length > 0);
+  $('apFindX').classList.toggle('show', !!AP.q);
+  if (q) vis.forEach(c => c.classList.add('nb-hit'));
+  return vis;
+}
+function appsWire() {
+  const f = $('apFind'); if (f.dataset.wired) return; f.dataset.wired = '1';
+  f.placeholder = L('ابحث: اكتب اسم التطبيق لتصل إليه', 'Search your apps by name');
+  f.setAttribute('aria-label', L('ابحث عن تطبيق', 'Search for an app'));
+  $('apFindX').setAttribute('aria-label', L('امسح البحث', 'Clear search'));
+  $('apNone').textContent = L('لا يوجد تطبيق بهذا الاسم.', 'No app with that name.');
+  $('appsMoreT').textContent = L('المزيد من التطبيقات', 'More apps');
+  const jump = () => { const v = appsLayout(); if (AP.q && v[0]) v[0].scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+  f.oninput = () => { AP.q = f.value; appsLayout(); clearTimeout(appsWire.t); appsWire.t = setTimeout(jump, 600); };
+  f.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); clearTimeout(appsWire.t); f.blur(); jump(); apVibe(); } };
+  $('apFindX').onclick = () => { clearTimeout(appsWire.t); f.value = ''; AP.q = ''; appsLayout(); f.focus(); };
+  $('appsMore').onclick = () => {
+    const from = AP.shown; AP.shown += 5; apVibe(); appsLayout();
+    const first = document.querySelectorAll('#apps > [data-app]')[from];
+    if (first) setTimeout(() => first.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
+  };
+}
+
+/* ———— مؤشرات كل تطبيق: ما حدث لإعلاناته في آخر 7 أيام ———— */
+const insDay = k => new Intl.DateTimeFormat(LANG === 'en' ? 'en' : 'ar-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' })
+  .format(new Date(Date.UTC(+k.slice(0, 4), +k.slice(4, 6) - 1, +k.slice(6, 8))));
+const insTimes = n => LANG === 'en' ? (n === 1 ? 'once' : num(n) + ' times')
+  : n === 1 ? 'مرة واحدة' : n === 2 ? 'مرتين' : num(n) + ' ' + (n % 100 >= 3 && n % 100 <= 10 ? 'مرات' : 'مرة');
+function admobOf(a) {
+  const P = state.panel; if (!P || !Array.isArray(P.apps)) return null;
+  const list = P.apps.filter(x => !x.gone || x.id === a.admob_app_id);
+  const one = f => { const r = list.filter(f); return r.length === 1 ? r[0] : null; };
+  if (a.admob_app_id) return list.find(x => x.id === a.admob_app_id) || null;
+  return (a.package && one(x => x.store_id === a.package)) || one(x => apNorm(x.name) === apNorm(a.name));
+}
+function insStory(x, live, on) {
+  const c = x.cur, p = x.prev, out = [];
+  if (c.impressions) {
+    let s = L('ظهرت إعلاناته ', 'Its ads showed ') + insTimes(c.impressions);
+    if (!p.impressions) s += L('، ولم تظهر في الأسبوع الذي قبله.', ', and not at all the week before.');
+    else {
+      const d = Math.round((c.impressions - p.impressions) / p.impressions * 100);
+      s += Math.abs(d) < 10 ? L('، مثل الأسبوع الذي قبله تقريبًا.', ', about the same as the week before.')
+        : L('، ' + (d > 0 ? 'أكثر' : 'أقل') + ' من الأسبوع الذي قبله (' + num(p.impressions) + ').', ', ' + (d > 0 ? 'more' : 'fewer') + ' than the week before (' + num(p.impressions) + ').');
+    }
+    out.push(s);
+    if (c.requests >= 20 && c.matched / c.requests < .5) {
+      const pc = num(Math.round((1 - c.matched / c.requests) * 100));
+      out.push(L('لم تجد جوجل إعلانًا مناسبًا لنحو ' + pc + '% من الطلبات.', 'Google found no suitable ad for about ' + pc + '% of requests.'));
+    }
+    if (!live) out.push(on ? L('إعلاناته متوقفة الآن من مفتاحه.', 'Its ads are off now from its own switch.') : L('الإعلانات متوقفة الآن من المفتاح العام.', 'Ads are off now from the master switch.'));
+  } else {
+    if (!live) out.push(on ? L('إعلاناته متوقفة من مفتاحه، فلا ظهور ولا ربح.', 'Its ads are off from its own switch, so no impressions and no earnings.')
+      : L('الإعلانات متوقفة من المفتاح العام، فلا ظهور ولا ربح.', 'Ads are off from the master switch, so no impressions and no earnings.'));
+    else if (!c.requests) out.push(L('لم يطلب التطبيق أي إعلان هذا الأسبوع. الأغلب أن أحدًا لم يفتحه، أو أن نسخته المنشورة بلا كود الربط.',
+      'The app requested no ads this week. Most likely nobody opened it, or its published version has no link code.'));
+    else if (!c.matched) out.push(L('طلب التطبيق إعلانًا ' + insTimes(c.requests) + '، ولم تجد جوجل إعلانًا مناسبًا.', 'The app requested an ad ' + insTimes(c.requests) + ', and Google found no suitable ad.'));
+    else out.push(L('وجدت جوجل إعلانات للتطبيق، لكنها لم تُعرض على الشاشة.', 'Google found ads for the app, but they were not shown on screen.'));
+    if (x.last) out.push(L('آخر ظهور: ', 'Last impression: ') + insDay(x.last) + '.');
+  }
+  if (x.state === 'ACTION_REQUIRED') out.push(L('عرض إعلاناته محدود، لأن AdMob ينتظر منك إجراءً في صفحة التطبيق.', 'Ad serving is limited because AdMob is waiting for an action from you on the app page.'));
+  if (x.state === 'IN_REVIEW') out.push(L('جوجل تراجع التطبيق الآن، وعرض إعلاناته محدود حتى تنتهي.', 'Google is reviewing the app now, and ad serving is limited until it finishes.'));
+  return out.join(' ');
+}
+function insight(a, live, on) {
+  const P = state.panel; if (!P || !Array.isArray(P.apps)) return null;   // لم تصل المؤشرات: يبقى سطر الأرباح القديم
+  const x = admobOf(a), w = el('div', 'ins'), h = el('p', 'ins-h nt', L('ما حدث لإعلاناته', 'What happened to its ads'));
+  h.append(el('small', null, L('آخر 7 أيام', 'Last 7 days'))); w.append(h);
+  if (!x) {
+    w.append(el('p', 'story care nt', a.admob_app_id ? L('رقم AdMob المسجّل لهذا التطبيق غير موجود في حسابك، فلا أرقام له هنا.', "This app's AdMob ID is not in your account, so there are no figures for it here.")
+      : L('لا يظهر هذا التطبيق في حسابك في AdMob، فلا أرقام له هنا. استورده من AdMob لتظهر أرقامه.', "This app doesn't appear in your AdMob account, so there are no figures for it here. Import it from AdMob to see them.")));
+    return w;
+  }
+  const cur = P.currency, c = x.cur, st = el('div', 'stats');
+  for (const [v, k] of [[num(c.impressions), L('الظهور', 'Impressions')], [c.impressions ? money(c.earnings / c.impressions * 1000, cur) : '—', L('سعر الألف ظهور', 'Per 1,000 impressions')], [money(c.earnings, cur), L('الربح', 'Earnings')]]) {
+    const s = el('div', 'stat'); s.append(el('div', 'v', v), el('div', 'k nt', k)); st.append(s);
+  }
+  w.append(st);
+  if (c.impressions && Array.isArray(x.days) && Array.isArray(P.dates)) {
+    const max = Math.max(1, ...x.days), bars = el('div', 'bars'); bars.setAttribute('role', 'img');
+    bars.setAttribute('aria-label', L('الظهور يومًا بيوم: ', 'Impressions day by day: ') + x.days.map((v, i) => insDay(P.dates[i]) + ' ' + v).join(L('، ', ', ')));
+    x.days.forEach((v, i) => {
+      const b = el('div', 'bar' + (v ? ' has' : '')), f = el('i'); f.style.height = Math.max(4, v / max * 100) + '%'; f.style.animationDelay = i * 40 + 'ms';
+      b.title = insDay(P.dates[i]) + ': ' + v; b.append(f, el('span', null, String(+P.dates[i].slice(6)))); bars.append(b);
+    });
+    w.append(bars);
+  }
+  w.append(el('p', 'story nt' + (live && (!c.impressions || x.state === 'ACTION_REQUIRED') ? ' care' : ''), insStory(x, live, on)));
+  return w;
+}
+
 /* ———— AdMob ———— */
 async function api(action, q = '') {
   const { data: { session } } = await sb.auth.getSession();
@@ -989,15 +1154,15 @@ async function api(action, q = '') {
 }
 async function loadAdmob() {
   if (locked()) {
-    state.admob = null; state.report = null;
+    state.admob = null; state.report = null; state.panel = null;
     const p = el('p', 'empty', 'عرض الأرباح واستيراد التطبيقات من AdMob متاحان مع الاشتراك الشهري.');
     $('admobCard').replaceChildren(p); return;
   }
   state.admobErr = null; renderAdmob(true);
   try {
-    const [apps, report] = await Promise.all([api('apps'), api('report', '&days=7')]);
-    state.admob = apps; state.report = report;
-  } catch (e) { state.admob = null; state.report = null; state.admobErr = e.code || 'http'; }
+    const [apps, report, panel] = await Promise.all([api('apps'), api('report', '&days=7'), api('panel').catch(() => null)]);
+    state.admob = apps; state.report = report; state.panel = panel;
+  } catch (e) { state.admob = null; state.report = null; state.panel = null; state.admobErr = e.code || 'http'; }
   renderAdmob(false); renderApps();
 }
 function money(v, cur) {
@@ -1045,7 +1210,7 @@ function renderAdmob(loading) {
   const fg = el('button', 'lnk', 'إلغاء الربط'); fg.type = 'button';
   fg.onclick = () => confirmBox('إلغاء ربط AdMob؟', 'نحذف إذن القراءة المحفوظ. يمكنك أيضًا سحبه من صفحة أذونات حسابك في Google.', 'ألغِ الربط', async () => {
     const { error } = await sb.rpc('mf_forget_google'); if (error) { toast(niceErr(error), true); return; }
-    state.admob = null; state.report = null; state.admobErr = 'not_linked'; renderAdmob(false); renderApps(); toast('أُلغي الربط ✓');
+    state.admob = null; state.report = null; state.panel = null; state.admobErr = 'not_linked'; renderAdmob(false); renderApps(); toast('أُلغي الربط ✓');
   });
   acts.append(imp, fg);
   c.replaceChildren(p, stats, acts);

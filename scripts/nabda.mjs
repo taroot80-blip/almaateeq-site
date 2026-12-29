@@ -1,8 +1,8 @@
-// النبضة اليومية: طلب صغير إلى كل قاعدة Supabase في ads/nabda.json يُبقيها نشطة.
+// النبضة اليومية: طلب صغير إلى كل قاعدة Supabase في nabda/nabda.json يُبقيها نشطة.
 // يفشل التشغيل (فيصلك بريد من GitHub) إن وُجد مشروع يجب أن يعمل وهو لا يجيب.
 import { readFile } from 'node:fs/promises';
 
-const { projects } = JSON.parse(await readFile(new URL('../ads/nabda.json', import.meta.url), 'utf8'));
+const { projects } = JSON.parse(await readFile(new URL('../nabda/nabda.json', import.meta.url), 'utf8'));
 let bad = 0;
 for (const p of projects) {
   if (!p.ref || !p.key || !p.table) { console.log(`- ${p.id}: لم يُربط بعد (ينقصه المفتاح العام أو الجدول)`); continue; }
@@ -27,7 +27,7 @@ for (const p of projects) {
     console.log(`::error title=النبضة::${p.id} لا يجيب. شغّله من https://supabase.com/dashboard/project/${p.ref}`);
   }
   if (state === 'alive' && expected === 'paused') {
-    console.log(`::notice title=النبضة::${p.id} عاد يعمل. غيّر expect إلى alive في ads/nabda.json`);
+    console.log(`::notice title=النبضة::${p.id} عاد يعمل. غيّر expect إلى alive في nabda/nabda.json`);
   }
 }
 process.exit(bad ? 1 : 0);

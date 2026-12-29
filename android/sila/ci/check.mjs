@@ -59,7 +59,7 @@ try {
   const input = n => `(()=>{let i=document.createElement('input');i.type='file';i.accept='image/*';i.multiple=true;i.id='${n}';i.onchange=()=>{const f=i.files[0];const r=new FileReader();r.onload=()=>window.${n}=i.files.length+' '+f.type+' '+r.result.byteLength;r.readAsArrayBuffer(f)};document.body.appendChild(i);i.click();return 1})()`;
   clear(); await ev(input('gal')); await wait(4); shot('06-chooser'); ok('يعرض المعرض والكاميرا', /CHOOSER/.test(started()), ui(/zzz/).all);
   let p = ui(/^(files|photos|media picker|documents)$/i); if (p.x) { tap(p); await wait(5); } shot('07-gallery');
-  p = ui(/sila-ci/i); if (p.x) { tap(p); await wait(1); let o = ui(/^(select|open|done)$/i); if (o.x) tap(o); await wait(4); }
+  p = ui(/sila-ci|^photo taken/i); if (p.x) { tap(p); await wait(1); let o = ui(/^(select|open|done|add)\b/i); if (o.x) tap(o); await wait(4); }
   let got = top().includes(ID) ? await until('window.gal', 6) : ''; ok('صورة من المعرض تصل إلى الصفحة', /^1 image/.test(String(got)), got || ui(/zzz/).all); await home();
   clear(); await ev(input('cam')); await wait(4); p = ui(/^camera/i); if (p.x) { tap(p); await wait(8); shot('08-camera');
     for (const r of [/^(while using|allow|only this time|next|got it|ok|turn on)/i, /^(while using|allow|next|got it|ok|no thanks)/i]) { const q = ui(r); if (q.x) { tap(q); await wait(3); } }
@@ -81,7 +81,9 @@ try {
 
   adb('shell cmd uimode night yes'); clear();
   ok('نسخة النشر تُثبَّت فوقها', /Success/.test(adb('install -r out/sila.apk'))); start(); await wait(14); shot('13-release-night');
-  ok('نسخة النشر تعمل', !!adb(`shell pidof ${ID}`).trim() && top().includes(ID)); ok('وصفحتها مغلقة على الفحص', !adb('shell cat /proc/net/unix').includes('webview_devtools_remote_' + adb(`shell pidof ${ID}`).trim()));
+  ok('نسخة النشر تعمل', !!adb(`shell pidof ${ID}`).trim() && top().includes(ID)); 
+  const dbg = f => execSync(`unzip -p ${f} 'classes*.dex' | grep -c setWebContentsDebuggingEnabled || true`, { encoding: 'utf8' }).trim() !== '0';
+  ok('نسخة النشر بلا باب الفحص', dbg('out/check-1.apk') && !dbg('out/sila.apk'));
   ok('لا انهيار', !/FATAL EXCEPTION/.test(adb('logcat -d -s AndroidRuntime:E')), adb('logcat -d -s AndroidRuntime:E'));
 } catch (e) { ok('توقف الفحص', false, e.stack); shot('99-stopped'); }
 writeFileSync('shots/log.txt', adb('logcat -d -t 1500')); writeFileSync('shots/results.txt', res.join('\n') + '\n');

@@ -31,7 +31,8 @@
         "اهدني",
         "ضالتي",
         "lost"
-      ]
+      ],
+      "note": "تطبيق في المتجر، وله قاعدته الخاصة"
     },
     {
       "id": "jisr-alataa",
@@ -104,6 +105,105 @@
         "إيناس",
         "المقبرة",
         "eenas"
+      ]
+    },
+    {
+      "id": "store-mawarith",
+      "name": "حاسبتنا الجعفرية للمواريث",
+      "note": "تطبيق في المتجر: مفاتيح إعلاناته تُقرأ من قاعدة مفتاح الإعلانات",
+      "account": "taroot80@gmail.com",
+      "ref": "ckounswwbsfbvtwczoqn",
+      "key": "sb_publishable_5reApMleeJ9PPRSdmAD0MQ_kNlNuECa",
+      "table": "ad_switches",
+      "expect": "alive",
+      "aliases": [
+        "المواريث",
+        "حاسبة المواريث",
+        "mawarith",
+        "المتجر",
+        "Google Play"
+      ]
+    },
+    {
+      "id": "store-murshid",
+      "name": "مرشد النسك",
+      "note": "تطبيق في المتجر: مفاتيح إعلاناته تُقرأ من قاعدة مفتاح الإعلانات",
+      "account": "taroot80@gmail.com",
+      "ref": "ckounswwbsfbvtwczoqn",
+      "key": "sb_publishable_5reApMleeJ9PPRSdmAD0MQ_kNlNuECa",
+      "table": "ad_switches",
+      "expect": "alive",
+      "aliases": [
+        "الحج",
+        "العمرة",
+        "murshid",
+        "المتجر",
+        "Google Play"
+      ]
+    },
+    {
+      "id": "store-almisbar",
+      "name": "المسبار",
+      "note": "تطبيق في المتجر: مفاتيح إعلاناته تُقرأ من قاعدة مفتاح الإعلانات",
+      "account": "taroot80@gmail.com",
+      "ref": "ckounswwbsfbvtwczoqn",
+      "key": "sb_publishable_5reApMleeJ9PPRSdmAD0MQ_kNlNuECa",
+      "table": "ad_switches",
+      "expect": "alive",
+      "aliases": [
+        "فيء الأخبار",
+        "almisbar",
+        "المتجر",
+        "Google Play"
+      ]
+    },
+    {
+      "id": "store-maalem",
+      "name": "المعالم الناضرة",
+      "note": "تطبيق في المتجر: مفاتيح إعلاناته تُقرأ من قاعدة مفتاح الإعلانات",
+      "account": "taroot80@gmail.com",
+      "ref": "ckounswwbsfbvtwczoqn",
+      "key": "sb_publishable_5reApMleeJ9PPRSdmAD0MQ_kNlNuECa",
+      "table": "ad_switches",
+      "expect": "alive",
+      "aliases": [
+        "معالم مكة والمدينة",
+        "maalem",
+        "المتجر",
+        "Google Play"
+      ]
+    },
+    {
+      "id": "store-kiboardi",
+      "name": "كيبوردي لايت",
+      "note": "تطبيق في المتجر: مفاتيح إعلاناته تُقرأ من قاعدة مفتاح الإعلانات",
+      "account": "taroot80@gmail.com",
+      "ref": "ckounswwbsfbvtwczoqn",
+      "key": "sb_publishable_5reApMleeJ9PPRSdmAD0MQ_kNlNuECa",
+      "table": "ad_switches",
+      "expect": "alive",
+      "aliases": [
+        "الكيبورد",
+        "لوحة المفاتيح",
+        "kiboardi",
+        "المتجر",
+        "Google Play"
+      ]
+    },
+    {
+      "id": "store-camera",
+      "name": "الكاميرا المحررة",
+      "note": "تطبيق في المتجر: مفاتيح إعلاناته تُقرأ من قاعدة مفتاح الإعلانات",
+      "account": "taroot80@gmail.com",
+      "ref": "ckounswwbsfbvtwczoqn",
+      "key": "sb_publishable_5reApMleeJ9PPRSdmAD0MQ_kNlNuECa",
+      "table": "ad_switches",
+      "expect": "alive",
+      "aliases": [
+        "ماسح الكتب",
+        "camera",
+        "المتجر",
+        "Google Play"
       ]
     }
   ]

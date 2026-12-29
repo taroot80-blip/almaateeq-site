@@ -4,7 +4,10 @@ import { readFile } from 'node:fs/promises';
 
 const { projects } = JSON.parse(await readFile(new URL('../nabda/nabda.json', import.meta.url), 'utf8'));
 let bad = 0;
+const seen = new Set();   // تطبيقات المتجر تشترك في قاعدة واحدة: تكفيها نبضة واحدة
 for (const p of projects) {
+  if (p.ref && seen.has(p.ref)) { console.log(`= ${p.id}: يشارك قاعدة نبضت للتو`); continue; }
+  if (p.ref) seen.add(p.ref);
   if (!p.ref || !p.key || !p.table) { console.log(`- ${p.id}: لم يُربط بعد (ينقصه المفتاح العام أو الجدول)`); continue; }
   let state = 'paused', detail = '';
   for (let attempt = 1; attempt <= 2; attempt++) {

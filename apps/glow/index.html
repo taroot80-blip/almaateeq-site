@@ -1016,7 +1016,7 @@ function renderHello(){pingV();const h=document.getElementById("hello");if(!h)re
   const go=document.getElementById("gOut");if(go)confirm3(go,()=>{try{localStorage.removeItem("gf-guest")}catch(x){}renderHello();toast("خرجتِ من وضع الضيفة")},"انتبهي! ستخرجين من وضع الضيفة · اضغطي للتأكيد");
   h.onclick=e=>{if(e.target.closest("#gOut,#uOut"))return;if(e.target.closest("[data-acc2]"))showAccount();else if(e.target.closest("[data-guest2]")){try{localStorage.setItem("gf-guest","1")}catch(x){}renderHello();toast("أهلًا وسهلًا بضيفتنا العزيزة 🌸")}}}
 document.addEventListener("click",e=>{if(e.target.closest("[data-guest]"))setTimeout(renderHello,0)});
-{const lg0=document.querySelector(".logo"),lk=()=>{window.__hdrLock=Date.now()+4000};["pointerdown","touchstart"].forEach(ev=>lg0.addEventListener(ev,lk,{passive:true}));lg0.addEventListener("click",e=>{e.preventDefault();lk()})}
+{const lg0=document.querySelector(".logo"),lk=()=>{window.__hdrLock=Date.now()+4000};["pointerdown","touchstart"].forEach(ev=>lg0.addEventListener(ev,lk,{passive:true}));let n=0,at=0;lg0.addEventListener("click",e=>{e.preventDefault();lk();const w=Date.now();n=w-at<1500?n+1:1;at=w;if(n<5)return;n=0;/* gf-back: شرحه حيث يُكتب */let b="";try{b=sessionStorage.getItem("gf-back")||""}catch(x){}const s=STF();if(s&&s.role==="owner"&&/^[a-z]+\.html$/.test(b))location.assign(b)})}
 $("#cartBtn").onclick=()=>showCart();$("#menuBtn").onclick=showMenu;$("#favBtn").onclick=showFavs;
 $("#searchBtn").onclick=()=>{const s=$("#sb");s.classList.toggle("on");if(s.classList.contains("on"))$("#q").focus()};
 $("#q").oninput=e=>{q=e.target.value.trim();renderGrid();if(q)$("#shop").scrollIntoView({behavior:"smooth"})};
@@ -1205,7 +1205,7 @@ function showAccount(){if(!GDB){open(`<h2 id="shT">حسابي</h2><p class="note
 /* حساب الموظفة: تنشئه المديرة، وتدخل به من مدخل الموظفات. المنصة تقرأ الجلسة نفسها لتحيّيها باسمها */
 const SKEY="sb-vgjefkcizxhzmpvuodfw-auth-token",SHR=()=>{try{return localStorage.getItem("gf-shared")==="1"}catch(e){return false}},SST={getItem:k=>{try{return(SHR()?sessionStorage:localStorage).getItem(k)}catch(e){return null}},setItem:(k,v)=>{try{(SHR()?sessionStorage:localStorage).setItem(k,v)}catch(e){}},removeItem:k=>{try{sessionStorage.removeItem(k);localStorage.removeItem(k)}catch(e){}}};
 let SDB=null;const sdb=()=>SDB||(SDB=window.supabase.createClient(S.gymUrl,S.gymKey,{auth:{storage:SST,storageKey:SKEY,detectSessionInUrl:false}}));
-const staffSet=d=>{try{if(d){localStorage.setItem("gf-staff","1");localStorage.setItem("gf-perm",JSON.stringify(d))}else{["gf-staff","gf-perm"].forEach(k=>localStorage.removeItem(k));sessionStorage.removeItem("gf-snap")}}catch(e){}renderHello()};
+const staffSet=d=>{try{if(d){localStorage.setItem("gf-staff","1");localStorage.setItem("gf-perm",JSON.stringify(d))}else{["gf-staff","gf-perm"].forEach(k=>localStorage.removeItem(k));["gf-snap","gf-back"].forEach(k=>sessionStorage.removeItem(k))}}catch(e){}renderHello()};
 async function staffOut(){try{await sdb().auth.signOut({scope:"local"})}catch(e){}SST.removeItem(SKEY);staffSet(null);toast("خرجتِ من حسابكِ")}
 /* الصلاحية تُقرأ من القاعدة كلما فُتح الموقع أو رجعت إليه، فيظهر ما فُتح لها ويختفي ما أُغلق */
 async function staffSync(){if(!GDB||!STF())return;try{const{data:{session}}=await sdb().auth.getSession();if(!session){staffSet(null);return}const{data,error}=await sdb().rpc("staff_me");if(error)return;if(!data){await staffOut();return}if(JSON.stringify(data)!==localStorage.getItem("gf-perm"))staffSet(data)}catch(e){}}

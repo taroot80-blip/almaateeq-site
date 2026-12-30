@@ -456,11 +456,42 @@ button.nb-open{cursor:pointer;font-family:inherit;appearance:none;-webkit-appear
 :root[data-mode=light] .hb{background:rgba(255,255,255,.6)}
 :root[data-mode=light] .plan.ended .plan-t{color:#b01c1c}
 :root[data-mode=light] .err{color:#b01c1c}
-:root[data-mode=light] .nb.is-paused .nb-name{color:#5d6670}
+:root[data-mode=light] .nb.is-paused .nb-name{color:#dfe4ea}
+:root[data-mode=light] .nb.is-paused:not(.is-alert) .nb-sub{color:#b4bcc6}
+:root[data-mode=light] .nb.is-paused:not(.is-alert) .nb-open{color:#ffd36e;background:rgba(0,0,0,.35)}
 :root[data-mode="light"] .btn:not(.ghost):not(.red):not(.big){background:linear-gradient(180deg,#ffd36e,#F2B632);color:#1a120b}
 .plan-terms{margin-top:14px;font-size:13px}
 /* نافذة الإضافة فوق مربع البحث الثابت (40) */
 .sheet-bg{z-index:50}.sheet{z-index:51}.toast{z-index:60}
+/* ———— لون التنبيه: أحمر مضيء، غير أخضر النبض وغير رمادي المتوقف بعلم صاحبه ———— */
+:root{--al:#EF4444;--al-ink:#ffb4ab;--al-card:linear-gradient(180deg,rgba(96,20,16,.92),rgba(48,11,9,.95))}
+:root[data-mode=light]{--al-ink:#9b1414;--al-card:linear-gradient(180deg,#ffe6e0,#ffd3ca)}
+.nb.is-alert,:root[data-mode=light] .nb.is-alert{background:var(--al-card);border-color:var(--al);box-shadow:0 0 0 1px rgba(239,68,68,.45),0 0 30px -4px rgba(239,68,68,.6)}
+.nb.is-alert .nb-name,:root[data-mode=light] .nb.is-alert .nb-name{color:var(--ink)}
+.nb.is-alert .nb-sub{color:var(--al-ink)}
+.is-alert .nb-orb{background:radial-gradient(circle at 35% 30%,#ffd9d2,#EF4444 46%,#7d0f0f 100%);display:grid;place-items:center;
+  box-shadow:0 0 0 2px rgba(239,68,68,.5),0 0 24px rgba(239,68,68,.85),0 0 46px rgba(239,68,68,.4)}
+.is-alert .nb-orb::after{content:"!";font:800 28px/1 'Tajawal',sans-serif;color:#fff;text-shadow:0 1px 3px rgba(80,0,0,.8)}
+.is-alert .nb-orb i{border-color:rgba(255,120,108,.9);animation:nbRing 2.2s cubic-bezier(.16,1,.3,1) infinite}
+.is-alert .nb-orb i+i{animation-delay:.3s}
+.is-alert .ecg .flat{stroke:#ff6b5e;stroke-width:2;filter:drop-shadow(0 0 5px rgba(239,68,68,.9))}
+.is-alert .nb-go{background:linear-gradient(180deg,#ffd36e,#F2B632);box-shadow:0 1px 0 rgba(255,255,255,.55) inset}
+.chip.alert,:root[data-mode=light] .chip.alert{background:#c81e1e;color:#fff;border:1px solid #ff8a7e}
+.nb-count .p{color:#b9c2cc}.nb-count .w{color:#ff7a6e;text-shadow:0 0 18px rgba(239,68,68,.75)}
+.toast{background:linear-gradient(180deg,#ffd36e,#F2B632);color:#1a120b;border-color:#ffe6a6;font-weight:700;line-height:1.6}
+.toast.bad{background:linear-gradient(180deg,#d42a2a,#b51717);color:#fff;border-color:#ff8a7e;box-shadow:0 12px 30px rgba(0,0,0,.5),0 0 30px rgba(239,68,68,.45)}
+/* ———— لوحة عائمة تُسحب من رأسها، ونموذج يصعد فوق لوحة المفاتيح ———— */
+.sheet.float{inset:0 0 auto;width:calc(100% - 24px);max-width:420px;padding:0 16px 16px;border-radius:22px;border-color:var(--gold);visibility:hidden;opacity:0;scale:.95;
+  box-shadow:0 24px 60px -12px rgba(0,0,0,.85),0 0 34px rgba(242,182,50,.22);transition:opacity .16s var(--ease-out),scale .24s var(--ease-out),visibility 0s .16s}
+.open .sheet.float{visibility:visible;opacity:1;scale:1;transition-delay:0s}
+.grab{margin:0 -16px;padding:10px 16px 6px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.grab::before{content:"";display:block;width:52px;height:5px;margin:0 auto 8px;border-radius:3px;background:var(--gold)}
+.grab:active{cursor:grabbing}
+.sheet .grab h2{margin:0}
+.float .acts{display:flex;gap:10px;margin-top:12px}.float .acts .btn{flex:1;margin:0}
+.float .err:empty{display:none}
+.sheet.typing{bottom:auto;border-radius:22px;transform:translateY(-110%)}
+.open .sheet.typing{transform:none}
   /* شرح إضافة المشروع: ثلاث خطوات داخل النموذج */
   .guide{margin:0 0 14px;border:1px solid var(--line);border-radius:16px;background:rgba(242,182,50,.06);text-align:start}
   .guide summary{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 14px;cursor:pointer;list-style:none;font-weight:700;color:var(--gold2)}
@@ -598,13 +629,13 @@ button.nb-open{cursor:pointer;font-family:inherit;appearance:none;-webkit-appear
 <!-- وضع المالك -->
 <div id="ownWrap">
   <div class="sheet-bg" id="ownBg"></div>
-  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="ownTitle">
-    <h2 id="ownTitle">وضع المالك</h2>
+  <div class="sheet float" role="dialog" aria-modal="true" aria-labelledby="ownTitle">
+    <div class="grab"><h2 id="ownTitle">وضع المالك</h2></div>
     <p>هذا الباب لصاحب التطبيق وحده. اكتب رمز المالك.</p>
     <input class="field ltr" id="ownCode" type="password" maxlength="64" autocomplete="off">
     <p class="err" id="ownErr" role="alert"></p>
-    <button class="btn block" id="ownOk" type="button">دخول</button>
-    <button class="btn ghost block" id="ownCancel" type="button">إلغاء</button>
+    <div class="acts"><button class="btn" id="ownOk" type="button">دخول</button>
+    <button class="btn ghost" id="ownCancel" type="button">إلغاء</button></div>
   </div>
 </div>
 
@@ -707,16 +738,19 @@ function nbCard(p, i){
   c.append(orb, top, sub, svg, row, when);
   return c;
 }
+// التنبيه: توقف لم يتوقعه صاحبه، أو نبضة لم تصل
+const isAlert = (p, st) => !!BAD[st] || (st === 'paused' && p.expect !== 'paused');
 function nbShow(p, st, loud){
   const c = $('#nb-' + p.id); if (!c) return;
   const prev = NB.state[p.id]; NB.state[p.id] = st;
   const chip = c.querySelector('.chip'), go = c.querySelector('.nb-go'), when = c.querySelector('.nb-when');
   const apply = () => {
     c.classList.remove('is-check', 'is-alive', 'is-paused', 'is-nokey'); c.classList.add(BAD[st] ? 'is-nokey' : 'is-' + st);
+    c.classList.toggle('is-alert', isAlert(p, st));
     if (st === 'alive') { chip.className = 'chip on'; chip.textContent = L('ينبض', 'Alive'); go.textContent = L('⚡ انبض الآن', '⚡ Pulse now'); go.disabled = false; }
-    else if (st === 'paused') { const known = p.expect === 'paused'; chip.className = 'chip ' + (known ? 'cold' : 'off'); chip.textContent = known ? L('متوقف بعلمك', 'Paused (known)') : L('متوقف', 'Paused'); go.textContent = L('أعد الفحص', 'Check again'); go.disabled = false; }
+    else if (st === 'paused') { const known = p.expect === 'paused'; chip.className = 'chip ' + (known ? 'cold' : 'alert'); chip.textContent = known ? L('متوقف بعلمك', 'Paused (known)') : L('متوقف', 'Paused'); go.textContent = L('أعد الفحص', 'Check again'); go.disabled = false; }
     else if (st === 'nokey') { chip.className = 'chip wait'; chip.textContent = L('ينتظر مفتاحه العام', 'Needs its public key'); go.textContent = L('لم يُربط بعد', 'Not linked yet'); go.disabled = true; }
-    else if (BAD[st]) { chip.className = 'chip wait'; chip.textContent = BAD[st]()[0]; go.textContent = L('أعد الفحص', 'Check again'); go.disabled = false; }
+    else if (BAD[st]) { chip.className = 'chip alert'; chip.textContent = BAD[st]()[0]; go.textContent = L('أعد الفحص', 'Check again'); go.disabled = false; }
     else { chip.className = 'chip wait'; chip.textContent = L('يفحص…', 'Checking…'); }
     when.textContent = BAD[st] ? BAD[st]()[1] : nbAgo(NB.last[p.id]);
     nbTotals();
@@ -734,20 +768,20 @@ function nbShow(p, st, loud){
 }
 function nbTotals(){
   const v = NB.list.map(p => NB.state[p.id]);
-  const a = v.filter(x => x === 'alive').length, s = v.filter(x => x === 'paused').length, k = v.filter(x => x === 'nokey').length, f = v.filter(x => BAD[x]).length;
+  const a = v.filter(x => x === 'alive').length, q = NB.list.filter(p => NB.state[p.id] === 'paused' && p.expect === 'paused').length, s = v.filter(x => x === 'paused').length - q, k = v.filter(x => x === 'nokey').length, f = v.filter(x => BAD[x]).length;
   const busy = NB.list.length > 0 && v.some(x => !x || x === 'check');
   const box = $('#nbCount'); box.replaceChildren();
   if (!NB.list.length) { box.append(el('span', 'k', L('لا مشاريع بعد', 'No projects yet'))); }
   else {
     const part = (cls, n, t) => { const sp = el('span', cls); sp.append(el('b', null, String(n)), document.createTextNode(t)); box.append(sp); };
-    part('a', a, L('تنبض', ' alive')); if (s) part('p', s, L('متوقف', ' paused')); if (k) part('k', k, L('تنتظر مفتاحها', ' need a key')); if (f) part('k', f, L('لم تصلها', ' not reached'));
+    part('a', a, L('تنبض', ' alive')); if (s) part('w', s, L('متوقف', ' paused')); if (q) part('p', q, L('متوقف بعلمك', ' paused (known)')); if (k) part('k', k, L('تنتظر مفتاحها', ' need a key')); if (f) part('w', f, L('لم تصلها', ' not reached'));
   }
   const mon = $('#nbMon'); mon.classList.toggle('is-check', busy); mon.classList.toggle('dead', !busy && a === 0);
 }
 async function nbBeat(p, loud){
   const c = $('#nb-' + p.id), go = c && c.querySelector('.nb-go');
   if (go && loud) { go.classList.remove('fire'); void go.offsetWidth; go.classList.add('fire'); try { navigator.vibrate && navigator.vibrate(10); } catch (e) {} }
-  if (c && NB.state[p.id] !== 'paused') { c.classList.remove('is-alive', 'is-nokey'); c.classList.add('is-check'); }
+  if (c && NB.state[p.id] !== 'paused') { c.classList.remove('is-alive', 'is-nokey', 'is-alert'); c.classList.add('is-check'); }
   const t0 = Date.now(), st = await nbPing(p);
   if (st === 'alive') { NB.last[p.id] = Date.now(); put('nabda:last', JSON.stringify(NB.last)); }
   const wait = Math.max(0, 420 - (Date.now() - t0)); if (wait) await new Promise(r => setTimeout(r, wait));
@@ -909,7 +943,7 @@ function openAdd(p){
   const help = !p && !NB.mine.length; $('#guide').open = help;
   $('#addWrap').classList.add('open'); $('#addWrap .sheet').scrollTop = 0; if (!help) setTimeout(() => $('#fName').focus(), 250);
 }
-const closeAdd = () => $('#addWrap').classList.remove('open');
+const closeAdd = () => { if (document.activeElement) document.activeElement.blur(); $('#addWrap').classList.remove('open'); };
 async function saveAdd(){
   const name = $('#fName').value.trim(), ref = parseRef($('#fUrl').value), key = $('#fKey').value.trim(), table = $('#fTable').value.trim();
   const err = !name ? L('اكتب اسمًا للمشروع.', 'Enter a name for the project.')
@@ -941,7 +975,7 @@ function build(){ NB.list = ownerList.concat(NB.mine); draw(); }
 // بعد انتهاء التجربة لا يُرسَل أي طلب: تبقى البطاقات ساكنة
 function idle(){
   NB.list.forEach(p => { NB.state[p.id] = 'idle'; const c = $('#nb-' + p.id); if (!c) return;
-    c.classList.remove('is-check', 'is-alive'); c.classList.add('is-paused');
+    c.classList.remove('is-check', 'is-alive', 'is-nokey', 'is-alert'); c.classList.add('is-paused');
     const chip = c.querySelector('.chip'); chip.className = 'chip cold'; chip.textContent = L('النبض متوقف', 'Pulse stopped'); });
   nbTotals();
 }
@@ -1030,15 +1064,90 @@ function praise(){
   put('nb-rate', String(Date.now())); setTimeout(() => { N('review').catch(() => {}); }, 1400);
 }
 
+// ———— لوحة المفاتيح ————
+// التطبيق على أندرويد 15 وما بعده لا يخبر الصفحة بارتفاع لوحة المفاتيح، فإن لم نعرفه حسبنا أنها تأخذ النصف السفلي
+const TOUCH = matchMedia('(pointer:coarse)').matches, VV = window.visualViewport;
+let fullH = innerHeight, fullW = innerWidth;
+function room(typing){
+  if (innerWidth !== fullW) { fullW = innerWidth; fullH = innerHeight; }
+  fullH = Math.max(fullH, innerHeight);
+  const top = VV ? VV.offsetTop : 0, h = VV ? Math.min(VV.height, innerHeight) : innerHeight;
+  return {top, h: typing && TOUCH && fullH - h < 120 ? h * .5 : h};
+}
+const typingIn = box => box.contains(document.activeElement) && /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName);
+const onRoom = f => { if (VV) { VV.addEventListener('resize', f); VV.addEventListener('scroll', f); } else addEventListener('resize', f); };
+const CALM = matchMedia('(prefers-reduced-motion:reduce)');
+
+// لوحة عائمة: تُفتح في أعلى الشاشة، وتُسحب من رأسها إلى حيث يريد، ولا تخرج من الشاشة
+function floating(box){
+  const head = box.querySelector('.grab'); let x = 0, y = 0, raf = 0, drag = null;
+  const set = () => { box.style.transform = `translate3d(${x}px,${y}px,0)`; };
+  const lim = r => { const mx = Math.max(0, (innerWidth - box.offsetWidth) / 2 - 6), lo = r.top + 8; return {mx, lo, hi: Math.max(lo, r.top + r.h - box.offsetHeight - 8)}; };
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  function spring(tx, ty, vx, vy){
+    cancelAnimationFrame(raf); if (CALM.matches) { x = tx; y = ty; set(); return; }
+    let last = performance.now();
+    const step = now => {
+      let dt = Math.min(.032, (now - last) / 1000); last = now;
+      for (; dt > 0; dt -= .004) { const d = Math.min(.004, dt); vx += (-260 * (x - tx) - 27 * vx) * d; vy += (-260 * (y - ty) - 27 * vy) * d; x += vx * d; y += vy * d; }
+      if (Math.abs(x - tx) + Math.abs(y - ty) < .4 && Math.abs(vx) + Math.abs(vy) < 8) { x = tx; y = ty; set(); return; }
+      set(); raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+  }
+  const fit = () => { if (drag || !box.parentNode.classList.contains('open')) return; const l = lim(room(typingIn(box))); const ty = clamp(y, l.lo, l.hi), tx = clamp(x, -l.mx, l.mx); if (tx !== x || ty !== y) spring(tx, ty, 0, 0); };
+  const soft = (v, a, b) => v < a ? a + (v - a) * .25 : v > b ? b + (v - b) * .25 : v;
+  head.addEventListener('mousedown', e => e.preventDefault()); // السحب لا يغلق لوحة المفاتيح
+  head.addEventListener('pointerdown', e => {
+    if (drag || e.button) return; cancelAnimationFrame(raf); head.setPointerCapture(e.pointerId);
+    drag = {id: e.pointerId, dx: e.clientX - x, dy: e.clientY - y, s: [[e.timeStamp, x, y]]};
+  });
+  head.addEventListener('pointermove', e => {
+    if (!drag || e.pointerId !== drag.id) return; const l = lim(room(false));
+    x = soft(e.clientX - drag.dx, -l.mx, l.mx); y = soft(e.clientY - drag.dy, l.lo, l.hi); set();
+    drag.s.push([e.timeStamp, x, y]); while (drag.s.length > 2 && e.timeStamp - drag.s[0][0] > 90) drag.s.shift();
+  });
+  const drop = e => {
+    if (!drag || e.pointerId !== drag.id) return; const a = drag.s[0], dt = Math.max(16, e.timeStamp - a[0]) / 1000, l = lim(room(false)); drag = null;
+    const vx = (x - a[1]) / dt, vy = (y - a[2]) / dt;
+    spring(clamp(x + vx * .08, -l.mx, l.mx), clamp(y + vy * .08, l.lo, l.hi), vx, vy);
+  };
+  head.addEventListener('pointerup', drop); head.addEventListener('pointercancel', drop);
+  box.addEventListener('focusin', fit); onRoom(fit);
+  return () => { cancelAnimationFrame(raf); drag = null; x = 0; y = room(false).top + 12; set(); };
+}
+
+// نموذج الإضافة: يصعد إلى أعلى الشاشة ما دام المستخدم يكتب، والخانة التي يكتب فيها ظاهرة
+function lifting(box){
+  let off = 0;
+  const move = up => {
+    const was = box.getBoundingClientRect().top, had = box.classList.contains('typing');
+    box.classList.toggle('typing', up);
+    if (up) { const r = room(true); box.style.top = r.top + 8 + 'px'; box.style.maxHeight = r.h - 16 + 'px';
+      const f = document.activeElement, lab = box.querySelector(`label[for="${f.id}"]`) || f;
+      box.scrollTop += lab.getBoundingClientRect().top - box.getBoundingClientRect().top - 14; }
+    else { box.style.top = box.style.maxHeight = ''; }
+    const d = was - box.getBoundingClientRect().top;
+    if (had !== up && Math.abs(d) > 4 && box.animate && !CALM.matches) box.animate([{transform: `translateY(${d}px)`}, {transform: 'none'}], {duration: 260, easing: 'cubic-bezier(.32,.72,0,1)'});
+  };
+  const fit = () => { if (TOUCH && typingIn(box)) move(true); };
+  box.addEventListener('focusin', () => { if (typingIn(box)) clearTimeout(off); fit(); });
+  box.addEventListener('focusout', () => { clearTimeout(off); off = setTimeout(() => {
+    if (typingIn(box)) return; if (box.parentNode.classList.contains('open')) return move(false);
+    off = setTimeout(() => { box.style.transition = 'none'; box.classList.remove('typing'); box.style.top = box.style.maxHeight = ''; void box.offsetWidth; box.style.transition = ''; }, 250);
+  }, 250); }); // مهلة تكفي لوصول الضغطة إلى زرها
+  if (VV) VV.addEventListener('resize', fit);
+}
+
 // ———— وضع المالك: خمس نقرات على العنوان ثم الرمز ————
 async function sha(t){ const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return [...new Uint8Array(d)].map(x => x.toString(16).padStart(2, '0')).join(''); }
 function ownerDoor(){
-  let n = 0, t = 0;
+  let n = 0, t = 0; const place = floating($('#ownWrap .sheet'));
   $('#title').addEventListener('click', () => {
     if (!N) return; clearTimeout(t); t = setTimeout(() => { n = 0; }, 1600);
-    if (++n >= 5) { n = 0; $('#ownCode').value = ''; $('#ownErr').textContent = ''; $('#ownWrap').classList.add('open'); }
+    if (++n >= 5) { n = 0; $('#ownCode').value = ''; $('#ownErr').textContent = ''; place(); $('#ownWrap').classList.add('open'); }
   });
-  const close = () => $('#ownWrap').classList.remove('open');
+  const close = () => { $('#ownCode').blur(); $('#ownWrap').classList.remove('open'); };
   $('#ownBg').onclick = close; $('#ownCancel').onclick = close;
   $('#ownOk').onclick = async () => {
     const ok = (await sha($('#ownCode').value.trim())) === OWNER_HASH;
@@ -1098,7 +1207,7 @@ function chrome(){
   $('#lKey').textContent = L('المفتاح العام (Publishable key)', 'Publishable key'); $('#hKey').textContent = L('المفتاح العام فقط. لا تكتب المفتاح السري أبدًا.', 'The public key only. Never enter the secret key.');
   $('#lTable').textContent = L('اسم جدول في القاعدة', 'A table in the database'); $('#hTable').textContent = L('أي جدول موجود. النبضة تقرأ منه صفًّا واحدًا على الأكثر ولا تغيّر شيئًا.', 'Any existing table. The pulse reads at most one row from it and changes nothing.');
   $('#addSave').textContent = L('حفظ', 'Save'); $('#addDel').textContent = L('احذف المشروع', 'Delete project'); $('#addCancel').textContent = L('إلغاء', 'Cancel');
-  $('#addSave').onclick = saveAdd; $('#addDel').onclick = delAdd; $('#addCancel').onclick = closeAdd; $('#addBg').onclick = closeAdd;
+  lifting($('#addWrap .sheet')); $('#addSave').onclick = saveAdd; $('#addDel').onclick = delAdd; $('#addCancel').onclick = closeAdd; $('#addBg').onclick = closeAdd;
   $('#privLink').textContent = L('سياسة الخصوصية', 'Privacy policy'); $('#footLinks').classList.remove('hidden');
 }
 

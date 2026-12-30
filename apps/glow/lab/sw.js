@@ -3,7 +3,7 @@ let CFG={rtt:150,kbps:1600,srv:120},LOG=[],CONN={},t0=0,Q=[],busy=false;
 const RAW=new Map();
 self.addEventListener("install",()=>self.skipWaiting());
 self.addEventListener("activate",e=>e.waitUntil(self.clients.claim()));
-self.addEventListener("message",e=>{const m=e.data;if(m.cmd==="reset"){CFG=Object.assign(CFG,m.cfg||{});LOG=[];CONN={};Q=[];t0=performance.now();e.ports[0].postMessage("ok")}else if(m.cmd==="log")e.ports[0].postMessage(LOG)});
+self.addEventListener("message",e=>{const m=e.data;if(m.cmd==="reset"){CFG=Object.assign(CFG,m.cfg||{});LOG=[];CONN={};Q.length=0;line=0;t0=performance.now();e.ports[0].postMessage("ok")}else if(m.cmd==="log")e.ports[0].postMessage(LOG)});
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 /* خط واحد يتقاسمه الجميع: قطعة لكل طلب بالدور. الزمن محسوب بالساعة لا بعدد المؤقتات */
 let line=0;

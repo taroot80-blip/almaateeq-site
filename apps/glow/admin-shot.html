@@ -8,7 +8,7 @@
 <script>{let k="";try{k=localStorage.getItem("gf-admin-look")||""}catch(e){}document.documentElement.dataset.skin=k==="bunni"||k==="gold"?"bunni":"bardi"}</script>
 <script>/* القاموس الإنجليزي لا يُحمَّل إلا لمن اختارت الإنجليزية */
 (function(){var K="gf-lang",l="";try{l=localStorage.getItem(K)}catch(e){}
-if(l==="en"){document.write('<script src="i18n-staff.js?v=13d64752"><\/script>');return}
+if(l==="en"){document.write('<script src="i18n-staff.js?v=e0f25b49"><\/script>');return}
 window.LANG="ar";window.LOC="ar-SA";window.T=function(s){return s};
 window.setLang=function(v){try{localStorage.setItem(K,v)}catch(e){}location.reload()}})()</script>
 <link rel="preconnect" href="https://vgjefkcizxhzmpvuodfw.supabase.co" crossorigin>
@@ -105,9 +105,12 @@ html[data-skin=bunni] .st.a{background:#1f4a33;color:#b9f3cd}html[data-skin=bunn
 .who{flex-wrap:wrap;justify-content:flex-end}#whoBox{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}#whoE{max-width:46vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 .wn{font-style:normal;opacity:.55}
+/* كروم العربي يعكس حروف «يوم/شهر/سنة» في خانات التاريخ الفارغة، فتُقرأ هنا باتجاهها */
+input::-webkit-datetime-edit-day-field,input::-webkit-datetime-edit-month-field,input::-webkit-datetime-edit-year-field{unicode-bidi:plaintext!important}
+.chv{display:block;width:20px;height:20px;margin:auto;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 /* التبويبات أول ما في اللوحة، وتبقى ظاهرة أثناء النزول. الأرقام وصندوق ما قبل الإطلاق تحتها */
 .bar{position:sticky;top:0;z-index:6;margin:0 -16px 10px;padding:6px 16px 10px;background:var(--page);box-shadow:0 8px 14px -12px var(--shade)}.bar .tabs{margin:0 -16px;padding:0 16px}
-.bt{display:flex;align-items:center;gap:8px;min-height:32px;margin:0 0 6px;font-size:1.02rem;color:var(--gold2)}.bt i{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--gold);color:#FFF6DF}.bt svg{width:70%}.bt em{font-style:normal;font-weight:700;color:var(--ink);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bt em::before{content:"‹";margin-inline:2px 8px;color:var(--mute)}html[dir=ltr] .bt em::before{content:"›"}
+.bt{display:flex;align-items:center;gap:8px;min-height:32px;margin:0 0 6px;font-size:1.02rem;color:var(--gold2)}.bt i{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--gold);color:#FFF6DF}.bt svg{width:70%}.bt em{font-style:normal;font-weight:700;color:var(--ink);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bt em::before{content:"‹";direction:ltr;unicode-bidi:bidi-override;margin-inline:8px 2px;color:var(--mute)}html[dir=ltr] .bt em::before{content:"›";margin-inline:2px 8px}
 .pn header>.logo,.pn header>.logo+div{display:none}.pn header{margin-bottom:6px}
 html[data-skin=bardi] .bar{background:repeating-linear-gradient(92deg,rgba(138,106,46,.05) 0 2px,transparent 2px 7px),var(--page)}
 /* نافذة التحذير قبل كل فعل يغيّر شيئًا */
@@ -156,9 +159,9 @@ html #skB{width:46px;min-height:46px;height:46px;padding:0;border-radius:50%}#sk
 <main id="app"></main>
 </div>
 <div class="toast" id="toast" role="status"></div>
-<template id="tmSrc"><script src="team.js?v=eac52952"></script></template>
-<template id="rmSrc"><script src="room.js?v=cd84f0f6"></script></template>
-<template id="mrSrc"><script src="admin-more.js?v=7d6440b9"></script></template>
+<template id="tmSrc"><script src="team.js?v=00a24eea"></script></template>
+<template id="rmSrc"><script src="room.js?v=44c2e0fc"></script></template>
+<template id="mrSrc"><script src="admin-more.js?v=07a30592"></script></template>
 <template id="stSrc"><script src="admin-stats.js?v=012f54ff"></script></template>
 <script src="config.js?v=88188440"></script>
 <script src="products.js?v=58d6e414"></script>
@@ -436,7 +439,7 @@ function conBox(el,call){let c=null,err=false,busy=false,tm=0,n=0;const when=t=>
     if(x.email&&x.st!=="no_key"){let r="wait";for(let i=0;i<7&&r==="wait";i++){await new Promise(r=>setTimeout(r,1300));try{const y=await call(false);c=y;r=y.mail||"wait"}catch(e){}}paint();toast(CONMAIL[r]||"لم يُرسل الإيميل. أخبري الفني بالرمز "+r)}else if(x.st==="no_key")toast(CONMAIL.no_key);
     tm=setTimeout(load,4000)};
   paint();load();return{get c(){return c}}}
-function accDlg(m){const win=/Windows/i.test(navigator.userAgent);
+function accDlg(m){const win=/Windows|Macintosh/i.test(navigator.userAgent);
   modal(`<h2>وسائل دخول <span data-ntr>${esc(m.name)}</span></h2><section class="aw con" data-con></section>${m.access_at?`<div class="acl4">${ACC.map(([k,t])=>`<div><b>${t}</b><span class="st ${m[k]>0?"a":"c"}">${m[k]>0?(k==="face_n"?"مسجّل":"مسجّلة"):(k==="face_n"?"غير مسجّل":"غير مسجّلة")}</span></div>`).join("")}</div>`:`<p class="note">لم تصل حالتها من جهاز الباب بعد. تصل خلال نصف ساعة من تشغيل برنامج البوابة على كمبيوتر النادي.</p>`}
    <p class="note">تكفي وسيلة واحدة. ويُسجَّل الوجه والبصمة والبطاقة عند جهاز الباب، من برنامج البوابة على كمبيوتر النادي.</p>
    ${win?`<a class="btn ok full" href="http://localhost:8787/#acc=${m.id}">تسجيلها أو حذفها من برنامج البوابة</a>`:`<p class="note"><b>افتحي هذه الصفحة من كمبيوتر النادي للتسجيل.</b></p>`}`,w=>conBox(w.querySelector("[data-con]"),async s=>{const{data,error}=await db.rpc("consent_admin",{mid:m.id,send:s});if(error)throw error;if(data&&(data.sent||data.agreed)){const o=CONS[m.id];if(!o||o.a!==!!data.agreed){CONS[m.id]={a:!!data.agreed};if(TAB==="mem")draw()}}return data}))}

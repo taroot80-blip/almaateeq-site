@@ -2106,6 +2106,7 @@ if(db){loadSettings();setTimeout(()=>trk("visit"),1500);db.from("products").sele
 <script>
 /* عرض صورة المنتج بملء الشاشة: تنقّل بالسحب، وتكبير بإصبعين أو ضغطتين، وإغلاق بالسحب للأسفل */
 (()=>{const pv=document.getElementById("pv"),st=document.getElementById("pvst"),dots=document.getElementById("pvc"),bp=document.getElementById("pvp"),bn=document.getElementById("pvnx");
+  const R=()=>document.documentElement.dir==="ltr"?-1:1; /* العربية: الصورة التالية جهة اليسار، والإنجليزية عكسها */
   let L=[],k=0,im=null,sc=1,tx=0,ty=0,pts=new Map(),start=null,lastTap=0;
   const apply=(drag)=>{if(!im)return;im.classList.toggle("drag",!!drag);im.style.transform=`translate(${tx}px,${ty}px) scale(${sc})`};
   const show=i=>{k=(i+L.length)%L.length;sc=1;tx=ty=0;st.innerHTML=`<img src="${L[k].replace(/"/g,"&quot;")}" alt="" draggable="false">`;im=st.firstChild;apply();
@@ -2113,7 +2114,7 @@ if(db){loadSettings();setTimeout(()=>trk("visit"),1500);db.from("products").sele
   window.openViewer=(list,i,name,secure)=>{L=list;pv.classList.toggle("secure",!!secure);pv.hidden=false;pv.setAttribute("aria-label",name?"صورة "+name:"عرض الصورة");show(i||0);document.documentElement.style.overflow="hidden"};
   const shut=()=>{pv.hidden=true;pv.classList.remove("secure","veil");st.innerHTML="";im=null;document.documentElement.style.overflow=""};
   document.getElementById("pvx").onclick=shut;bp.onclick=()=>show(k-1);bn.onclick=()=>show(k+1);
-  document.addEventListener("keydown",e=>{if(pv.hidden)return;if(e.key==="Escape")shut();if(e.key==="ArrowLeft")show(k+1);if(e.key==="ArrowRight")show(k-1)});
+  document.addEventListener("keydown",e=>{if(pv.hidden)return;if(e.key==="Escape")shut();if(e.key==="ArrowLeft")show(k+R());if(e.key==="ArrowRight")show(k-R())});
   pv.addEventListener("pointerdown",e=>{if(e.target.closest("button"))return;pv.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
     if(pts.size===1){start={x:e.clientX,y:e.clientY,tx,ty,t:Date.now()}}
     if(pts.size===2){const [a,b]=[...pts.values()];start={d:Math.hypot(a.x-b.x,a.y-b.y),sc}}});
@@ -2125,7 +2126,7 @@ if(db){loadSettings();setTimeout(()=>trk("visit"),1500);db.from("products").sele
     if(start&&start.x!=null){const dx=e.clientX-start.x,dy=e.clientY-start.y,quick=Date.now()-start.t<250&&Math.hypot(dx,dy)<10;
       if(quick){const now=Date.now();if(now-lastTap<300){sc=sc>1?1:2.5;tx=ty=0;apply();lastTap=0}else{lastTap=now;if(e.target===st||e.target===pv)setTimeout(()=>{if(lastTap===now&&sc===1)shut()},300)}}
       else if(sc===1){if(dy>110&&Math.abs(dy)>Math.abs(dx)){shut();return}
-        if(Math.abs(dx)>60&&L.length>1){show(k+(dx<0?1:-1));return}tx=ty=0;apply()}}
+        if(Math.abs(dx)>60&&L.length>1){show(k+(dx>0?R():-R()));return}tx=ty=0;apply()}}
     start=null};
   pv.addEventListener("pointerup",end);pv.addEventListener("pointercancel",end);
 })();

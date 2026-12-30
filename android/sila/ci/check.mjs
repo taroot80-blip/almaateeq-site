@@ -71,7 +71,7 @@ try {
 
   adb(`shell am force-stop ${ID}`);
   ok('النسخة الثانية تُثبَّت فوق الأولى', /Success/.test(adb('install -r out/check-2.apk')) && /versionCode=2 /.test(adb(`shell dumpsys package ${ID}`)));
-  start(); await until(`!!document.querySelector('#fam')`); ok('المحفوظ في الجهاز باقٍ بعد التحديث', await ev(`localStorage.getItem('sila_ci')`) === 'kept');
+  await wait(4); start(); await until(`!!document.querySelector('#fam')`); ok('المحفوظ في الجهاز باقٍ بعد التحديث', await ev(`localStorage.getItem('sila_ci')`) === 'kept');
 
   adb(`shell am force-stop ${ID}`); adb('shell svc wifi disable'); adb('shell svc data disable'); await wait(5);
   start(); await wait(6); shot('11-offline'); ok('شاشة الانقطاع بلا إنترنت', /offline\.html/.test(await ev('location.href')));
@@ -80,7 +80,8 @@ try {
   adb('shell input keyevent 4'); await wait(2); ok('الرجوع من الصفحة الأولى يخرج', !top().includes(ID), top());
 
   adb('shell cmd uimode night yes'); clear();
-  ok('نسخة النشر تُثبَّت فوقها', /Success/.test(adb('install -r out/sila.apk'))); start(); await wait(14); shot('13-release-night');
+  ok('نسخة النشر تُثبَّت فوقها', /Success/.test(adb('install -r out/sila.apk'))); await wait(4); start(); await wait(14); // مهلة حتى ينهي النظام استبدال الحزمة
+  shot('13-release-night');
   ok('نسخة النشر تعمل', !!adb(`shell pidof ${ID}`).trim() && top().includes(ID)); 
   const dbg = f => execSync(`unzip -p ${f} 'classes*.dex' | grep -c setWebContentsDebuggingEnabled || true`, { encoding: 'utf8' }).trim() !== '0';
   ok('نسخة النشر بلا باب الفحص', dbg('out/check-1.apk') && !dbg('out/sila.apk'));

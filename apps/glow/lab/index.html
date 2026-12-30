@@ -1,0 +1,16 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>lab</title>
+<style>body{margin:0;display:flex;gap:8px;font:13px monospace;background:#ddd}iframe{width:390px;height:780px;border:0;background:#fff}#o{white-space:pre;flex:1;overflow:auto;height:780px}</style></head><body><iframe id="f"></iframe><div id="o"></div>
+<script>
+const ask=m=>new Promise(r=>{const c=new MessageChannel();c.port1.onmessage=e=>r(e.data);navigator.serviceWorker.controller.postMessage(m,[c.port2])});
+const F=document.getElementById("f"),AK="sb-vgjefkcizxhzmpvuodfw-auth-token";
+const b64=o=>btoa(JSON.stringify(o)).replace(/=+$/,"").replace(/\+/g,"-").replace(/\//g,"_");
+function store(k){Object.keys(localStorage).filter(x=>/^(gf-|sb-)/.test(x)).forEach(x=>localStorage.removeItem(x));sessionStorage.clear();
+  if(k==="admin"){const ex=Math.floor(Date.now()/1e3)+3600,id="00000000-0000-4000-8000-000000000000";localStorage.setItem("gf-shared","0");localStorage.setItem("gf-staff","1");localStorage.setItem("gf-role","owner");localStorage.setItem("gf-perm",JSON.stringify({role:"owner",panel:true,gate:true}));
+    localStorage.setItem(AK,JSON.stringify({access_token:b64({alg:"HS256",typ:"JWT"})+"."+b64({sub:id,exp:ex,role:"authenticated"})+".lab",token_type:"bearer",expires_in:3600,expires_at:ex,refresh_token:"lab",user:{id,email:"lab@example.com",aud:"authenticated"}}))}}
+/* run("before"|"after","index.html"|"admin.html","admin"|"") */
+window.run=async(v,page,who,cfg,keep,ms)=>{await navigator.serviceWorker.register("sw.js");await navigator.serviceWorker.ready;if(!navigator.serviceWorker.controller)await new Promise(r=>navigator.serviceWorker.addEventListener("controllerchange",r,{once:true}));
+  F.src="about:blank";await new Promise(r=>setTimeout(r,300));if(!keep)store(who);await ask({cmd:"reset",cfg});F.src=v+"/"+page+"?r="+Math.random().toString(36).slice(2,7);await new Promise(r=>setTimeout(r,ms||12000));
+  const w=F.contentWindow,M=w.__M||{},p=Object.fromEntries(w.performance.getEntriesByType("paint").map(e=>[e.name,Math.round(e.startTime)])),L=await ask({cmd:"log"});
+  const R={v,page,fcp:p["first-contentful-paint"],lcp:M.lcp,marks:M.m,cls:+(M.cls||0).toFixed(3),sh:M.sh,long:M.long,reqs:L.length,kb:Math.round(L.reduce((a,x)=>a+x.wire,0)/1024),dcl:Math.round(w.performance.timing.domContentLoadedEventEnd-w.performance.timing.navigationStart)};
+  window.LAST={R,L};document.getElementById("o").textContent=JSON.stringify(R,null,1)+"\n"+L.map(x=>[Math.round(x.start),Math.round(x.end||0),Math.round(x.wire/102.4)/10,x.u].join("\t")).join("\n");return R};
+</script></body></html>

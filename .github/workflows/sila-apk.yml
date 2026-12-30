@@ -2,7 +2,6 @@ name: صِلة — بناء APK
 on:
   # البناء عند الطلب فقط (Run workflow)، لا مع كل رفع للكود
   workflow_dispatch:
-  push: { branches: [sila-apk] } # مؤقت حتى يُدمج في main
 permissions:
   contents: write
 concurrency: sila-apk

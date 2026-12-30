@@ -427,7 +427,7 @@ footer b{color:var(--gold)}
 .mpl{margin:4px 0 10px;color:var(--cmute)}.mbar{height:9px;border-radius:9px;background:var(--imbg);overflow:hidden}.mbar i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#1f7a4d,#34b36f);animation:mgrow .8s cubic-bezier(.23,1,.32,1) both;transform-origin:right}[dir=ltr] .mbar i{transform-origin:left}@keyframes mgrow{from{transform:scaleX(0)}}
 .mlf{margin:6px 0 0}.mcard dl{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}.mcard dt{font-size:.8rem;color:var(--cmute)}.mcard dd{margin:0;font-weight:800;text-align:start}[dir=rtl] .mcard dd{text-align:right}
 .mcard details{border-top:1px solid var(--line)}.mcard summary{cursor:pointer;font-weight:800;padding:11px 0;min-height:44px}.mcard .myo{background:transparent}.mvs{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:6px}.mvs li{text-align:start}[dir=rtl] .mvs li{direction:rtl}
-.adw{border:2px solid var(--bad);border-radius:14px;padding:12px 14px;font-weight:700;line-height:1.8;margin:10px 0}.adbtn{background:#b3261e!important;color:#fff!important;box-shadow:0 4px 0 #7a1712!important;margin:12px 0}.adbtn:disabled{opacity:.45}
+.adw{border:2px solid var(--bad);border-radius:14px;padding:12px 14px;font-weight:700;line-height:1.8;margin:10px 0}.delbtn{background:#b3261e!important;color:#fff!important;box-shadow:0 4px 0 #7a1712!important;margin:12px 0}.delbtn:disabled{opacity:.45}
 .tag{display:inline-block;padding:3px 10px;border-radius:999px;font-size:.78rem;font-weight:800;white-space:nowrap}
 .st-جديد{background:#F2B632;color:#111}.st-قيد{background:#1e73be;color:#fff}.st-تم{background:#22C55E;color:#06210f}.st-ملغي{background:#EF4444;color:#fff}
 .entry .btn{margin-top:8px}
@@ -1819,7 +1819,7 @@ async function accView(){open(`<h2 id="shT">حسابي</h2><p class="note">جا�
   if(d.members.some(m=>m.visits.length>4)&&window.GlowApp&&GlowApp.happy)try{GlowApp.happy()}catch(e){}}
 function accDel(){open(`<h2 id="shT">حذف حسابي</h2><p class="adw">سيُحذف حسابكِ في التطبيق ومفضلتكِ. أما اشتراككِ في النادي فلا يُلغى، ويبقى دخولكِ من الباب كما هو. لإلغاء الاشتراك تواصلي مع النادي.</p>
    <ul class="lsteps"><li>تخرجين من حسابكِ على كل الأجهزة.</li><li>تبقى سجلات اشتراككِ وإيصالاتكِ لدى إدارة النادي.</li><li>لا يمكن التراجع عن الحذف. ويمكنكِ الدخول من جديد بالإيميل نفسه.</li></ul>
-   <label class="chk"><input type="checkbox" id="dOk"> <span>فهمتُ، وأريد حذف حسابي</span></label><button class="btn adbtn" type="button" id="dGo" disabled>حذف حسابي نهائيًا</button><p class="rvmsg" id="dMsg" role="status"></p><button class="btn ghost" type="button" id="dNo">تراجع</button>`);
+   <label class="chk"><input type="checkbox" id="dOk"> <span>فهمتُ، وأريد حذف حسابي</span></label><button class="btn delbtn" type="button" id="dGo" disabled>حذف حسابي نهائيًا</button><p class="rvmsg" id="dMsg" role="status"></p><button class="btn ghost" type="button" id="dNo">تراجع</button>`);
   $("#shBody").onclick=null;$("#dNo").onclick=accView;$("#dOk").onchange=e=>{$("#dGo").disabled=!e.target.checked};
   $("#dGo").onclick=async()=>{const b=$("#dGo");b.disabled=true;let r={};try{r=await GDB.rpc("member_delete",{tk:MTK.get()})}catch(e){r.error=e}
     if(r.error){b.disabled=false;$("#dMsg").textContent="لم يُحذف الحساب. تأكدي من الإنترنت ثم أعيدي المحاولة";$("#dMsg").className="rvmsg bad";return}

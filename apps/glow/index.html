@@ -114,7 +114,7 @@ main,header,footer,.ann{position:relative;z-index:1}
 <script>try{const d=document.documentElement,s=localStorage.getItem('gf-skin'),f=localStorage.getItem('gf-fs');d.dataset.font=localStorage.getItem('gf-font')||'markazi';const m=localStorage.getItem('gf-look')||'bardi',h=new Date().getHours(),dk=m==='auto'&&(matchMedia('(prefers-color-scheme: dark)').matches||h<6||h>=18);d.dataset.pref=m;d.dataset.skin=m==='light'?'tasweeq':m==='bardi'||m==='bardiday'?'maktabi':'gold';d.dataset.mode=m==='light'||m==='beige'||m==='bardiday'||(m==='auto'&&!dk)?'light':'dark';if(f)d.style.setProperty('--fs',f+'px')}catch(e){}</script>
 <script>/* القاموس الإنجليزي لا يُحمَّل إلا لمن اختارت الإنجليزية */
 (function(){var K="gf-lang",l="";try{l=localStorage.getItem(K)}catch(e){}
-if(l==="en"){document.write('<script src="i18n-glow.js?v=c588c4be"><\/script><script src="i18n.js?v=56824a1f"><\/script>');return}
+if(l==="en"){document.write('<script src="i18n-glow.js?v=5683b199"><\/script><script src="i18n.js?v=56824a1f"><\/script>');return}
 window.LANG="ar";window.LOC="ar-KW";window.T=function(s){return s};
 window.setLang=function(v){try{localStorage.setItem(K,v)}catch(e){}try{sessionStorage.setItem("gf-relang","1")}catch(e){}document.documentElement.classList.add("lswap");setTimeout(function(){location.reload()},220)}})()</script>
 <script src="sfx.js?v=5e73d2df" defer></script>
@@ -1971,7 +1971,10 @@ function subscribe(p){const t=new Date(),iso=d=>d.toISOString().slice(0,10);
   };
 }
 const TERMS=[["الاشتراك","الاشتراك شخصي، ولا يجوز تحويله أو استخدامه من قبل شخص آخر."],["مدة الاشتراك","يبدأ الاشتراك من تاريخ التفعيل المحدد عند التسجيل."],["سياسة الإلغاء والاسترداد","لا يُسترد مبلغ الاشتراك بعد تفعيله إلا وفق الأنظمة المعمول بها."],["تجميد الاشتراك","يخضع تجميد الاشتراك لسياسة النادي ونوع الباقة."],["الصحة والسلامة","تلتزم المشتركة بالإفصاح عن أي حالة صحية أو إصابة قد تؤثر في ممارسة التمارين."],["استخدام الأجهزة والمرافق","إعادة الأوزان والأدوات إلى أماكنها بعد الاستخدام."],["الأغراض الشخصية","تتحمل المشتركة مسؤولية المحافظة على أغراضها الشخصية."],["الموافقة على الشروط","بمجرد التسجيل والاشتراك تُقرّ المشتركة بأنها قرأت الشروط والأحكام."]];
-function showTerms(){open(`<h2 id="shT">الشروط والأحكام</h2><ol class="terms">${TERMS.map(([t,b])=>`<li><b>${t}</b><p>${b}</p></li>`).join("")}</ol>`)}
+/* شرط النقل يتبع زر الإدارة: ممنوع، أو مسموح بشرط. ولا يُعرض «مسموح» إلا إن أكدته القاعدة */
+const TERM_TR="الاشتراك شخصي، ولا يجوز أن يستخدمه غير صاحبته. ويجوز نقل ما بقي منه مرة واحدة إلى مشتركة أخرى، بموافقة إدارة النادي وبعد دفع رسم النقل المعلن في النادي.";let trOn=false;const termFor=(i,b)=>i===0&&trOn?TERM_TR:b;
+async function loadTerms(){if(!GDB)return;try{const{data,error}=await GDB.rpc("club_terms");if(error)return;trOn=!!(data&&data.tr);const p=document.querySelector("#sheet ol.terms li:first-child p");if(p&&p.dataset.tr!==String(+trOn)){p.dataset.tr=+trOn;p.textContent=termFor(0,TERMS[0][1])}}catch(e){}}
+function showTerms(){loadTerms();open(`<h2 id="shT">الشروط والأحكام</h2><ol class="terms">${TERMS.map(([t,b],i)=>`<li><b>${t}</b><p${i?"":` data-tr="${+trOn}"`}>${termFor(i,b)}</p></li>`).join("")}</ol>`)}
 const PROG=[
  ["البداية","للمبتدئات","٣ أيام في الأسبوع",["تمارين للجسم كله بأوزان خفيفة","٢٠ دقيقة مشي أو دراجة","تمدّد وتهدئة في آخر كل حصة"],"تبنين العادة وتتعلمين أداء التمارين الصحيح قبل زيادة الأوزان."],
  ["الشدّ والتقوية","مستوى متوسط","٤ أيام في الأسبوع",["يومان للجزء العلوي ويومان للسفلي","زيادة الأوزان تدريجيًا كل أسبوعين","تمارين الجذع والظهر في كل حصة"],"لبناء القوة وشدّ العضلات وتحسين القوام."],
@@ -2019,7 +2022,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("#sheet").classLi
 /* إعلانات تضيفها المديرة من اللوحة: تظهر فوق غيرها ما لم يُغيَّر الترتيب */
 async function loadAds(){if(!GDB)return;try{const{data,error}=await GDB.from("site_ads").select("id,title,body,img").order("id",{ascending:false}).limit(20),b=document.querySelector("#news .news");if(error||!data||!b)return;b.querySelectorAll(".ad").forEach(e=>e.remove());
   b.insertAdjacentHTML("afterbegin",data.map(a=>`<article class="nw ad" data-nid="a${a.id}" data-ntr>${a.img&&/^https:\/\//.test(a.img)?`<img class="adi" src="${esc(a.img)}" alt="" loading="lazy">`:""}<div><h3 dir="auto">${esc(a.title)}</h3>${a.body?`<p dir="auto">${esc(a.body)}</p>`:""}</div></article>`).join(""));if(data.length)document.getElementById("news").hidden=false;applyNews()}catch(e){}}
-applyNews();loadLayout();loadAds();renderSched();loadCls();loadPacks();loadCoaches();
+applyNews();loadLayout();loadAds();renderSched();loadCls();loadPacks();loadCoaches();loadTerms();
 if(MTK.get()){memSet({email:""});memLoad().then(()=>renderHello())}
 loadShop();staffSync();addEventListener("pageshow",e=>{if(e.persisted){renderHello();staffSync()}});document.addEventListener("visibilitychange",()=>{if(!document.hidden)staffSync()});
 /* روابط مباشرة من صفحة الروابط: #account #guest #join #plans #store. تُمحى من العنوان بعد فتحها، حتى لا تتكرر عند التحديث */

@@ -17,7 +17,8 @@ async function ev(code, gesture = true, pick = l => l.find(x => /admin/.test(x.u
 }
 const open = async () => { sh(`am start -n ${P}/.MainActivity`); await wait(3); };
 const tapText = async re => { sh("uiautomator dump /sdcard/u.xml"); const x = sh("cat /sdcard/u.xml"); for (const m of x.matchAll(/<node [^>]*>/g)) { const t = /text="([^"]*)"/.exec(m[0])?.[1] || "", b = /bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/.exec(m[0]); if (re.test(t) && b) { sh(`input tap ${(+b[1] + +b[3]) >> 1} ${(+b[2] + +b[4]) >> 1}`); return t; } } return ""; };
-const step = async (n, f) => { try { await f(); } catch (e) { ok(n, false, String(e).slice(0, 200)); } };
+const ONLY = process.env.ONLY && new RegExp(process.env.ONLY);
+const step = async (n, f) => { if (ONLY && !ONLY.test(n)) return; try { await f(); } catch (e) { ok(n, false, String(e).slice(0, 200)); } };
 
 console.log("sdk", sh("getprop ro.build.version.sdk"), "| webview", sh("dumpsys webviewupdate | grep -m1 'Current WebView'"));
 console.log(adb("install", "-r", APK)); adb("logcat", "-c");
@@ -39,7 +40,7 @@ const is = async (n, w) => { const g = await look(); ok(n, g === w, g); };
 await step("day and night", async () => {
   await is("the panel's own button fixes the look by hand", "bardi|bardi|false");
   await nightTo("yes"); await is("fixed look ignores the phone", "bardi|bardi|false"); await nightTo("no");
-  await ev("document.querySelector('#skB').click()"); sh(`am force-stop ${P}`); await open(); await wait(8); await is("fixed look kept after reopening", "bunni|bunni|false"); snap("n1-manual-dark-on-day-phone");
+  await ev("document.querySelector('#skB').click()"); await wait(7); /* يكتب أندرويد الاختيار على القرص بعد ثوانٍ */ sh(`am force-stop ${P}`); await open(); await wait(8); await is("fixed look kept after reopening", "bunni|bunni|false"); snap("n1-manual-dark-on-day-phone");
   await ev("document.querySelector('#glowAuto').click()"); await wait(1); await is("Auto returns to the phone (day)", "bardi|bardi|true"); snap("n2-auto-day");
   await ev("window.__keep=1;document.querySelector('#lE').value='abc';modal('<h2>مفتوحة</h2>')&&1");
   await nightTo("yes"); await is("phone goes dark while open", "bunni|bunni|true"); ok("nothing typed or open is lost", await ev("window.__keep===1&&document.querySelector('#lE').value==='abc'&&!!document.querySelector('.modal')")); snap("n3-auto-night");

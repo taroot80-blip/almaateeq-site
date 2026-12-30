@@ -212,7 +212,7 @@ var D={"غرفة التحكم":"Control room","غرفة التحكم: يوم ا�
 "الثلاثاء":"Tuesday",
 "الأربعاء":"Wednesday",
 "الخميس":"Thursday",
-"الجمعة":"Friday",
+"إقفال اليوم":"Close the day","الجمعة":"Friday",
 "السبت":"Saturday"
 };
 var P=[

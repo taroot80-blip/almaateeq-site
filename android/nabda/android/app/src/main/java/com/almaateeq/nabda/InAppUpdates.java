@@ -76,10 +76,10 @@ final class InAppUpdates implements Application.ActivityLifecycleCallbacks {
         activity.runOnUiThread(() -> {
             try {
                 new AlertDialog.Builder(activity)
-                        .setTitle("التحديث جاهز")
-                        .setMessage("نُزِّلت النسخة الجديدة. أعد تشغيل التطبيق الآن لتثبيتها؟")
-                        .setPositiveButton("إعادة التشغيل", (d, w) -> manager.completeUpdate())
-                        .setNegativeButton("لاحقًا", (d, w) -> askedRestart = false)
+                        .setTitle(R.string.update_title)
+                        .setMessage(R.string.update_message)
+                        .setPositiveButton(R.string.update_restart, (d, w) -> manager.completeUpdate())
+                        .setNegativeButton(R.string.update_later, (d, w) -> askedRestart = false)
                         .setCancelable(true)
                         .show();
             } catch (Exception ignored) { askedRestart = false; }

@@ -457,6 +457,10 @@ button.nb-open{cursor:pointer;font-family:inherit;appearance:none;-webkit-appear
 :root[data-mode=light] .plan.ended .plan-t{color:#b01c1c}
 :root[data-mode=light] .err{color:#b01c1c}
 :root[data-mode=light] .nb.is-paused .nb-name{color:#5d6670}
+:root[data-mode="light"] .btn:not(.ghost):not(.red):not(.big){background:linear-gradient(180deg,#ffd36e,#F2B632);color:#1a120b}
+.plan-terms{margin-top:14px;font-size:13px}
+/* نافذة الإضافة فوق مربع البحث الثابت (40) */
+.sheet-bg{z-index:50}.sheet{z-index:51}.toast{z-index:60}
 </style>
 </head>
 <body>
@@ -491,6 +495,7 @@ button.nb-open{cursor:pointer;font-family:inherit;appearance:none;-webkit-appear
       <p class="plan-t" id="planTitle"></p>
       <p class="plan-h" id="planHint"></p>
       <button class="btn block hidden" id="subBtn" type="button"></button>
+    <p class="plan-h plan-terms hidden" id="planTerms"></p>
       <a class="link hidden" id="manageLink" target="_blank" rel="noopener" href="https://play.google.com/store/account/subscriptions?sku=nabda_monthly&amp;package=com.almaateeq.nabda"></a>
     </div>
 
@@ -613,12 +618,21 @@ const REF_OK = /^[a-z0-9]{20}$/, TABLE_OK = /^[A-Za-z_][A-Za-z0-9_]{0,62}$/;
 async function nbPing(p){
   if (!p.ref || !p.key || !p.table) return 'nokey';
   if (!REF_OK.test(p.ref) || !TABLE_OK.test(p.table)) return 'nokey';
+  if (navigator.onLine === false) return 'offline';
   try {
     const r = await fetch(`https://${p.ref}.supabase.co/rest/v1/${p.table}?select=*&limit=1`,
       {headers: {apikey: p.key, Authorization: 'Bearer ' + p.key}, cache: 'no-store'});
-    return r.status >= 500 ? 'paused' : 'alive';
-  } catch (e) { return 'paused'; }
+    if (r.ok) return 'alive';
+    if (r.status >= 500) return 'paused';
+    // لا تُحسب نبضةً إلا إن وصل الطلب إلى القاعدة نفسها: المفتاح الخطأ والجدول الخطأ يُردّان قبلها
+    let code = ''; try { code = String((await r.json()).code || ''); } catch (e) {}
+    if (code === '42501') return 'alive';
+    return r.status === 404 ? 'badtable' : r.status === 401 || r.status === 403 ? 'badkey' : 'paused';
+  } catch (e) { return navigator.onLine === false ? 'offline' : 'paused'; }
 }
+const BAD = {badkey: () => [L('المفتاح غير صحيح', 'Wrong key'), L('المشروع يجيب، لكنه يرفض المفتاح. صحّحه من «تعديل».', 'The project answers but rejects the key. Fix it in Edit.')],
+  badtable: () => [L('الجدول غير موجود', 'Table not found'), L('المشروع يجيب، لكن هذا الجدول ليس فيه، فلا تصل النبضة إلى القاعدة. صحّحه من «تعديل».', 'The project answers but has no such table, so the pulse does not reach the database. Fix it in Edit.')],
+  offline: () => [L('لا إنترنت', 'No internet'), L('هاتفك غير متصل الآن. أعد المحاولة حين يعود الإنترنت.', 'Your phone is offline. Try again when the internet is back.')]};
 function nbCard(p, i){
   const c = el('div', 'nb is-check'); c.id = 'nb-' + p.id;
   const orb = el('div', 'nb-orb'); orb.append(el('i'), el('i'));
@@ -644,14 +658,15 @@ function nbShow(p, st, loud){
   const prev = NB.state[p.id]; NB.state[p.id] = st;
   const chip = c.querySelector('.chip'), go = c.querySelector('.nb-go'), when = c.querySelector('.nb-when');
   const apply = () => {
-    c.classList.remove('is-check', 'is-alive', 'is-paused', 'is-nokey'); c.classList.add('is-' + st);
+    c.classList.remove('is-check', 'is-alive', 'is-paused', 'is-nokey'); c.classList.add(BAD[st] ? 'is-nokey' : 'is-' + st);
     if (st === 'alive') { chip.className = 'chip on'; chip.textContent = L('ينبض', 'Alive'); go.textContent = L('⚡ انبض الآن', '⚡ Pulse now'); go.disabled = false; }
     else if (st === 'paused') { const known = p.expect === 'paused'; chip.className = 'chip ' + (known ? 'cold' : 'off'); chip.textContent = known ? L('متوقف بعلمك', 'Paused (known)') : L('متوقف', 'Paused'); go.textContent = L('أعد الفحص', 'Check again'); go.disabled = false; }
     else if (st === 'nokey') { chip.className = 'chip wait'; chip.textContent = L('ينتظر مفتاحه العام', 'Needs its public key'); go.textContent = L('لم يُربط بعد', 'Not linked yet'); go.disabled = true; }
+    else if (BAD[st]) { chip.className = 'chip wait'; chip.textContent = BAD[st]()[0]; go.textContent = L('أعد الفحص', 'Check again'); go.disabled = false; }
     else { chip.className = 'chip wait'; chip.textContent = L('يفحص…', 'Checking…'); }
-    when.textContent = nbAgo(NB.last[p.id]);
+    when.textContent = BAD[st] ? BAD[st]()[1] : nbAgo(NB.last[p.id]);
     nbTotals();
-    if (st === 'paused' && p.expect !== 'paused' && c.classList.contains('nb-hide')) nbLayout(false);
+    if (((st === 'paused' && p.expect !== 'paused') || st === 'badkey' || st === 'badtable') && c.classList.contains('nb-hide')) nbLayout(false);
   };
   c.classList.remove('halt', 'revive', 'thud'); void c.offsetWidth;
   if (st === 'paused' && prev !== 'paused') {
@@ -665,13 +680,13 @@ function nbShow(p, st, loud){
 }
 function nbTotals(){
   const v = NB.list.map(p => NB.state[p.id]);
-  const a = v.filter(x => x === 'alive').length, s = v.filter(x => x === 'paused').length, k = v.filter(x => x === 'nokey').length;
+  const a = v.filter(x => x === 'alive').length, s = v.filter(x => x === 'paused').length, k = v.filter(x => x === 'nokey').length, f = v.filter(x => BAD[x]).length;
   const busy = NB.list.length > 0 && v.some(x => !x || x === 'check');
   const box = $('#nbCount'); box.replaceChildren();
   if (!NB.list.length) { box.append(el('span', 'k', L('لا مشاريع بعد', 'No projects yet'))); }
   else {
     const part = (cls, n, t) => { const sp = el('span', cls); sp.append(el('b', null, String(n)), document.createTextNode(t)); box.append(sp); };
-    part('a', a, L('تنبض', ' alive')); if (s) part('p', s, L('متوقف', ' paused')); if (k) part('k', k, L('تنتظر مفتاحها', ' need a key'));
+    part('a', a, L('تنبض', ' alive')); if (s) part('p', s, L('متوقف', ' paused')); if (k) part('k', k, L('تنتظر مفتاحها', ' need a key')); if (f) part('k', f, L('لم تصلها', ' not reached'));
   }
   const mon = $('#nbMon'); mon.classList.toggle('is-check', busy); mon.classList.toggle('dead', !busy && a === 0);
 }
@@ -694,9 +709,9 @@ async function nbAllBeat(loud){
   const out = await Promise.all(res);
   b.disabled = k.disabled = false;
   if (loud) {
-    const a = out.filter(x => x === 'alive').length, s = NB.list.filter((p, i) => out[i] === 'paused' && p.expect !== 'paused').length;
-    toast(s ? L(`وصلت النبضة إلى ${a}، و${s} متوقف يحتاج تشغيلًا`, `Pulse reached ${a}; ${s} paused and need restarting`) : L(`وصلت النبضة إلى ${a} مشروعًا`, `Pulse reached ${a} project(s)`), !!s);
-    if (a && !s) praise();
+    const a = out.filter(x => x === 'alive').length, s = NB.list.filter((p, i) => out[i] === 'paused' && p.expect !== 'paused').length, f = out.filter(x => BAD[x]).length;
+    toast(f && !s ? (out.includes('offline') ? BAD.offline()[1] : L(`وصلت النبضة إلى ${a}، و${f} يحتاج تصحيحًا`, `Pulse reached ${a}; ${f} need fixing`)) : s ? L(`وصلت النبضة إلى ${a}، و${s} متوقف يحتاج تشغيلًا`, `Pulse reached ${a}; ${s} paused and need restarting`) : L(`وصلت النبضة إلى ${a} مشروعًا`, `Pulse reached ${a} project(s)`), !!(s || f));
+    if (a && !s && !f) praise();
   }
 }
 
@@ -710,7 +725,7 @@ function nbLayout(fresh){
   NB.list.forEach((p, i) => {
     const c = $('#nb-' + p.id); if (!c) return;
     // المتوقف على غير علمك يظهر دائمًا ولو كان في «المزيد»
-    const alarm = NB.state[p.id] === 'paused' && p.expect !== 'paused';
+    const alarm = (NB.state[p.id] === 'paused' && p.expect !== 'paused') || NB.state[p.id] === 'badkey' || NB.state[p.id] === 'badtable';
     const show = q ? nbHay(p).includes(q) : (i < NB.shown || alarm);
     const was = !c.classList.contains('nb-hide');
     c.classList.toggle('nb-hide', !show); c.classList.remove('nb-in', 'nb-hit');
@@ -757,13 +772,13 @@ function parseRef(v){
 // المفتاح السري لا يُقبل أبدًا: المطلوب المفتاح العام (publishable) وحده
 function keyProblem(k){
   if (!k) return L('اكتب المفتاح العام.', 'Enter the public key.');
-  if (/^sb_secret_/i.test(k)) return L('هذا مفتاح سري. لا تضعه في أي تطبيق. المطلوب المفتاح العام الذي يبدأ بـ sb_publishable_', 'This is a secret key. Never put it in any app. Use the public key that starts with sb_publishable_');
+  if (/^sb_secret_/i.test(k)) return L('هذا مفتاح سري. لا تضعه في أي تطبيق. المطلوب المفتاح العام الذي يبدأ بـ \u2066sb_publishable_\u2069', 'This is a secret key. Never put it in any app. Use the public key that starts with sb_publishable_');
   if (/^eyJ/.test(k)) {
     try { const role = JSON.parse(atob(k.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).role;
       if (role && role !== 'anon') return L('هذا مفتاح الخدمة السري (service_role). لا تضعه في أي تطبيق. المطلوب المفتاح العام.', 'This is the secret service_role key. Never put it in any app. Use the public key.'); } catch (e) {}
     return '';
   }
-  if (!/^sb_publishable_[A-Za-z0-9_-]{10,}$/.test(k)) return L('المفتاح العام يبدأ بـ sb_publishable_ (تجده في Supabase ← Project Settings ← API Keys).', 'The public key starts with sb_publishable_ (find it in Supabase → Project Settings → API Keys).');
+  if (!/^sb_publishable_[A-Za-z0-9_-]{10,}$/.test(k)) return L('المفتاح العام يبدأ بـ \u2066sb_publishable_\u2069 (تجده في Supabase ← Project Settings ← API Keys).', 'The public key starts with sb_publishable_ (find it in Supabase → Project Settings → API Keys).');
   return '';
 }
 async function saveMine(){
@@ -798,7 +813,7 @@ async function saveAdd(){
   NB.shown = Math.max(NB.shown, NB.list.indexOf(target) + 1); nbLayout(false);
   if (!active()) { idle(); toast(L('حُفظ ✓', 'Saved ✓')); return; }
   const st = await nbBeat(target, true);
-  toast(st === 'alive' ? L('أُضيف المشروع ووصلته النبضة ✓', 'Project saved and the pulse reached it ✓') : L('حُفظ المشروع، لكنه لا يجيب الآن. تأكد من العنوان والمفتاح.', 'Saved, but the project is not answering. Check the URL and key.'), st !== 'alive');
+  toast(st === 'alive' ? L('أُضيف المشروع ووصلته النبضة ✓', 'Project saved and the pulse reached it ✓') : BAD[st] ? L('حُفظ، لكن النبضة لم تصل: ', 'Saved, but the pulse did not get through: ') + BAD[st]()[1] : L('حُفظ المشروع، لكنه لا يجيب الآن. تأكد من العنوان، أو شغّله من صفحته إن كان متوقفًا.', 'Saved, but the project is not answering. Check the URL, or restart it from its page if it is paused.'), st !== 'alive');
 }
 async function delAdd(){
   if (!editing) return;
@@ -828,14 +843,17 @@ function renderPlan(){
   if (!NATIVE) return;
   const card = $('#planCard'), t = $('#planTitle'), h = $('#planHint'), sub = $('#subBtn'), man = $('#manageLink');
   card.classList.remove('hidden', 'ended'); sub.classList.add('hidden'); man.classList.add('hidden');
+  const terms = $('#planTerms'); terms.classList.add('hidden');
   const price = APP.offer || L('1.10 دولار شهريًا، ويظهر السعر بعملة بلدك', '$1.10 a month, shown in your local currency');
   if (APP.owner) { t.textContent = L('👑 أنت المالك', '👑 You are the owner'); h.textContent = L('حسابك مفتوح دائمًا.', 'Your account is always open.'); }
   else if (APP.subscribed) { t.textContent = L('اشتراكك الشهري فعّال ✓', 'Your monthly subscription is active ✓'); h.textContent = L('يتجدد من Google Play، وتلغيه متى شئت.', 'It renews through Google Play, and you can cancel anytime.'); man.textContent = L('إدارة الاشتراك', 'Manage subscription'); man.classList.remove('hidden'); }
   else {
     const left = Math.max(1, Math.ceil((trialEnd() - Date.now()) / DAY));
-    if (inTrial()) { t.textContent = L('تجربتك المجانية: بقي ' + daysText(left), 'Your free trial: ' + daysText(left) + ' left'); h.textContent = L('كل شيء مفتوح الآن. بعد التجربة يتوقف النبض حتى تشترك: ', 'Everything is open now. After the trial the pulse stops until you subscribe: ') + price + '.'; }
-    else { card.classList.add('ended'); t.textContent = L('انتهت تجربتك المجانية', 'Your free trial has ended'); h.textContent = L('توقف النبض اليومي والنبض بالزر، ومشاريعك محفوظة كما هي. اشترك لتعود النبضة: ', 'The daily pulse and the pulse button have stopped; your projects are kept as they are. Subscribe to bring the pulse back: ') + price + '.'; }
+    if (inTrial()) { t.textContent = L('تجربتك المجانية: بقي ' + daysText(left), 'Your free trial: ' + daysText(left) + ' left'); h.textContent = L('كل شيء مفتوح الآن. بعد التجربة يتوقف النبض حتى تشترك.', 'Everything is open now. After the trial the pulse stops until you subscribe.'); }
+    else { card.classList.add('ended'); t.textContent = L('انتهت تجربتك المجانية', 'Your free trial has ended'); h.textContent = L('توقف النبض اليومي والنبض بالزر، ومشاريعك محفوظة كما هي. اشترك لتعود النبضة.', 'The daily pulse and the pulse button have stopped; your projects are kept as they are. Subscribe to bring the pulse back.'); }
     sub.textContent = L('اشترك شهريًا', 'Subscribe monthly'); sub.classList.toggle('hidden', !B);
+    terms.textContent = L('اشتراك شهري: ' + price + '. يبدأ الدفع عند الاشتراك، ويتجدد تلقائيًا كل شهر حتى تلغيه من Google Play ← المدفوعات والاشتراكات. التجربة المجانية لا تتحول إلى اشتراك مدفوع من نفسها.', 'Monthly subscription: ' + price + '. You are charged when you subscribe, and it renews automatically every month until you cancel in Google Play → Payments & subscriptions. The free trial never turns into a paid subscription by itself.');
+    terms.classList.toggle('hidden', !B);
   }
   document.body.classList.toggle('locked', !active());
 }
@@ -870,8 +888,8 @@ function renderAuto(){
   a.classList.remove('hidden');
   let r = null; try { r = APP.lastRun ? JSON.parse(APP.lastRun) : null; } catch (e) {}
   if (!active()) a.textContent = L('النبض اليومي التلقائي متوقف.', 'The automatic daily pulse is stopped.');
-  else if (r && r.at) a.textContent = L('آخر نبضة تلقائية: ', 'Last automatic pulse: ') + ago(r.at) + (r.bad && r.bad.length ? L(' · متوقف: ', ' · paused: ') + r.bad.join(L('، ', ', ')) : '');
-  else a.textContent = L('النبض اليومي التلقائي يعمل: يرسل الهاتف نبضة كل يوم وحده.', 'The automatic daily pulse is on: the phone sends one every day by itself.');
+  else if (r && r.at) a.textContent = L('آخر نبضة تلقائية: ', 'Last automatic pulse: ') + ago(r.at) + (r.bad && r.bad.length ? L(' · لم تصل إلى: ', ' · did not reach: ') + r.bad.join(L('، ', ', ')) : '');
+  else a.textContent = L('النبض اليومي التلقائي يعمل: يرسل الهاتف وحده بضع نبضات كل يوم.', 'The automatic daily pulse is on: the phone sends a few every day by itself.');
   $('#notifBtn').classList.toggle('hidden', APP.notif || !N);
 }
 
@@ -908,9 +926,9 @@ async function loadOwnerList(){
 
 // ———— اللغة والإضاءة ————
 function chrome(){
-  $('#subTitle').textContent = L('تحرس قواعد بيانات تطبيقاتك حتى لا تتوقف', 'Keeps your apps’ databases from pausing');
+  $('#subTitle').textContent = L('تنبض لقواعد بيانات تطبيقاتك كل يوم، وتنبّهك', 'A daily pulse for your apps’ databases, with alerts');
   $('#title').textContent = L('النبضة', 'Nabda');
-  const f = $('#nbFind'); f.placeholder = L('ابحث: اكتب اسم المشروع لتصل إليه', 'Search your projects by name'); f.setAttribute('aria-label', L('ابحث عن مشروع', 'Search for a project'));
+  const f = $('#nbFind'); f.placeholder = L('ابحث باسم المشروع', 'Search your projects by name'); f.setAttribute('aria-label', L('ابحث عن مشروع', 'Search for a project'));
   $('#nbFindX').setAttribute('aria-label', L('امسح البحث', 'Clear search'));
   $('#nbNone').textContent = L('لا يوجد مشروع بهذا الاسم.', 'No project with that name.');
   $('#nbAll').textContent = L('⚡ انبض الكل', '⚡ Pulse all'); $('#nbCheck').textContent = L('افحص الآن', 'Check now');
@@ -929,11 +947,11 @@ function chrome(){
     $('#nbNote').textContent = 'النبضة طلب صغير إلى القاعدة يُبقيها نشطة فلا توقفها Supabase. تُرسَل وحدها كل يوم من GitHub، وهذا الزر يرسلها الآن. المشروع المتوقف لا توقظه النبضة: يُشغَّل من صفحته في Supabase، ولا يعمل في الحساب المجاني أكثر من مشروعين معًا.';
     return;
   }
-  $('#nbNote').textContent = L('النبضة طلب قراءة صغير يرسله هاتفك مباشرة إلى قاعدتك ليُبقيها نشطة. المشروع المتوقف لا توقظه النبضة: يُشغَّل من صفحته في Supabase. بياناتك تبقى في هاتفك مشفّرة، ولا تصل إلينا. هذا التطبيق مستقل، وليس من Supabase.',
-    'A pulse is a small read request your phone sends straight to your database to keep it active. A paused project is not woken by a pulse: restart it from its page in Supabase. Your data stays encrypted on your phone and never reaches us. This app is independent and is not made by Supabase.');
+  $('#nbNote').textContent = L('النبضة طلب قراءة صغير يرسله هاتفك مباشرة إلى قاعدتك بضع مرات كل يوم ليساعد على إبقائها نشطة. القرار الأخير لشركة Supabase، والضمان الكامل من التوقف في خطتها المدفوعة. المشروع المتوقف لا توقظه النبضة: يُشغَّل من صفحته في Supabase. بياناتك تبقى في هاتفك مشفّرة، ولا تصل إلينا. هذا التطبيق مستقل، وليس من Supabase.',
+    'A pulse is a small read request your phone sends straight to your database a few times a day to help keep it active. Supabase has the final say, and only its paid plan guarantees no pausing. A paused project is not woken by a pulse: restart it from its page in Supabase. Your data stays encrypted on your phone and never reaches us. This app is independent and is not made by Supabase.');
   $('#nbEmpty').textContent = L('لا مشاريع بعد. أضف مشروعك الأول ليبدأ النبض.', 'No projects yet. Add your first project to start the pulse.');
   $('#addBtn').textContent = L('＋ أضف مشروعًا', '＋ Add a project'); $('#addBtn').classList.remove('hidden'); $('#addBtn').onclick = () => openAdd(null);
-  $('#notifBtn').textContent = L('🔔 فعّل التنبيه عند توقف مشروع', '🔔 Turn on alerts when a project pauses');
+  $('#notifBtn').textContent = L('🔔 فعّل التنبيه حين لا تصل النبضة إلى مشروع', '🔔 Turn on alerts when a pulse does not get through');
   $('#notifBtn').onclick = async () => { try { await N('askNotify'); } catch (e) {} setTimeout(async () => { try { const i = await N('info'); APP.notif = !!i.notif; renderAuto(); } catch (e) {} }, 2500); };
   $('#subBtn').onclick = subscribe;
   $('#addHint').textContent = L('من لوحة Supabase: Project Settings ثم API Keys. يُحفظ ما تكتبه في هاتفك مشفّرًا.', 'From the Supabase dashboard: Project Settings, then API Keys. What you enter is saved encrypted on your phone.');

@@ -25,15 +25,18 @@ import androidx.work.WorkerParameters;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
+import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
 import java.util.regex.Pattern;
 
 /**
- * النبضة اليومية في الخلفية: طلب قراءة صغير من الهاتف مباشرة إلى كل قاعدة أضافها المستخدم، يُبقيها نشطة.
+ * النبض اليومي في الخلفية: طلب قراءة صغير من الهاتف مباشرة إلى كل قاعدة أضافها المستخدم، كل 6 ساعات،
+ * لأن توثيق Supabase يذكر «بضعة طلبات كل يوم» لا طلبًا واحدًا.
  * تعمل ما دامت الخطة سارية (prefs: until)، وتتوقف وحدها بعدها. المتوقف يُنبَّه عليه بإشعار.
  */
 public class PulseWorker extends Worker {
@@ -47,11 +50,11 @@ public class PulseWorker extends Worker {
     }
 
     static void schedule(Context c) {
-        PeriodicWorkRequest req = new PeriodicWorkRequest.Builder(PulseWorker.class, 24, TimeUnit.HOURS)
+        PeriodicWorkRequest req = new PeriodicWorkRequest.Builder(PulseWorker.class, 6, TimeUnit.HOURS)
                 .setConstraints(new Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
                 .build();
         WorkManager.getInstance(c.getApplicationContext())
-                .enqueueUniquePeriodicWork(WORK, ExistingPeriodicWorkPolicy.KEEP, req);
+                .enqueueUniquePeriodicWork(WORK, ExistingPeriodicWorkPolicy.UPDATE, req);
     }
 
     static void cancel(Context c) {
@@ -89,7 +92,8 @@ public class PulseWorker extends Worker {
         return Result.success();
     }
 
-    /** يجيب المشروع بأي ردّ دون 500 = يعمل. المتوقف يردّ 540، والمنقطع لا يردّ. محاولتان. */
+    /** نبضة ناجحة = وصل الطلب إلى القاعدة نفسها: ردّ 2xx، أو رفض الصلاحية من القاعدة (42501).
+     *  المفتاح الخطأ (401) والجدول الخطأ (404) يُردّان قبلها فلا يُحسبان. المتوقف يردّ 540، والمنقطع لا يردّ. محاولتان. */
     private static boolean ping(String ref, String key, String table) {
         for (int attempt = 0; attempt < 2; attempt++) {
             HttpURLConnection con = null;
@@ -103,7 +107,8 @@ public class PulseWorker extends Worker {
                 con.setRequestProperty("Authorization", "Bearer " + key);
                 con.setRequestProperty("Accept", "application/json");
                 int code = con.getResponseCode();
-                if (code > 0 && code < 500) return true;
+                if (code >= 200 && code < 300) return true;
+                if (code >= 400 && code < 500) return denied(con);
             } catch (Exception ignored) {
             } finally {
                 if (con != null) con.disconnect();
@@ -111,6 +116,19 @@ public class PulseWorker extends Worker {
             try { Thread.sleep(4000); } catch (InterruptedException e) { return false; }
         }
         return false;
+    }
+
+    /** 42501 = رفضت القاعدة نفسها القراءة لهذا المفتاح، فالطلب وصلها. */
+    private static boolean denied(HttpURLConnection con) {
+        try (InputStream in = con.getErrorStream()) {
+            if (in == null) return false;
+            byte[] buf = new byte[2048];
+            int n = 0, k;
+            while (n < buf.length && (k = in.read(buf, n, buf.length - n)) > 0) n += k;
+            return new String(buf, 0, n, StandardCharsets.UTF_8).contains("\"42501\"");
+        } catch (Exception e) {
+            return false;
+        }
     }
 
     private static void alert(Context ctx, JSONArray bad) {

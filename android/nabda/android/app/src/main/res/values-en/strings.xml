@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Nabda</string>
+    <string name="title_activity_main">Nabda</string>
+    <string name="alerts_channel">Project alerts</string>
+    <string name="alert_title">Nabda: a pulse did not reach a project</string>
+    <string name="update_title">Update ready</string>
+    <string name="update_message">The new version has been downloaded. Restart the app now to install it?</string>
+    <string name="update_restart">Restart</string>
+    <string name="update_later">Later</string>
+</resources>

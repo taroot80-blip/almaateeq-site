@@ -4,6 +4,10 @@
     <string name="title_activity_main">النبضة</string>
     <string name="package_name">com.almaateeq.nabda</string>
     <string name="custom_url_scheme">com.almaateeq.nabda</string>
-    <string name="alerts_channel">تنبيهات توقف المشاريع</string>
-    <string name="alert_title">النبضة: مشروع متوقف يحتاج تشغيلًا</string>
+    <string name="alerts_channel">تنبيهات المشاريع</string>
+    <string name="alert_title">النبضة: مشروع لم تصله النبضة</string>
+    <string name="update_title">التحديث جاهز</string>
+    <string name="update_message">نُزِّلت النسخة الجديدة. هل تعيد تشغيل التطبيق الآن لتثبيتها؟</string>
+    <string name="update_restart">إعادة التشغيل</string>
+    <string name="update_later">لاحقًا</string>
 </resources>

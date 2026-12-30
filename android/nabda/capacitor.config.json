@@ -4,6 +4,7 @@
   "webDir": "www",
   "server": {
     "url": "https://www.almaateeq.com/nabda/",
+    "errorPath": "index.html",
     "allowNavigation": [
       "www.almaateeq.com",
       "almaateeq.com",

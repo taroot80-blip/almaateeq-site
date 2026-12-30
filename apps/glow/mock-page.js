@@ -4,7 +4,7 @@ class FD extends RD{constructor(...a){a.length?super(...a):super(RD.now()+OFF)}s
 /* مانع الإعلانات يقفل open على نطاق المعاينات، فيتوقف سكربت المنصة كله */try{Object.defineProperty(window,"open",{configurable:true,writable:true,enumerable:true,value:function(){return null}})}catch(e){}
 document.write("<style>*,*::before,*::after{animation-duration:.001s!important;animation-delay:0s!important;transition:none!important;caret-color:transparent!important}*{scrollbar-width:none!important}html{scroll-behavior:auto!important}::-webkit-scrollbar{display:none}</style>");
 addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[target=_blank]");if(a)e.preventDefault()},true);
-try{localStorage.clear();sessionStorage.clear();localStorage.setItem("gf-look","bardi");if(Q.get("in"))localStorage.setItem("gf-mtk","mem");else localStorage.setItem("gf-guest","1")}catch(e){}
+try{localStorage.clear();sessionStorage.clear();localStorage.setItem("gf-look","bardi");if(Q.get("in"))localStorage.setItem("gf-mtk","mem");else if(!Q.get("new"))localStorage.setItem("gf-guest","1")}catch(e){}
 try{if(navigator.serviceWorker)navigator.serviceWorker.register=function(){return Promise.reject()}}catch(e){}
 var J=function(x,c){return Promise.resolve(new Response(JSON.stringify(x),{status:c||200,headers:{"content-type":"application/json"}}))};
 var P=function(i,n,p,m,fd,ft,ib,pt){return{id:i,name:n,price:p,offer_price:null,offer_until:null,off:false,months:m,freeze_days:fd,freeze_times:ft,inbody:ib,pt:pt}};

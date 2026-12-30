@@ -11,7 +11,6 @@
 if(l==="en"){document.write('<script src="i18n-staff.js?v=d00fbdfd"><\/script>');return}
 window.LANG="ar";window.LOC="ar-SA";window.T=function(s){return s};
 window.setLang=function(v){try{localStorage.setItem(K,v)}catch(e){}location.reload()}})()</script>
-<script type="speculationrules">{"prerender":[{"urls":["./"],"eagerness":"moderate"}]}</script>
 <link rel="preconnect" href="https://vgjefkcizxhzmpvuodfw.supabase.co" crossorigin>
 <link rel="icon" type="image/png" href="icons/favicon-64.png?v=1">
 <style>/* الخط من المنصة نفسها: لا انتظار لخادم آخر قبل ظهور اللوحة */
@@ -105,6 +104,7 @@ html[data-skin=bunni] .st.a{background:#1f4a33;color:#b9f3cd}html[data-skin=bunn
 .yes{color:#1f7a45}.nope{color:#a5342a}html[data-skin=bunni] .yes{color:#86e5a9}html[data-skin=bunni] .nope{color:#ffb4a6}
 .who{flex-wrap:wrap;justify-content:flex-end}#whoBox{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}#whoE{max-width:46vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
+.wn{font-style:normal;opacity:.55}
 /* نافذة التحذير قبل كل فعل يغيّر شيئًا */
 .acl3 span{margin-inline-end:10px}.acl3 .y{color:var(--ok);font-weight:700}html[data-skin=bardi] .acl3 .y{color:#1f6b41}.wgp img{display:block;max-width:min(260px,100%);border-radius:14px;margin:12px 0;border:1px solid var(--line)}#wg .acts{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0;justify-content:flex-start}#wg textarea{width:100%}#wg label.btn{display:inline-flex;align-items:center;margin:0;cursor:pointer}#wg .full{margin-top:12px}.wgs{list-style:none;counter-reset:s;padding:0;margin:14px 0;display:grid;gap:12px}.wgs li{counter-increment:s;display:grid;grid-template-columns:36px 1fr;gap:4px 10px;align-items:center}.wgs li::before{content:counter(s);width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--gold);color:#2B1A10;font-weight:800}.wgs small{grid-column:2;color:var(--mute)}
 .shr{display:flex;gap:10px;align-items:center;margin:14px 0 4px;font-weight:400;cursor:pointer}.shr input{width:24px;height:24px;min-height:0;flex:none;margin:0}
@@ -182,12 +182,12 @@ const SHARED=()=>{try{return localStorage.getItem("gf-shared")==="1"}catch(e){re
 const db=window.supabase.createClient(S.gymUrl,S.gymKey,{auth:{storage:ST0}});
 /* owner: المديرة. staff: الموظفة. المنع الحقيقي في القاعدة، وهنا تُخفى الأزرار فقط */
 let ROLE="owner";const OWN=()=>ROLE==="owner",PERM=()=>{try{return(JSON.parse(localStorage.getItem("gf-perm")||"null")||{}).secs}catch(e){return null}},CAN=s=>OWN()||(PERM()||["p:req","p:mem","p:ent","p:shop","p:ads"]).includes("p:"+s),STAFFTABS=["req","mem","ent","ads","shop"],STAFFMAIL="@staff.almaateeq.com";
-let PL={},ADS=null,SHOP=null,TAB="req",REQ=[],MEM=[],ENT=[],USE={},CLS=null,CONS={};
+let PL={},WAIT=0,ADS=null,SHOP=null,TAB="req",REQ=[],MEM=[],ENT=[],USE={},CLS=null,CONS={};
 /* رابط يفتح تبويبًا بعينه: admin.html#tab=mem */
 const hashTab=()=>{const h=/^#tab=(req|mem|ent|gate|ads|cls|team|perm|st|shop)$/.exec(location.hash);if(h){TAB=h[1];history.replaceState(null,"",location.pathname);return true}};hashTab();addEventListener("hashchange",()=>{if(hashTab()&&$(".tabs"))draw()});
 
 /* ===== الدخول ===== */
-function loginView(msg){staff(0);snap.del();window.GlowStats&&window.GlowStats.clear&&window.GlowStats.clear();
+function loginView(msg){WAIT=0;staff(0);snap.del();window.GlowStats&&window.GlowStats.clear&&window.GlowStats.clear();
   $("#whoBox").hidden=true;
   app.innerHTML=`<form class="card login" id="lf"><h2>دخول الإدارة والموظفات</h2>
    <label for="lE">البريد الإلكتروني أو اسم المستخدم</label><input id="lE" type="text" dir="ltr" autocapitalize="none" spellcheck="false" autocomplete="username" required value="${esc(USERS.get()[0]||"")}"><div class="usr" id="lU" data-ntr></div>
@@ -223,7 +223,7 @@ $("#rfB").onclick=async e=>{const b=e.currentTarget;b.disabled=true;b.classList.
 const lgB=$("#lgB");lgB.textContent=LANG==="en"?"العربية":"English";lgB.lang=LANG==="en"?"ar":"en";lgB.onclick=()=>setLang(LANG==="en"?"ar":"en");
 /* برنامج البوابة يعمل على كمبيوتر النادي وحده (ويندوز)، فلا يُفتح من هاتف */
 $("#navGate").onclick=e=>{if(!/Windows|Macintosh/i.test(navigator.userAgent)||navigator.maxTouchPoints>1){e.preventDefault();toast("بوابة الدخول تُفتح من كمبيوتر النادي فقط")}};
-const staff=v=>{try{v?localStorage.setItem("gf-staff","1"):(localStorage.removeItem("gf-staff"),localStorage.removeItem("gf-perm"))}catch(e){}$(".nav").hidden=!v};
+const staff=v=>{try{v?localStorage.setItem("gf-staff","1"):(localStorage.removeItem("gf-staff"),localStorage.removeItem("gf-perm"),localStorage.removeItem("gf-role"))}catch(e){}$(".nav").hidden=!v};
 /* الزر يحمل اسم الواجهة الأخرى التي ينتقل إليها */
 const skin=n=>{const d=document.documentElement;if(n)d.dataset.skin=n;const day=d.dataset.skin==="bardi",b=$("#skB"),t=T(day?"الواجهة الليلية":"الواجهة النهارية");b.title=t;b.setAttribute("aria-label",t);b.innerHTML=day?`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z" fill="currentColor"/></svg>`:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.4" fill="currentColor"/><path d="M12 2v2.4M12 19.6V22M2 12h2.4M19.6 12H22M4.9 4.9l1.7 1.7M17.4 17.4l1.7 1.7M4.9 19.1l1.7-1.7M17.4 6.6l1.7-1.7"/></svg>`};skin();
 $("#skB").onclick=()=>{const n=document.documentElement.dataset.skin==="bardi"?"bunni":"bardi";skin(n);try{localStorage.setItem("gf-admin-look",n)}catch(e){}};
@@ -231,19 +231,24 @@ $("#outB").onclick=async()=>{if(!await ask({title:"الخروج من لوحة ا
 
 /* آخر ما عُرض في هذا التبويب يظهر فورًا عند الرجوع إلى اللوحة، ثم يُستبدل بالجديد. يُمحى بالخروج أو بإغلاق التبويب */
 const SNAP="gf-snap",pack=()=>JSON.stringify([REQ,MEM,ENT,USE,ROLE,SHOP,PL,PERM()]);
-const snap={get(){try{return ST0.getItem("sb-vgjefkcizxhzmpvuodfw-auth-token")&&localStorage.getItem("gf-staff")==="1"?sessionStorage.getItem(SNAP):null}catch(e){return null}},set(){try{sessionStorage.setItem(SNAP,pack())}catch(e){}},del(){try{sessionStorage.removeItem(SNAP)}catch(e){}}};
+const snap={known(){try{return!!(ST0.getItem("sb-vgjefkcizxhzmpvuodfw-auth-token")&&localStorage.getItem("gf-staff")==="1"&&/^(owner|staff)$/.test(localStorage.getItem("gf-role")||""))}catch(e){return false}},get(){try{return ST0.getItem("sb-vgjefkcizxhzmpvuodfw-auth-token")&&localStorage.getItem("gf-staff")==="1"?sessionStorage.getItem(SNAP):null}catch(e){return null}},set(){try{sessionStorage.setItem(SNAP,pack())}catch(e){}},del(){try{sessionStorage.removeItem(SNAP)}catch(e){}}};
 async function start(){
   let shown=snap.get();if(shown){try{[REQ,MEM,ENT,USE={},ROLE="staff",SHOP=null,PL={}]=JSON.parse(shown);$(".nav").hidden=false;draw()}catch(e){shown=null}}
+  /* التبويبات تظهر فورًا لمن دخلت من قبل، ثم تصل الأرقام والقوائم. ولا يُحفظ على الجهاز إلا نوع الحساب */
+  if(!shown&&snap.known()){ROLE=localStorage.getItem("gf-role");WAIT=1;$(".nav").hidden=false;draw()}
   const{data:{session}}=await db.auth.getSession();if(!session){loginView();return}
   const all=loadAll().then(()=>0,e=>e);/* القاعدة لا تعطي غير المديرة شيئًا، فلا ضرر من الطلب معًا */
   const[{data:ad,error:rE},{data:SM}]=await Promise.all([db.rpc("my_role"),db.rpc("staff_me")]);
   if(SM){try{localStorage.setItem("gf-perm",JSON.stringify(SM));localStorage.setItem("gf-staff","1")}catch(e){}$("#navGate").hidden=!SM.gate}
-  if(!rE&&!ad&&SM){snap.del();REQ=[];MEM=[];ENT=[];SHOP=null;if(USERS.wait){USERS.add(USERS.wait);USERS.wait=""}$(".nav").hidden=true;$("#whoBox").hidden=false;if(S.email)$("#whoE").textContent=S.email;app.innerHTML=`<div class="card login"><h2>أهلًا بكِ</h2><p class="note">لوحة الإدارة مغلقة لحسابكِ، وتفتحها المديرة من تبويب «الصلاحيات». هذا ما يمكنكِ فتحه الآن:</p><a class="btn full" href="training/">كتالوج التدريب</a>${SM.gate&&/Windows|Macintosh/i.test(navigator.userAgent)&&!(navigator.maxTouchPoints>1)?`<a class="btn ghost full" href="http://localhost:8787/">بوابة الدخول</a>`:""}<a class="btn ghost full" href="./">منصة النادي</a></div>`;return}
-  if(rE&&!shown){app.innerHTML=`<div class="card empty">تعذّر الاتصال. تأكدي من الإنترنت ثم حدّثي الصفحة.</div>`;return}
-  if(!rE&&ad)ROLE=ad;if(!rE&&!ad){await db.auth.signOut();loginView("هذا الحساب لا يملك صلاحية الدخول إلى اللوحة.");return}
+  if(!rE&&!ad&&SM){WAIT=0;snap.del();REQ=[];MEM=[];ENT=[];SHOP=null;if(USERS.wait){USERS.add(USERS.wait);USERS.wait=""}$(".nav").hidden=true;$("#whoBox").hidden=false;if(S.email)$("#whoE").textContent=S.email;app.innerHTML=`<div class="card login"><h2>أهلًا بكِ</h2><p class="note">لوحة الإدارة مغلقة لحسابكِ، وتفتحها المديرة من تبويب «الصلاحيات». هذا ما يمكنكِ فتحه الآن:</p><a class="btn full" href="training/">كتالوج التدريب</a>${SM.gate&&/Windows|Macintosh/i.test(navigator.userAgent)&&!(navigator.maxTouchPoints>1)?`<a class="btn ghost full" href="http://localhost:8787/">بوابة الدخول</a>`:""}<a class="btn ghost full" href="./">منصة النادي</a></div>`;return}
+  if(rE&&!shown){WAIT=0;app.innerHTML=`<div class="card empty">تعذّر الاتصال. تأكدي من الإنترنت ثم حدّثي الصفحة.</div>`;return}
+  if(!rE&&ad){ROLE=ad;try{localStorage.setItem("gf-role",ad)}catch(e){}}if(!rE&&!ad){await db.auth.signOut();loginView("هذا الحساب لا يملك صلاحية الدخول إلى اللوحة.");return}
   if(!rE&&USERS.wait){USERS.add(USERS.wait);USERS.wait=""}
   staff(1);$("#whoBox").hidden=false;if(S.email)$("#whoE").textContent=S.email;/* إيميل النادي العام، لا إيميل الدخول */
-  const bad=await all;if(bad)throw bad;if(pack()!==shown)draw();
+  if(!shown&&!WAIT){WAIT=1;draw()}
+  const bad=await all;if(bad){WAIT=0;throw bad}if(WAIT)fill();else if(pack()!==shown)draw();
+  /* تجهيز المنصة للانتقال السريع إليها، بعد أن تكتمل اللوحة لا قبلها */
+  if(!$("#spec")){const x=document.createElement("script");x.type="speculationrules";x.id="spec";x.textContent='{"prerender":[{"urls":["./"],"eagerness":"moderate"}]}';document.head.appendChild(x)}
   db.channel("glow").on("postgres_changes",{event:"INSERT",schema:"public",table:"requests"},async()=>{await loadAll();draw();toast("وصل طلب اشتراك جديد 🔔")}).subscribe();
 }
 async function loadAll(){
@@ -254,12 +259,19 @@ async function loadAll(){
 }
 
 /* ===== الواجهة ===== */
-function draw(){snap.set();
+/* WAIT: الواجهة ظاهرة والبيانات في الطريق. هذه التبويبات وحدها تنتظرها، وغيرها يفتح بياناته بنفسه */
+const NEED=["req","mem","ent","shop"];
+/* وصلت البيانات: تُملأ الأرقام والقائمة، ولا يتحرك شريط التبويبات ولا التبويب المفتوح تحت الإصبع */
+function fill(){WAIT=0;const a=app.querySelector(".tabs"),x=a?a.scrollLeft:0,ids=e=>[...e.children].map(t=>t.dataset.tab).join();draw(NEED.includes(TAB)?0:1);const b=app.querySelector(".tabs");if(!a||!b)return;
+  if(ids(a)===ids(b)){[...b.children].forEach((n,i)=>{const o=a.children[i];o.innerHTML=n.innerHTML;o.disabled=n.disabled;o.title=n.title;o.setAttribute("aria-selected",n.getAttribute("aria-selected"))});b.replaceWith(a);a.scrollLeft=x}}
+function draw(keep){if(!WAIT)snap.set();const T0=TAB,old=keep===1?$("#pane"):null,foc=old&&old.contains(document.activeElement)?document.activeElement:null,N=v=>WAIT?`<i class="wn">…</i>`:num(v);
   const nNew=REQ.filter(r=>r.status==="new").length,act=MEM.filter(m=>state(m)[0]==="a"),soon=act.filter(m=>daysLeft(m)<=7);
-  const T=[["req","طلبات الاشتراك",nNew],["mem","المشتركات",0],["ent","سجل الدخول",0],["gate","البوابة",0],...(SHOP||!OWN()?[["shop","المبيعات",SHOP?SHOP.orders.filter(o=>o.status==="new").length:0]]:[]),["ads","الإعلانات",0],["cls","جدول الحصص",0],["team","الدوام",0],["perm","الصلاحيات",0],["st","المؤشرات",0]].filter(x=>OWN()||STAFFTABS.includes(x[0]));const LK=k=>!OWN()&&(!CAN(k)||k==="shop"&&!SHOP);if(!T.some(x=>x[0]===TAB)||LK(TAB))TAB=(T.find(x=>!LK(x[0]))||T[0])[0];
-  app.innerHTML=`<div class="stats">${CAN("mem")?`<div class="stat"><b>${num(act.length)}</b><small>اشتراك ساري</small></div><div class="stat"><b>${num(soon.length)}</b><small>ينتهي خلال ٧ أيام</small></div>`:""}${CAN("req")?`<div class="stat"><b>${num(nNew)}</b><small>طلب جديد</small></div>`:""}${CAN("ent")?`<div class="stat"><b>${num(ENT.filter(e=>e.allowed&&e.at.slice(0,10)===TODAY()).length)}</b><small>دخول اليوم</small></div>`:""}</div>
+  const T=[["req","طلبات الاشتراك",nNew],["mem","المشتركات",0],["ent","سجل الدخول",0],["gate","البوابة",0],...(SHOP||WAIT||!OWN()?[["shop","المبيعات",SHOP?SHOP.orders.filter(o=>o.status==="new").length:0]]:[]),["ads","الإعلانات",0],["cls","جدول الحصص",0],["team","الدوام",0],["perm","الصلاحيات",0],["st","المؤشرات",0]].filter(x=>OWN()||STAFFTABS.includes(x[0]));const LK=k=>!OWN()&&(!CAN(k)||k==="shop"&&!SHOP&&!WAIT);if(!T.some(x=>x[0]===TAB)||LK(TAB))TAB=(T.find(x=>!LK(x[0]))||T[0])[0];
+  app.innerHTML=`<div class="stats">${CAN("mem")?`<div class="stat"><b>${N(act.length)}</b><small>اشتراك ساري</small></div><div class="stat"><b>${N(soon.length)}</b><small>ينتهي خلال ٧ أيام</small></div>`:""}${CAN("req")?`<div class="stat"><b>${N(nNew)}</b><small>طلب جديد</small></div>`:""}${CAN("ent")?`<div class="stat"><b>${N(ENT.filter(e=>e.allowed&&e.at.slice(0,10)===TODAY()).length)}</b><small>دخول اليوم</small></div>`:""}</div>
    <div class="tabs" role="tablist">${T.map(([k,t,n])=>`<button class="tab" role="tab" data-tab="${k}" aria-selected="${k===TAB}" ${LK(k)?`disabled title="مغلق لحسابكِ. تفتحه المديرة"`:""}>${LK(k)?`<svg class="lkt" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V7.500a4 4 0 0 1 8 0v3"/></svg>`:""}${t}${n?`<b>${num(n)}</b>`:""}</button>`).join("")}</div><div id="pane"></div>`;
   {const b=app.querySelector(".tabs"),t=b.querySelector("[aria-selected=true]"),p=b.getBoundingClientRect(),q=t.getBoundingClientRect();if(q.left<p.left||q.right>p.right)b.scrollLeft+=q.left<p.left?q.left-p.left-20:q.right-p.right+20}
+  if(old&&TAB===T0){$("#pane").replaceWith(old);if(foc)foc.focus({preventScroll:true});return}
+  if(WAIT&&NEED.includes(TAB)){$("#pane").innerHTML=`<div class="card empty">جارٍ التحميل…</div>`;return}
   ({req:drawReq,mem:drawMem,ent:drawEnt,st:drawStats,ads:drawAds,cls:drawCls,team:drawTeam,perm:drawPerm,gate:drawGate,shop:drawShop})[TAB]();
 }
 app.addEventListener("click",e=>{const t=e.target.closest("[data-tab]");if(t){TAB=t.dataset.tab;draw();if(TAB==="shop")shopLoad()}});

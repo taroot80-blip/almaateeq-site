@@ -873,7 +873,7 @@ function renderPlan(){
   const card = $('#planCard'), t = $('#planTitle'), h = $('#planHint'), sub = $('#subBtn'), man = $('#manageLink');
   card.classList.remove('hidden', 'ended'); sub.classList.add('hidden'); man.classList.add('hidden');
   const terms = $('#planTerms'); terms.classList.add('hidden');
-  const price = APP.offer || L('1.10 دولار شهريًا، ويظهر السعر بعملة بلدك', '$1.10 a month, shown in your local currency');
+  const price = APP.offer || L('1.09 دولار شهريًا، ويظهر السعر بعملة بلدك', '$1.09 a month, shown in your local currency');
   if (APP.owner) { t.textContent = L('👑 أنت المالك', '👑 You are the owner'); h.textContent = L('حسابك مفتوح دائمًا.', 'Your account is always open.'); }
   else if (APP.subscribed) { t.textContent = L('اشتراكك الشهري فعّال ✓', 'Your monthly subscription is active ✓'); h.textContent = L('يتجدد من Google Play، وتلغيه متى شئت.', 'It renews through Google Play, and you can cancel anytime.'); man.textContent = L('إدارة الاشتراك', 'Manage subscription'); man.classList.remove('hidden'); }
   else {

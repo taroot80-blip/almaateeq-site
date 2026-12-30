@@ -138,7 +138,7 @@ function alertV(k){const m=mem(MID),X=texts(m),t=today();if(!X[k])k=m.end_date<t
 
 /* ===== ورشة الباقات ===== */
 const NEWP=()=>({id:null,name:L("باقة جديدة","New package"),price:500,offer:null,until:null,months:1,sessions:0,inbody:0,fd:0,ft:0,shown:true});
-let PT="pk";const ptNav=()=>C.club&&C.club()?`<div class="rmch" style="margin-top:0">${[["pk",L("الباقات","Packages")],["ds",L("الخصومات والأكواد","Discounts and codes")],["tr",L("نقل الباقة","Package transfer")]].map(([k,t])=>`<button type="button" data-pt="${k}" aria-pressed="${PT===k}">${t}</button>`).join("")}</div>`:"";
+let PT="pk";const ptNav=()=>C.club&&C.club()?`<div class="rmch" style="margin-top:0">${[["pk",L("الباقات","Packages")],["ds",L("الخصومات والرموز","Discounts and codes")],["tr",L("نقل الباقة","Package transfer")]].map(([k,t])=>`<button type="button" data-pt="${k}" aria-pressed="${PT===k}">${t}</button>`).join("")}</div>`:"";
 const ptGo=e=>{const b=e.target.closest("[data-pt]");if(!b)return false;PT=b.dataset.pt;pkgV();return true};
 async function pkgV(){if(PT!=="pk"){P().innerHTML=ptNav()+`<div id="rmPx">${wait()}</div>`;const X=P().querySelector("#rmPx");P().onclick=ptGo;C.plan(g=>{if(!X.isConnected)return;if(PT==="ds")g.discounts(X,C.clubCtx());else trV(X)});return}if(!PKS)P().innerHTML=wait();else drawPkg();try{const x=await rpc("packs");if(V!=="pkg"||!P())return;PKS=x;if(!DR||DR.id&&!PKS.some(p=>p.id===DR.id))pick(PKS[0]);drawPkg()}catch(e){if(V==="pkg"&&P()&&!PKS){P().innerHTML=fail();P().querySelector("[data-again]").onclick=pkgV}}}
 /* نقل الباقة: رسمه وحاله */

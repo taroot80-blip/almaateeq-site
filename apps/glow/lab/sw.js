@@ -23,7 +23,7 @@ const W={hero:"#hero .slide",cards:"#grid .card",tabs:".tabs .tab",login:"#lf",r
 new MutationObserver(look).observe(document,{childList:true,subtree:true})})()</script>`;
 const D=n=>new Date(Date.now()+n*864e5).toISOString();
 const NM=["تجربة ١","تجربة ٢","تجربة ٣","تجربة ٤","تجربة ٥","تجربة ٦"];
-const fake=p=>{if(/rpc\/my_role/.test(p))return CFG.role===undefined?"owner":CFG.role;if(/rpc\/staff_me/.test(p))return CFG.me||{role:"owner",panel:true,gate:true};
+const fake=p=>{if(/rpc\/day_money/.test(p))return{today:D(0).slice(0,10),due:0,subs:[],shop:{n:0,s:0},online:{n:0,s:0},void:0,lines:[],close:null};if(/rpc\/room_day/.test(p))return{list:[],coaches:[]};if(/rpc\/packs/.test(p))return[];if(/rpc\/my_role/.test(p))return CFG.role===undefined?"owner":CFG.role;if(/rpc\/staff_me/.test(p))return CFG.me||{role:"owner",panel:true,gate:true};
   if(/\/requests/.test(p))return Array.from({length:40},(_,i)=>({id:i+1,name:NM[i%6],phone:"0500000000",email:null,package_id:"g1",package_name:"اشتراك شهر",price:490,pay:"في النادي",status:i<4?"new":"approved",start_date:D(1).slice(0,10),created_at:D(-i)}));
   if(/\/members/.test(p))return Array.from({length:120},(_,i)=>({id:i+1,name:NM[i%6],phone:"05000000"+String(i).padStart(2,"0"),plan:"g1",start_date:D(-9).slice(0,10),end_date:D(20-i%25).slice(0,10),status:"active",cycle:1}));
   if(/\/entries/.test(p))return Array.from({length:200},(_,i)=>({id:i+1,member_id:i%120+1,name:NM[i%6],allowed:true,at:D(-i/20)}));
@@ -31,10 +31,10 @@ const fake=p=>{if(/rpc\/my_role/.test(p))return CFG.role===undefined?"owner":CFG
   if(/shop_admin/.test(p))return{orders:[],items:[],waits:[],wishes:[]};if(/k=eq\.pre/.test(p))return[{v:[{on:true}],k:"pre"}];if(/shop_public/.test(p))return[];
   if(/auth\/v1\/user/.test(p))return{id:"00000000-0000-4000-8000-000000000000",email:"lab@example.com",aud:"authenticated"};return[]};
 async function conn(o,pre){if(!CONN[o])CONN[o]=performance.now()+(pre?0:3)*CFG.rtt;const d=CONN[o]-performance.now();if(d>0)await wait(d)}
-self.addEventListener("fetch",e=>{const r=e.request,u=new URL(r.url);const lab=/\/lab\/(before|after|tabs|tog)\//;
-  if(!lab.test(u.pathname)&&!lab.test(r.referrer)&&!e.clientId)return;if(/\/lab\/(index\.html|sw\.js|)$/.test(u.pathname))return;
+self.addEventListener("fetch",e=>{const r=e.request,u=new URL(r.url);const lab=/\/lab\/(before|after|tabs|tog|fxa|fxb)\//;
+  if(!lab.test(u.pathname)&&!lab.test(r.referrer)&&!e.clientId)return;if(/\/lab\/(index\.html|pair\.html|sw\.js|)$/.test(u.pathname))return;
   if(/vercel\.live$/.test(u.hostname)){e.respondWith(new Response("",{headers:{"Content-Type":"text/javascript"}}));return}
-  e.respondWith((async()=>{const rec={u:u.origin===location.origin?u.pathname.replace(/.*\/lab\/(before|after|tabs|tog)\//,"")||"(page)":u.host+u.pathname.slice(0,40),start:performance.now()-t0,wire:0};LOG.push(rec);if(CFG.nolib&&/supabase\.js|supabase-js/.test(r.url))return Response.error();
+  e.respondWith((async()=>{const rec={u:u.origin===location.origin?u.pathname.replace(/.*\/lab\/(before|after|tabs|tog|fxa|fxb)\//,"")||"(page)":u.host+u.pathname.slice(0,40),start:performance.now()-t0,wire:0};LOG.push(rec);if(CFG.nolib&&/supabase\.js|supabase-js/.test(r.url))return Response.error();
     if(/supabase\.co$/.test(u.hostname)&&CFG.real){const t=await fetch(r);rec.st=t.status;return t}
     if(/supabase\.co$/.test(u.hostname)){const H={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"*","Access-Control-Allow-Methods":"*","Content-Type":"application/json"};
       await conn(u.origin);if(!CONN["pf"+u.pathname]){CONN["pf"+u.pathname]=1;await wait(CFG.rtt)}/* طلب الإذن المسبق */

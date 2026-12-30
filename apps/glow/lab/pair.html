@@ -1,0 +1,12 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>lab pair</title><style>body{margin:0;display:flex;gap:24px;background:#777;font:700 20px Tajawal,sans-serif}iframe{width:390px;height:600px;border:0;background:#fff;display:block}</style></head><body><iframe id="A"></iframe><iframe id="B"></iframe><script>
+const ask=m=>new Promise(r=>{const c=new MessageChannel();c.port1.onmessage=e=>r(e.data);navigator.serviceWorker.controller.postMessage(m,[c.port2])});
+const AK="sb-vgjefkcizxhzmpvuodfw-auth-token";
+const b64=o=>btoa(JSON.stringify(o)).replace(/=+$/,"").replace(/\+/g,"-").replace(/\//g,"_");
+function store(k){Object.keys(localStorage).filter(x=>/^(gf-|sb-)/.test(x)).forEach(x=>localStorage.removeItem(x));sessionStorage.clear();
+  if(k==="admin"){const ex=Math.floor(Date.now()/1e3)+3600,id="00000000-0000-4000-8000-000000000000";localStorage.setItem("gf-shared","0");localStorage.setItem("gf-staff","1");localStorage.setItem("gf-role","owner");localStorage.setItem("gf-perm",JSON.stringify({role:"owner",panel:true,gate:true}));
+    localStorage.setItem(AK,JSON.stringify({access_token:b64({alg:"HS256",typ:"JWT"})+"."+b64({sub:id,exp:ex,role:"authenticated"})+".lab",token_type:"bearer",expires_in:3600,expires_at:ex,refresh_token:"lab",user:{id,email:"lab@example.com",aud:"authenticated"}}))}}
+
+const zz=ms=>new Promise(r=>setTimeout(r,ms));
+window.go=async(page,who,ls,ms)=>{const g=await navigator.serviceWorker.register("sw.js");await g.update();await navigator.serviceWorker.ready;if(!navigator.serviceWorker.controller)await new Promise(r=>navigator.serviceWorker.addEventListener("controllerchange",r,{once:true}));await zz(500);store(who);for(const k in ls||{})localStorage.setItem(k,ls[k]);await ask({cmd:"reset",cfg:{rtt:5,kbps:90000,srv:5}});A.src="fxa/"+page;B.src="fxb/"+page;await zz(ms||6000);return [A,B].map(f=>(f.contentWindow.__M||{}).err)};
+window.each=f=>[A,B].map(x=>{try{return f(x.contentWindow,x.contentDocument)}catch(e){return String(e)}});
+</script></body></html>

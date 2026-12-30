@@ -461,6 +461,23 @@ button.nb-open{cursor:pointer;font-family:inherit;appearance:none;-webkit-appear
 .plan-terms{margin-top:14px;font-size:13px}
 /* نافذة الإضافة فوق مربع البحث الثابت (40) */
 .sheet-bg{z-index:50}.sheet{z-index:51}.toast{z-index:60}
+  /* شرح إضافة المشروع: ثلاث خطوات داخل النموذج */
+  .guide{margin:0 0 14px;border:1px solid var(--line);border-radius:16px;background:rgba(242,182,50,.06);text-align:start}
+  .guide summary{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 14px;cursor:pointer;list-style:none;font-weight:700;color:var(--gold2)}
+  .guide summary::-webkit-details-marker{display:none}
+  .guide summary::after{content:'▾';margin-inline-start:auto;transition:transform .22s var(--ease-out)}
+  .guide[open] summary::after{transform:rotate(180deg)}
+  .guide ol{margin:0;padding:0 14px 4px;list-style:none;counter-reset:g}
+  .guide li{position:relative;counter-increment:g;padding-inline-start:36px;margin:0 0 14px;font-size:14.5px;line-height:1.75;color:var(--ink)}
+  .guide li::before{content:counter(g);position:absolute;inset-inline-start:0;top:0;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14px;color:#1a120b;background:linear-gradient(180deg,#ffd36e,#F2B632)}
+  .guide .link{display:flex;width:fit-content;min-height:44px;margin-top:8px;font-weight:700}
+  .guide bdi{font-weight:700;color:var(--gold2)}
+  .guide .g-warn{margin:0 14px 14px;padding-top:10px;border-top:1px solid var(--line);font-size:13.5px;line-height:1.7;color:var(--mute)}
+  .guide[open] ol li{animation:gIn .34s var(--ease-out) backwards}
+  .guide[open] ol li:nth-child(2){animation-delay:.06s}.guide[open] ol li:nth-child(3){animation-delay:.12s}
+  .sheet p.err{color:#ff8a8a;font-weight:700}:root[data-mode=light] .sheet p.err{color:#b01c1c}
+  #subErr{margin-top:14px;line-height:1.7}
+  @keyframes gIn{from{opacity:0;transform:translateY(8px)}}
 </style>
 </head>
 <body>
@@ -495,6 +512,7 @@ button.nb-open{cursor:pointer;font-family:inherit;appearance:none;-webkit-appear
       <p class="plan-t" id="planTitle"></p>
       <p class="plan-h" id="planHint"></p>
       <button class="btn block hidden" id="subBtn" type="button"></button>
+      <p class="err hidden" id="subErr" role="alert"></p>
     <p class="plan-h plan-terms hidden" id="planTerms"></p>
       <a class="link hidden" id="manageLink" target="_blank" rel="noopener" href="https://play.google.com/store/account/subscriptions?sku=nabda_monthly&amp;package=com.almaateeq.nabda"></a>
     </div>
@@ -532,6 +550,15 @@ button.nb-open{cursor:pointer;font-family:inherit;appearance:none;-webkit-appear
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="addTitle">
     <h2 id="addTitle"></h2>
     <p id="addHint"></p>
+    <details class="guide" id="guide">
+      <summary id="gTitle"></summary>
+      <ol>
+        <li><span id="g1"></span><a class="link" id="gOpen" target="_blank" rel="noopener" href="https://supabase.com/dashboard/project/_?showConnect=true"></a></li>
+        <li id="g2"></li>
+        <li><span id="g3"></span><a class="link" id="gTable" target="_blank" rel="noopener" href="https://supabase.com/dashboard/project/_/editor"></a></li>
+      </ol>
+      <p class="g-warn" id="gWarn"></p>
+    </details>
     <label class="lb" for="fName" id="lName"></label>
     <input class="field" id="fName" maxlength="60" autocomplete="off">
     <label class="lb" for="fUrl" id="lUrl"></label>
@@ -778,7 +805,7 @@ function keyProblem(k){
       if (role && role !== 'anon') return L('هذا مفتاح الخدمة السري (service_role). لا تضعه في أي تطبيق. المطلوب المفتاح العام.', 'This is the secret service_role key. Never put it in any app. Use the public key.'); } catch (e) {}
     return '';
   }
-  if (!/^sb_publishable_[A-Za-z0-9_-]{10,}$/.test(k)) return L('المفتاح العام يبدأ بـ \u2066sb_publishable_\u2069 (تجده في Supabase ← Project Settings ← API Keys).', 'The public key starts with sb_publishable_ (find it in Supabase → Project Settings → API Keys).');
+  if (!/^sb_publishable_[A-Za-z0-9_-]{10,}$/.test(k)) return L('المفتاح العام يبدأ بـ \u2066sb_publishable_\u2069 (تجده في Supabase ← Settings ← API Keys).', 'The public key starts with sb_publishable_ (find it in Supabase → Settings → API Keys).');
   return '';
 }
 async function saveMine(){
@@ -796,7 +823,9 @@ function openAdd(p){
   $('#fName').value = p ? p.name : ''; $('#fUrl').value = p ? 'https://' + p.ref + '.supabase.co' : '';
   $('#fKey').value = p ? p.key : ''; $('#fTable').value = p ? p.table : ''; $('#addErr').textContent = '';
   $('#addDel').classList.toggle('hidden', !p);
-  $('#addWrap').classList.add('open'); setTimeout(() => $('#fName').focus(), 250);
+  // الشرح مفتوح لمن يضيف مشروعه الأول، ومطوي لمن عرف الطريق. ولا نفتح لوحة المفاتيح فوقه.
+  const help = !p && !NB.mine.length; $('#guide').open = help;
+  $('#addWrap').classList.add('open'); $('#addWrap .sheet').scrollTop = 0; if (!help) setTimeout(() => $('#fName').focus(), 250);
 }
 const closeAdd = () => $('#addWrap').classList.remove('open');
 async function saveAdd(){
@@ -864,8 +893,14 @@ async function refreshPlan(){
   try { const list = bought(await B('restore')); APP.subscribed = list.length > 0; acknowledge(list); } catch (e) {}
   try { const o = await B('offer'), ph = (o.phases || []); const last = ph[ph.length - 1]; if (last && last.price) APP.offer = L(last.price + ' شهريًا', last.price + ' a month'); } catch (e) {}
 }
+// لكل سبب رسالته، وتبقى تحت الزر حتى يقرأها صاحبها
+function subFail(m){
+  if (/no_product|no_offer/.test(m)) return L('الاشتراك غير متاح في Google Play الآن، ولم يُطلب منك أي دفع. جرّب لاحقًا.', 'The subscription is not available on Google Play right now, and you were not asked to pay. Try again later.') + (inTrial() ? L(' تجربتك المجانية مستمرة.', ' Your free trial continues.') : '');
+  if (/billing_unavailable/.test(m)) return L('تعذّر الوصول إلى Google Play. تأكد من الإنترنت ومن تسجيل دخولك في متجر Play، ثم حاول مرة أخرى.', 'Could not reach Google Play. Check your internet and that you are signed in to the Play Store, then try again.');
+  return L('لم يكتمل الدفع في Google Play، فلم يتفعّل الاشتراك. راجع طريقة الدفع في حسابك، ثم حاول مرة أخرى.', 'The payment did not complete on Google Play, so the subscription is not active. Check your payment method, then try again.');
+}
 async function subscribe(){
-  const b = $('#subBtn'); b.disabled = true;
+  const b = $('#subBtn'), se = $('#subErr'); b.disabled = true; se.classList.add('hidden'); se.textContent = '';
   try {
     const list = bought(await B('subscribe'));
     if (list.length) { APP.subscribed = true; await acknowledge(list); toast(L('تفعّل اشتراكك، وعادت النبضة ✓', 'Subscription active, and the pulse is back ✓')); }
@@ -873,7 +908,7 @@ async function subscribe(){
   } catch (e) {
     const m = String((e && (e.message || e.code)) || '');
     if (/already_owned/.test(m)) { await refreshPlan(); }
-    else if (!/cancelled/.test(m)) toast(L('لم يكتمل الاشتراك. حاول مرة أخرى', 'The subscription did not complete. Try again'), true);
+    else if (!/cancelled/.test(m)) { se.textContent = subFail(m); se.classList.remove('hidden'); }
   }
   b.disabled = false; renderPlan(); renderAuto(); syncWorker(); if (active()) nbAllBeat(false);
 }
@@ -954,7 +989,15 @@ function chrome(){
   $('#notifBtn').textContent = L('🔔 فعّل التنبيه حين لا تصل النبضة إلى مشروع', '🔔 Turn on alerts when a pulse does not get through');
   $('#notifBtn').onclick = async () => { try { await N('askNotify'); } catch (e) {} setTimeout(async () => { try { const i = await N('info'); APP.notif = !!i.notif; renderAuto(); } catch (e) {} }, 2500); };
   $('#subBtn').onclick = subscribe;
-  $('#addHint').textContent = L('من لوحة Supabase: Project Settings ثم API Keys. يُحفظ ما تكتبه في هاتفك مشفّرًا.', 'From the Supabase dashboard: Project Settings, then API Keys. What you enter is saved encrypted on your phone.');
+  $('#addHint').textContent = L('يُحفظ ما تكتبه في هاتفك مشفّرًا، ولا يصل إلينا.', 'What you enter is saved encrypted on your phone and never reaches us.');
+  const rich = (s, parts) => { const n = $(s); n.replaceChildren(...parts.map(x => Array.isArray(x) ? el('bdi', '', x[0]) : document.createTextNode(x))); };
+  $('#gTitle').textContent = L('من أين آتي بهذه البيانات؟ 3 خطوات', 'Where do I find these? 3 steps');
+  rich('#g1', L(['افتح مشروعك في Supabase. إن لم تظهر البيانات وحدها، فاضغط ', ['Connect'], ' أعلى الصفحة.'], ['Open your project in Supabase. If the details do not appear by themselves, press ', ['Connect'], ' at the top of the page.']));
+  $('#gOpen').textContent = L('افتح مشروعي في Supabase ↗', 'Open my project in Supabase ↗');
+  rich('#g2', L(['انسخ ', ['Project URL'], ' و', ['Publishable key'], '، والصق كل واحد في خانته هنا.'], ['Copy ', ['Project URL'], ' and ', ['Publishable key'], ', then paste each one into its box here.']));
+  rich('#g3', L(['اكتب اسم أي جدول من جداولك، كما تراه في صفحة ', ['Table Editor'], '.'], ['Type the name of any of your tables, as shown in ', ['Table Editor'], '.']));
+  $('#gTable').textContent = L('افتح جداولي ↗', 'Open my tables ↗');
+  rich('#gWarn', L(['المفتاح العام وحده يكفي. لا تنسخ المفتاح السري ', ['Secret key'], ' ولا ', ['service_role'], '، والتطبيق يرفضهما.'], ['The public key is all you need. Never copy the ', ['Secret key'], ' or ', ['service_role'], ' key; the app refuses both.']));
   $('#lName').textContent = L('اسم المشروع', 'Project name'); $('#lUrl').textContent = L('عنوان المشروع (Project URL)', 'Project URL');
   $('#lKey').textContent = L('المفتاح العام (Publishable key)', 'Publishable key'); $('#hKey').textContent = L('المفتاح العام فقط. لا تكتب المفتاح السري أبدًا.', 'The public key only. Never enter the secret key.');
   $('#lTable').textContent = L('اسم جدول في القاعدة', 'A table in the database'); $('#hTable').textContent = L('أي جدول موجود. النبضة تقرأ منه صفًّا واحدًا على الأكثر ولا تغيّر شيئًا.', 'Any existing table. The pulse reads at most one row from it and changes nothing.');

@@ -52,7 +52,7 @@ jobs:
           heap-size: 512M
           disable-animations: true
           emulator-options: -no-window -gpu guest -no-snapshot -noaudio -no-boot-anim -no-metrics
-          script: timeout 600 node android/glow-admin/test/emu.mjs trial.apk release-test.apk
+          script: timeout 900 node android/glow-admin/test/emu.mjs trial.apk release-test.apk
       - name: Results to a draft release (not public)
         if: always()
         env: { GH_TOKEN: "${{ github.token }}" }

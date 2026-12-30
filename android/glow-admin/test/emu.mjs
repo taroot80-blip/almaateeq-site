@@ -21,6 +21,7 @@ const step = async (n, f) => { try { await f(); } catch (e) { ok(n, false, Strin
 
 console.log("sdk", sh("getprop ro.build.version.sdk"), "| webview", sh("dumpsys webviewupdate | grep -m1 'Current WebView'"));
 console.log(adb("install", "-r", APK)); adb("logcat", "-c");
+sh("cmd uimode night no");
 await open(); await wait(12);
 await step("open", async () => {
   ok("opens the panel", topA().startsWith(P), topA());
@@ -32,6 +33,26 @@ await step("open", async () => {
 });
 await step("keyboard", async () => { await ev("document.querySelector('#lP').focus()"); const b = JSON.parse(await ev("JSON.stringify((r=>[r.x+r.width/2,r.y+r.height/2,devicePixelRatio])(document.querySelector('#lP').getBoundingClientRect()))")); sh(`input tap ${Math.round(b[0] * b[2])} ${Math.round(b[1] * b[2] + 130)}`); await wait(3); snap("02-keyboard"); console.log("ime", sh("dumpsys input_method | grep -m1 mInputShown")); });
 await step("skin", async () => { await ev("document.querySelector('#skB').click()"); await wait(1); snap("03-dark"); ok("dark look", (await ev("document.documentElement.dataset.skin")) === "bunni"); await ev("document.querySelector('#skB').click()"); });
+const look = () => ev("document.documentElement.dataset.skin+'|'+localStorage.getItem('gf-admin-look')+'|'+document.querySelector('#glowAuto').getAttribute('aria-pressed')");
+const nightTo = async v => { sh(`cmd uimode night ${v}`); await wait(4); };
+const is = async (n, w) => { const g = await look(); ok(n, g === w, g); };
+await step("day and night", async () => {
+  await is("the panel's own button fixes the look by hand", "bardi|bardi|false");
+  await nightTo("yes"); await is("fixed look ignores the phone", "bardi|bardi|false"); await nightTo("no");
+  await ev("document.querySelector('#skB').click()"); sh(`am force-stop ${P}`); await open(); await wait(8); await is("fixed look kept after reopening", "bunni|bunni|false"); snap("n1-manual-dark-on-day-phone");
+  await ev("document.querySelector('#glowAuto').click()"); await wait(1); await is("Auto returns to the phone (day)", "bardi|bardi|true"); snap("n2-auto-day");
+  await ev("window.__keep=1;document.querySelector('#lE').value='abc';modal('<h2>مفتوحة</h2>')&&1");
+  await nightTo("yes"); await is("phone goes dark while open", "bunni|bunni|true"); ok("nothing typed or open is lost", await ev("window.__keep===1&&document.querySelector('#lE').value==='abc'&&!!document.querySelector('.modal')")); snap("n3-auto-night");
+  await ev("document.querySelector('.modal [data-x]').click()"); await wait(1);
+  ok("other pages get the mode too", (await ev("matchMedia('(prefers-color-scheme: dark)').matches")) === true);
+  await nightTo("no"); await is("phone goes light while open", "bardi|bardi|true");
+  sh("input keyevent 3"); await wait(2); await nightTo("yes"); await open(); await wait(3); await is("switched while in the background", "bunni|bunni|true"); snap("n4-from-background");
+  sh(`am force-stop ${P}`); await nightTo("no"); await open(); await wait(8); await is("opens light on a light phone", "bardi|bardi|true");
+  sh(`am force-stop ${P}`); await nightTo("yes"); await open(); await wait(8); await is("opens dark on a dark phone", "bunni|bunni|true");
+  await ev("setLang('en')"); await wait(7); ok("English label", (await ev("document.querySelector('#glowAuto').textContent")) === "Auto"); snap("n5-english"); await ev("setLang('ar')"); await wait(7);
+  sh("wm size 1080x2340; wm density 480"); await wait(4); await ev("document.querySelector('#whoBox').hidden=false"); await wait(1); snap("n6-narrow-signed-in-header"); ok("no sideways scroll at 360", await ev("document.documentElement.scrollWidth<=innerWidth"), await ev("innerWidth")); sh("wm size reset; wm density reset"); await wait(4);
+  sh("svc wifi disable; svc data disable"); await wait(4); await ev("location.reload()"); await wait(4); snap("n7-offline-night"); await nightTo("no"); snap("n8-offline-day"); sh("svc wifi enable; svc data enable"); await wait(20); await is("back online in the day look", "bardi|bardi|true");
+});
 await step("download", async () => {
   await ev(`(()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\\ufeffالاسم,العدد\\nتجربة,1"],{type:"text/csv;charset=utf-8"}));a.download="glow-تجربة.csv";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)})()`); await wait(3); snap("04-saved");
   await ev(`(()=>{const b=new Blob([JSON.stringify({x:"ن".repeat(9e6)})],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="glow-backup.json";document.body.append(a);a.click();a.remove();window.__size=b.size})()`); await wait(15);
@@ -68,6 +89,6 @@ await step("offline", async () => {
   sh("svc wifi disable; svc data disable"); await wait(4); await ev("location.reload()"); await wait(5); snap("17-offline"); sh("uiautomator dump /sdcard/u.xml"); const x = sh("cat /sdcard/u.xml"); ok("offline page", /إعادة المحاولة|Try again/.test(x));
   sh(`am force-stop ${P}`); await open(); await wait(3); snap("18-offline-start"); sh("svc wifi enable; svc data enable"); await wait(25); snap("19-back-online"); ok("opens by itself when back", await ev("!!document.querySelector('#lf')"));
 });
-await step("release build", async () => { if (!process.argv[3]) return; adb("uninstall", P); console.log(adb("install", process.argv[3])); await open(); await wait(12); snap("20-release"); ok("release build opens", topA().startsWith(P) && sh("dumpsys package " + P + " | grep versionName").includes("1.0"), topA()); });
+await step("release build", async () => { if (!process.argv[3]) return; adb("uninstall", P); console.log(adb("install", process.argv[3])); await open(); await wait(12); snap("20-release"); ok("release build opens", topA().startsWith(P) && sh("dumpsys package " + P + " | grep versionName").includes("1.1"), topA()); });
 const log = adb("logcat", "-d"); ok("no crash", !log.includes("FATAL EXCEPTION"), (log.match(/FATAL EXCEPTION[\s\S]{0,900}/) || [""])[0]);
 console.log(bad ? `${bad} FAILED` : "ALL PASS"); process.exit(bad ? 1 : 0);

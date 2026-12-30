@@ -5,7 +5,9 @@ import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.ContentValues;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.pm.ActivityInfo;
+import android.content.res.Configuration;
 import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
 import android.net.ConnectivityManager;
@@ -46,6 +48,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 import android.window.OnBackInvokedDispatcher;
 import androidx.core.content.FileProvider;
+import androidx.webkit.ScriptHandler;
 import androidx.webkit.WebViewCompat;
 import androidx.webkit.WebViewFeature;
 import java.io.ByteArrayOutputStream;
@@ -72,12 +75,15 @@ public class MainActivity extends Activity {
   private static final String HOME = "https://glowfitness.app/admin.html";
   private static final String ORIGIN = "https://glowfitness.app";
   private static final int PICK = 41;
-  private static final int GOLD = Color.parseColor("#F2B632"), DARK = Color.parseColor("#2B1A10"), CREAM = Color.parseColor("#F6EAD8");
+  private static final int DARK = Color.parseColor("#2B1A10"), PAPER = Color.parseColor("#EADBA8");
   private boolean en = !"ar".equals(Locale.getDefault().getLanguage());
 
   private FrameLayout root;
   private WebView web;
   private String shim = "";
+  /** الهاتف في الوضع الليلي الآن. */
+  private boolean night;
+  private final Map<WebView, ScriptHandler> scripts = new HashMap<>();
   /** النوافذ التي تفتحها اللوحة فوقها (إقرار، معاينة نموذج الدفع)، آخرها في الأعلى. */
   private final List<WebView> pops = new ArrayList<>();
   private ValueCallback<Uri[]> pending;
@@ -98,8 +104,9 @@ public class MainActivity extends Activity {
     super.onCreate(b);
     if (BuildConfig.INSPECT) WebView.setWebContentsDebuggingEnabled(true);
     clean(new File(getCacheDir(), "out"));
+    night = night(getResources().getConfiguration());
     root = new FrameLayout(this);
-    root.setBackgroundColor(DARK);
+    root.setBackgroundColor(base());
     // لا يُغطّي شريطا الهاتف ولا لوحة المفاتيح شيئًا من اللوحة
     if (Build.VERSION.SDK_INT >= 30) {
       getWindow().setDecorFitsSystemWindows(false);
@@ -131,7 +138,7 @@ public class MainActivity extends Activity {
 
   private WebView make() {
     WebView w = new WebView(this);
-    w.setBackgroundColor(DARK);
+    w.setBackgroundColor(base());
     WebSettings s = w.getSettings();
     s.setJavaScriptEnabled(true);
     s.setDomStorageEnabled(true);
@@ -146,13 +153,48 @@ public class MainActivity extends Activity {
       WebViewCompat.addWebMessageListener(w, "GlowShell", only, (v, m, from, main, reply) -> {
         if (main && m.getData() != null) try { got(v, new JSONObject(m.getData())); } catch (Exception e) { say(t("تعذّر ذلك. أعيدي المحاولة", "That did not work. Please try again")); }
       });
-      WebViewCompat.addDocumentStartJavaScript(w, shim, only);
+      script(w);
     }
     w.setWebViewClient(new Client());
     w.setWebChromeClient(new Chrome());
     // ما تنزّله اللوحة بنفسها يمر بالجسر. وما عداه (برنامج البوابة مثلًا) يفتحه متصفح الهاتف
     w.setDownloadListener((url, ua, cd, mime, len) -> { if (url != null && url.startsWith("https:")) open(Uri.parse(url)); });
     return w;
+  }
+
+  /** تعرف الصفحة وضع الهاتف قبل أن ترسم شيئًا. */
+  private void script(WebView w) {
+    if (!WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) return;
+    ScriptHandler old = scripts.remove(w);
+    if (old != null) old.remove();
+    scripts.put(w, WebViewCompat.addDocumentStartJavaScript(w, "window.__glowNight0=" + night + ";\n" + shim, Collections.singleton(ORIGIN)));
+  }
+
+  /* ===== الليل والنهار ===== */
+
+  private static boolean night(Configuration c) { return (c.uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES; }
+
+  /** لون ما قبل ظهور الصفحة وشاشة انقطاع الإنترنت: وضع الهاتف، أو آخر لون للوحة إن ثُبّت باليد. */
+  private int base() {
+    SharedPreferences p = getSharedPreferences("look", MODE_PRIVATE);
+    return p.getBoolean("auto", true) ? (night ? DARK : PAPER) : p.getInt("color", night ? DARK : PAPER);
+  }
+
+  /** بدّل الهاتف وضعه والتطبيق مفتوح: تتغير الألوان في مكانها، ولا يُعاد فتح الصفحة فلا يضيع ما كُتب فيها. */
+  @Override public void onConfigurationChanged(Configuration c) {
+    super.onConfigurationChanged(c);
+    if (night(c) == night) return;
+    night = !night;
+    getTheme().applyStyle(R.style.App, true);
+    List<WebView> all = new ArrayList<>(pops);
+    all.add(web);
+    for (WebView w : all) {
+      w.setBackgroundColor(base());
+      script(w);
+      w.evaluateJavascript("window.__glowNight&&__glowNight(" + night + ")", null);
+    }
+    if (offline != null) { WebView f = failed; root.removeView(offline); offline = null; if (f != null) showOffline(f, failedUrl); }
+    bars();
   }
 
   /* ===== الروابط ===== */
@@ -183,6 +225,7 @@ public class MainActivity extends Activity {
   private void close(WebView p) {
     if (!pops.remove(p)) return;
     root.removeView(p);
+    scripts.remove(p);
     // بعد انتهاء النداء الجاري منها. والنافذة المنزوعة لا تنفّذ post الخاص بها، فننفّذه من الأب
     root.post(p::destroy);
     top().requestFocus();
@@ -220,7 +263,7 @@ public class MainActivity extends Activity {
     /** نفدت ذاكرة الهاتف فأُغلقت الصفحة: تُفتح من جديد بدل أن يسقط التطبيق. */
     @Override public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) {
       if (v != web) { close(v); return true; }
-      root.removeView(web); web.destroy();
+      root.removeView(web); scripts.remove(web); web.destroy();
       for (WebView p : new ArrayList<>(pops)) close(p);
       web = make();
       root.addView(web, 0, new FrameLayout.LayoutParams(-1, -1));
@@ -333,7 +376,10 @@ public class MainActivity extends Activity {
   private void got(WebView v, JSONObject o) throws Exception {
     String id = o.optString("id");
     switch (o.getString("t")) {
-      case "look": en = o.optBoolean("en"); v.setTag(Color.parseColor(o.getString("c"))); bars(); break;
+      case "look": en = o.optBoolean("en"); v.setTag(Color.parseColor(o.getString("c"))); bars();
+        if (v == web && String.valueOf(v.getUrl()).contains("/admin")) getSharedPreferences("look", MODE_PRIVATE).edit().putInt("color", (Integer) v.getTag()).apply();
+        break;
+      case "auto": getSharedPreferences("look", MODE_PRIVATE).edit().putBoolean("auto", o.getBoolean("on")).apply(); break;
       case "copy": getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("Glow Fitness", o.getString("d"))); break;
       case "print": print(v, o.optString("name", "Glow Fitness")); break;
       case "fail": say(t("تعذّر تنزيل الملف. تأكدي من الإنترنت ثم أعيدي", "The file did not download. Check your internet and try again")); break;
@@ -419,7 +465,7 @@ public class MainActivity extends Activity {
   /** شريطا الهاتف بلون الصفحة الظاهرة، وبأيقونات تُقرأ فوقه. */
   private void bars() {
     Object tag = web == null ? null : top().getTag();
-    int c = offline != null || tag == null ? DARK : (Integer) tag;
+    int c = offline != null || tag == null ? base() : (Integer) tag;
     boolean light = Color.luminance(c) > .4;
     root.setBackgroundColor(c);
     if (Build.VERSION.SDK_INT < 35) { getWindow().setStatusBarColor(c); getWindow().setNavigationBarColor(c); }
@@ -439,20 +485,22 @@ public class MainActivity extends Activity {
     LinearLayout l = new LinearLayout(this);
     l.setOrientation(LinearLayout.VERTICAL);
     l.setGravity(Gravity.CENTER);
-    l.setBackgroundColor(DARK);
+    int bg = base();
+    boolean light = Color.luminance(bg) > .4;
+    l.setBackgroundColor(bg);
     l.setClickable(true);
     int p = (int) (28 * d);
     l.setPadding(p, p, p, p);
     TextView h = new TextView(this), s = new TextView(this);
     h.setText(t("لا يوجد اتصال بالإنترنت", "No internet connection"));
-    h.setTextColor(GOLD); h.setTextSize(22); h.setGravity(Gravity.CENTER); h.setTypeface(null, android.graphics.Typeface.BOLD);
+    h.setTextColor(Color.parseColor(light ? "#4A2F1D" : "#F2B632")); h.setTextSize(22); h.setGravity(Gravity.CENTER); h.setTypeface(null, android.graphics.Typeface.BOLD);
     s.setText(t("تفتح اللوحة وحدها حين يعود الاتصال.", "The panel opens by itself when the connection is back."));
-    s.setTextColor(CREAM); s.setTextSize(16); s.setGravity(Gravity.CENTER); s.setPadding(0, p / 3, 0, p);
+    s.setTextColor(Color.parseColor(light ? "#2A1F16" : "#F6EAD8")); s.setTextSize(16); s.setGravity(Gravity.CENTER); s.setPadding(0, p / 3, 0, p);
     Button b = new Button(this);
     b.setText(t("إعادة المحاولة", "Try again"));
-    b.setAllCaps(false); b.setTextSize(17); b.setTextColor(Color.parseColor("#1A120B"));
+    b.setAllCaps(false); b.setTextSize(17); b.setTextColor(Color.parseColor(light ? "#FFF8E6" : "#1A120B"));
     GradientDrawable g = new GradientDrawable();
-    g.setColor(GOLD); g.setCornerRadius(12 * d);
+    g.setColor(Color.parseColor(light ? "#2F5A46" : "#F2B632")); g.setCornerRadius(12 * d);
     b.setBackground(g);
     b.setOnClickListener(x -> retry());
     l.addView(h); l.addView(s);

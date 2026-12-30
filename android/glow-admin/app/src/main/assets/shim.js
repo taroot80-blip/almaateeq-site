@@ -85,6 +85,48 @@
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", watch); else watch();
 
+  /* لون اللوحة يتبع وضع الهاتف الليلي والنهاري. وزر اللوحة نفسه (الشمس والقمر) اختيار يدوي يثبّت اللون،
+     وزر «تلقائي» الذي يضيفه التطبيق بجانبه يعيده إلى اتباع الهاتف. كل ذلك على هذا الجهاز وحده */
+  if (/\/admin(\.html)?$/.test(location.pathname)) (function () {
+    var KEY = "glow-app-auto", LOOK = "gf-admin-look", night = !!window.__glowNight0, btn = null;
+    var get = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } };
+    var set = function (k, v) { try { localStorage.setItem(k, v); } catch (e) { } };
+    var auto = function () { return get(KEY) !== "0"; };
+    var want = function () { return night ? "bunni" : "bardi"; };
+    if (auto()) set(LOOK, want());                 /* قبل أن ترسم الصفحة شيئًا، فلا وميض */
+    var follow = function () {
+      if (!auto()) return;
+      set(LOOK, want());
+      if (document.documentElement.dataset.skin === want()) return;
+      try { skin(want()); } catch (e) { document.documentElement.dataset.skin = want(); }
+    };
+    var paint = function () {
+      post({ t: "auto", on: auto() });
+      if (!btn) return;
+      btn.className = auto() ? "btn sm" : "btn ghost sm";
+      btn.setAttribute("aria-pressed", String(auto()));
+    };
+    window.__glowNight = function (n) { night = !!n; follow(); };
+    document.addEventListener("click", function (e) {
+      if (e.target.closest && e.target.closest("#skB")) { set(KEY, "0"); paint(); }
+    }, true);
+    document.addEventListener("DOMContentLoaded", function () {
+      var s = document.getElementById("skB"), en = document.documentElement.lang === "en";
+      if (s) {
+        btn = document.createElement("button");
+        btn.type = "button"; btn.id = "glowAuto"; btn.dataset.ntr = "";
+        btn.textContent = en ? "Auto" : "تلقائي";
+        btn.title = en ? "Colours follow the phone's light and dark mode" : "الألوان تتبع وضع الهاتف النهاري والليلي";
+        btn.onclick = function () {
+          set(KEY, "1"); follow(); paint();
+          if (window.toast) window.toast(en ? "Colours now follow your phone" : "الألوان تتبع هاتفك الآن");
+        };
+        s.after(btn);
+      }
+      paint();
+    });
+  })();
+
   /* زر الرجوع يغلق المفتوح أولًا، بالزر الذي تضعه الصفحة نفسها حتى تنبّه إلى ما لم يُحفظ */
   window.__glowBack = function () {
     var q = function (s) { var l = document.querySelectorAll(s); return l[l.length - 1]; };

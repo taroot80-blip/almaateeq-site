@@ -647,10 +647,18 @@ async function bridge(){
 const TRIAL_DAYS = 30;
 const DAY = 864e5;
 const OWNER_HASH = '398f7ffc26d42473f53e26ad342e6af27a538c2fed3618569c6eef6c3c422c24';
-const APP = { owner: false, subscribed: false, first: 0, version: '', notif: true, lastRun: null, offer: '' };
+// play: جواب Google Play عن الاشتراك. wait = لم يُجب بعد، silent = لم يُجب، yes/no = أجاب
+const APP = { owner: false, subscribed: false, play: 'wait', first: 0, version: '', notif: true, lastRun: null, offer: '' };
 const trialEnd = () => APP.first ? APP.first + TRIAL_DAYS * DAY : 0;
 const inTrial = () => Date.now() < trialEnd();
+// آخر مرة أكد فيها Google Play الاشتراك. تكفي حين لا يُجيب، 35 يومًا من التأكيد لا أكثر، ويمحوها جوابه بـ«لا»
+const SUB_DAYS = 35;
+const subUntil = () => { const at = +get('nb-sub') || 0; return at && at < Date.now() + DAY ? at + SUB_DAYS * DAY : 0; };
+const heard = yes => { APP.play = yes ? 'yes' : 'no'; APP.subscribed = yes; put('nb-sub', yes ? String(Date.now()) : ''); };
 const active = () => !NATIVE || APP.owner || APP.subscribed || inTrial();
+// العدد مع «مشروع»: بعد حرف الجر، ثم في أول الجملة
+const toProj = n => LANG === 'en' ? (n === 1 ? '1 project' : n + ' projects') : n === 1 ? 'مشروع واحد' : n === 2 ? 'مشروعين' : n % 100 >= 3 && n % 100 <= 10 ? n + ' مشاريع' : n % 100 >= 11 ? n + ' مشروعًا' : n + ' مشروع';
+const needProj = (n, verb) => n === 2 ? 'مشروعان ' + verb[1] : toProj(n) + ' ' + (n % 100 >= 3 && n % 100 <= 10 ? verb[2] : verb[0]);
 const daysText = n => LANG === 'en' ? (n === 1 ? '1 day' : n + ' days') : n === 1 ? 'يوم واحد' : n === 2 ? 'يومان' : n <= 10 ? n + ' أيام' : n + ' يومًا';
 
 // ———— النبضة: فحص قواعد Supabase وإبقاؤها نشطة ————
@@ -658,7 +666,7 @@ const NB = {list: [], state: {}, last: {}, mine: [], shown: 2, q: ''};
 try { NB.last = JSON.parse(get('nabda:last') || '{}') || {}; } catch (e) {}
 const NB_ECG = 'M0 15H44l6-4 6 4h12l5-12 7 24 6-14h14l7-5 7 5H150l6-4 6 4h12l5-12 7 24 6-14h14l7-5 7 5H240';
 const ago = t => { const m = Math.round((Date.now() - t) / 60000);
-  return m < 1 ? L('الآن', 'just now') : m < 60 ? L('قبل ' + m + ' د', m + ' min ago') : m < 1440 ? L('قبل ' + Math.round(m / 60) + ' س', Math.round(m / 60) + ' h ago') : L('قبل ' + Math.round(m / 1440) + ' يوم', Math.round(m / 1440) + ' d ago'); };
+  return m < 1 ? L('الآن', 'just now') : m < 60 ? L('قبل ' + m + ' د', m + ' min ago') : m < 1440 ? L('قبل ' + Math.round(m / 60) + ' س', Math.round(m / 60) + ' h ago') : L('قبل ' + daysText(Math.round(m / 1440)).replace('يومان', 'يومين'), Math.round(m / 1440) + ' d ago'); };
 const nbAgo = t => t ? L('آخر نبضة ', 'Last pulse ') + ago(t) : L('لم تُرسل من هذا الجهاز بعد', 'Not sent from this device yet');
 const REF_OK = /^[a-z0-9]{20}$/, TABLE_OK = /^[A-Za-z_][A-Za-z0-9_]{0,62}$/;
 async function nbPing(p){
@@ -756,7 +764,10 @@ async function nbAllBeat(loud){
   b.disabled = k.disabled = false;
   if (loud) {
     const a = out.filter(x => x === 'alive').length, s = NB.list.filter((p, i) => out[i] === 'paused' && p.expect !== 'paused').length, f = out.filter(x => BAD[x]).length;
-    toast(f && !s ? (out.includes('offline') ? BAD.offline()[1] : L(`وصلت النبضة إلى ${a}، و${f} يحتاج تصحيحًا`, `Pulse reached ${a}; ${f} need fixing`)) : s ? L(`وصلت النبضة إلى ${a}، و${s} متوقف يحتاج تشغيلًا`, `Pulse reached ${a}; ${s} paused and need restarting`) : L(`وصلت النبضة إلى ${a} مشروعًا`, `Pulse reached ${a} project(s)`), !!(s || f));
+    const head = a ? L('وصلت النبضة إلى ' + toProj(a), 'Pulse reached ' + toProj(a)) : L('لم تصل النبضة إلى أي مشروع', 'Pulse reached no projects');
+    const fix = f ? L('، و' + needProj(f, ['يحتاج تصحيحًا', 'يحتاجان تصحيحًا', 'تحتاج تصحيحًا']), '; ' + toProj(f) + (f === 1 ? ' needs fixing' : ' need fixing')) : '';
+    const off = s ? L('، و' + needProj(s, ['متوقف يحتاج تشغيلًا', 'متوقفان يحتاجان تشغيلًا', 'متوقفة تحتاج تشغيلًا']), '; ' + toProj(s) + (s === 1 ? ' is paused and needs restarting' : ' are paused and need restarting')) : '';
+    toast(f && !s && out.includes('offline') ? BAD.offline()[1] : head + (off || fix), !!(s || f));
     if (a && !s && !f) praise();
   }
 }
@@ -847,7 +858,7 @@ function flash(n){ n.classList.remove('filled'); void n.offsetWidth; n.classList
 function takePaste(t){
   const r = readPaste(t), many = r.refs.length > 1, ref = many ? '' : r.refs[0] || '';
   if (!r.refs.length && !r.key && !r.secret) return false;
-  if (many) { sayPaste(L('في النص أكثر من مشروع. الصق نص مشروع واحد.', 'The text holds more than one project. Paste one project at a time.'), 'bad'); return true; }
+  if (many) { sayPaste(L('في النص أكثر من مشروع. ألصق نص مشروع واحد.', 'The text holds more than one project. Paste one project at a time.'), 'bad'); return true; }
   $('#addErr').textContent = '';
   if (ref) { $('#fUrl').value = 'https://' + ref + '.supabase.co'; flash($('#fUrl')); }
   if (r.key) { $('#fKey').value = r.key; flash($('#fKey')); }
@@ -936,7 +947,8 @@ function idle(){
 }
 function gate(){
   if (active()) return true;
-  toast(L('انتهت التجربة المجانية. اشترك شهريًا لتعود النبضة', 'Your free trial has ended. Subscribe monthly to bring the pulse back'), true);
+  if (APP.play === 'wait' || APP.play === 'silent') toast(L('لم يُجب Google Play بعد عن اشتراكك. تأكد من الإنترنت ثم حاول مرة أخرى', 'Google Play has not confirmed your subscription yet. Check your internet and try again'), true);
+  else toast(L('انتهت التجربة المجانية. اشترك شهريًا لتعود النبضة', 'Your free trial has ended. Subscribe monthly to bring the pulse back'), true);
   $('#planCard').scrollIntoView({behavior: 'smooth', block: 'center'}); return false;
 }
 function renderPlan(){
@@ -950,6 +962,8 @@ function renderPlan(){
   else {
     const left = Math.max(1, Math.ceil((trialEnd() - Date.now()) / DAY));
     if (inTrial()) { t.textContent = L('تجربتك المجانية: بقي ' + daysText(left), 'Your free trial: ' + daysText(left) + ' left'); h.textContent = L('كل شيء مفتوح الآن. بعد التجربة يتوقف النبض حتى تشترك.', 'Everything is open now. After the trial the pulse stops until you subscribe.'); }
+    else if (APP.play === 'wait') { t.textContent = L('نتأكد من اشتراكك لدى Google Play…', 'Checking your subscription with Google Play…'); h.textContent = L('لحظات وتعود مشاريعك إلى النبض إن كنت مشتركًا.', 'If you are subscribed, your projects will pulse again in a moment.'); }
+    else if (APP.play === 'silent') { card.classList.add('ended'); t.textContent = L('لم نستطع التأكد من اشتراكك', 'We could not check your subscription'); h.textContent = L('انتهت التجربة المجانية، ولم يُجب Google Play الآن. إن كنت مشتركًا فتأكد من الإنترنت ومن حسابك في متجر Play، ثم افتح التطبيق من جديد. مشاريعك محفوظة كما هي.', 'The free trial has ended and Google Play did not answer. If you are subscribed, check your internet and your Play Store account, then open the app again. Your projects are kept as they are.'); }
     else { card.classList.add('ended'); t.textContent = L('انتهت تجربتك المجانية', 'Your free trial has ended'); h.textContent = L('توقف النبض اليومي والنبض بالزر، ومشاريعك محفوظة كما هي. اشترك لتعود النبضة.', 'The daily pulse and the pulse button have stopped; your projects are kept as they are. Subscribe to bring the pulse back.'); }
     sub.textContent = L('اشترك شهريًا', 'Subscribe monthly'); sub.classList.toggle('hidden', !B);
     terms.textContent = L('اشتراك شهري: ' + price + '. يبدأ الدفع عند الاشتراك، ويتجدد تلقائيًا كل شهر حتى تلغيه من Google Play ← المدفوعات والاشتراكات. التجربة المجانية لا تتحول إلى اشتراك مدفوع من نفسها.', 'Monthly subscription: ' + price + '. You are charged when you subscribe, and it renews automatically every month until you cancel in Google Play → Payments & subscriptions. The free trial never turns into a paid subscription by itself.');
@@ -959,10 +973,17 @@ function renderPlan(){
 }
 const bought = r => ((r && r.purchases) || []).filter(p => p.state === 1);
 async function acknowledge(list){ for (const p of list) if (!p.acknowledged) { try { await B('acknowledge', {token: p.token}); } catch (e) {} } }
-async function refreshPlan(){
-  if (!B) return;
-  try { const list = bought(await B('restore')); APP.subscribed = list.length > 0; acknowledge(list); } catch (e) {}
-  try { const o = await B('offer'), ph = (o.phases || []); const last = ph[ph.length - 1]; if (last && last.price) APP.offer = L(last.price + ' شهريًا', last.price + ' a month'); } catch (e) {}
+// يُسأل Google Play عن الاشتراك. صمته ليس «لا»: يبقى آخر جواب معروف، ولا يُلغى نبض مشترك. وإن تأخر الجواب عُمل به متى وصل
+function refreshPlan(){
+  if (!B) { APP.play = 'no'; return Promise.resolve(); }
+  const id = refreshPlan.id = (refreshPlan.id || 0) + 1;
+  const shown = () => { const was = refreshPlan.on; refreshPlan.on = active(); renderPlan(); renderAuto(); syncWorker();
+    if (!refreshPlan.live) return;
+    if (was === false && active()) nbAllBeat(false); else if (was && !active()) idle(); };
+  const ask = B('restore').then(r => { const list = bought(r); heard(list.length > 0); acknowledge(list); shown(); })
+    .catch(() => { if (id === refreshPlan.id && APP.play === 'wait') APP.play = 'silent'; shown(); });
+  ask.then(() => B('offer')).then(o => { const ph = (o && o.phases) || [], last = ph[ph.length - 1]; if (last && last.price) { APP.offer = L(last.price + ' شهريًا', last.price + ' a month'); renderPlan(); } }).catch(() => {});
+  return Promise.race([ask, new Promise(r => setTimeout(r, 8000)).then(() => { if (id === refreshPlan.id && APP.play === 'wait') { APP.play = 'silent'; shown(); } })]);
 }
 // لكل سبب رسالته، وتبقى تحت الزر حتى يقرأها صاحبها
 function subFail(m){
@@ -974,19 +995,20 @@ async function subscribe(){
   const b = $('#subBtn'), se = $('#subErr'); b.disabled = true; se.classList.add('hidden'); se.textContent = '';
   try {
     const list = bought(await B('subscribe'));
-    if (list.length) { APP.subscribed = true; await acknowledge(list); toast(L('تفعّل اشتراكك، وعادت النبضة ✓', 'Subscription active, and the pulse is back ✓')); }
+    if (list.length) { heard(true); await acknowledge(list); toast(L('تفعّل اشتراكك، وعادت النبضة ✓', 'Subscription active, and the pulse is back ✓')); }
     else toast(L('الدفع قيد المعالجة، ويُفعَّل اشتراكك حين يكتمل', 'Payment is processing; your subscription turns on when it completes'));
   } catch (e) {
     const m = String((e && (e.message || e.code)) || '');
     if (/already_owned/.test(m)) { await refreshPlan(); }
     else if (!/cancelled/.test(m)) { se.textContent = subFail(m); se.classList.remove('hidden'); }
   }
-  b.disabled = false; renderPlan(); renderAuto(); syncWorker(); if (active()) nbAllBeat(false);
+  b.disabled = false; renderPlan(); renderAuto(); syncWorker(); refreshPlan.on = active(); if (active()) nbAllBeat(false);
 }
-// النبض اليومي في الخلفية يعمل حتى هذا الوقت ثم يتوقف وحده: نهاية التجربة، أو 35 يومًا من آخر فتح للمشترك
+// النبض اليومي في الخلفية يعمل حتى هذا الوقت ثم يتوقف وحده: نهاية التجربة، أو 35 يومًا من آخر تأكيد من Google Play
 async function syncWorker(){
   if (!N) return;
-  const until = APP.owner ? Date.now() + 3650 * DAY : APP.subscribed ? Date.now() + 35 * DAY : inTrial() ? trialEnd() : 0;
+  const until = APP.owner ? Date.now() + 3650 * DAY : Math.max(APP.subscribed ? subUntil() : 0, inTrial() ? trialEnd() : 0);
+  if (until <= Date.now() && APP.play !== 'no') return; // لم يُجب Google Play: لا يُلغى شيء
   try { await N('setActive', {until: String(Math.round(until))}); } catch (e) {}
 }
 function renderAuto(){
@@ -1065,12 +1087,12 @@ function chrome(){
   $('#gTitle').textContent = L('من أين آتي بهذه البيانات؟ 3 خطوات', 'Where do I find these? 3 steps');
   rich('#g1', L(['افتح مشروعك في Supabase. إن لم تظهر البيانات وحدها، فاضغط ', ['Connect'], ' أعلى الصفحة.'], ['Open your project in Supabase. If the details do not appear by themselves, press ', ['Connect'], ' at the top of the page.']));
   $('#gOpen').textContent = L('افتح مشروعي في Supabase ↗', 'Open my project in Supabase ↗');
-  rich('#g2', L(['انسخ النص الذي فيه ', ['Project URL'], ' و', ['Publishable key'], ' كله، والصقه في خانة «الصق مرة واحدة» تحت هذا الشرح.'], ['Copy the whole text that holds ', ['Project URL'], ' and ', ['Publishable key'], ', then paste it into “Paste once” below this guide.']));
+  rich('#g2', L(['انسخ النص الذي فيه ', ['Project URL'], ' و', ['Publishable key'], ' كله، وألصقه في خانة «ألصق مرة واحدة» تحت هذا الشرح.'], ['Copy the whole text that holds ', ['Project URL'], ' and ', ['Publishable key'], ', then paste it into “Paste once” below this guide.']));
   rich('#g3', L(['اكتب اسم أي جدول من جداولك، كما تراه في صفحة ', ['Table Editor'], '.'], ['Type the name of any of your tables, as shown in ', ['Table Editor'], '.']));
   $('#gTable').textContent = L('افتح جداولي ↗', 'Open my tables ↗');
   rich('#gWarn', L(['المفتاح العام وحده يكفي. لا تنسخ المفتاح السري ', ['Secret key'], ' ولا ', ['service_role'], '، والتطبيق يرفضهما.'], ['The public key is all you need. Never copy the ', ['Secret key'], ' or ', ['service_role'], ' key; the app refuses both.']));
-  $('#lPaste').textContent = L('الصق مرة واحدة', 'Paste once');
-  $('#fPaste').placeholder = L('الصق هنا نص Connect كله، فيمتلئ العنوان والمفتاح', 'Paste the whole Connect text here to fill the URL and key');
+  $('#lPaste').textContent = L('ألصق مرة واحدة', 'Paste once');
+  $('#fPaste').placeholder = L('ألصق هنا نص Connect كله، فيمتلئ العنوان والمفتاح', 'Paste the whole Connect text here to fill the URL and key');
   wirePaste();
   $('#lName').textContent = L('اسم المشروع', 'Project name'); $('#lUrl').textContent = L('عنوان المشروع (Project URL)', 'Project URL');
   $('#lKey').textContent = L('المفتاح العام (Publishable key)', 'Publishable key'); $('#hKey').textContent = L('المفتاح العام فقط. لا تكتب المفتاح السري أبدًا.', 'The public key only. Never enter the secret key.');
@@ -1091,11 +1113,14 @@ async function start(){
   if (!APP.first) { APP.first = +get('nb-first') || Date.now(); put('nb-first', String(APP.first)); }
   $('#verLine').textContent = APP.version ? L('النسخة ', 'Version ') + APP.version : '';
   if (APP.owner) await loadOwnerList();
+  APP.subscribed = subUntil() > Date.now(); refreshPlan.on = active();
   build(); renderPlan(); renderAuto();
-  await refreshPlan(); renderPlan(); renderAuto();
+  const answer = refreshPlan(); if (!active()) await answer;
   if (N) { try { await N('save', {projects: JSON.stringify(allForWorker())}); } catch (e) {} }
-  syncWorker();
+  syncWorker(); refreshPlan.live = true; refreshPlan.on = active();
   if (active()) nbAllBeat(false); else idle();
+  // من عاد إلى التطبيق ولم يكن Google Play قد أجاب، يُسأل له مرة أخرى
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && APP.play === 'silent') refreshPlan(); });
 }
 start();
 </script>

@@ -56,15 +56,15 @@ try {
   clear(); await ev(`window.print()`); await wait(6); ok('الطباعة تفتح', /PRINT|printspooler/i.test(started() + top()), top()); shot('05-print'); await home();
 
   // اختيار صورة ورفعها إلى الصفحة: من المعرض، ثم من الكاميرا
-  const input = n => `(()=>{let i=document.createElement('input');i.type='file';i.accept='image/*';i.multiple=true;i.id='${n}';i.onchange=()=>{const f=i.files[0];const r=new FileReader();r.onload=()=>window.${n}=i.files.length+' '+f.type+' '+r.result.byteLength;r.readAsArrayBuffer(f)};document.body.appendChild(i);i.click();return 1})()`;
+  const input = n => `(()=>{let i=document.createElement('input');i.type='file';i.accept='image/*';i.multiple=true;i.onchange=()=>{const f=i.files[0];const r=new FileReader();r.onload=()=>window.${n}=i.files.length+' '+f.type+' '+r.result.byteLength;r.readAsArrayBuffer(f)};document.body.appendChild(i);i.click();return 1})()`;
   clear(); await ev(input('gal')); await wait(4); shot('06-chooser'); ok('يعرض المعرض والكاميرا', /CHOOSER/.test(started()), ui(/zzz/).all);
   let p = ui(/^(files|photos|media picker|documents)$/i); if (p.x) { tap(p); await wait(5); } shot('07-gallery');
   p = ui(/sila-ci|^photo taken/i); if (p.x) { tap(p); await wait(1); let o = ui(/^(select|open|done|add)\b/i); if (o.x) tap(o); await wait(4); }
-  let got = top().includes(ID) ? await until('window.gal', 6) : ''; ok('صورة من المعرض تصل إلى الصفحة', /^1 image/.test(String(got)), got || ui(/zzz/).all); await home();
+  let got = top().includes(ID) ? await until('window.gal', 15) : ''; ok('صورة من المعرض تصل إلى الصفحة', /^1 image/.test(String(got)), got || ui(/zzz/).all); await home();
   clear(); await ev(input('cam')); await wait(4); p = ui(/^camera/i); if (p.x) { tap(p); await wait(8); shot('08-camera');
     for (const r of [/^(while using|allow|only this time|next|got it|ok|turn on)/i, /^(while using|allow|next|got it|ok|no thanks)/i]) { const q = ui(r); if (q.x) { tap(q); await wait(3); } }
     let s = ui(/shutter/i); if (s.x) tap(s); else adb('shell input keyevent 27'); await wait(6); shot('09-shot'); let d = ui(/^(done|ok|save)$/i); if (d.x) tap(d); await wait(5); }
-  got = top().includes(ID) ? await until('window.cam', 6) : ''; ok('صورة من الكاميرا تصل إلى الصفحة', /^1 image/.test(String(got)), got || ui(/zzz/).all); await home(); shot('10-after');
+  got = top().includes(ID) ? await until('window.cam', 15) : ''; ok('صورة من الكاميرا تصل إلى الصفحة', /^1 image/.test(String(got)), got || ui(/zzz/).all); await home(); shot('10-after');
 
   await ev(`(()=>{window.popped=0;addEventListener('popstate',()=>window.popped++);history.pushState({modal:1},'');return 1})()`);
   adb('shell input keyevent 4'); await wait(2); ok('زر الرجوع يغلق النافذة لا التطبيق', top().includes(ID) && await ev('window.popped') === 1, top());

@@ -60,7 +60,7 @@ create table if not exists booking_log (id bigint generated always as identity p
 create index if not exists booking_log_m on booking_log(member_id); create index if not exists booking_log_c on booking_log(class_id, day);
 
 alter table team add column if not exists photo text check (photo ~ '^https://' and length(photo) <= 300), add column if not exists bio text check (length(bio) <= 400), add column if not exists specs text[] not null default '{}';
-create table if not exists team_private (team_id bigint primary key references team(id) on delete cascade, staff_no text check (length(staff_no) <= 20), birth date, address text check (length(address) <= 120), iban text check (iban ~ '^SA[0-9]{22}$'), note text check (length(note) <= 300));
+create table if not exists team_private (team_id bigint primary key references team(id) on delete cascade, staff_no text check (length(staff_no) <= 20), birth date, address text check (length(address) <= 120), note text check (length(note) <= 300));
 
 do $$ declare t text; begin foreach t in array array['club_set','staff_acts','discounts','discount_uses','receipt_pays','transfers','member_info','member_care','services','class_skips','class_guests','booking_log','team_private'] loop
   execute format('alter table %I enable row level security', t); execute format('revoke all on %I from anon, authenticated', t); end loop; end $$;
@@ -80,7 +80,7 @@ declare e text; begin if not is_owner() then raise exception 'not allowed'; end 
 -- ما فُتح لكل موظفة، وما باعته هذا الشهر من هدفها
 create or replace function staff_acts_list() returns jsonb language plpgsql stable security definer set search_path = public as $$
 begin if not is_owner() then raise exception 'not allowed'; end if;
-  return coalesce((select jsonb_agg(jsonb_build_object('user', split_part(a.email, '@', 1), 'acts', coalesce(to_jsonb(s.acts), '["move","credit","sell","file","contact"]'), 'set', s.email is not null, 'target', s.target,
+  return coalesce((select jsonb_agg(jsonb_build_object('user', split_part(a.email, '@', 1), 'name', a.name, 'acts', coalesce(to_jsonb(s.acts), '["move","credit","sell","file","contact"]'), 'set', s.email is not null, 'target', s.target,
     'sold', (select coalesce(sum(r.price), 0) from receipts r where r.seller = a.name and not r.void and (r.created_at at time zone 'Asia/Riyadh')::date >= date_trunc('month', ksa_day())::date)))
     from admins a left join staff_acts s on s.email = a.email where a.role = 'staff'), '[]'); end $$;
 drop policy if exists "staff members see" on members;

@@ -477,6 +477,20 @@ button.nb-open{cursor:pointer;font-family:inherit;appearance:none;-webkit-appear
   .guide[open] ol li:nth-child(2){animation-delay:.06s}.guide[open] ol li:nth-child(3){animation-delay:.12s}
   .sheet p.err{color:#ff8a8a;font-weight:700}:root[data-mode=light] .sheet p.err{color:#b01c1c}
   #subErr{margin-top:14px;line-height:1.7}
+  /* اللصقة الواحدة: نص Connect كله، فتمتلئ الخانتان */
+  .quick{position:relative;margin:0 0 6px;padding:12px;border:1.5px dashed var(--gold);border-radius:16px;background:rgba(242,182,50,.07);overflow:hidden}
+  .quick .lb{margin:0 2px}
+  .quick textarea{height:64px;min-height:64px;margin-top:8px;padding:10px 14px;resize:none;font-family:inherit;line-height:1.5}
+  .quick textarea::placeholder{color:var(--mute);opacity:1}
+  .quick .q-msg{margin:8px 2px 0;font-size:14px;line-height:1.7;min-height:0}
+  .quick .q-msg:empty{display:none}
+  .quick .q-msg.ok{color:#9be8b6;font-weight:700}.quick .q-msg.bad{color:#ff8a8a;font-weight:700}
+  :root[data-mode=light] .quick .q-msg.ok{color:#14713a}:root[data-mode=light] .quick .q-msg.bad{color:#b01c1c}
+  .quick.done::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(100deg,transparent 35%,rgba(255,211,110,.45) 50%,transparent 65%);transform:translateX(-100%);animation:qSweep .7s var(--ease-out)}
+  .field.filled{animation:qFill 1.4s var(--ease-out)}
+  @keyframes qSweep{to{transform:translateX(100%)}}
+  @keyframes qFill{0%,45%{border-color:#22C55E;box-shadow:0 0 0 3px rgba(34,197,94,.35)}}
+  @media (prefers-reduced-motion:reduce){.quick.done::after{display:none}}
   @keyframes gIn{from{opacity:0;transform:translateY(8px)}}
 </style>
 </head>
@@ -559,6 +573,11 @@ button.nb-open{cursor:pointer;font-family:inherit;appearance:none;-webkit-appear
       </ol>
       <p class="g-warn" id="gWarn"></p>
     </details>
+    <div class="quick" id="quick">
+      <label class="lb" for="fPaste" id="lPaste"></label>
+      <textarea class="field" id="fPaste" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+      <p class="q-msg" id="pMsg" role="status" aria-live="polite"></p>
+    </div>
     <label class="lb" for="fName" id="lName"></label>
     <input class="field" id="fName" maxlength="60" autocomplete="off">
     <label class="lb" for="fUrl" id="lUrl"></label>
@@ -808,6 +827,57 @@ function keyProblem(k){
   if (!/^sb_publishable_[A-Za-z0-9_-]{10,}$/.test(k)) return L('المفتاح العام يبدأ بـ \u2066sb_publishable_\u2069 (تجده في Supabase ← Settings ← API Keys).', 'The public key starts with sb_publishable_ (find it in Supabase → Settings → API Keys).');
   return '';
 }
+// اللصقة الواحدة: يُقرأ العنوان والمفتاح العام من أي نص يحملهما (‎.env أو كود أو صفحة Connect)، ولا يُحفظ من النص شيء غيرهما
+const jwtOf = k => { try { return JSON.parse(atob(k.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))) || {}; } catch (e) { return {}; } };
+function readPaste(t){
+  t = String(t || '');
+  const refs = new Set(), keys = []; let secret = /sb_secret_/i.test(t);
+  for (const m of t.matchAll(/(?:^|[^a-z0-9])([a-z0-9]{20})\.supabase\.co(?![a-z0-9])/gi)) refs.add(m[1].toLowerCase());
+  for (const m of t.matchAll(/supabase\.com\/dashboard\/project\/([a-z0-9]{20})(?![a-z0-9])/gi)) refs.add(m[1].toLowerCase());
+  for (const m of t.matchAll(/sb_publishable_[A-Za-z0-9_-]{10,}/g)) keys.push(m[0]);
+  for (const m of t.matchAll(/eyJ[A-Za-z0-9_-]+\.eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/g)) {
+    const j = jwtOf(m[0]);
+    if (j.role === 'anon') { keys.push(m[0]); if (/^[a-z0-9]{20}$/.test(j.ref || '')) refs.add(j.ref); } else if (j.role) secret = true;
+  }
+  return {refs: [...refs], key: keys[0] || '', secret};
+}
+function sayPaste(msg, cls){ const m = $('#pMsg'); m.textContent = msg; m.className = 'q-msg ' + (cls || ''); }
+function flash(n){ n.classList.remove('filled'); void n.offsetWidth; n.classList.add('filled'); }
+// ترجع true حين يُفهم النص ويُعالج هنا
+function takePaste(t){
+  const r = readPaste(t), many = r.refs.length > 1, ref = many ? '' : r.refs[0] || '';
+  if (!r.refs.length && !r.key && !r.secret) return false;
+  if (many) { sayPaste(L('في النص أكثر من مشروع. الصق نص مشروع واحد.', 'The text holds more than one project. Paste one project at a time.'), 'bad'); return true; }
+  $('#addErr').textContent = '';
+  if (ref) { $('#fUrl').value = 'https://' + ref + '.supabase.co'; flash($('#fUrl')); }
+  if (r.key) { $('#fKey').value = r.key; flash($('#fKey')); }
+  const hasUrl = !!parseRef($('#fUrl').value), hasKey = !!$('#fKey').value.trim();
+  const rest = [!$('#fName').value.trim() && L('اسم المشروع', 'the project name'), !$('#fTable').value.trim() && L('اسم الجدول', 'a table name')].filter(Boolean).join(L(' و', ' and '));
+  const left = r.secret && !r.key ? L('هذا مفتاح سري، فلم آخذه. انسخ المفتاح العام Publishable key.', 'That is a secret key, so it was not taken. Copy the Publishable key.')
+    : hasUrl && hasKey ? L('امتلأ العنوان والمفتاح ✓', 'URL and key filled ✓') + (rest ? L(' بقي ' + rest + '.', ' Now add ' + rest + '.') : '')
+    : hasUrl ? L('امتلأ العنوان ✓ بقي المفتاح العام Publishable key.', 'URL filled ✓ The Publishable key is still missing.')
+    : L('امتلأ المفتاح ✓ بقي عنوان المشروع Project URL.', 'Key filled ✓ The Project URL is still missing.');
+  const drop = r.secret && r.key ? L(' وفي النص مفتاح سري تركته ولم أحفظه.', ' The text also held a secret key; it was left out and not saved.') : '';
+  sayPaste(left + drop, r.secret && !r.key ? 'bad' : 'ok');
+  if (hasUrl && hasKey && !(r.secret && !r.key)) { const q = $('#quick'); q.classList.remove('done'); void q.offsetWidth; q.classList.add('done'); vibe(); }
+  return true;
+}
+function wirePaste(){
+  const box = $('#fPaste');
+  box.oninput = () => {
+    clearTimeout(wirePaste.t);
+    wirePaste.t = setTimeout(() => {
+      const t = box.value; if (!t.trim()) return;
+      if (takePaste(t)) { box.value = ''; box.blur(); }
+      else sayPaste(L('لم أجد في النص عنوانًا ولا مفتاحًا. انسخه من صفحة Connect في مشروعك.', 'No URL or key found in the text. Copy it from the Connect page of your project.'), 'bad');
+    }, 350);
+  };
+  // من لصق النص كله في خانة العنوان أو المفتاح يُفهم أيضًا
+  ['#fUrl', '#fKey'].forEach(s => { $(s).addEventListener('paste', e => {
+    const t = (e.clipboardData && e.clipboardData.getData('text')) || '', r = readPaste(t);
+    if ((r.refs.length && r.key) || (r.secret && r.refs.length)) { e.preventDefault(); takePaste(t); }
+  }); });
+}
 async function saveMine(){
   const json = JSON.stringify(NB.mine);
   if (N) { try { await N('save', {projects: JSON.stringify(allForWorker())}); } catch (e) { toast(L('تعذّر الحفظ في الهاتف', 'Could not save on the phone'), true); } }
@@ -822,6 +892,7 @@ function openAdd(p){
   $('#addTitle').textContent = p ? L('تعديل المشروع', 'Edit project') : L('أضف مشروعًا', 'Add a project');
   $('#fName').value = p ? p.name : ''; $('#fUrl').value = p ? 'https://' + p.ref + '.supabase.co' : '';
   $('#fKey').value = p ? p.key : ''; $('#fTable').value = p ? p.table : ''; $('#addErr').textContent = '';
+  $('#fPaste').value = ''; sayPaste(''); $('#quick').classList.remove('done');
   $('#addDel').classList.toggle('hidden', !p);
   // الشرح مفتوح لمن يضيف مشروعه الأول، ومطوي لمن عرف الطريق. ولا نفتح لوحة المفاتيح فوقه.
   const help = !p && !NB.mine.length; $('#guide').open = help;
@@ -994,10 +1065,13 @@ function chrome(){
   $('#gTitle').textContent = L('من أين آتي بهذه البيانات؟ 3 خطوات', 'Where do I find these? 3 steps');
   rich('#g1', L(['افتح مشروعك في Supabase. إن لم تظهر البيانات وحدها، فاضغط ', ['Connect'], ' أعلى الصفحة.'], ['Open your project in Supabase. If the details do not appear by themselves, press ', ['Connect'], ' at the top of the page.']));
   $('#gOpen').textContent = L('افتح مشروعي في Supabase ↗', 'Open my project in Supabase ↗');
-  rich('#g2', L(['انسخ ', ['Project URL'], ' و', ['Publishable key'], '، والصق كل واحد في خانته هنا.'], ['Copy ', ['Project URL'], ' and ', ['Publishable key'], ', then paste each one into its box here.']));
+  rich('#g2', L(['انسخ النص الذي فيه ', ['Project URL'], ' و', ['Publishable key'], ' كله، والصقه في خانة «الصق مرة واحدة» تحت هذا الشرح.'], ['Copy the whole text that holds ', ['Project URL'], ' and ', ['Publishable key'], ', then paste it into “Paste once” below this guide.']));
   rich('#g3', L(['اكتب اسم أي جدول من جداولك، كما تراه في صفحة ', ['Table Editor'], '.'], ['Type the name of any of your tables, as shown in ', ['Table Editor'], '.']));
   $('#gTable').textContent = L('افتح جداولي ↗', 'Open my tables ↗');
   rich('#gWarn', L(['المفتاح العام وحده يكفي. لا تنسخ المفتاح السري ', ['Secret key'], ' ولا ', ['service_role'], '، والتطبيق يرفضهما.'], ['The public key is all you need. Never copy the ', ['Secret key'], ' or ', ['service_role'], ' key; the app refuses both.']));
+  $('#lPaste').textContent = L('الصق مرة واحدة', 'Paste once');
+  $('#fPaste').placeholder = L('الصق هنا نص Connect كله، فيمتلئ العنوان والمفتاح', 'Paste the whole Connect text here to fill the URL and key');
+  wirePaste();
   $('#lName').textContent = L('اسم المشروع', 'Project name'); $('#lUrl').textContent = L('عنوان المشروع (Project URL)', 'Project URL');
   $('#lKey').textContent = L('المفتاح العام (Publishable key)', 'Publishable key'); $('#hKey').textContent = L('المفتاح العام فقط. لا تكتب المفتاح السري أبدًا.', 'The public key only. Never enter the secret key.');
   $('#lTable').textContent = L('اسم جدول في القاعدة', 'A table in the database'); $('#hTable').textContent = L('أي جدول موجود. النبضة تقرأ منه صفًّا واحدًا على الأكثر ولا تغيّر شيئًا.', 'Any existing table. The pulse reads at most one row from it and changes nothing.');

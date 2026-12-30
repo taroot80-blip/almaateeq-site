@@ -1062,7 +1062,9 @@ const save=()=>{try{localStorage.setItem("gf-cart",JSON.stringify(cart))}catch(e
 const minPrice=p=>p.options&&p.options.length?Math.min(...p.options.map(o=>(+p.price||0)+(+o.price||0))):+p.price||0;
 const wasP=p=>p.was?` <s class="was">${kd(p.was)}</s>`:"";const priceLabel=p=>(p.options&&p.options.length>1&&new Set(p.options.map(o=>o.price)).size>1?"من ":"")+kd(minPrice(p))+wasP(p);
 
-$("#logoBox").outerHTML=`<span class="lgs" role="img" aria-label="شعار Glow Fitness"><img class="lg lg-g" src="logo-gold.png" alt=""><img class="lg lg-l" src="logo-light.png" alt=""><img class="lg lg-b" src="logo-black.png" alt=""></span>`;
+$("#logoBox").outerHTML=`<span class="lgs" role="img" aria-label="شعار Glow Fitness"><img class="lg lg-g" data-s="logo-gold.png" alt=""><img class="lg lg-l" data-s="logo-light.png" alt=""><img class="lg lg-b" data-s="logo-black.png" alt=""></span>`;
+/* شعار الواجهة الحالية أولًا، والآخران بعد اكتمال الصفحة ليبقى التبديل بينها فوريًا */
+{const D=document.documentElement.dataset,on=D.skin==="maktabi"?"b":D.mode==="dark"?"l":"g",put=a=>a.forEach(i=>{if(i&&!i.src)i.src=i.dataset.s}),all=()=>put(document.querySelectorAll(".lgs .lg"));put([$(".lgs .lg-"+on)]);addEventListener("load",()=>setTimeout(all,600));new MutationObserver((_,o)=>{o.disconnect();all()}).observe(document.documentElement,{attributes:true,attributeFilter:["data-skin","data-mode"]})}
 if(IMG.owner){const o=$("#ownerImg");o.src=IMG.owner;o.hidden=false;o.onerror=()=>o.remove()}
 $("#waLink").href="https://wa.me/"+WA;
 

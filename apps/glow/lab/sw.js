@@ -3,7 +3,7 @@ let CFG={rtt:150,kbps:1600,srv:120},LOG=[],CONN={},t0=0,Q=[],busy=false;
 const RAW=new Map();
 self.addEventListener("install",()=>self.skipWaiting());
 self.addEventListener("activate",e=>e.waitUntil(self.clients.claim()));
-self.addEventListener("message",e=>{const m=e.data;if(m.cmd==="reset"){CFG=Object.assign(CFG,m.cfg||{});TICK=0;LOG=[];CONN={};Q.length=0;line=0;t0=performance.now();e.ports[0].postMessage("ok")}else if(m.cmd==="tick")e.ports[0].postMessage(Math.round(TICK));else if(m.cmd==="log")e.ports[0].postMessage(Object.assign(LOG,{}))});
+self.addEventListener("message",e=>{const m=e.data;if(m.cmd==="reset"){CFG=Object.assign({rtt:150,kbps:1600,srv:120},m.cfg||{});TICK=0;LOG=[];CONN={};Q.length=0;line=0;t0=performance.now();e.ports[0].postMessage("ok")}else if(m.cmd==="tick")e.ports[0].postMessage(Math.round(TICK));else if(m.cmd==="log")e.ports[0].postMessage(Object.assign(LOG,{}))});
 /* مؤقتات المتصفح تتأخر حتى ثانية حين تكون النافذة خلف غيرها، فالانتظار هنا بالساعة نفسها */
 const MC=new MessageChannel();let WQ=[];MC.port1.onmessage=()=>{const n=performance.now(),d=WQ.filter(x=>x[0]<=n);WQ=WQ.filter(x=>x[0]>n);d.forEach(x=>x[1]());if(WQ.length)MC.port2.postMessage(0)};
 const wait=ms=>new Promise(r=>{WQ.push([performance.now()+ms,r]);if(WQ.length===1)MC.port2.postMessage(0)});
@@ -23,7 +23,7 @@ const W={hero:"#hero .slide",cards:"#grid .card",tabs:".tabs .tab",login:"#lf",r
 new MutationObserver(look).observe(document,{childList:true,subtree:true})})()</script>`;
 const D=n=>new Date(Date.now()+n*864e5).toISOString();
 const NM=["تجربة ١","تجربة ٢","تجربة ٣","تجربة ٤","تجربة ٥","تجربة ٦"];
-const fake=p=>{if(/rpc\/my_role/.test(p))return"owner";if(/rpc\/staff_me/.test(p))return{role:"owner",panel:true,gate:true};
+const fake=p=>{if(/rpc\/my_role/.test(p))return CFG.role===undefined?"owner":CFG.role;if(/rpc\/staff_me/.test(p))return CFG.me||{role:"owner",panel:true,gate:true};
   if(/\/requests/.test(p))return Array.from({length:40},(_,i)=>({id:i+1,name:NM[i%6],phone:"0500000000",email:null,package_id:"g1",package_name:"اشتراك شهر",price:490,pay:"في النادي",status:i<4?"new":"approved",start_date:D(1).slice(0,10),created_at:D(-i)}));
   if(/\/members/.test(p))return Array.from({length:120},(_,i)=>({id:i+1,name:NM[i%6],phone:"05000000"+String(i).padStart(2,"0"),plan:"g1",start_date:D(-9).slice(0,10),end_date:D(20-i%25).slice(0,10),status:"active",cycle:1}));
   if(/\/entries/.test(p))return Array.from({length:200},(_,i)=>({id:i+1,member_id:i%120+1,name:NM[i%6],allowed:true,at:D(-i/20)}));
@@ -34,7 +34,7 @@ async function conn(o,pre){if(!CONN[o])CONN[o]=performance.now()+(pre?0:3)*CFG.r
 self.addEventListener("fetch",e=>{const r=e.request,u=new URL(r.url);const lab=/\/lab\/(before|after|tabs)\//;
   if(!lab.test(u.pathname)&&!lab.test(r.referrer)&&!e.clientId)return;if(/\/lab\/(index\.html|sw\.js|)$/.test(u.pathname))return;
   if(/vercel\.live$/.test(u.hostname)){e.respondWith(new Response("",{headers:{"Content-Type":"text/javascript"}}));return}
-  e.respondWith((async()=>{const rec={u:u.origin===location.origin?u.pathname.replace(/.*\/lab\/(before|after|tabs)\//,"")||"(page)":u.host+u.pathname.slice(0,40),start:performance.now()-t0,wire:0};LOG.push(rec);
+  e.respondWith((async()=>{const rec={u:u.origin===location.origin?u.pathname.replace(/.*\/lab\/(before|after|tabs)\//,"")||"(page)":u.host+u.pathname.slice(0,40),start:performance.now()-t0,wire:0};LOG.push(rec);if(CFG.nolib&&/supabase\.js|supabase-js/.test(r.url))return Response.error();
     if(/supabase\.co$/.test(u.hostname)&&CFG.real){const t=await fetch(r);rec.st=t.status;return t}
     if(/supabase\.co$/.test(u.hostname)){const H={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"*","Access-Control-Allow-Methods":"*","Content-Type":"application/json"};
       await conn(u.origin);if(!CONN["pf"+u.pathname]){CONN["pf"+u.pathname]=1;await wait(CFG.rtt)}/* طلب الإذن المسبق */

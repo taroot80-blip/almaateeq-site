@@ -131,6 +131,8 @@ html.lswap body{opacity:0;transition:opacity .2s}
 [dir=ltr] .menu a{transform-origin:left center}
 [dir=ltr] .qty{flex-direction:row-reverse}
 input,textarea,[data-ntr]{unicode-bidi:plaintext}
+/* كروم العربي يعكس حروف «يوم/شهر/سنة» في خانات التاريخ الفارغة، فتُقرأ هنا باتجاهها */
+input::-webkit-datetime-edit-day-field,input::-webkit-datetime-edit-month-field,input::-webkit-datetime-edit-year-field{unicode-bidi:plaintext!important}
 </style>
 <style>
 .card .im{aspect-ratio:var(--pr,1/1)!important}.slide .im{aspect-ratio:var(--hr,4/3)!important}
@@ -754,7 +756,7 @@ input,select,textarea{font-size:max(16px,min(1rem,18px))!important;min-width:0;m
 .pvx{position:absolute;top:calc(12px + env(safe-area-inset-top));inset-inline-start:12px;width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;font-size:20px;z-index:2}
 .pvn{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:64px;border-radius:12px;background:rgba(255,255,255,.12);color:#fff;font-size:30px;z-index:2}
 .pvp{inset-inline-start:8px}.pvnx{inset-inline-end:8px}
-.pvn[hidden]{display:none}
+.pvn[hidden]{display:none}.chv{display:block;width:30px;height:30px;margin:auto;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}[dir=ltr] .pvn .chv{transform:scaleX(-1)}
 .pvc{position:absolute;bottom:calc(46px + env(safe-area-inset-bottom));display:flex;gap:6px;z-index:2}.pvc i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.35)}.pvc i.on{background:#F2B632;width:22px;border-radius:5px}
 .pvh{position:absolute;bottom:calc(16px + env(safe-area-inset-bottom));color:rgba(255,255,255,.6);font-size:12px;z-index:2}
 </style>
@@ -2092,7 +2094,7 @@ if(db){loadSettings();setTimeout(()=>trk("visit"),1500);db.from("products").sele
 <div class="pv" id="pv" role="dialog" aria-modal="true" aria-label="عرض الصورة" hidden>
   <div class="pvst" id="pvst"></div>
   <button class="pvx" id="pvx" aria-label="إغلاق">✕</button>
-  <button class="pvn pvp" id="pvp" aria-label="الصورة السابقة">›</button><button class="pvn pvnx" id="pvnx" aria-label="الصورة التالية">‹</button>
+  <button class="pvn pvp" id="pvp" aria-label="الصورة السابقة"><svg class="chv" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><button class="pvn pvnx" id="pvnx" aria-label="الصورة التالية"><svg class="chv" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
   <div class="pvc" id="pvc"></div><div class="pvh">اسحب لتتنقل · ضمّ إصبعين أو اضغط مرتين للتكبير</div>
 </div>
 <script>

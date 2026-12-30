@@ -474,6 +474,8 @@ footer b{color:var(--gold)}
 <div class="toast" id="toast" role="status"></div>
 
 <!-- كل الأنماط قبل أول رسم، فلا تتبدّل الصفحة أمام الزائرة -->
+<style>/* مكان البطاقة الكبيرة محجوز قبل أن تصل، فلا يقفز ما تحتها */
+@media(max-width:520px){#hero:empty{min-height:586px}}</style>
 <style>
 /* ===== تكيّف الأحجام مع الأجهزة ===== */
 @media(min-width:900px){

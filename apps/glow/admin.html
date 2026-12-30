@@ -105,6 +105,8 @@ html[data-skin=bunni] .st.a{background:#1f4a33;color:#b9f3cd}html[data-skin=bunn
 .who{flex-wrap:wrap;justify-content:flex-end}#whoBox{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}#whoE{max-width:46vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 .wn{font-style:normal;opacity:.55}
+/* التبويبات أول ما في اللوحة، وتبقى ظاهرة أثناء النزول. الأرقام وصندوق ما قبل الإطلاق تحتها */
+#app>.tabs{position:sticky;top:0;z-index:6;margin:0 -16px 10px;padding:10px 16px;background:var(--page);box-shadow:0 8px 14px -12px var(--shade)}
 /* نافذة التحذير قبل كل فعل يغيّر شيئًا */
 .acl3 span{margin-inline-end:10px}.acl3 .y{color:var(--ok);font-weight:700}html[data-skin=bardi] .acl3 .y{color:#1f6b41}.wgp img{display:block;max-width:min(260px,100%);border-radius:14px;margin:12px 0;border:1px solid var(--line)}#wg .acts{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0;justify-content:flex-start}#wg textarea{width:100%}#wg label.btn{display:inline-flex;align-items:center;margin:0;cursor:pointer}#wg .full{margin-top:12px}.wgs{list-style:none;counter-reset:s;padding:0;margin:14px 0;display:grid;gap:12px}.wgs li{counter-increment:s;display:grid;grid-template-columns:36px 1fr;gap:4px 10px;align-items:center}.wgs li::before{content:counter(s);width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--gold);color:#2B1A10;font-weight:800}.wgs small{grid-column:2;color:var(--mute)}
 .shr{display:flex;gap:10px;align-items:center;margin:14px 0 4px;font-weight:400;cursor:pointer}.shr input{width:24px;height:24px;min-height:0;flex:none;margin:0}
@@ -155,7 +157,7 @@ html #skB{width:46px;min-height:46px;height:46px;padding:0;border-radius:50%}#sk
 <template id="stSrc"><script src="admin-stats.js?v=012f54ff"></script></template>
 <script src="config.js?v=88188440"></script>
 <script src="products.js?v=8af8cf84"></script>
-<script src="pre.js?v=becf1dc7" defer></script>
+<script src="pre.js?v=416a5ebe" defer></script>
 <script src="supabase.js?v=8596965f"></script>
 <script>
 const S=window.STORE||{},$=s=>document.querySelector(s),app=$("#app");
@@ -268,8 +270,8 @@ function fill(){WAIT=0;const a=app.querySelector(".tabs"),x=a?a.scrollLeft:0,ids
 function draw(keep){if(!WAIT)snap.set();const T0=TAB,old=keep===1?$("#pane"):null,foc=old&&old.contains(document.activeElement)?document.activeElement:null,N=v=>WAIT?`<i class="wn">…</i>`:num(v);
   const nNew=REQ.filter(r=>r.status==="new").length,act=MEM.filter(m=>state(m)[0]==="a"),soon=act.filter(m=>daysLeft(m)<=7);
   const T=[["req","طلبات الاشتراك",nNew],["mem","المشتركات",0],["ent","سجل الدخول",0],["gate","البوابة",0],...(SHOP||WAIT||!OWN()?[["shop","المبيعات",SHOP?SHOP.orders.filter(o=>o.status==="new").length:0]]:[]),["ads","الإعلانات",0],["cls","جدول الحصص",0],["team","الدوام",0],["perm","الصلاحيات",0],["st","المؤشرات",0]].filter(x=>OWN()||STAFFTABS.includes(x[0]));const LK=k=>!OWN()&&(!CAN(k)||k==="shop"&&!SHOP&&!WAIT);if(!T.some(x=>x[0]===TAB)||LK(TAB))TAB=(T.find(x=>!LK(x[0]))||T[0])[0];
-  app.innerHTML=`<div class="stats">${CAN("mem")?`<div class="stat"><b>${N(act.length)}</b><small>اشتراك ساري</small></div><div class="stat"><b>${N(soon.length)}</b><small>ينتهي خلال ٧ أيام</small></div>`:""}${CAN("req")?`<div class="stat"><b>${N(nNew)}</b><small>طلب جديد</small></div>`:""}${CAN("ent")?`<div class="stat"><b>${N(ENT.filter(e=>e.allowed&&e.at.slice(0,10)===TODAY()).length)}</b><small>دخول اليوم</small></div>`:""}</div>
-   <div class="tabs" role="tablist">${T.map(([k,t,n])=>`<button class="tab" role="tab" data-tab="${k}" aria-selected="${k===TAB}" ${LK(k)?`disabled title="مغلق لحسابكِ. تفتحه المديرة"`:""}>${LK(k)?`<svg class="lkt" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V7.500a4 4 0 0 1 8 0v3"/></svg>`:""}${t}${n?`<b>${num(n)}</b>`:""}</button>`).join("")}</div><div id="pane"></div>`;
+  app.innerHTML=`<div class="tabs" role="tablist">${T.map(([k,t,n])=>`<button class="tab" role="tab" data-tab="${k}" aria-selected="${k===TAB}" ${LK(k)?`disabled title="مغلق لحسابكِ. تفتحه المديرة"`:""}>${LK(k)?`<svg class="lkt" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V7.500a4 4 0 0 1 8 0v3"/></svg>`:""}${t}${n?`<b>${num(n)}</b>`:""}</button>`).join("")}</div>
+   <div class="stats">${CAN("mem")?`<div class="stat"><b>${N(act.length)}</b><small>اشتراك ساري</small></div><div class="stat"><b>${N(soon.length)}</b><small>ينتهي خلال ٧ أيام</small></div>`:""}${CAN("req")?`<div class="stat"><b>${N(nNew)}</b><small>طلب جديد</small></div>`:""}${CAN("ent")?`<div class="stat"><b>${N(ENT.filter(e=>e.allowed&&e.at.slice(0,10)===TODAY()).length)}</b><small>دخول اليوم</small></div>`:""}</div><div id="pane"></div>`;
   {const b=app.querySelector(".tabs"),t=b.querySelector("[aria-selected=true]"),p=b.getBoundingClientRect(),q=t.getBoundingClientRect();if(q.left<p.left||q.right>p.right)b.scrollLeft+=q.left<p.left?q.left-p.left-20:q.right-p.right+20}
   if(old&&TAB===T0){$("#pane").replaceWith(old);if(foc)foc.focus({preventScroll:true});return}
   if(WAIT&&NEED.includes(TAB)){$("#pane").innerHTML=`<div class="card empty">جارٍ التحميل…</div>`;return}

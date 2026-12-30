@@ -92,7 +92,7 @@ function admin(){
   function put(force){var tabs=app.querySelector(".tabs"),pane=app.querySelector("#pane");if(!tabs||!pane||!OWN()){if(box)box.remove();return}if(pre===null){if(Date.now()-at>4000)load();return}if(N&&Date.now()-at>60000)load();
     var nw=(N||[]).filter(function(x){return!x.done}).length,ads=app.querySelector('.tab[data-tab=ads][aria-selected=true]');if(!pre&&!nw&&!ads){if(box)box.remove();return}
     if(!box){box=document.createElement("div");box.className="card";box.id="preC";box.setAttribute("data-ntr","");box.onclick=click}
-    if(box.nextElementSibling!==tabs)tabs.before(box);else if(!force)return;
+    if(box.nextElementSibling!==pane)pane.before(box);else if(!force)return;
     box.innerHTML='<div class="tools"><h2 style="flex:1">'+t("وضع ما قبل الإطلاق","Pre-launch mode")+' <span class="st '+(pre?"w":"x")+'">'+(pre?t("يعمل","On"):t("مطفأ","Off"))+'</span></h2><button type="button" class="btn sm'+(pre?"":" ghost")+'" data-p="sw">'+(pre?t("إنهاء الوضع عند الإطلاق","End it at launch"):t("تشغيل الوضع","Turn it on"))+"</button></div>"
       +'<p class="note">'+(pre?t("من تختار التسجيل أو الدخول ضيفةً ترى أن المنصة في مرحلة التجربة قبل الإطلاق، ووصلات الدفع تقول «قريبًا». والتسجيل يعمل.","Whoever chooses to register or enter as a guest sees that the platform is in its trial stage, and payment links say “soon”. Registration works."):t("تظهر المنصة كاملة بلا رسائل ما قبل الإطلاق.","The full platform shows, without the pre-launch messages."))+"</p>"
       +(N?'<button type="button" class="btn ghost full" data-p="ls" aria-expanded="'+open+'">'+t("الآراء والاقتراحات","Opinions and suggestions")+" · "+(nw?t("جديد: ","New: ")+num(nw):t("لا جديد","Nothing new"))+"</button>":"")

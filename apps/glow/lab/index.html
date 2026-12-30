@@ -11,6 +11,6 @@ function store(k){Object.keys(localStorage).filter(x=>/^(gf-|sb-)/.test(x)).forE
 window.run=async(v,page,who,cfg,keep,ms)=>{await navigator.serviceWorker.register("sw.js");await navigator.serviceWorker.ready;if(!navigator.serviceWorker.controller)await new Promise(r=>navigator.serviceWorker.addEventListener("controllerchange",r,{once:true}));
   F.src="about:blank";await new Promise(r=>setTimeout(r,300));if(!keep)store(who);await ask({cmd:"reset",cfg});F.src=v+"/"+page+"?r="+Math.random().toString(36).slice(2,7);await new Promise(r=>setTimeout(r,ms||12000));
   const w=F.contentWindow,M=w.__M||{},p=Object.fromEntries(w.performance.getEntriesByType("paint").map(e=>[e.name,Math.round(e.startTime)])),L=await ask({cmd:"log"});
-  const R={v,page,fcp:p["first-contentful-paint"],lcp:M.lcp,marks:M.m,cls:+(M.cls||0).toFixed(3),sh:M.sh,long:M.long,reqs:L.length,kb:Math.round(L.reduce((a,x)=>a+x.wire,0)/1024),dcl:Math.round(w.performance.timing.domContentLoadedEventEnd-w.performance.timing.navigationStart)};
+  const R={v,page,fcp:p["first-contentful-paint"],lcp:M.lcp,marks:M.m,cls:+(M.cls||0).toFixed(3),sh:M.sh,err:M.err,long:M.long,reqs:L.length,kb:Math.round(L.reduce((a,x)=>a+x.wire,0)/1024),dcl:Math.round(w.performance.timing.domContentLoadedEventEnd-w.performance.timing.navigationStart)};
   window.LAST={R,L};document.getElementById("o").textContent=JSON.stringify(R,null,1)+"\n"+L.map(x=>[Math.round(x.start),Math.round(x.end||0),Math.round(x.wire/102.4)/10,x.u].join("\t")).join("\n");return R};
 </script></body></html>

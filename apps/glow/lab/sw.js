@@ -14,7 +14,7 @@ async function raw(req){const k=req.url;if(RAW.has(k))return RAW.get(k);const p=
   if(/text|javascript|json|svg|css|manifest|ttf|sfnt/i.test(ct)&&b.length>300){const z=new Response(new Blob([b]).stream().pipeThrough(new CompressionStream("gzip")));wire=(await z.arrayBuffer()).byteLength}
   return{b,ct,wire,ok:r.ok,status:r.status}})();RAW.set(k,p);return p}
 const INJ=`<script>(()=>{try{navigator.serviceWorker.register=()=>new Promise(()=>{})}catch(e){}window.WebSocket=class{constructor(){this.readyState=0}send(){}close(){}addEventListener(){}removeEventListener(){}};
-const M=window.__M={long:[],m:{}};try{new PerformanceObserver(l=>l.getEntries().forEach(e=>M.long.push([Math.round(e.startTime),Math.round(e.duration)]))).observe({type:"longtask",buffered:true})}catch(e){}
+const M=window.__M={long:[],m:{},err:[]};addEventListener("error",e=>M.err.push(String(e.message)+" "+e.lineno));addEventListener("unhandledrejection",e=>M.err.push("rej "+String(e.reason&&e.reason.message||e.reason)));try{new PerformanceObserver(l=>l.getEntries().forEach(e=>M.long.push([Math.round(e.startTime),Math.round(e.duration)]))).observe({type:"longtask",buffered:true})}catch(e){}
 try{new PerformanceObserver(l=>l.getEntries().forEach(e=>M.lcp=[Math.round(e.startTime),e.element&&(e.element.id||e.element.className||e.element.tagName)])).observe({type:"largest-contentful-paint",buffered:true})}catch(e){}
 M.cls=0;try{new PerformanceObserver(l=>l.getEntries().forEach(e=>{if(!e.hadRecentInput){M.cls+=e.value;(M.sh=M.sh||[]).push([Math.round(e.startTime),+e.value.toFixed(3),e.sources&&e.sources.slice(0,3).map(s=>s.node&&(s.node.id||s.node.className||s.node.nodeName)).join("|")])}})).observe({type:"layout-shift",buffered:true})}catch(e){}
 const W={hero:"#hero .slide",cards:"#grid .card",tabs:".tabs .tab",login:"#lf",rows:"#pane .item",stats:".stats .stat"};const look=()=>{for(const k in W)if(!M.m[k]&&document.querySelector(W[k]))M.m[k]=Math.round(performance.now())};
@@ -31,6 +31,7 @@ const fake=p=>{if(/rpc\/my_role/.test(p))return"owner";if(/rpc\/staff_me/.test(p
 async function conn(o,pre){if(!CONN[o])CONN[o]=performance.now()+(pre?0:3)*CFG.rtt;const d=CONN[o]-performance.now();if(d>0)await wait(d)}
 self.addEventListener("fetch",e=>{const r=e.request,u=new URL(r.url);const lab=/\/lab\/(before|after)\//;
   if(!lab.test(u.pathname)&&!lab.test(r.referrer)&&!e.clientId)return;if(/\/lab\/(index\.html|sw\.js|)$/.test(u.pathname))return;
+  if(/vercel\.live$/.test(u.hostname)){e.respondWith(new Response("",{headers:{"Content-Type":"text/javascript"}}));return}
   e.respondWith((async()=>{const rec={u:u.origin===location.origin?u.pathname.replace(/.*\/lab\/(before|after)\//,"")||"(page)":u.host+u.pathname.slice(0,40),start:performance.now()-t0,wire:0};LOG.push(rec);
     if(/supabase\.co$/.test(u.hostname)){const H={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"*","Access-Control-Allow-Methods":"*","Content-Type":"application/json"};
       await conn(u.origin);if(!CONN["pf"+u.pathname]){CONN["pf"+u.pathname]=1;await wait(CFG.rtt)}/* طلب الإذن المسبق */

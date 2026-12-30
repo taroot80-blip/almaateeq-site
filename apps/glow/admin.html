@@ -145,7 +145,7 @@ html #skB{width:46px;min-height:46px;height:46px;padding:0;border-radius:50%}#sk
 <template id="stSrc"><script src="admin-stats.js?v=012f54ff"></script></template>
 <script src="config.js?v=88188440"></script>
 <script src="products.js?v=58d6e414"></script>
-<script src="pre.js?v=38e0277e" defer></script>
+<script src="pre.js?v=b2ab5774" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 const S=window.STORE||{},$=s=>document.querySelector(s),app=$("#app");
@@ -432,7 +432,7 @@ function adForm(a){let blob=null,url=a.img||"",busy=false;modal(`<h2>${a.id?"ت�
       catch(x){if(nw)db.storage.from("glow-shop").remove([nw]).catch(()=>{});er("لم يُحفظ الإعلان. تأكدي من الإنترنت ثم أعيدي");busy=false;q("#adS").disabled=false}}})}
 /* ===== مجموعة الواتساب: الرابط يراه المديرون وحدهم. لا يسمح واتساب لبرنامج أن ينشر في مجموعة، فالضغطة الأخيرة للموظفة ===== */
 let WG=null;const WD={t:"",blob:null,url:"",own:false},GLINK=/^https:\/\/chat\.whatsapp\.com\/(?:invite\/)?[A-Za-z0-9_-]{10,40}$/,TOUCH=()=>matchMedia("(pointer:coarse)").matches;
-const adText={open:()=>"الافتتاح الرسمي لـ Glow Fitness\nالسبت 26 ديسمبر، الساعة 3:00 عصرًا\nفي M Square، الدور الثاني\n\nتعالي وتوهّجي معنا.\nhttps://glowfitness.app",plans:()=>"الاشتراك مفتوح الآن في Glow Fitness\n\n"+PK.map(p=>p.name+": "+num(p.price)+" ر.س").join("\n")+"\n\nالأسعار شاملة الضريبة.\nhttps://glowfitness.app"};
+const adText={open:()=>"الافتتاح الرسمي لـ Glow Fitness\n"+(window.OPENS&&window.OPENS()||"نعلن الموعد قريبًا، والتسجيل مفتوح الآن")+"\nفي M Square، الدور الثاني\n\nتعالي وتوهّجي معنا.\nhttps://glowfitness.app",plans:()=>"الاشتراك مفتوح الآن في Glow Fitness\n\n"+PK.map(p=>p.name+": "+num(p.price)+" ر.س").join("\n")+"\n\nالأسعار شاملة الضريبة.\nhttps://glowfitness.app"};
 const copyT=async t=>{try{await navigator.clipboard.writeText(t);return true}catch(e){return false}};
 /* صورة إعلان بشعار النادي من النص المكتوب، تُرسم في هذا الجهاز */
 async function adImage(text){const W=1080,H=1350,c=document.createElement("canvas"),x=c.getContext("2d");c.width=W;c.height=H;const im=new Image();im.src="logo-gold.png";await im.decode();try{await document.fonts.ready}catch(e){}

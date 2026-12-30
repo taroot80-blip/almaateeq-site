@@ -6,6 +6,7 @@
 <title>Glow Fitness | نادٍ رياضي نسائي</title>
 <meta name="description" content="Glow Fitness: نادٍ رياضي نسائي في M Square، الدور الثاني. الباقات والاشتراكات، وبرامج التدريب، والثقافة الرياضية والصحية.">
 <meta name="theme-color" content="#1a120b">
+<meta name="color-scheme" content="only light">
 <link rel="canonical" href="https://glowfitness.app/">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icons/favicon-64.png?v=1">
@@ -113,7 +114,7 @@ main,header,footer,.ann{position:relative;z-index:1}
 
 </style>
 <script>try{const d=document.documentElement,s=localStorage.getItem('gf-skin'),f=localStorage.getItem('gf-fs');d.dataset.font=localStorage.getItem('gf-font')||'markazi';const m=localStorage.getItem('gf-look')||'bardi',h=new Date().getHours(),dk=m==='auto'&&(matchMedia('(prefers-color-scheme: dark)').matches||h<6||h>=18);d.dataset.pref=m;d.dataset.skin=m==='light'?'tasweeq':m==='bardi'||m==='bardiday'?'maktabi':'gold';d.dataset.mode=m==='light'||m==='beige'||m==='bardiday'||(m==='auto'&&!dk)?'light':'dark';if(f)d.style.setProperty('--fs',f+'px')}catch(e){}</script>
-<script src="i18n-glow.js?v=09607254"></script>
+<script src="i18n-glow.js?v=b069be34"></script>
 <script src="i18n.js?v=806aa230"></script>
 <script src="sfx.js?v=5e73d2df" defer></script>
 <style>
@@ -475,7 +476,7 @@ footer b{color:var(--gold)}
 
 <script src="config.js?v=88188440"></script>
 <script src="products.js?v=58d6e414"></script>
-<script src="pre.js?v=38e0277e" defer></script>
+<script src="pre.js?v=b2ab5774" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 {
@@ -1197,7 +1198,7 @@ const buysBox=S=>{const O=S.orders||[],W=S.waits||[];return`<section class="mcar
 /* ===== حسابي: دخول المشتركة برمز يصل إلى إيميلها المسجّل في النادي ===== */
 const MTK={get(){try{return localStorage.getItem("gf-mtk")||""}catch(e){return""}},set(v){try{v?localStorage.setItem("gf-mtk",v):localStorage.removeItem("gf-mtk")}catch(e){}}};
 let MD=null;const memSet=d=>{MD=d&&d.members?d:null;const m=d&&d.members&&d.members[0];user=d?{id:"m",email:d.email}:null;prof=m?{name:m.name,no:m.id,mem:1}:d&&d.no?{name:d.name,no:d.no}:null;$("#accDot").hidden=!user;renderSched()};
-const memGone=()=>{MTK.set("");memSet(null);renderHello();renderGrid()};
+const memGone=()=>{MTK.set("");memSet(null);me={};try{localStorage.removeItem("gf-agw")}catch(e){}/* فلا يبقى إيميلها لمن تسجّل بعدها على الجهاز نفسه */renderHello();renderGrid()};
 async function memOut(){const t=MTK.get();memGone();if(t&&GDB)try{await GDB.rpc("member_logout",{tk:t})}catch(e){}}
 /* يرجع بيانات المشتركة، أو null إن انتهت الجلسة، أو false إن تعذّر الاتصال */
 async function memLoad(){const t=MTK.get();if(!t||!GDB)return null;try{const{data,error}=await GDB.rpc("member_me",{tk:t});if(error)return false;if(!data){memGone();return null}memSet(data);return data}catch(e){return false}}
@@ -1265,8 +1266,17 @@ function accDel(){open(`<h2 id="shT">حذف حسابي</h2><p class="adw">سيُ
     open(`<h2 id="shT">حُذف حسابكِ ✓</h2><p class="note">اشتراككِ في النادي كما هو، ولم يتغير دخولكِ من الباب.</p><button class="btn" type="button" data-close>إغلاق</button>`)}}
 
 /* ===== Glow Fitness: الباقات بلا صور، وطلب الاشتراك، والأقسام الجديدة ===== */
-/* موعد الافتتاح. null: لم يُحدَّد، فتقول المنصة «يُعلن قريبًا». حين يتحدد: new Date("2027-01-02T15:00:00+03:00")، ومعه اليوم في الشريحة الأولى وخبر الافتتاح وقسم «عن Glow Fitness» */
-const OPEN_AT=null;
+/* موعد الافتتاح تكتبه المديرة في اللوحة، بطاقة «وضع ما قبل الإطلاق» (صف pre في site_layout، حقل open). ما دام فارغًا تقول المنصة «يُعلن قريبًا» في الشريحة والخبر وقسم «عن» */
+let OPEN_AT=null;const readOpen=()=>{const a=Array.isArray(LAY.pre)&&LAY.pre.find(x=>x&&x.open),d=a?new Date(a.open):null;OPEN_AT=d&&!isNaN(d)?d:null},
+ DF=(d,o)=>new Intl.DateTimeFormat(window.LANG==="en"?"en-GB":"ar-SA-u-ca-gregory-nu-arab",{timeZone:"Asia/Riyadh",...o}).format(d),
+ whenT=d=>{const en=window.LANG==="en",m=+DF2(d,"minute"),h=+DF2(d,"hour"),t=en?DF(d,{hour:"numeric",minute:"2-digit",hour12:true}):`${whole((h+11)%12+1)}:${String(m).padStart(2,"0").replace(/\d/g,c=>"٠١٢٣٤٥٦٧٨٩"[c])} ${h<12?"صباحًا":h<15?"ظهرًا":h<18?"عصرًا":"مساءً"}`;return en?`${DF(d,{weekday:"long",day:"numeric",month:"long"})}, ${t}`:`${DF(d,{weekday:"long"})} ${DF(d,{day:"numeric"})} ${DF(d,{month:"long"})}، الساعة ${t}`},
+ DF2=(d,k)=>new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Riyadh",hourCycle:"h23",[k]:"2-digit"}).format(d);
+/* خبر الافتتاح وقسم «عن Glow Fitness» */
+let ONEWS=null;function applyOpen(){const en=window.LANG==="en",A=document.querySelector("#news [data-nid=open]"),F=document.querySelector("#about .facts div:last-child span");if(!A||!F)return;const z=A.querySelector(".dt"),p=A.querySelector("p"),h=A.querySelector("h3");
+  if(!ONEWS)ONEWS=[z.className,z.innerHTML,p.textContent,F.textContent];const put=(e,t,raw)=>{raw?e.setAttribute("data-ntr",""):e.removeAttribute("data-ntr");if(e.textContent!==t)e.textContent=t};
+  if(!OPEN_AT){z.className=ONEWS[0];z.innerHTML=ONEWS[1];z.removeAttribute("data-ntr");put(p,ONEWS[2]);put(F,ONEWS[3]);return}
+  const past=Date.now()>=+OPEN_AT;z.setAttribute("data-ntr","");z.className="dt";z.innerHTML=`<b>${esc(DF(OPEN_AT,{day:"numeric"}))}</b><small>${esc(DF(OPEN_AT,{month:"long"}))}</small>`;
+  put(p,past?(en?"The gym is open. We look forward to seeing you at M Square, 2nd floor.":"افتُتح النادي. ننتظركِ في M Square، الدور الثاني."):(en?`${whenT(OPEN_AT)}. M Square, 2nd floor. Come and glow with us.`:`${whenT(OPEN_AT)}، في M Square، الدور الثاني. تعالي وتوهّجي معنا.`),1);put(F,whenT(OPEN_AT),1)}
 /* عروض الافتتاح أسبوع واحد من الافتتاح، ثم تختفي صورتها وحدها */
 const OFFER_END=window.OFFER_UNTIL||0;addEventListener("glow-prices",()=>{document.querySelectorAll('[data-media="offers"]').forEach(b=>b.hidden=true);renderHero();renderGrid()});if(Date.now()>=OFFER_END)document.querySelectorAll('[data-media="offers"]').forEach(b=>b.hidden=true);
 function showMedia(k){const o=k==="offers";
@@ -1280,7 +1290,7 @@ let LAY={};try{LAY=JSON.parse(localStorage.getItem("gf-lay")||"{}")||{}}catch(e)
 function heroList(){const base=[{id:"open"},...P.filter(p=>p.featured).sort((a,b)=>(a.sort||0)-(b.sort||0)).slice(0,4)],L=Array.isArray(LAY.hero)?LAY.hero:null;if(!L)return base;
   const all=[{id:"open"},...P],o=L.filter(x=>x&&x.on!==false).map(x=>all.find(p=>String(p.id)===String(x.id))).filter(Boolean);return o.length?o:base}
 function applyNews(){const L=Array.isArray(LAY.news)?LAY.news:null,b=document.querySelector("#news .news");if(!L||!b)return;const c=[...b.children];L.forEach(x=>{const e=c.find(n=>n.dataset.nid===x.id);if(e){e.hidden=x.on===false;b.appendChild(e)}});document.getElementById("news").hidden=c.every(e=>e.hidden)}
-async function loadLayout(){if(!GDB)return;try{const{data,error}=await GDB.from("site_layout").select("k,v");if(error||!data)return;const n={};data.forEach(r=>n[r.k]=r.v);const s=JSON.stringify(n);if(s===JSON.stringify(LAY))return;LAY=n;try{localStorage.setItem("gf-lay",s)}catch(e){}renderHero();applyNews()}catch(e){}}
+async function loadLayout(){if(!GDB)return;try{const{data,error}=await GDB.from("site_layout").select("k,v");if(error||!data)return;const n={};data.forEach(r=>n[r.k]=r.v);const s=JSON.stringify(n);if(s===JSON.stringify(LAY))return;LAY=n;try{localStorage.setItem("gf-lay",s)}catch(e){}readOpen();renderHero();applyNews();applyOpen()}catch(e){}}
 /* جدول الحصص كما كتبته الإدارة. ما دام فارغًا يبقى «يُعلن قريبًا» */
 const SDAY=["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];let CLS=[],sday=null;try{CLS=JSON.parse(localStorage.getItem("gf-cls")||"[]")||[]}catch(e){}
 function renderSched(){const b=document.getElementById("sched");if(!b)return;const L=Array.isArray(CLS)?CLS:[];if(!L.length){b.className="sched";b.innerHTML="<b>جدول الحصص الجماعية</b><br>يُعلن قريبًا بمواعيد الحصص وأسمائها.";return}
@@ -1303,11 +1313,11 @@ async function showBook(){const en=window.LANG==="en",L=(a,e)=>en?e:a,loc=en?"en
   $("#shBody").onclick=async e=>{const b=e.target.closest("[data-b]");if(!b||b.disabled)return;const c=W[b.dataset.b];if(c.me&&!b.dataset.ok){b.dataset.ok=1;b.textContent=L("تأكيد الإلغاء","Confirm");setTimeout(()=>{if(b.isConnected){delete b.dataset.ok;b.textContent=L("إلغاء","Cancel")}},4000);return}b.disabled=true;let x;try{x=await GDB.rpc("class_set",{tk:MTK.get(),cid:c.id,d:c.day,want:!c.me})}catch(q){x={error:q}}if(x.error){b.disabled=false;toast(L("لم يُحفظ. تأكدي من الإنترنت","Not saved. Check your internet"));return}toast(MS[x.data]||MS.gone);showBook()}}
 async function loadCls(){if(!GDB)return;try{let{data,error}=await GDB.from("classes").select("*").eq("shown",true);if(error||!data)return;const nd=new Date(Date.now()+108e5).toISOString().slice(0,10),wk=new Date(Date.now()+108e5+6*864e5).toISOString().slice(0,10);data=data.filter(c=>!c.on_date||c.on_date>=nd&&c.on_date<=wk).map(({day,start_at,mins,name,name_en,about,about_en,coach,kind})=>({day,start_at,mins,name,name_en,about,about_en,coach,kind}));const x=JSON.stringify(data);if(x===JSON.stringify(CLS))return;CLS=data;try{localStorage.setItem("gf-cls",x)}catch(e){}renderSched()}catch(e){}}
 function renderHero(){
-  const list=heroList(),hs=document.getElementById("heroSec");if(hs)hs.classList.remove("solo");
-  const soon=!OPEN_AT,left=soon?1:OPEN_AT-Date.now();
-  const ann=`<article class="slide gopen"><div class="im"><div class="pk big" aria-hidden="true"><svg class="pkm" viewBox="44 26 284 262"><use href="#gmark"/></svg>${soon?`<b class="sn">قريبًا</b><small>موعد الافتتاح</small>`:`<b>٢٦</b><small>ديسمبر</small>`}<i class="pkl"></i></div><i></i></div>
+  const list=heroList(),hs=document.getElementById("heroSec");if(hs)hs.classList.remove("solo");readOpen();applyOpen();
+  const soon=!OPEN_AT,left=soon?1:OPEN_AT-Date.now(),en=window.LANG==="en";
+  const ann=`<article class="slide gopen"><div class="im"><div class="pk big" aria-hidden="true"><svg class="pkm" viewBox="44 26 284 262"><use href="#gmark"/></svg>${soon?`<b class="sn">قريبًا</b><small>موعد الافتتاح</small>`:left>0?`<b data-ntr>${esc(DF(OPEN_AT,{day:"numeric"}))}</b><small data-ntr>${esc(DF(OPEN_AT,{month:"long"}))}</small>`:`<b class="sn" data-ntr>${en?"Open":"افتُتح"}</b><small data-ntr>${en?"Welcome":"أهلًا بكِ"}</small>`}<i class="pkl"></i></div><i></i></div>
     <div class="tx"><span class="pill">${left>0?"الافتتاح الرسمي":"افتُتح النادي"}</span><h2>هنا يبدأ التوهّج</h2>
-    <p>${soon?"نعلن موعد الافتتاح قريبًا، في M Square، الدور الثاني. والتسجيل مفتوح الآن.":left>0?"الافتتاح الرسمي يوم السبت ٢٦ ديسمبر، الساعة ٣:٠٠ عصرًا، في M Square، الدور الثاني.":"أهلًا بكِ في Glow Fitness، في M Square، الدور الثاني."}</p>
+    <p${soon?"":" data-ntr"}>${soon?"نعلن موعد الافتتاح قريبًا، في M Square، الدور الثاني. والتسجيل مفتوح الآن.":left>0?(en?`Grand opening on ${whenT(OPEN_AT)}, M Square, 2nd floor.`:`الافتتاح الرسمي يوم ${whenT(OPEN_AT)}، في M Square، الدور الثاني.`):(en?"Welcome to Glow Fitness, M Square, 2nd floor.":"أهلًا بكِ في Glow Fitness، في M Square، الدور الثاني.")}</p>
     ${left>0&&!soon?`<div class="cd" id="cd" aria-live="off"></div>`:""}${Date.now()<OFFER_END?`<button class="lnk" type="button" data-media="offers" style="margin-bottom:12px">عروض الافتتاح</button>`:""}<button class="btn" data-go="#shop">اختاري باقتكِ</button></div></article>`;
   $("#hero").innerHTML=list.map((p,i)=>p.id==="open"?ann:`<article class="slide" style="animation-delay:${i*80}ms">
     <div class="im">${art(p,"big")}<i></i></div>
@@ -1318,7 +1328,7 @@ function renderHero(){
 }
 function tickCd(){const el=document.getElementById("cd");if(!el)return;let s=Math.max(0,Math.floor((OPEN_AT-Date.now())/1e3));
   const u=[[Math.floor(s/86400),"يوم"],[Math.floor(s%86400/3600),"ساعة"],[Math.floor(s%3600/60),"دقيقة"],[s%60,"ثانية"]];
-  el.innerHTML=u.map(([v,t])=>`<span><b>${ar(v)}</b><small>${t}</small></span>`).join("");clearTimeout(tickCd.t);if(s>0)tickCd.t=setTimeout(tickCd,1000)}
+  el.innerHTML=u.map(([v,t])=>`<span><b>${ar(v)}</b><small>${t}</small></span>`).join("");clearTimeout(tickCd.t);tickCd.t=s>0?setTimeout(tickCd,1000):setTimeout(renderHero,1500)}
 function renderGrid(){
   let L=P.filter(p=>cat==="الكل"||p.category===cat);
   if(q){const n=norm(q);L=L.filter(p=>norm(p.name+" "+p.category+" "+(p.perks||[]).join(" ")).includes(n))}
@@ -1333,7 +1343,7 @@ function showProduct(id){if(/^s\d+$/.test(id)){shopShow(id);return}const p=P.fin
   open(`${art(p,"sheetart")}
     <div class="pth"><h2 id="shT">${nm(p.name)}</h2><button class="fv big" data-fav="${esc(p.id)}" aria-label="المفضلة" aria-pressed="${isFav(p.id)}">${HV}</button></div>
     <div class="price">${kd(p.price)}${wasP(p)} <small class="vat">شامل الضريبة</small></div>
-    ${p.was?`<p class="note"><b>${p.until&&Date.parse(p.until)!==OFFER_END?T("العرض حتى ")+new Date(p.until).toLocaleDateString(window.LANG==="en"?"en-GB":"ar-SA-u-ca-gregory",{timeZone:"Asia/Riyadh",weekday:"long",day:"numeric",month:"long"}):"عرض الافتتاح حتى السبت ٢ يناير، الساعة ٣:٠٠ عصرًا."}</b></p>`:""}${p.description?`<p class="note">${esc(p.description)}</p>`:""}${perks(p)}
+    ${p.was?`<p class="note"><b data-ntr>${p.until&&Date.parse(p.until)!==OFFER_END?(window.LANG==="en"?"Offer until ":"العرض حتى ")+new Date(p.until).toLocaleDateString(window.LANG==="en"?"en-GB":"ar-SA-u-ca-gregory",{timeZone:"Asia/Riyadh",weekday:"long",day:"numeric",month:"long"}):window.LANG==="en"?`Opening offer until ${whenT(new Date(OFFER_END))}.`:`عرض الافتتاح حتى ${whenT(new Date(OFFER_END))}.`}</b></p>`:""}${p.description?`<p class="note">${esc(p.description)}</p>`:""}${perks(p)}
     <button class="btn" id="subB">اشتركي الآن</button>
     <p class="note">نرسل طلبكِ إلى إدارة النادي على واتساب، فتتواصل معكِ لتأكيد موعد البدء والدفع.</p>
     <button class="btn ghost" type="button" data-terms>الشروط والأحكام</button>`);
@@ -1343,12 +1353,12 @@ function quickAdd(id,el){if(/^s\d+$/.test(id)){shopAdd(id,1,el);return}showProdu
 function showCart(){shopCart();if(cart.length)loadShop().then(()=>{if($("#scF")&&!$("#scF").contains(document.activeElement))shopCart()})}
 /* الإقرار أول التسجيل: يصل برابط، وحين توافق تظهر العلامة هنا وحدها وتصير مسجلة، ثم تُفتح بقية الخطوات */
 function agree1(){const B=$("#agX"),M=(t,c)=>{const m=$("#agM");if(m){m.textContent=t;m.className="rvmsg "+(c||"")}},rest=()=>{$("#sRest").hidden=false;$("#agN").hidden=true},K="gf-agw";let P0=null,iv=0;
-  const store=v=>{try{v?localStorage.setItem(K,JSON.stringify(v)):localStorage.removeItem(K)}catch(e){}},ok=em=>{B.className="bio y";$("#agS").hidden=true;$("#agW").hidden=true;M("وافقتِ ✓ أكملي بقية الخطوات","ok");$("#sE").value=em;$("#sE").readOnly=true;rest()};
+  const store=v=>{try{v?localStorage.setItem(K,JSON.stringify(v)):localStorage.removeItem(K)}catch(e){}},ok=em=>{B.className="bio y";$("#agS").hidden=true;$("#agW").hidden=true;M("وافقتِ ✓ أكملي بقية الخطوات","ok");$("#sE").value=em;$("#sE").readOnly=true;rest();if(!user&&!$("#agO")){const b=document.createElement("button");b.type="button";b.id="agO";b.className="lnk";b.textContent="تسجيل بإيميل آخر";b.onclick=()=>{store(null);clearInterval(iv);P0=null;b.remove();B.className="bio";M("");$("#agS").hidden=false;$("#agN").hidden=false;$("#sRest").hidden=true;const e=$("#sE");e.readOnly=false;e.value="";e.focus()};$("#agM").after(b)}};
   if(user&&prof&&prof.mem){B.hidden=true;rest();return}
-  const look=async()=>{if(!P0||!B.isConnected){clearInterval(iv);return}if(document.hidden)return;let d=null;try{d=(await GDB.rpc("agree_watch",{w:P0.w})).data}catch(e){return}if(!d||!d.agreed||!B.isConnected||!P0)return;const em=P0.em;clearInterval(iv);P0=null;store({ok:1,em});
+  const look=async()=>{if(!P0||!B.isConnected){clearInterval(iv);return}if(document.hidden)return;let d=null;try{d=(await GDB.rpc("agree_watch",{w:P0.w})).data}catch(e){return}if(!d||!d.agreed||!B.isConnected||!P0)return;const em=P0.em;clearInterval(iv);P0=null;store({ok:1,em,at:Date.now()});
     if(d.tk){MTK.set(d.tk);try{localStorage.removeItem("gf-guest")}catch(e){}await memLoad();renderHello()}if(B.isConnected){ok(em);$("#sD").scrollIntoView({behavior:"smooth",block:"center"})}};
   const wait=p=>{P0=p;B.className="bio w";$("#sE").value=p.em;M("أرسلنا الموافقة إلى إيميلكِ. افتحيه ووافقي، وتظهر العلامة هنا وحدها. وانظري في الرسائل غير المرغوبة أيضًا.");$("#agS").textContent="إرسال مرة أخرى";{const a=$("#agW");a.hidden=!p.wa;if(p.wa)a.href=`https://wa.me/966${p.ph.slice(1)}?text=${encodeURIComponent(`Glow Fitness\nأهلًا ${p.n}\nالجوال: ${p.ph}\nالإيميل: ${p.em}\n\nأوافق على أخذ سماتي الحيوية للدخول للنادي.\nللموافقة: https://glowfitness.app/c#${p.wa}`)}`}clearInterval(iv);iv=setInterval(look,3500);look();document.addEventListener("visibilitychange",look)};
-  let old=null;try{old=JSON.parse(localStorage.getItem(K)||"null")}catch(e){}if(old&&old.ok&&(!user||user.email===old.em))ok(old.em);else if(old&&old.w&&Date.now()-old.at<36e5)wait(old);
+  let old=null;try{old=JSON.parse(localStorage.getItem(K)||"null")}catch(e){}if(old&&old.ok&&(user?user.email===old.em:Date.now()-(old.at||0)<36e5))ok(old.em);else if(old&&old.w&&Date.now()-old.at<36e5)wait(old);
   $("#agN").onclick=()=>{clearInterval(iv);P0=null;B.className="bio";$("#agS").hidden=true;$("#agW").hidden=true;M("حسنًا. اطلبي بطاقة الدخول من الاستقبال.");rest()};
   $("#agS").onclick=async()=>{const n=$("#sN").value.trim(),em=$("#sE").value.trim().toLowerCase(),ph=$("#sP").value.replace(/[٠-٩]/g,c=>"٠١٢٣٤٥٦٧٨٩".indexOf(c)).replace(/\D/g,"").replace(/^966/,"0"),x3=!!ph&&!/^05\d{8}$/.test(ph),x1=n.length<2,x2=!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em);$("#sN").parentNode.classList.toggle("bad",x1);$("#sEe").textContent="اكتبي إيميلكِ ليصلكِ الإقرار، أو اختاري الدخول ببطاقة";$("#sE").parentNode.classList.toggle("bad",x2);$("#sP").parentNode.classList.toggle("bad",x3);if(x1||x2||x3)return;
     const b=$("#agS");b.disabled=true;M("جارٍ الإرسال…");let d=null;try{d=(await GDB.rpc("agree_start",{nm:n,em,ph:ph||null})).data}catch(e){}if(!b.isConnected)return;setTimeout(()=>{b.disabled=false},d&&d.st==="sent"?4e4:800);
@@ -1378,8 +1388,9 @@ function subscribe(p){const t=new Date(),iso=d=>d.toISOString().slice(0,10);
     me.name=n;me.phone=ph;if(em)me.email=em;
     if(pay==="card"){const g=$("#sGo");g.disabled=true;GDB.rpc("pay_new",{pkg:String(p.id),nm:n,ph:ph?ph.replace(/^966/,"0"):"",em,sd:d||null}).then(r=>{if(r.error||!r.data){g.disabled=false;toast("تعذّر فتح الدفع. جرّبي مرة أخرى، أو اختاري الدفع في النادي");return}location.href="pay.html?o="+r.data});return}
     const msg=`طلب اشتراك جديد في Glow Fitness\n\nالباقة: ${p.name}\nالسعر: ${kd(p.price)} شامل الضريبة\nالاسم: ${n}${ph?"\nالجوال: "+ph:""}${em?"\nالإيميل: "+em:""}\nموعد البدء المفضّل: ${d||"—"}\nالدفع: ${pay}${m?"\nملاحظة: "+m:""}`;
-    trk("order",p.id);if(GDB)GDB.from("requests").insert({package_id:String(p.id),package_name:p.name,price:p.price,name:n,phone:ph?ph.replace(/^966/,"0"):null,start_date:d||null,pay,note:m||null,email:em||null}).then(r=>{if(r.error){console.warn(r.error);return}if(em&&user&&user.email===em)memLoad();else if(em&&!STF()&&$("#sheet").classList.contains("on"))accLogin({email:em,fresh:1,wa:"https://wa.me/"+WA+"?text="+encodeURIComponent(msg)})});/* window.open هنا هي دالة نافذة الموقع نفسها، فيُفتح واتساب برابط */{const a=document.createElement("a");a.href="https://wa.me/"+WA+"?text="+encodeURIComponent(msg);a.target="_blank";a.rel="noopener";document.body.appendChild(a);a.click();a.remove()}
-    open(`<div class="done"><div class="ok"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><h2 id="shT">وصل طلبكِ ✓</h2><p class="note">أُرسل طلب ${esc(p.name)} إلى إدارة النادي على واتساب، وستتواصل معكِ قريبًا لتأكيد الموعد والدفع.</p><p class="note">إن لم يفتح واتساب، فاضغطي الزر.</p><a class="btn wa" href="https://wa.me/${WA}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">افتحي واتساب</a></div>`);
+    trk("order",p.id);const row={package_id:String(p.id),package_name:p.name,price:p.price,name:n,phone:ph?ph.replace(/^966/,"0"):null,start_date:d||null,pay,note:m||null,email:em||null},done=t=>`<div class="done"><div class="ok"><svg viewBox="0 0 24 24"><path d="${t?"M5 12.5l4.5 4.5L19 7.5":"M12 6.5v6.500M12 17h.01"}"/></svg></div>`,wbtn=`<a class="btn wa" href="https://wa.me/${WA}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">افتحي واتساب</a></div>`,
+     put=()=>(GDB?GDB.from("requests").insert(row).then(r=>r,e=>({error:e})):Promise.resolve({error:1})).then(r=>{const here=$("#sheet").classList.contains("on")&&$("#rqS");if(r.error){if(here){$("#shBody").innerHTML=`${done(0)}<h2 id="shT">لم يُحفظ طلبكِ في المنصة</h2><p class="note" id="rqS">أرسليه على واتساب ليصل إلى إدارة النادي، أو تأكدي من الإنترنت ثم أعيدي المحاولة.</p><button class="btn" type="button" id="rqA">إعادة المحاولة</button>${wbtn}`;$("#rqA").onclick=e=>{e.target.disabled=true;put()}}return}if(!user)try{localStorage.removeItem("gf-agw")}catch(e){}if(here)$("#shBody").innerHTML=`${done(1)}<h2 id="shT">وصل طلبكِ ✓</h2><p class="note" id="rqS"><span>حفظنا طلبكِ:</span> <span>${esc(p.name)}</span></p><p class="note">أرسلي رسالة واتساب التي فُتحت لكِ، فتتواصل معكِ إدارة النادي لتأكيد الموعد والدفع.</p><p class="note">إن لم يفتح واتساب، فاضغطي الزر.</p>${wbtn}`;if(em&&user&&user.email===em)memLoad();else if(em&&!STF()&&$("#sheet").classList.contains("on"))accLogin({email:em,fresh:1,wa:"https://wa.me/"+WA+"?text="+encodeURIComponent(msg)})});/* window.open هنا هي دالة نافذة الموقع نفسها، فيُفتح واتساب برابط */{const a=document.createElement("a");a.href="https://wa.me/"+WA+"?text="+encodeURIComponent(msg);a.target="_blank";a.rel="noopener";document.body.appendChild(a);a.click();a.remove()}
+    open(`<div class="done"><h2 id="shT">طلب اشتراك</h2><p class="waitm" id="rqS"><i></i><span>جارٍ حفظ طلبكِ…</span></p>${wbtn}`);put();
   };
 }
 const TERMS=[["الاشتراك","الاشتراك شخصي، ولا يجوز تحويله أو استخدامه من قبل شخص آخر."],["مدة الاشتراك","يبدأ الاشتراك من تاريخ التفعيل المحدد عند التسجيل."],["سياسة الإلغاء والاسترداد","لا يُسترد مبلغ الاشتراك بعد تفعيله إلا وفق الأنظمة المعمول بها."],["تجميد الاشتراك","يخضع تجميد الاشتراك لسياسة النادي ونوع الباقة."],["الصحة والسلامة","تلتزم المشتركة بالإفصاح عن أي حالة صحية أو إصابة قد تؤثر في ممارسة التمارين."],["استخدام الأجهزة والمرافق","إعادة الأوزان والأدوات إلى أماكنها بعد الاستخدام."],["الأغراض الشخصية","تتحمل المشتركة مسؤولية المحافظة على أغراضها الشخصية."],["الموافقة على الشروط","بمجرد التسجيل والاشتراك تُقرّ المشتركة بأنها قرأت الشروط والأحكام."]];

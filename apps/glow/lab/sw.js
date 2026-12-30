@@ -35,6 +35,7 @@ self.addEventListener("fetch",e=>{const r=e.request,u=new URL(r.url);const lab=/
   if(!lab.test(u.pathname)&&!lab.test(r.referrer)&&!e.clientId)return;if(/\/lab\/(index\.html|sw\.js|)$/.test(u.pathname))return;
   if(/vercel\.live$/.test(u.hostname)){e.respondWith(new Response("",{headers:{"Content-Type":"text/javascript"}}));return}
   e.respondWith((async()=>{const rec={u:u.origin===location.origin?u.pathname.replace(/.*\/lab\/(before|after|tabs)\//,"")||"(page)":u.host+u.pathname.slice(0,40),start:performance.now()-t0,wire:0};LOG.push(rec);
+    if(/supabase\.co$/.test(u.hostname)&&CFG.real){const t=await fetch(r);rec.st=t.status;return t}
     if(/supabase\.co$/.test(u.hostname)){const H={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"*","Access-Control-Allow-Methods":"*","Content-Type":"application/json"};
       await conn(u.origin);if(!CONN["pf"+u.pathname]){CONN["pf"+u.pathname]=1;await wait(CFG.rtt)}/* طلب الإذن المسبق */
       let d=fake(u.pathname+u.search);if(d&&d.length&&/pgrst\.object/.test(r.headers.get("accept")||""))d=d[0];const b=new TextEncoder().encode(JSON.stringify(d));await wait(CFG.rtt+CFG.srv);const z=await new Response(new Blob([b]).stream().pipeThrough(new CompressionStream("gzip"))).arrayBuffer();rec.wire=z.byteLength;return new Response(send(b,z.byteLength,rec),{headers:H})}

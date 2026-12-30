@@ -3,12 +3,12 @@ let CFG={rtt:150,kbps:1600,srv:120},LOG=[],CONN={},t0=0,Q=[],busy=false;
 const RAW=new Map();
 self.addEventListener("install",()=>self.skipWaiting());
 self.addEventListener("activate",e=>e.waitUntil(self.clients.claim()));
-self.addEventListener("message",e=>{const m=e.data;if(m.cmd==="reset"){CFG=Object.assign(CFG,m.cfg||{});LOG=[];CONN={};Q.length=0;line=0;t0=performance.now();e.ports[0].postMessage("ok")}else if(m.cmd==="log")e.ports[0].postMessage(LOG)});
+self.addEventListener("message",e=>{const m=e.data;if(m.cmd==="reset"){CFG=Object.assign(CFG,m.cfg||{});TICK=0;LOG=[];CONN={};Q.length=0;line=0;t0=performance.now();e.ports[0].postMessage("ok")}else if(m.cmd==="tick")e.ports[0].postMessage(Math.round(TICK));else if(m.cmd==="log")e.ports[0].postMessage(Object.assign(LOG,{}))});
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 /* خط واحد يتقاسمه الجميع: قطعة لكل طلب بالدور. الزمن محسوب بالساعة لا بعدد المؤقتات */
-let line=0;
+let line=0,TICK=0;
 async function pump(){if(busy)return;busy=true;line=Math.max(line,performance.now());
-  while(Q.length){const j=Q.shift(),n=Math.min(4096,j.wire-j.sent);line+=n*8/CFG.kbps;const d=line-performance.now();if(d>4)await wait(d);j.sent+=n;const to=j.sent>=j.wire?j.body.length:Math.floor(j.body.length*j.sent/j.wire);try{j.c.enqueue(j.body.subarray(j.at,to))}catch(e){j.sent=j.wire}j.at=to;if(j.sent>=j.wire){try{j.c.close()}catch(e){}j.rec.end=performance.now()-t0}else Q.push(j);line=Math.max(line,performance.now()-30)}
+  while(Q.length){const j=Q.shift(),n=Math.min(4096,j.wire-j.sent);line+=n*8/CFG.kbps;const d=line-performance.now();if(d>4){const w0=performance.now();await wait(d);TICK=Math.max(TICK,performance.now()-w0-d)}j.sent+=n;const to=j.sent>=j.wire?j.body.length:Math.floor(j.body.length*j.sent/j.wire);try{j.c.enqueue(j.body.subarray(j.at,to))}catch(e){j.sent=j.wire}j.at=to;if(j.sent>=j.wire){try{j.c.close()}catch(e){}j.rec.end=performance.now()-t0}else Q.push(j)}
   busy=false}
 async function raw(req){const k=req.url;if(RAW.has(k))return RAW.get(k);const p=(async()=>{const r=await fetch(k,{mode:new URL(k).origin===location.origin?"same-origin":"cors",credentials:new URL(k).origin===location.origin?"include":"omit",cache:"default"});const b=new Uint8Array(await r.arrayBuffer()),ct=r.headers.get("content-type")||"";let wire=b.length;
   if(/text|javascript|json|svg|css|manifest|ttf|sfnt/i.test(ct)&&b.length>300){const z=new Response(new Blob([b]).stream().pipeThrough(new CompressionStream("gzip")));wire=(await z.arrayBuffer()).byteLength}

@@ -4,7 +4,9 @@ const RAW=new Map();
 self.addEventListener("install",()=>self.skipWaiting());
 self.addEventListener("activate",e=>e.waitUntil(self.clients.claim()));
 self.addEventListener("message",e=>{const m=e.data;if(m.cmd==="reset"){CFG=Object.assign(CFG,m.cfg||{});TICK=0;LOG=[];CONN={};Q.length=0;line=0;t0=performance.now();e.ports[0].postMessage("ok")}else if(m.cmd==="tick")e.ports[0].postMessage(Math.round(TICK));else if(m.cmd==="log")e.ports[0].postMessage(Object.assign(LOG,{}))});
-const wait=ms=>new Promise(r=>setTimeout(r,ms));
+/* مؤقتات المتصفح تتأخر حتى ثانية حين تكون النافذة خلف غيرها، فالانتظار هنا بالساعة نفسها */
+const MC=new MessageChannel();let WQ=[];MC.port1.onmessage=()=>{const n=performance.now(),d=WQ.filter(x=>x[0]<=n);WQ=WQ.filter(x=>x[0]>n);d.forEach(x=>x[1]());if(WQ.length)MC.port2.postMessage(0)};
+const wait=ms=>new Promise(r=>{WQ.push([performance.now()+ms,r]);if(WQ.length===1)MC.port2.postMessage(0)});
 /* خط واحد يتقاسمه الجميع: قطعة لكل طلب بالدور. الزمن محسوب بالساعة لا بعدد المؤقتات */
 let line=0,TICK=0;
 async function pump(){if(busy)return;busy=true;line=Math.max(line,performance.now());
@@ -14,7 +16,7 @@ async function raw(req){const k=req.url;if(RAW.has(k))return RAW.get(k);const p=
   if(/text|javascript|json|svg|css|manifest|ttf|sfnt/i.test(ct)&&b.length>300){const z=new Response(new Blob([b]).stream().pipeThrough(new CompressionStream("gzip")));wire=(await z.arrayBuffer()).byteLength}
   return{b,ct,wire,ok:r.ok,status:r.status}})();RAW.set(k,p);return p}
 const INJ=`<script>(()=>{try{navigator.serviceWorker.register=()=>new Promise(()=>{})}catch(e){}window.WebSocket=class{constructor(){this.readyState=0}send(){}close(){}addEventListener(){}removeEventListener(){}};
-const M=window.__M={long:[],m:{},err:[]};addEventListener("error",e=>M.err.push(String(e.message)+" "+e.lineno));addEventListener("unhandledrejection",e=>M.err.push("rej "+String(e.reason&&e.reason.message||e.reason)));try{new PerformanceObserver(l=>l.getEntries().forEach(e=>M.long.push([Math.round(e.startTime),Math.round(e.duration)]))).observe({type:"longtask",buffered:true})}catch(e){}
+const M=window.__M={long:[],m:{},err:[]};addEventListener("error",e=>M.err.push(String(e.message)+" "+e.lineno+" "+String(e.filename).split("?")[0].slice(-30)+" "+String(e.error&&e.error.stack).slice(0,300)));addEventListener("unhandledrejection",e=>M.err.push("rej "+String(e.reason&&e.reason.message||e.reason)));try{new PerformanceObserver(l=>l.getEntries().forEach(e=>M.long.push([Math.round(e.startTime),Math.round(e.duration)]))).observe({type:"longtask",buffered:true})}catch(e){}
 try{new PerformanceObserver(l=>l.getEntries().forEach(e=>M.lcp=[Math.round(e.startTime),e.element&&(e.element.id||e.element.className||e.element.tagName)])).observe({type:"largest-contentful-paint",buffered:true})}catch(e){}
 M.cls=0;try{new PerformanceObserver(l=>l.getEntries().forEach(e=>{if(!e.hadRecentInput){M.cls+=e.value;(M.sh=M.sh||[]).push([Math.round(e.startTime),+e.value.toFixed(3),e.sources&&e.sources.slice(0,3).map(s=>s.node&&(s.node.id||s.node.className||s.node.nodeName)).join("|")])}})).observe({type:"layout-shift",buffered:true})}catch(e){}
 const W={hero:"#hero .slide",cards:"#grid .card",tabs:".tabs .tab",login:"#lf",rows:"#pane .item",stats:".stats .stat"};const look=()=>{for(const k in W)if(!M.m[k]&&document.querySelector(W[k]))M.m[k]=Math.round(performance.now())};

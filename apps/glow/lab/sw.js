@@ -39,6 +39,6 @@ self.addEventListener("fetch",e=>{const r=e.request,u=new URL(r.url);const lab=/
       await conn(u.origin);if(!CONN["pf"+u.pathname]){CONN["pf"+u.pathname]=1;await wait(CFG.rtt)}/* طلب الإذن المسبق */
       let d=fake(u.pathname+u.search);if(d&&d.length&&/pgrst\.object/.test(r.headers.get("accept")||""))d=d[0];const b=new TextEncoder().encode(JSON.stringify(d));await wait(CFG.rtt+CFG.srv);const z=await new Response(new Blob([b]).stream().pipeThrough(new CompressionStream("gzip"))).arrayBuffer();rec.wire=z.byteLength;return new Response(send(b,z.byteLength,rec),{headers:H})}
     const nav=r.mode==="navigate";let x;try{x=await raw(r)}catch(err){rec.err=1;return Response.error()}let b=x.b;rec.wire=x.wire;
-    if(nav)b=new TextEncoder().encode(new TextDecoder().decode(b).replace(/<head>/,"<head>"+INJ));
+    if(nav)b=new TextEncoder().encode(new TextDecoder().decode(b).replace(/<head>/,"<head>"+INJ).replace("function open(html){","let open=function(html){"));
     await conn(u.origin);await wait(CFG.rtt);return new Response(send(b,x.wire,rec),{status:x.status,headers:{"Content-Type":x.ct,"Access-Control-Allow-Origin":"*"}})})())});
 function send(b,w,rec){return new ReadableStream({start(c){Q.push({c,body:b,wire:Math.max(1,w),sent:0,at:0,rec});pump()}},{highWaterMark:1e9})}

@@ -26,13 +26,13 @@ a.btn{display:block;margin-top:18px;min-height:52px;line-height:52px;border-radi
 <body>
 <main class="card" id="c"><div class="ic spin"></div><h1>لحظة…</h1><p>نؤكد دخولك إلى متجر Glow Fitness</p></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="config.js?v=9ed7c2f7"></script>
+<script src="config.js?v=88188440"></script>
 <script>
 (async()=>{
   const c=document.getElementById("c"),h=new URLSearchParams(location.search).get("h");
   const ok='<div class="ic"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></div>';
   const show=(html)=>{c.innerHTML=html};
-  const store='<a class="btn" href="https://www.almaateeq.com/apps/glow/">افتح المتجر</a>';
+  const store='<a class="btn" href="https://glowfitness.app/">افتح المتجر</a>';
   try{
     const S=window.STORE||{};
     const db=window.supabase.createClient(S.supabaseUrl,S.supabaseKey,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:true}});
@@ -40,7 +40,7 @@ a.btn{display:block;margin-top:18px;min-height:52px;line-height:52px;border-radi
     const err=new URLSearchParams(location.hash.slice(1)).get("error_description");
     if(!s){show(`<div class="ic"><svg viewBox="0 0 24 24"><path d="M12 7v6M12 17h.01"/></svg></div><h1>انتهت صلاحية الرابط</h1><p>${err?"الرابط استُعمل من قبل أو انتهت مدته.":"لم نستطع تأكيد الدخول."} اطلب رابطًا جديدًا من المتجر.</p>${store}`);return}
     if(h){const{error}=await db.rpc("put_handoff",{p_id:h,p_at:s.access_token,p_rt:s.refresh_token});if(error)throw error;
-      show(`${ok}<h1>تمت الموافقة</h1><p>أهلًا وسهلًا <b dir="ltr">${(s.user.email||"").replace(/[<>&"]/g,"")}</b></p><p>ستجد نفسك داخلًا في حسابك في صفحة المتجر المفتوحة عندك، أو ادخل المتجر من هنا مباشرة:</p><a class="btn" href="https://www.almaateeq.com/apps/glow/">ادخل المتجر ‹</a><p style="font-size:.85rem;margin-top:14px">أو أغلق هذه الصفحة وارجع إلى المتجر المفتوح.</p>`)}
+      show(`${ok}<h1>تمت الموافقة</h1><p>أهلًا وسهلًا <b dir="ltr">${(s.user.email||"").replace(/[<>&"]/g,"")}</b></p><p>ستجد نفسك داخلًا في حسابك في صفحة المتجر المفتوحة عندك، أو ادخل المتجر من هنا مباشرة:</p><a class="btn" href="https://glowfitness.app/">ادخل المتجر <bdi dir="ltr">‹</bdi></a><p style="font-size:.85rem;margin-top:14px">أو أغلق هذه الصفحة وارجع إلى المتجر المفتوح.</p>`)}
     else show(`${ok}<h1>تمت الموافقة</h1><p>ارجع إلى المتجر وادخل بحسابك.</p>${store}`);
   }catch(e){show(`<div class="ic"><svg viewBox="0 0 24 24"><path d="M12 7v6M12 17h.01"/></svg></div><h1>تعذّر التأكيد</h1><p>حاول مرة أخرى من المتجر.</p>${store}`)}
 })();

@@ -369,7 +369,7 @@ function Cloud-Cycle {
 }
 
 # ---------- updates: version.json and GlowGate.zip on the website; members, settings and the gate token are never touched ----------
-$UpdBase = if ($env:GLOWGATE_UPDATE) { $env:GLOWGATE_UPDATE } else { 'https://www.almaateeq.com/apps/glow/gate/' }
+$UpdBase = if ($env:GLOWGATE_UPDATE) { $env:GLOWGATE_UPDATE } else { 'https://glowfitness.app/gate/' }
 $UpdFiles = @('GlowGate.ps1', 'ui.html', 'Start-GlowGate.bat', 'README-AR.txt', 'glow.ico')
 $script:Upd = $null; $script:UpdNext = (Get-Date).AddSeconds(20); $script:Restart = $false
 function Get-Web([string]$name, [int]$ms) {

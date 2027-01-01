@@ -337,6 +337,9 @@ footer{color:var(--mute);font-size:12.5px;text-align:center;margin-top:28px;line
     <h2 class="section-title">أرباحك من AdMob</h2>
     <div class="card" id="admobCard" style="animation-delay:.08s"><div class="skel" style="height:96px"></div></div>
 
+    <h2 class="section-title">أنواع الإعلانات والحظر</h2>
+    <div class="card" id="filterCard" style="animation-delay:.12s"><div class="skel" style="height:96px"></div></div>
+
     <h2 class="section-title">التطبيقات</h2>
     <p class="note hint-row hidden" id="orgHint">بند «أين أُنشئ» وخدمات كل تطبيق جاهز، ويظهر في البطاقات بعد تشغيل كوده مرة واحدة في Supabase.</p>
     <div id="apps"><div class="skel"></div><div class="skel"></div></div>
@@ -445,6 +448,7 @@ footer{color:var(--mute);font-size:12.5px;text-align:center;margin-top:28px;line
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<script src="/assets/ads-filters.js?v=1"></script>
 <script>
 const SB = 'https://ckounswwbsfbvtwczoqn.supabase.co';
 const KEY = 'sb_publishable_5reApMleeJ9PPRSdmAD0MQ_kNlNuECa';
@@ -496,9 +500,17 @@ async function readRows(){
   }
   return api('/rest/v1/ad_switches?select=*&order=app_id');
 }
+// ———— أنواع الإعلانات والحظر ————
+const filters = AdsFilters({
+  lang: 'ar', toast, base: () => rows.find(r => r.app_id === 'all'), changed: () => { filters.card($('#filterCard')); render(); },
+  save: async (r, isBase, v) => {
+    await api('/rest/v1/rpc/ad_filter_save', {p_pass: pass, p_app: r.app_id, p_rating: v.rating, p_blocked: v.blocked, p_done: v.blocked_done});
+    Object.assign(rows.find(x => x.app_id === r.app_id) || {}, v); vibe();
+  }
+});
 async function load(){
   rows = sorted(await readRows());
-  render();
+  render(); filters.card($('#filterCard'));
   loadCloud();
 }
 // ———— استهلاك Google Cloud لكل تطبيق ————
@@ -929,6 +941,7 @@ function render(){
     const pk = c.querySelector('.app-pkg');
     pk.textContent = a.package || 'الحزمة تُلتقط وحدها عند أول فتح لنسخة الإعلانات، أو اكتبها من «تعديل»';
     pk.classList.toggle('pkg-miss', !a.package);
+    c.querySelector('.switches').append(filters.row(a));
     insight(a, c.querySelector('.ins-box'), live, on);
     origin(a, c.querySelector('.org-box'));
     const gr = c.querySelector('.grip'); gr.setAttribute('aria-label', 'رتّب «' + a.name + '»: اسحب، أو استعمل سهمي لوحة المفاتيح');

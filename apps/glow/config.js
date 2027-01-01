@@ -11,5 +11,5 @@ window.STORE = {
   email: "Albadr_22@hotmail.com",  // إيميل النادي العام. ما دام فارغًا يظهر مكانه 0•0•0•0@hotmail.com ولا يُضغط. لا تضع هنا إيميل دخول الإدارة أبدًا
   vat: "314094488400003",          // الرقم الضريبي للنادي، يظهر في الإيصال. فارغ = لا يظهر
   name: "Glow Fitness",
-  domain: "almaateeq.com/glow"
+  domain: "glowfitness.app"
 };

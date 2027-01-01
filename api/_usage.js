@@ -9,8 +9,9 @@ const TOKEN = () => (process.env.BLOB_READ_WRITE_TOKEN ? { token: process.env.BL
 const PRICES = {
   stt: { kind: 'min', perUnit: 0.024, roundSec: 15, free: 60, name: 'تحويل الكلام إلى نص', unit: 'دقيقة' },
   ocr: { kind: 'req', perUnit: 0.0015, free: 1000, name: 'قراءة نص الصفحات', unit: 'صفحة' },
+  tts: { kind: 'char', perUnit: 0.03, free: 1000, name: 'نطق النصوص', unit: 'ألف حرف' },
 };
-const APP_NAMES = { kiboardi: 'كيبوردي', camera: 'الكاميرا المحررة' };
+const APP_NAMES = { kiboardi: 'كيبوردي', camera: 'الكاميرا المحررة', albari: 'Alparia' };
 const BUDGET = () => Number(process.env.CLOUD_BUDGET_USD || 30);
 
 const month = (d = new Date()) => d.toISOString().slice(0, 7);
@@ -37,7 +38,7 @@ async function log(app, service, seconds) {
   const s = (a[service] = a[service] || { req: 0, sec: 0, billed: 0 });
   s.req += 1;
   s.sec += seconds;
-  s.billed += p.kind === 'req' ? 1 : Math.ceil(Math.max(seconds, 0.01) / p.roundSec) * p.roundSec;
+  s.billed += p.kind === 'char' ? seconds : p.kind === 'req' ? 1 : Math.ceil(Math.max(seconds, 0.01) / p.roundSec) * p.roundSec;
   data.t = Date.now();
   await put(path(m), JSON.stringify(data), {
     ...TOKEN(), access: 'private', contentType: 'application/json', addRandomSuffix: false, allowOverwrite: true,
@@ -52,7 +53,7 @@ function summarize(data, m) {
   for (const [app, services] of Object.entries(data.apps || {})) {
     for (const [svc, s] of Object.entries(services)) {
       const p = PRICES[svc] || {};
-      const units = p.kind === 'req' ? s.req : s.billed / 60;
+      const units = p.kind === 'char' ? s.billed / 1000 : p.kind === 'req' ? s.req : s.billed / 60;
       byService[svc] = (byService[svc] || 0) + units;
       rows.push({ app, appName: APP_NAMES[app] || app, service: svc, serviceName: p.name || svc, unitName: p.unit || '',
         requests: s.req, minutes: +(s.sec / 60).toFixed(1), billedMinutes: +units.toFixed(1), units: +units.toFixed(1) });

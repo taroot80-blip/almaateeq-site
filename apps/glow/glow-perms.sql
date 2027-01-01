@@ -101,14 +101,14 @@ declare r requests; l pay_links; k text; u text; st text := 'none'; a text; begi
   if tb !~ '^https://([a-z0-9-]+\.)*tabby\.(ai|sa)/[^\s"<>]+$' then return '{"err":"tabby"}'; end if;
   if not exists (select 1 from pay_ways w where w.k = 'bank' and w.on_) and tm is null and tb is null and not exists (select 1 from pay_links where request_id = rid and (tamara is not null or tabby is not null)) then return '{"err":"no_way"}'; end if;
   insert into pay_links(request_id, tamara, tabby) values (rid, tm, tb) on conflict (request_id) do update set tamara = coalesce(excluded.tamara, pay_links.tamara), tabby = coalesce(excluded.tabby, pay_links.tabby), until = now() + interval '7 days' returning * into l;
-  u := 'https://www.almaateeq.com/glow/p#' || l.token; a := trim(to_char(r.price, 'FM999,990.##'), '.');
+  u := 'https://glowfitness.app/p#' || l.token; a := trim(to_char(r.price, 'FM999,990.##'), '.');
   if mail then
     if r.email is null then st := 'no_email'; elsif l.mail_at > now() - interval '40 seconds' then st := 'wait';
     elsif (select count(*) from pay_links where mail_at > now() - interval '1 day') >= 30 then st := 'busy';
     else select trim(decrypted_secret) into k from vault.decrypted_secrets where name = 'resend_key';
       if coalesce(k, '') = '' then st := 'no_key'; else
         perform net.http_post(url := 'https://api.resend.com/emails', headers := jsonb_build_object('Authorization', 'Bearer ' || k, 'Content-Type', 'application/json'),
-          body := jsonb_build_object('from', 'Glow Fitness <glow@almaateeq.com>', 'to', jsonb_build_array(r.email), 'subject', 'رابط الدفع: ' || a || ' ر.س | Glow Fitness',
+          body := jsonb_build_object('from', 'Glow Fitness <glow@glowfitness.app>', 'to', jsonb_build_array(r.email), 'subject', 'رابط الدفع: ' || a || ' ر.س | Glow Fitness',
             'html', glow_card('أهلًا ' || r.name, '<p style="margin:0;font-size:15px;line-height:1.9;color:#6B5236;text-align:center">' || h(r.package_name) || '</p><p style="margin:14px 0;padding:16px;background:#F6EFDC;border:1px solid #D9C48F;border-radius:12px;font-size:26px;font-weight:bold;text-align:center">' || a || ' ر.س<br><span style="font-size:13px;font-weight:normal;color:#6B5236">شامل الضريبة</span></p>'
               || '<p style="margin:20px 0"><a href="' || u || '" style="display:block;text-align:center;background:#1F4A3A;color:#ffffff;text-decoration:none;font-weight:bold;font-size:18px;padding:15px 28px;border-radius:12px">افتحي صفحة الدفع</a></p><p style="margin:0;font-size:13px;color:#6B5236;text-align:center;line-height:1.8">الرابط صالح ٧ أيام. لا يطلب النادي رقم بطاقتكِ ولا رمز التحقق في أي رسالة.</p>'),
             'text', 'أهلًا ' || r.name || E'\n' || r.package_name || E'\nالمبلغ: ' || a || E' ر.س شامل الضريبة\n\nصفحة الدفع: ' || u || E'\nالرابط صالح ٧ أيام.'));

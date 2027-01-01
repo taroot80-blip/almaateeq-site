@@ -17,7 +17,7 @@ open(A+'/MacOS/GlowGate','wb').write(f)
 im=Image.open('icon.png').convert('RGBA');c=Image.new('RGBA',(1024,1024));k=im.resize((824,824),3)
 from PIL import ImageDraw
 m=Image.new('L',(824,824));ImageDraw.Draw(m).rounded_rectangle((0,0,823,823),185,fill=255);c.paste(k,(100,100),m);c.save(A+'/Resources/AppIcon.icns')
-plistlib.dump(dict(CFBundleName='Glow Gate',CFBundleDisplayName='Glow Gate',CFBundleIdentifier='com.almaateeq.glowgate',CFBundleExecutable='GlowGate',CFBundleIconFile='AppIcon',CFBundlePackageType='APPL',CFBundleInfoDictionaryVersion='6.0',CFBundleShortVersionString='1.8.2',CFBundleVersion='1.8.2',LSMinimumSystemVersion='13.0',LSUIElement=True,NSHighResolutionCapable=True,NSHumanReadableCopyright='© 2026 Mohammad Ali Almaateeq',NSLocalNetworkUsageDescription='يتصل Glow Gate بجهاز البصمة والوجه على شبكة النادي ليفتح الباب للمشتركات.'),open(A+'/Info.plist','wb'))
+plistlib.dump(dict(CFBundleName='Glow Gate',CFBundleDisplayName='Glow Gate',CFBundleIdentifier='com.almaateeq.glowgate',CFBundleExecutable='GlowGate',CFBundleIconFile='AppIcon',CFBundlePackageType='APPL',CFBundleInfoDictionaryVersion='6.0',CFBundleShortVersionString='1.8.2',CFBundleVersion='1.8.2',LSMinimumSystemVersion='13.0',LSUIElement=True,NSHighResolutionCapable=True,NSHumanReadableCopyright='© 2026 Glow Fitness',NSLocalNetworkUsageDescription='يتصل Glow Gate بجهاز البصمة والوجه على شبكة النادي ليفتح الباب للمشتركات.'),open(A+'/Info.plist','wb'))
 P
 chmod 755 "$A/MacOS/GlowGate"
 $T/rc/bin/rcodesign sign "root/Applications/Glow Gate.app" 2>&1 | tail -1

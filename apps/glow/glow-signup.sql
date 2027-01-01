@@ -54,13 +54,13 @@ begin
     n = case when day = today then n + 1 else 1 end, day = today where who = sha(e);
   b := '<div dir="rtl" lang="ar" style="background:#F6EFDC;padding:24px 12px;font-family:Tahoma,Arial,sans-serif;color:#2B1A10">'
     || '<table role="presentation" align="center" width="100%" style="max-width:520px;background:#FFFBEF;color:#2B1A10;border-radius:16px" cellpadding="0" cellspacing="0"><tr><td style="padding:26px;text-align:right" align="right">'
-    || '<img src="https://www.almaateeq.com/apps/glow/icons/mail-logo.png" width="92" height="92" alt="Glow Fitness" style="display:block">'
+    || '<img src="https://glowfitness.app/icons/mail-logo.png" width="92" height="92" alt="Glow Fitness" style="display:block">'
     || '<h1 style="font-size:20px;margin:16px 0 4px">رمز الدخول إلى حسابكِ</h1><p style="margin:0 0 16px;font-size:15px;line-height:1.8">اكتبي هذا الرمز في الموقع أو التطبيق:</p>'
     || '<p style="margin:0 0 16px;text-align:center"><span dir="ltr" style="display:inline-block;background:#1F4A3A;color:#ffffff;font-size:30px;font-weight:bold;letter-spacing:8px;padding:14px 26px;border-radius:12px">' || code || '</span></p>'
     || '<p style="margin:0;font-size:13px;color:#6B5236;line-height:1.8">ينتهي الرمز بعد ١٠ دقائق. لا تعطيه لأحد، ولن يطلبه النادي منكِ. وإن لم تطلبيه، فتجاهلي هذه الرسالة.</p></td></tr></table></div>';
   perform net.http_post(url := 'https://api.resend.com/emails',
     headers := jsonb_build_object('Authorization', 'Bearer ' || k, 'Content-Type', 'application/json'),
-    body := jsonb_build_object('from', 'Glow Fitness <glow@almaateeq.com>', 'to', jsonb_build_array(e),
+    body := jsonb_build_object('from', 'Glow Fitness <glow@glowfitness.app>', 'to', jsonb_build_array(e),
       'subject', code || ' رمز الدخول إلى Glow Fitness', 'html', b,
       'text', 'رمز الدخول إلى حسابكِ في Glow Fitness: ' || code || E'\nينتهي بعد ١٠ دقائق. لا تعطيه لأحد.'));
   return 'sent';

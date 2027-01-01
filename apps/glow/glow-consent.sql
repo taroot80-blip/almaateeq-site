@@ -48,8 +48,11 @@ begin
 end $$;
 
 -- يجهّز الرابط، ويرسل الإيميل إن كان لها إيميل. الواتساب يُفتح من جهاز الموظفة
+-- الترجمة الإنجليزية المختصرة لنص الإقرار، بنصها في صفحة الإقرار consent.html. والأصل هو العربي
+create or replace function bio_text_en() returns text language sql immutable set search_path = '' as $$
+  select 'I have agreed to my biometric data being taken. It is private data that cannot be handed to anyone except the competent authorities, and only by lawful means. Individuals are strictly forbidden to request this data.' $$;
 create or replace function bio_send(mid bigint) returns jsonb language plpgsql security definer set search_path = public, extensions as $$
-declare c consents; m record; k text; u text; b text; q bigint; st text := 'sent';
+declare c consents; m record; k text; u text; b text; q bigint; st text := 'sent'; en text := ''; ent text := '';
 begin
   perform pg_advisory_xact_lock(7311, mid::int);
   select * into m from bio_person(mid);
@@ -65,27 +68,35 @@ begin
     select trim(decrypted_secret) into k from vault.decrypted_secrets where name = 'resend_key';
     if coalesce(k, '') = '' then st := 'no_key';
     else
-      u := 'https://www.almaateeq.com/glow/c#' || c.token;
+      u := 'https://glowfitness.app/c#' || c.token;
+      -- الإنجليزي بعد العربي، ولا يُضاف إلى إقرار قديم بنص آخر، حتى لا تخالف الترجمة نصه
+      if c.body = bio_text() then
+        en := '<div dir="ltr" lang="en" style="margin:16px 0 0;text-align:left;font-size:14px;line-height:1.7"><p style="margin:0 0 10px">Hello <span dir="auto">' || h(m.name) || '</span>, your ' || case when mid > 900000 then 'gym' else 'membership' end || ' number is ' || m.id || '. Before your face or fingerprint is registered for entry to Glow Fitness, read this declaration:</p>'
+          || '<p style="margin:0;padding:14px;background:#F6EFDC;border:1px solid #D9C48F;border-radius:12px">' || h(bio_text_en()) || '<br><span style="font-size:13px;color:#6B5236">The Arabic text is the original.</span></p></div>';
+        ent := E'\n\nEnglish\nHello ' || m.name || E',\nBiometric data declaration at Glow Fitness:\n\n' || bio_text_en() || E'\nThe Arabic text is the original.\n\nOpen the declaration: ' || u;
+      end if;
       b := '<div dir="rtl" lang="ar" style="background:#F6EFDC;padding:24px 12px;font-family:Tahoma,Arial,sans-serif;color:#2B1A10">'
         || '<table role="presentation" align="center" width="100%" style="max-width:520px;background:#FFFBEF;color:#2B1A10;border-radius:16px" cellpadding="0" cellspacing="0"><tr><td style="padding:26px;text-align:right" align="right">'
-        || '<img src="https://www.almaateeq.com/apps/glow/icons/mail-logo.png" width="92" height="92" alt="Glow Fitness" style="display:block">'
+        || '<img src="https://glowfitness.app/icons/mail-logo.png" width="92" height="92" alt="Glow Fitness" style="display:block">'
         || '<h1 style="font-size:20px;margin:16px 0 4px">إقرار السمات الحيوية</h1><p style="margin:0 0 4px;font-size:15px;line-height:1.8">أهلًا ' || h(m.name) || '، ' || case when mid > 900000 then 'رقمكِ في النادي ' else 'رقم عضويتكِ ' end || m.id || '.</p>'
         || '<p style="margin:0 0 14px;font-size:15px;line-height:1.8">قبل تسجيل وجهكِ أو بصمة إصبعكِ لدخول نادي Glow Fitness، اقرئي هذا الإقرار:</p>'
         || '<p style="margin:0;padding:16px;background:#F6EFDC;border:1px solid #D9C48F;border-radius:12px;font-size:17px;line-height:2;font-weight:bold">' || h(c.body) || '</p>'
+        || en
         || '<p style="margin:22px 0;text-align:center"><a href="' || u || '" style="display:inline-block;background:#1F4A3A;color:#ffffff;text-decoration:none;font-weight:bold;padding:13px 28px;border-radius:12px">'
-        || case when c.agreed_at is null then 'فتح الإقرار والموافقة' else 'فتح إقراركِ' end || '</a></p>'
-        || '<p style="margin:0;font-size:13px;color:#6B5236;line-height:1.8">إن لم توافقي، فيمكنكِ الدخول ببطاقة. هذه رسالة آلية، وللتواصل راسلي النادي على واتساب.</p></td></tr></table></div>';
+        || case when c.agreed_at is null then 'فتح الإقرار والموافقة' else 'فتح إقراركِ' end
+        || '<span dir="ltr" lang="en" style="display:block;font-size:14px;font-weight:normal;line-height:1.4">' || case when c.agreed_at is null then 'Open the declaration and agree' else 'Open your declaration' end || '</span></a></p>'
+        || '<p style="margin:0;font-size:13px;color:#6B5236;line-height:1.8">إن لم توافقي، فيمكنكِ الدخول ببطاقة. هذه رسالة آلية، وللتواصل راسلي النادي على واتساب.</p><p dir="ltr" lang="en" style="margin:8px 0 0;text-align:left;font-size:13px;color:#6B5236;line-height:1.7">If you do not agree, you can enter with a card. This is an automated message. To contact the gym, message it on WhatsApp.</p></td></tr></table></div>';
       select net.http_post(url := 'https://api.resend.com/emails',
         headers := jsonb_build_object('Authorization', 'Bearer ' || k, 'Content-Type', 'application/json'),
-        body := jsonb_build_object('from', 'Glow Fitness <glow@almaateeq.com>', 'to', jsonb_build_array(m.email), 'subject', 'إقرار السمات الحيوية | Glow Fitness', 'html', b,
-          'text', 'أهلًا ' || m.name || E'،\nإقرار السمات الحيوية في نادي Glow Fitness:\n\n' || c.body || E'\n\nافتحي الإقرار: ' || u)) into q;
+        body := jsonb_build_object('from', 'Glow Fitness <glow@glowfitness.app>', 'to', jsonb_build_array(m.email), 'subject', 'إقرار السمات الحيوية | Biometric data declaration | Glow Fitness', 'html', b,
+          'text', 'أهلًا ' || m.name || E'،\nإقرار السمات الحيوية في نادي Glow Fitness:\n\n' || c.body || E'\n\nافتحي الإقرار: ' || u || ent)) into q;
       update consents set mail_to = m.email, mail_at = now(), mail_req = q where id = c.id;
     end if;
   end if;
   update consents set sent_at = now() where id = c.id;
   return bio_state(mid) || jsonb_build_object('st', st);
 end $$;
-revoke all on function bio_text(), bio_person(bigint), bio_forget(), bio_state(bigint), bio_send(bigint) from public, anon, authenticated;
+revoke all on function bio_text(), bio_text_en(), bio_person(bigint), bio_forget(), bio_state(bigint), bio_send(bigint) from public, anon, authenticated;
 
 -- من لوحة الإدارة
 create or replace function consent_admin(mid bigint, send boolean default false) returns jsonb language plpgsql security definer set search_path = public, extensions as $$

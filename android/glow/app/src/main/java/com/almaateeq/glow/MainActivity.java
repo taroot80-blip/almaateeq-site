@@ -31,14 +31,19 @@ import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.window.OnBackInvokedDispatcher;
+import java.util.Locale;
 
-// Glow Fitness: يفتح موقع النادي الحي فيظهر كل تحديث فورًا، ولا يحفظ بيانات المشتركة على الهاتف.
+// Glow Fitness: يفتح منصة النادي الحية فيظهر كل تحديث فورًا، ولا يحفظ بيانات المشتركة على الهاتف.
 // وإن انقطع الإنترنت يفتح النسخة المدمجة في التطبيق. واتساب والهاتف والبريد وإنستغرام تفتح في تطبيقاتها.
 public class MainActivity extends Activity implements SensorEventListener {
-  private static final String LIVE = "https://www.almaateeq.com/apps/glow/";
+  private static final String LIVE = "https://glowfitness.app/";
   private static final String LOCAL = "file:///android_asset/index.html";
   private static final int PICK = 41;
   private static final int DARK = Color.parseColor("#0b0805");
+  /** لغة الصفحة المفتوحة، فتظهر رسائل التطبيق بها. وقبل فتحها: لغة الهاتف. */
+  private static volatile boolean en = !"ar".equals(Locale.getDefault().getLanguage());
+  static String t(String ar, String eng) { return en ? eng : ar; }
   private WebView web;
   private ValueCallback<Uri[]> pending;
   private SensorManager sm;
@@ -69,7 +74,8 @@ public class MainActivity extends Activity implements SensorEventListener {
     s.setDomStorageEnabled(true);
     s.setSupportMultipleWindows(false);
     s.setTextZoom(100);
-    s.setAllowFileAccess(true);
+    // النسخة المدمجة تُفتح من أصول التطبيق دون إذن قراءة ملفات الهاتف
+    s.setAllowFileAccess(false);
     // حفظ الفاتورة في التنزيلات من صفحة الشكر
     web.addJavascriptInterface(new Bridge(), "GlowApp");
     // حسّاس الضوء: الوضع التلقائي في الموقع يصير فاتحًا أو داكنًا حسب إضاءة المكان
@@ -77,10 +83,16 @@ public class MainActivity extends Activity implements SensorEventListener {
     light = sm == null ? null : sm.getDefaultSensor(Sensor.TYPE_LIGHT);
     web.setWebViewClient(new WebViewClient() {
       @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) { return r.isForMainFrame() && external(r.getUrl()); }
+      @Override public void onPageFinished(WebView v, String url) {
+        v.evaluateJavascript("window.LANG||''", r -> { if ("\"en\"".equals(r)) en = true; else if ("\"ar\"".equals(r)) en = false; });
+      }
       @Override public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) {
         if (r.isForMainFrame() && !LOCAL.equals(String.valueOf(r.getUrl()))) v.loadUrl(LOCAL);
       }
     });
+    // أندرويد 13 فما فوق: الرجوع بالإيماءة يصل من هنا (ومن أندرويد 16 لا يصل من غيره)
+    if (Build.VERSION.SDK_INT >= 33)
+      getOnBackInvokedDispatcher().registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::back);
     // رفع الملفات من الصفحات عند الحاجة
     web.setWebChromeClient(new WebChromeClient() {
       @Override public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams p) {
@@ -106,20 +118,23 @@ public class MainActivity extends Activity implements SensorEventListener {
     String sc = u.getScheme(), host = u.getHost();
     // لوحة الإدارة ليست جزءًا من تطبيق المشتركات، والإيصال يُحفظ PDF من المتصفح: كلاهما يُفتح في متصفح الهاتف
     String path = u.getPath() == null ? "" : u.getPath();
-    boolean admin = path.endsWith("/admin.html"), inBrowser = admin || path.endsWith("/receipt.html") || path.equals("/glow/r");
+    boolean admin = path.endsWith("/admin.html"), inBrowser = admin || path.endsWith("/receipt.html") || path.equals("/r") || path.equals("/admin");
     if ("file".equals(sc) && admin) u = Uri.parse(LIVE + "admin.html");
     else if ("file".equals(sc)) return false;
-    if (!inBrowser && "https".equals(sc) && host != null && (host.equals("almaateeq.com") || host.equals("www.almaateeq.com"))) return false;
+    if (!inBrowser && "https".equals(sc) && host != null && (host.equals("glowfitness.app") || host.equals("www.glowfitness.app"))) return false;
     try { startActivity(new Intent(Intent.ACTION_VIEW, u)); } catch (Exception e) { }
     return true;
   }
 
   @Override protected void onSaveInstanceState(Bundle o) { super.onSaveInstanceState(o); web.saveState(o); }
 
-  @Override public void onBackPressed() {
-    // زر الرجوع يغلق النافذة المنبثقة (المنتج أو السلة أو القائمة) أولًا إن كانت مفتوحة
-    web.evaluateJavascript("(function(){var d=document.querySelector('.sheet.on');if(d){document.getElementById('scrim').click();return 1}return 0})()",
-      r -> { if (!"1".equals(r)) { if (web.canGoBack()) web.goBack(); else MainActivity.super.onBackPressed(); } });
+  @Override public void onBackPressed() { back(); }
+
+  /** زر الرجوع يغلق المفتوح أولًا (رسالة ما قبل الإطلاق، ثم نافذة المنتج أو السلة أو القائمة)، ثم الصفحة السابقة، ثم يخرج من التطبيق. */
+  private void back() {
+    web.evaluateJavascript("(function(){var p=document.querySelector('#preD.on [data-x]');if(p){p.click();return 1}"
+      + "var d=document.querySelector('.sheet.on');if(d){document.getElementById('scrim').click();return 1}return 0})()",
+      r -> { if ("1".equals(r)) return; if (web.canGoBack()) web.goBack(); else if (!moveTaskToBack(true)) finish(); });
   }
 
   @Override protected void onResume() { super.onResume(); if (light != null) sm.registerListener(this, light, SensorManager.SENSOR_DELAY_NORMAL); }
@@ -166,9 +181,9 @@ public class MainActivity extends Activity implements SensorEventListener {
           File d = getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS);
           try (FileOutputStream o = new FileOutputStream(new File(d, safe))) { o.write(data); }
         }
-        runOnUiThread(() -> Toast.makeText(MainActivity.this, "حُفظت الفاتورة في التنزيلات", Toast.LENGTH_SHORT).show());
+        runOnUiThread(() -> Toast.makeText(MainActivity.this, t("حُفظت الفاتورة في التنزيلات", "Receipt saved to Downloads"), Toast.LENGTH_SHORT).show());
       } catch (Exception ex) {
-        runOnUiThread(() -> Toast.makeText(MainActivity.this, "تعذّر حفظ الفاتورة", Toast.LENGTH_SHORT).show());
+        runOnUiThread(() -> Toast.makeText(MainActivity.this, t("تعذّر حفظ الفاتورة", "Could not save the receipt"), Toast.LENGTH_SHORT).show());
       }
     }
   }

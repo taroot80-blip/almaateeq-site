@@ -20,10 +20,10 @@ begin
   if r.mail_at > now() - interval '30 seconds' then return 'wait'; end if;
   select trim(decrypted_secret) into k from vault.decrypted_secrets where name = 'resend_key';
   if coalesce(k,'') = '' then return 'no_key'; end if;
-  u := 'https://www.almaateeq.com/glow/r#' || r.token;
+  u := 'https://glowfitness.app/r#' || r.token;
   b := '<div dir="rtl" lang="ar" style="background:#F6EFDC;padding:24px 12px;font-family:Tahoma,Arial,sans-serif;color:#2B1A10">'
     || '<table role="presentation" align="center" width="100%" style="max-width:520px;background:#FFFBEF;color:#2B1A10;border-radius:16px" cellpadding="0" cellspacing="0"><tr><td style="padding:26px;text-align:right" align="right">'
-    || '<img src="https://www.almaateeq.com/apps/glow/icons/mail-logo.png" width="92" height="92" alt="Glow Fitness" style="display:block">'
+    || '<img src="https://glowfitness.app/icons/mail-logo.png" width="92" height="92" alt="Glow Fitness" style="display:block">'
     || '<h1 style="font-size:20px;margin:16px 0 4px">أهلًا ' || h(r.name) || '،</h1><p style="margin:0 0 16px;font-size:15px;line-height:1.8">سجّلنا اشتراككِ في Glow Fitness.</p>'
     || '<table role="presentation" width="100%" style="font-size:15px;line-height:2;color:#2B1A10" cellpadding="0" cellspacing="0">'
     || '<tr><td align="right" style="color:#6B5236;white-space:nowrap">الباقة</td><td align="left"><b>' || h(r.plan_name) || '</b></td></tr>'
@@ -35,7 +35,7 @@ begin
     || '<p style="margin:0;font-size:13px;color:#6B5236;line-height:1.8">هذا إيصال اشتراك، وليس فاتورة ضريبية. هذه رسالة آلية، وللتواصل راسلي النادي على واتساب.</p></td></tr></table></div>';
   select net.http_post(url := 'https://api.resend.com/emails',
     headers := jsonb_build_object('Authorization', 'Bearer ' || k, 'Content-Type', 'application/json'),
-    body := jsonb_build_object('from', 'Glow Fitness <glow@almaateeq.com>', 'to', jsonb_build_array(em),
+    body := jsonb_build_object('from', 'Glow Fitness <glow@glowfitness.app>', 'to', jsonb_build_array(em),
       'subject', 'إيصال اشتراككِ في Glow Fitness رقم ' || r.id, 'html', b,
       'text', 'أهلًا ' || r.name || E'،\nسجّلنا اشتراككِ في Glow Fitness.\nالباقة: ' || r.plan_name || E'\nمن ' || r.start_date || ' إلى ' || r.end_date || E'\nإيصالكِ: ' || u)) into q;
   update receipts set mail_to = em, mail_at = now(), mail_req = q where id = rid;

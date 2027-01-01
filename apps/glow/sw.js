@@ -1,10 +1,19 @@
 /* Glow Fitness: يعمل دون إنترنت بآخر نسخة محفوظة، ويجلب الجديد دائمًا حين يتوفر الاتصال */
-const V = "gf-v3";
-const SHELL = ["./", "index.html", "config.js", "products.js", "manifest.webmanifest",
-  "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png", "icons/favicon-64.png"];
+const V = "gf-v5";
+/* ما تحتاجه الصفحة لتظهر كاملة إن انقطع الإنترنت بعد أول زيارة. وملفات السكربت تُقرأ من الصفحة نفسها ببصماتها، فلا تُنزَّل مرتين */
+const SHELL = ["manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png", "icons/favicon-64.png",
+  "logo-black.png", "logo-gold.png", "logo-light.png", "media/offers-s.webp", "fonts/kb/markazi-500.woff2", "fonts/kb/markazi-700.woff2",
+  "fonts/amiri/amiri-arabic-700-normal.woff2", "fonts/amiri/amiri-latin-700-normal.woff2",
+  ...[400, 500, 700, 800].flatMap(w => ["arabic", "latin"].map(k => `fonts/tajawal/files/tajawal-${k}-${w}-normal.woff2`))];
 
 self.addEventListener("install", e => {
-  e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  e.waitUntil((async () => {
+    const c = await caches.open(V), p = await fetch("./", { cache: "no-cache" });
+    if (!p.ok) throw new Error("page " + p.status);
+    const js = [...new Set([...(await p.clone().text()).matchAll(/src="([\w-]+\.js\?v=\w+)"/g)].map(m => m[1]))];
+    await Promise.all([c.put("./", p.clone()), c.put("index.html", p), c.addAll([...js, ...SHELL])]);
+    await self.skipWaiting();
+  })());
 });
 self.addEventListener("activate", e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V && k.startsWith("gf-")).map(k => caches.delete(k))))

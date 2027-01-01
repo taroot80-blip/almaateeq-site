@@ -28,7 +28,7 @@ var D={
 "أرجو من الله ورسوله وأهل بيت رسوله القبول.":"I ask God, His Messenger and the Messenger's Household to accept it.",
 "للتواصل":"Contact","التواصل":"Contact","الهاتف":"Phone","واتساب":"WhatsApp","الشحن الدولي: التكلفة والمدة":"International shipping: cost and time","تجدني في":"Find me on",
 "إنستغرام":"Instagram","شارك المتجر":"Share the store","فيسبوك":"Facebook","بنترست":"Pinterest",
-"إشراف وتصميم وإعداد":"Supervision, design & build","المطوّر:":"Developer:","المطوّر":"Developer","تصميم مواقع ومنصات وتطبيقات":"Websites, platforms & apps design",
+"إشراف وتصميم وإعداد":"Supervision, design & build","المطوّر:":"Developer:","المطوّر":"Developer","تصميم وبناء مواقع وتطبيقات":"Website and app design & development",
 "إغلاق":"Close","رجوع":"Back","حسنًا":"OK","حفظ":"Save","تعديل":"Edit","إرسال":"Send","تطبيق":"Apply","دخول":"Sign in","خروج":"Sign out","شكرًا":"Thank you",
 "شعار Glow Fitness":"Glow Fitness logo","نفدت الكمية":"Sold out","بطاقة الهدايا":"Gift card","أهدِ الآن":"Gift now","مبلغ آخر":"Other amount","اختر المبلغ":"Choose amount","اسم المُهدى إليه":"Recipient name","أضف البطاقة إلى السلة":"Add card to cart","متوفر":"In stock","مسجّلة رسميًا كممارسة حرة · اعرض الوثيقة":"Officially registered freelancer · view certificate","اقترح منتجًا":"Suggest a product","بلّغ عن مشكلة":"Report a problem","أرسل الاقتراح":"Send suggestion","أرسل البلاغ":"Send report","أرسله عبر واتساب أيضًا":"Also send via WhatsApp","＋ أضف صورة":"＋ Add image","اسمك (اختياري)":"Your name (optional)","رقمك أو إيميلك للرد (اختياري)":"Your phone or email for a reply (optional)","أين تريد التوصيل؟":"Where should we deliver?","داخلي":"Domestic","خارجي":"International","داخل الكويت":"Inside Kuwait","خارجي (الخليج)":"International (GCC)","الشحن الخارجي المجاني":"Free international shipping","قيمة الطلب:":"Order value:","لتحصل على شحن خارجي مجاني!":"to get free international shipping!","أضف":"Add","🎉 صار الشحن الخارجي مجانيًا لطلبك!":"🎉 Your international shipping is now free!","طلب مسبق":"Pre-order","جاهز للاستلام":"Ready for pickup","نفدت":"Sold out","اطلب الآن":"Order now","جديد":"New","المنتج":"Product","المنتجات":"Products","منتج":"Product",
 "لا يوجد منتج بهذا الاسم. جرّب كلمة أخرى مثل: لوحة أو دبوس.":"No product with this name. Try another word like: frame or pin.",
@@ -58,7 +58,7 @@ var D={
 "أرسل الطلب لمريم على واتساب":"Send the order to Maryam on WhatsApp","تحميل الفاتورة":"Download invoice","العودة إلى المتجر":"Back to the store","فاتورة":"Invoice","الفاتورة":"Invoice",
 "يصلك رابط الدفع الإلكتروني على واتساب بعد تأكيد الطلب.":"You'll get the online payment link on WhatsApp after the order is confirmed.","حُمّلت الفاتورة":"Invoice downloaded",
 "أُضيف إلى المفضلة":"Added to favorites","أُضيف إلى المفضلة ♥":"Added to favorites ♥","حُذف من المفضلة":"Removed from favorites","إزالة من المفضلة":"Remove from favorites",
-"لم تضيف منتجات إلى المفضلة بعد. اضغط ♡ على أي منتج ليُحفظ هنا.":"No favorites yet. Tap ♡ on any product to keep it here.",
+"لم تضيفي شيئًا إلى المفضلة بعد. اضغطي ♡ على أي باقة أو منتج ليُحفظ هنا.":"No favorites yet. Tap ♡ on any plan or product to keep it here.",
 "الشحن الدولي":"International shipping","نشحن منتجاتنا إلى دول الخليج والعالم.":"We ship our products to the Gulf countries and worldwide.",
 "• تُحسب تكلفة الشحن حسب البلد ووزن الطلب.":"• Shipping cost depends on the country and order weight.","• مدة الوصول عادةً من 5 إلى 10 أيام عمل.":"• Delivery usually takes 5 to 10 working days.",
 "• راسلينا على واتساب مع اسم البلد والمدينة، ونرسل لك التكلفة قبل التأكيد.":"• Message us on WhatsApp with your country and city, and we'll send you the cost before confirming.",
@@ -114,7 +114,7 @@ for(var k in AREAS){if(!D[k])D[k]=AREAS[k];D["محافظة "+k]=AREAS[k]+" Gover
 var P=[
 [/^من (.+)$/,"From $1"],[/^(.+) صباحًا$/,"$1 AM"],[/^(.+) مساءً$/,"$1 PM"],[/^المتوفر (.+?) قطع فقط( ·)?$/,"Only $1 left$2"],[/^المتوفر (.+?) فقط$/,"Only $1 available"],[/^متبقٍ (.+)$/,"$1 left"],
 [/^نتائج «(.+)»$/,"Results for “$1”"],[/^(.+?) تصاميم للاختيار$/,"$1 designs to choose from"],[/^الشريحة (.+)$/,"Slide $1"],
-[/^أضف إلى السلة · (.+)$/,"Add to cart · $1"],[/^شكرًا لك يا (.+?)( 🌸)?$/,"Thank you, $1$2"],[/^وصل طلبك رقم (.+?) إلى مريم\.?$/,"Your order #$1 reached Maryam."],
+[/^أضف إلى السلة بسعر (.+)$/,"Add to cart for $1"],[/^شكرًا لك يا (.+?)( 🌸)?$/,"Thank you, $1$2"],[/^وصل طلبك رقم (.+?) إلى مريم\.?$/,"Your order #$1 reached Maryam."],
 [/^طلب رقم (.+)$/,"Order #$1"],[/^طلب مستعجل: قبل (.+)$/,"Urgent order: before $1"],[/^مستعجل: قبل (.+)$/,"Urgent: before $1"],[/^(.+)، الساعة (.+)$/,"$1, at $2"],
 [/^نفدت الكمية: (.+)$/,"Sold out: $1"],[/^المتوفر من «(.+)» (.+) فقط$/,"Only $2 of “$1” available"],[/^(.+) \(بعد ما في سلّتك\)$/,"$1 (after what's in your cart)"],
 [/^المتوفر الآن (.+)$/,"Available now: $1"],[/^طُبّق الخصم: (.+)$/,"Discount applied: $1"],[/^الفاتورة: صورة (.+)$/,"Invoice: $1 image"]

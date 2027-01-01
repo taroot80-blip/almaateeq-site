@@ -61,7 +61,7 @@ begin
     begin
       select trim(decrypted_secret) into k from vault.decrypted_secrets where name = 'resend_key';
       if coalesce(k, '') <> '' then perform net.http_post(url := 'https://api.resend.com/emails', headers := jsonb_build_object('Authorization', 'Bearer ' || k, 'Content-Type', 'application/json'),
-        body := jsonb_build_object('from', 'Glow Fitness <glow@almaateeq.com>', 'to', jsonb_build_array(r.email), 'subject', 'وصل ما حجزتِه: ' || p.name,
+        body := jsonb_build_object('from', 'Glow Fitness <glow@glowfitness.app>', 'to', jsonb_build_array(r.email), 'subject', 'وصل ما حجزتِه: ' || p.name,
           'text', 'أهلًا ' || r.name || E'\nوصل ما حجزتِه من متجر النادي، وهو محفوظ لكِ ثلاثة أيام:\n' || p.name || ' × ' || q || E'\nالمبلغ: ' || (r.price * q)::text || ' ر.س' || E'\nرقم الطلب: ' || oid || E'\nاستلميه من الاستقبال وادفعي عند الاستلام.')); end if;
     exception when others then null; end;
   end loop;

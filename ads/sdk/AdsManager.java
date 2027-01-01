@@ -56,6 +56,8 @@ public final class AdsManager {
     private AdView banner;
     private InterstitialAd inter;
     private long lastInter;
+    private volatile String rating;                 // تقييم المحتوى الأقصى من اللوحة: G أو PG أو T أو MA
+    private int gen;                                // يزيد مع كل تغيير في التقييم، فيُهمل إعلان طُلب بالتقييم السابق
 
     // الاستماع المباشر: ما دام التطبيق ظاهرًا يقرأ المفتاح كل LIVE_MS، فيصل التبديل خلال ثوانٍ
     static final long LIVE_MS = 3000;
@@ -76,6 +78,7 @@ public final class AdsManager {
         this.prefs = act.getSharedPreferences("ads_switch", 0);
         bannerOn = prefs.getBoolean("banner", false);
         interstitialOn = prefs.getBoolean("interstitial", false);
+        rating = pick(prefs.getString("rating", ""), "");
         bannerHolder.setVisibility(View.GONE);
     }
 
@@ -93,10 +96,29 @@ public final class AdsManager {
     private void init() {
         if (started) return;
         started = true;
-        // تصنيف G: إعلانات مناسبة لكل الأعمار، ويتقدّم على إعداد الحساب
-        MobileAds.setRequestConfiguration(new RequestConfiguration.Builder()
-                .setMaxAdContentRating(RequestConfiguration.MAX_AD_CONTENT_RATING_G).build());
+        setRating();
         MobileAds.initialize(act, s -> act.runOnUiThread(this::apply));
+    }
+
+    /** تقييم التطبيق إن وُجد، وإلا فالافتراضي، وإلا فالأشد: G. */
+    private static String pick(String app, String all) {
+        for (String r : new String[]{app, all}) if ("G".equals(r) || "PG".equals(r) || "T".equals(r) || "MA".equals(r)) return r;
+        return "G";
+    }
+
+    /** لا يُعرض إعلان أعلى من هذا التقييم، ويتقدّم على إعداد الحساب. */
+    private void setRating() {
+        MobileAds.setRequestConfiguration(MobileAds.getRequestConfiguration().toBuilder().setMaxAdContentRating(rating).build());
+    }
+
+    /** تغيّر التقييم في اللوحة: تُرمى الإعلانات المحمّلة بالتقييم السابق ويُطلب غيرها. */
+    private void changeRating(String r) {
+        rating = r;
+        if (!started) return;
+        gen++;
+        setRating();
+        inter = null;
+        if (banner != null) { bannerHolder.setVisibility(View.GONE); bannerHolder.removeAllViews(); banner.destroy(); banner = null; }
     }
 
     /** يطبّق الحالة الحالية للمفتاح: يُظهر الإعلان أو يُخفيه تمامًا. */
@@ -124,9 +146,10 @@ public final class AdsManager {
 
     private void loadInterstitial() {
         if (INTERSTITIAL_ID.isEmpty()) return;
+        final int g = gen;
         InterstitialAd.load(act, INTERSTITIAL_ID, new AdRequest.Builder().build(), new InterstitialAdLoadCallback() {
-            @Override public void onAdLoaded(InterstitialAd ad) { inter = ad; }
-            @Override public void onAdFailedToLoad(LoadAdError e) { inter = null; }
+            @Override public void onAdLoaded(InterstitialAd ad) { if (g == gen) inter = ad; }
+            @Override public void onAdFailedToLoad(LoadAdError e) { if (g == gen) inter = null; }
         });
     }
 
@@ -147,7 +170,7 @@ public final class AdsManager {
         fetching = true;
         new Thread(() -> {
             try {
-                URL u = new URL(SUPABASE_URL + "/rest/v1/ad_switches?select=app_id,package,enabled,banner,interstitial&app_id=in.(all," + APP_ID + ")");
+                URL u = new URL(SUPABASE_URL + "/rest/v1/ad_switches?select=*&app_id=in.(all," + APP_ID + ")");
                 HttpURLConnection c = (HttpURLConnection) u.openConnection();
                 c.setConnectTimeout(6000);
                 c.setReadTimeout(6000);
@@ -159,19 +182,22 @@ public final class AdsManager {
                 }
                 JSONArray rows = new JSONArray(body);
                 boolean all = true, on = false, b = false, i = false, noPkg = false;
+                String allRate = "", appRate = "";
                 for (int k = 0; k < rows.length(); k++) {
                     JSONObject r = rows.getJSONObject(k);
-                    if ("all".equals(r.optString("app_id"))) all = r.optBoolean("enabled", true);
+                    if ("all".equals(r.optString("app_id"))) { all = r.optBoolean("enabled", true); allRate = r.optString("rating", ""); }
                     else {
+                        appRate = r.optString("rating", "");
                         on = r.optBoolean("enabled", false); b = r.optBoolean("banner", true); i = r.optBoolean("interstitial", false);
                         noPkg = r.isNull("package") || r.optString("package", "").trim().isEmpty();
                     }
                 }
                 // الأولوية للمفتاح: تُطبَّق حالته فورًا قبل أي خطوة أخرى
                 boolean nb = all && on && b, ni = all && on && i;
-                boolean changed = nb != bannerOn || ni != interstitialOn;
-                if (changed || !started) main.post(() -> { bannerOn = nb; interstitialOn = ni; apply(); });
-                if (changed) prefs.edit().putBoolean("banner", nb).putBoolean("interstitial", ni).apply();
+                final String nr = pick(appRate, allRate);
+                boolean changed = !nr.equals(rating) || nb != bannerOn || ni != interstitialOn;
+                if (changed || !started) main.post(() -> { bannerOn = nb; interstitialOn = ni; if (!nr.equals(rating)) changeRating(nr); apply(); });
+                if (changed) prefs.edit().putBoolean("banner", nb).putBoolean("interstitial", ni).putString("rating", nr).apply();
                 // بعده وفي الخلفية: يرسل حزمته إن كانت فارغة في اللوحة
                 if (noPkg && !pkgSent) { pkgSent = true; reportPackage(); }
             } catch (Exception ignored) {

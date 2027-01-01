@@ -268,10 +268,10 @@ header{position:sticky;top:0;z-index:20;background:var(--hdbg);backdrop-filter:b
 .tip{display:flex;align-items:center;gap:12px;min-height:64px;padding:10px 14px;border-radius:16px;background:var(--card);border:1px solid var(--line);color:var(--cink);text-align:start;animation:pop .45s var(--ease) both;transition:transform .14s var(--ease),border-color .2s}
 .tip:active{transform:scale(.97)}@media(hover:hover) and (pointer:fine){.tip:hover{border-color:var(--gold)}}
 .tip .tic{font-size:1.6rem;width:46px;height:46px;flex:none;display:grid;place-items:center;border-radius:14px;background:var(--fld)}
-.tip b{color:var(--cink);flex:1;font-size:1.05rem}.tip svg{width:20px;flex:none;fill:none;stroke:var(--gold);stroke-width:2}
+.tip b{color:var(--cink);flex:1;font-size:1.05rem}.tip svg{width:20px;flex:none;fill:none;stroke:var(--gold);stroke-width:2}[dir=ltr] .tip>svg{transform:scaleX(-1)}
 .tip .tic svg.ribs{width:38px;height:38px;stroke:none;stroke-width:0;display:block}.tipbig svg.ribs{width:92px;height:92px}
 .tipbig{font-size:3rem;text-align:center;margin:4px 0 8px}
-.artx{font-size:1.15rem;line-height:2;text-align:justify;text-align-last:right}
+.artx{font-size:1.15rem;line-height:2;text-align:justify;text-align-last:start}
 .terms{padding-inline-start:22px;display:grid;gap:10px}.terms b{color:var(--gold)}.terms p{margin:2px 0 0;color:var(--cink)}
 .agree{display:flex;gap:10px;align-items:center;margin:6px 0 14px;font-weight:700}.agree input{width:22px;height:22px;accent-color:var(--gold)}
 .lnk{color:var(--gold);text-decoration:underline;font-weight:700;padding:0}
@@ -283,10 +283,11 @@ header{position:sticky;top:0;z-index:20;background:var(--hdbg);backdrop-filter:b
 </style>
 <style>
 .about{color:var(--cink);display:grid;grid-template-columns:minmax(0,1fr);gap:20px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:calc(28px*var(--rad));padding:22px}
-@media(min-width:760px){.about{grid-template-columns:260px minmax(0,1fr)}}
+/* عمودان حين تظهر الصورة فقط. وبلا صورة يأخذ النص العرض كله */
+@media(min-width:760px){.about{grid-template-columns:260px minmax(0,1fr)}.about>div:first-child,.about img[hidden]+div{grid-column:1/-1}}
 .about img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:22px;border:1px solid var(--line)}
 .about h2{font-size:2.125rem;color:var(--gold2);margin-bottom:8px}
-.about p{margin:0 0 8px;font-size:1.125rem;text-align:justify;text-align-last:right}
+.about p{margin:0 0 8px;font-size:1.125rem;text-align:justify;text-align-last:start}
 .contact{display:grid;gap:10px;margin-top:14px}
 .contact a{display:flex;align-items:center;gap:12px;min-height:52px;padding:0 16px;border-radius:14px;background:rgba(242,182,50,.07);border:1px solid var(--line);color:var(--cink);text-decoration:none;font-weight:700}
 .contact a span{color:var(--cmute);font-weight:400;margin-inline-start:auto;direction:ltr}
@@ -1010,7 +1011,7 @@ document.querySelector(".logo").addEventListener("click",e=>{e.preventDefault();
   </div>
   <h3>شاركي النادي مع صديقاتكِ</h3>
   <div class="share">
-    <a href="https://wa.me/?text=Glow%20Fitness%20%D9%86%D8%A7%D8%AF%D9%8D%20%D8%B1%D9%8A%D8%A7%D8%B6%D9%8A%20%D9%86%D8%B3%D8%A7%D8%A6%D9%8A%20https%3A%2F%2Fglowfitness.app" target="_blank" rel="noopener">واتساب</a>
+    <a id="shW" href="https://wa.me/?text=Glow%20Fitness%20%D9%86%D8%A7%D8%AF%D9%8D%20%D8%B1%D9%8A%D8%A7%D8%B6%D9%8A%20%D9%86%D8%B3%D8%A7%D8%A6%D9%8A%20https%3A%2F%2Fglowfitness.app" target="_blank" rel="noopener">واتساب</a>
     <a href="https://x.com/intent/post?url=https%3A%2F%2Fglowfitness.app&amp;text=Glow%20Fitness" target="_blank" rel="noopener">X</a>
     <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fglowfitness.app" target="_blank" rel="noopener">فيسبوك</a>
   </div>
@@ -1069,6 +1070,7 @@ $("#logoBox").outerHTML=`<span class="lgs" role="img" aria-label="شعار Glow 
 {const D=document.documentElement.dataset,on=D.skin==="maktabi"?"b":D.mode==="dark"?"l":"g",put=a=>a.forEach(i=>{if(i&&!i.src)i.src=i.dataset.s}),all=()=>put(document.querySelectorAll(".lgs .lg"));put([$(".lgs .lg-"+on)]);addEventListener("load",()=>setTimeout(all,600));new MutationObserver((_,o)=>{o.disconnect();all()}).observe(document.documentElement,{attributes:true,attributeFilter:["data-skin","data-mode"]})}
 if(IMG.owner){const o=$("#ownerImg");o.src=IMG.owner;o.hidden=false;o.onerror=()=>o.remove()}
 $("#waLink").href="https://wa.me/"+WA;
+/* نص المشاركة بلغة الواجهة */if(window.LANG==="en")$("#shW").href="https://wa.me/?text="+encodeURIComponent("Glow Fitness, a women's gym https://glowfitness.app");
 
 function toast(t){if(window.SFX){if(/أُضيف إلى السلة/.test(t))SFX.add();else if(/✓|حُفظ|حُمّلت|أهلًا/.test(t))SFX.ok();else if(/نفدت|المتوفر|غير|لم |تعذّر|انتبه/.test(t))SFX.err()}const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),2400)}
 function open(html){if(!$("#sheet").classList.contains("on")){open.back=document.activeElement;window.SFX&&SFX.open()}$("#shBody").innerHTML=html;$("#sheet").classList.add("on");$("#scrim").classList.add("on");$("#sheet").scrollTop=0;document.body.style.overflow="hidden";setTimeout(()=>{const h=$("#shT"),ae=document.activeElement;if(h&&!(ae&&$("#sheet").contains(ae)&&ae.matches("input,textarea,select"))){h.tabIndex=-1;h.focus({preventScroll:true})}},60)}

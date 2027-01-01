@@ -58,7 +58,7 @@ var D={
 "أرسل الطلب لمريم على واتساب":"Send the order to Maryam on WhatsApp","تحميل الفاتورة":"Download invoice","العودة إلى المتجر":"Back to the store","فاتورة":"Invoice","الفاتورة":"Invoice",
 "يصلك رابط الدفع الإلكتروني على واتساب بعد تأكيد الطلب.":"You'll get the online payment link on WhatsApp after the order is confirmed.","حُمّلت الفاتورة":"Invoice downloaded",
 "أُضيف إلى المفضلة":"Added to favorites","أُضيف إلى المفضلة ♥":"Added to favorites ♥","حُذف من المفضلة":"Removed from favorites","إزالة من المفضلة":"Remove from favorites",
-"لم تضيف منتجات إلى المفضلة بعد. اضغط ♡ على أي منتج ليُحفظ هنا.":"No favorites yet. Tap ♡ on any product to keep it here.",
+"لم تضيفي شيئًا إلى المفضلة بعد. اضغطي ♡ على أي باقة أو منتج ليُحفظ هنا.":"No favorites yet. Tap ♡ on any plan or product to keep it here.",
 "الشحن الدولي":"International shipping","نشحن منتجاتنا إلى دول الخليج والعالم.":"We ship our products to the Gulf countries and worldwide.",
 "• تُحسب تكلفة الشحن حسب البلد ووزن الطلب.":"• Shipping cost depends on the country and order weight.","• مدة الوصول عادةً من 5 إلى 10 أيام عمل.":"• Delivery usually takes 5 to 10 working days.",
 "• راسلينا على واتساب مع اسم البلد والمدينة، ونرسل لك التكلفة قبل التأكيد.":"• Message us on WhatsApp with your country and city, and we'll send you the cost before confirming.",

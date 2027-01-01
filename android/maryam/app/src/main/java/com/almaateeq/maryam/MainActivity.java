@@ -115,9 +115,32 @@ public class MainActivity extends Activity implements SensorEventListener {
   @Override protected void onSaveInstanceState(Bundle o) { super.onSaveInstanceState(o); web.saveState(o); }
 
   @Override public void onBackPressed() {
-    // زر الرجوع يغلق النافذة المنبثقة (المنتج أو السلة أو القائمة) أولًا إن كانت مفتوحة
-    web.evaluateJavascript("(function(){var d=document.querySelector('.sheet.on');if(d){document.getElementById('scrim').click();return 1}return 0})()",
-      r -> { if (!"1".equals(r)) { if (web.canGoBack()) web.goBack(); else MainActivity.super.onBackPressed(); } });
+    // المتجر نفسه يغلق أعلى نافذة مفتوحة، أو يسأل عن الخروج في الشاشة الرئيسية (mmBack).
+    // والصفحات الفرعية (الدفع والخصوصية) ليس فيها mmBack: الرجوع فيها كالمعتاد.
+    web.evaluateJavascript("(function(){try{return window.mmBack?mmBack():0}catch(e){return 0}})()",
+      r -> { if (!"1".equals(r)) { if (web.canGoBack()) web.goBack(); else confirmExit(); } });
+  }
+
+  /** نافذة الخروج الاحتياطية، حين لا تكون صفحة المتجر قد حُمّلت بعد. */
+  private void confirmExit() {
+    if (isFinishing() || isDestroyed()) return;
+    boolean en = english(this);
+    new android.app.AlertDialog.Builder(this)
+      .setTitle(en ? "Exit the app?" : "الخروج من التطبيق؟")
+      .setPositiveButton(en ? "Exit" : "خروج", (d, w) -> finish())
+      .setNegativeButton(en ? "Cancel" : "إلغاء", null)
+      .show();
+  }
+
+  /** لغة المتجر التي اختارها المستخدم، للنوافذ التي يرسمها أندرويد. */
+  static boolean english(Activity a) { return "en".equals(a.getSharedPreferences("ui", MODE_PRIVATE).getString("lang", "ar")); }
+
+  private static final String PKG = "com.almaateeq.maryam";
+  private void openStorePage() {
+    try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=" + PKG)).setPackage("com.android.vending")); }
+    catch (Exception e) {
+      try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=" + PKG))); } catch (Exception x) { }
+    }
   }
 
   @Override protected void onResume() { super.onResume(); if (light != null) sm.registerListener(this, light, SensorManager.SENSOR_DELAY_NORMAL); }
@@ -145,6 +168,17 @@ public class MainActivity extends Activity implements SensorEventListener {
   }
 
   private class Bridge {
+    @JavascriptInterface public void setLang(String l) { getSharedPreferences("ui", MODE_PRIVATE).edit().putString("lang", "en".equals(l) ? "en" : "ar").apply(); }
+    /** الجولة التعريفية: تُحفظ هنا لا في الصفحة، فلا تعود بعد حذف الحساب ولا في النسخة التي تعمل بلا إنترنت. */
+    @JavascriptInterface public boolean tourSeen() { return getSharedPreferences("ui", MODE_PRIVATE).getBoolean("tour", false); }
+    @JavascriptInterface public void setTourSeen() { getSharedPreferences("ui", MODE_PRIVATE).edit().putBoolean("tour", true).apply(); }
+    @JavascriptInterface public void exitApp() { runOnUiThread(MainActivity.this::finish); }
+    @JavascriptInterface public void rateApp() { runOnUiThread(MainActivity.this::openStorePage); }
+    @JavascriptInterface public void shareApp(String text, String title) {
+      runOnUiThread(() -> {
+        try { startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), title)); } catch (Exception e) { }
+      });
+    }
     /** يناديها المتجر حين يصل الطلب بنجاح. */
     @JavascriptInterface public void orderDone() {
       runOnUiThread(() -> web.postDelayed(() -> { try { askReview(); } catch (Throwable ignored) { } }, 2500));
@@ -164,9 +198,9 @@ public class MainActivity extends Activity implements SensorEventListener {
           File d = getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS);
           try (FileOutputStream o = new FileOutputStream(new File(d, safe))) { o.write(data); }
         }
-        runOnUiThread(() -> Toast.makeText(MainActivity.this, "حُفظت الفاتورة في التنزيلات", Toast.LENGTH_SHORT).show());
+        runOnUiThread(() -> Toast.makeText(MainActivity.this, english(MainActivity.this) ? "Invoice saved to Downloads" : "حُفظت الفاتورة في التنزيلات", Toast.LENGTH_SHORT).show());
       } catch (Exception ex) {
-        runOnUiThread(() -> Toast.makeText(MainActivity.this, "تعذّر حفظ الفاتورة", Toast.LENGTH_SHORT).show());
+        runOnUiThread(() -> Toast.makeText(MainActivity.this, english(MainActivity.this) ? "Couldn't save the invoice" : "تعذّر حفظ الفاتورة", Toast.LENGTH_SHORT).show());
       }
     }
   }
